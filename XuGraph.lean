@@ -64,6 +64,7 @@ import XuGraph.Chapter01.EulerPartition
 import XuGraph.Chapter01.EvenCycles
 import XuGraph.Chapter01.Examples
 import XuGraph.Chapter01.Exercises
+import XuGraph.Chapter01.ExponentGap
 import XuGraph.Chapter01.ExtendTrail
 import XuGraph.Chapter01.Extrema
 import XuGraph.Chapter01.ExtremalPowers
@@ -114,6 +115,7 @@ import XuGraph.Chapter01.LineGraph
 import XuGraph.Chapter01.LineObstructions
 import XuGraph.Chapter01.LinearForest
 import XuGraph.Chapter01.LongPaths
+import XuGraph.Chapter01.LongPeriod
 import XuGraph.Chapter01.Longest
 import XuGraph.Chapter01.Mantel
 import XuGraph.Chapter01.MatrixBlocks
