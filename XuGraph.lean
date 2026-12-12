@@ -24,6 +24,7 @@ import XuGraph.Chapter01.CubeDistance
 import XuGraph.Chapter01.Cuts
 import XuGraph.Chapter01.CycleDistance
 import XuGraph.Chapter01.CycleExistence
+import XuGraph.Chapter01.CycleLengths
 import XuGraph.Chapter01.Cycles
 import XuGraph.Chapter01.Decomposition
 import XuGraph.Chapter01.DegreeSequence
@@ -34,11 +35,16 @@ import XuGraph.Chapter01.Domination
 import XuGraph.Chapter01.Drawings
 import XuGraph.Chapter01.EndBlock
 import XuGraph.Chapter01.EndVertices
+import XuGraph.Chapter01.EvenCycles
 import XuGraph.Chapter01.Examples
 import XuGraph.Chapter01.Exercises
 import XuGraph.Chapter01.Extrema
 import XuGraph.Chapter01.FiniteProducts
 import XuGraph.Chapter01.FiveGraphs
+import XuGraph.Chapter01.GirthBounds
+import XuGraph.Chapter01.GirthBranches
+import XuGraph.Chapter01.GirthFive
+import XuGraph.Chapter01.GirthFour
 import XuGraph.Chapter01.Induced
 import XuGraph.Chapter01.Isomorphisms
 import XuGraph.Chapter01.IteratedLine
