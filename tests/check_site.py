@@ -26,6 +26,47 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_primitive_powers(self):
+        data = self.db["powers"]
+        def check(A, exponent):
+            n = len(A)
+            self.assertTrue(all(len(row) == n and set(row) <= {0, 1} for row in A))
+            B = A
+            seen = set()
+            for k in range(1, (n - 1)**2 + 2):
+                if all(map(all, B)):
+                    self.assertEqual(k, exponent)
+                    return
+                support = tuple(x > 0 for row in B for x in row)
+                if support in seen:
+                    break
+                seen.add(support)
+                B = [[sum(a*b for a,b in zip(row,col)) for col in zip(*A)] for row in B]
+            self.assertIsNone(exponent)
+
+        def check_tournament(A, k):
+            for i,row in enumerate(A):
+                for j,x in enumerate(row):
+                    self.assertEqual(x + A[j][i], int(i != j))
+            check(A, k)
+
+        check(data["pageA"], 3)
+        check(data["pageB"], None)
+        check(data["exerciseA"], None)
+        self.assertEqual(data["exerciseB"], data["B"][2])
+        check_tournament(data["exerciseB"], 9)
+        for key, k in [("sixThree", 3), ("fiveFour", 4), ("sixFive", 5), ("fiveSix", 6)]:
+            check_tournament(data[key], k)
+        for name in ["A", "B"]:
+            self.assertEqual(len(data[name]), 7)
+            for n,A in enumerate(data[name], 2):
+                self.assertEqual(len(A), n)
+                check(A, (n-1)**2 + int(name == "A"))
+        self.assertEqual(len(data["slow"]), 4)
+        for n,A in enumerate(data["slow"], 5):
+            self.assertEqual(len(A), n)
+            check_tournament(A, n+2)
+
     def test_matrix_examples(self):
         diagrams = self.db["matrices"]
         four = [[0,1], [0,1], [2,1], [2,3], [3,0], [2,0], [3,3]]

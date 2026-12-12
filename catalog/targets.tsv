@@ -412,29 +412,36 @@ def-1.9-p70-2	1.9	70	术语		最大特征根	邻接矩阵 A 的非负实特征�
 text-1.9-perron	1.9	70	正文		Perron–Frobenius 定理与非负特征向量	任一正整数阶非负实方阵都有非负实特征根 λ，使每个特征根的模都不超过 λ，且 λ 有一个非负特征向量。先证明正矩阵的情形，再将原矩阵的每个元素增加 ε>0，利用紧性令 ε 趋于 0。	Xu.Perron.perron_frobenius Xu.Perron.positive_eigenpair Xu.Perron.nonnegative_eigenpair Xu.Perron.candidates_compact Xu.Perron.feasible Xu.Perron.maximum Xu.Perron.norm_feasible Xu.Spectrum.largest_exists Xu.Spectrum.largest_unique	proved
 problem-1.9.9	1.9	70	习题	1.9.9	完全图、完全 2 部图和 Petersen 图的谱	完全图 Kₙ 的特征根为 n−1 和 −1，重数分别为 1 和 n−1。完全 2 部图 Kₘ,ₙ 的非零特征根为 ±√(mn)，重数各为 1，特征根 0 的重数为 m+n−2。Petersen 图的特征根为 3、1、−2，重数分别为 1、5、4。重数为 0 的项不计入谱。	Xu.UGraph.complete_spectrum Xu.UGraph.complete_matrix Xu.UGraph.biclique_spectrum Xu.UGraph.biclique_matrix Xu.UGraph.biclique_cube Xu.Spectrum.cubic_spectrum Xu.petersen_spectrum Xu.UGraph.moore_two_spectrum	proved
 problem-1.9.10	1.9	70	习题	1.9.10	Laplace 矩阵的半正定性与秩	设 G 是 ν 阶简单无向图，L 是 G 的 Laplace 矩阵。L 半正定，且 G 连通当且仅当 L 的秩为 ν−1。证明利用 L=MMᵀ 以及关联矩阵的秩公式。	Xu.UGraph.laplace_psd Xu.UGraph.laplace_rank Xu.UGraph.real_gram Xu.DGraph.incidence_rank	proved
-def-1.10-p70-1	1.10	70	术语		非负矩阵			indexed
-def-1.10-p71-1	1.10	71	术语		本原矩阵			indexed
-def-1.10-p71-2	1.10	71	术语		矩阵的本原指数			indexed
-def-1.10-p71-3	1.10	71	术语		伴随有向图			indexed
-def-1.10-p72-1	1.10	72	术语		本原有向图			indexed
-def-1.10-p72-2	1.10	72	术语		图的本原指数			indexed
-def-1.10-p72-3	1.10	72	术语		Frobenius集			indexed
-prop-1.10.1	1.10	72	命题	1.10.1	Schur 引理			indexed
-def-1.10-p73-1	1.10	73	术语		Frobenius数			indexed
-prop-1.10.2	1.10	73	命题	1.10.2	两个互素正整数的 Frobenius 数			indexed
-thm-1.10.1	1.10	74	定理	1.10.1	本原性与有向圈长的最大公因数			indexed
-cor-1.10.1.1	1.10	75	推论	1.10.1.1	本原有向图中的短圈			indexed
-cor-1.10.1.2	1.10	75	推论	1.10.1.2	竞赛图的本原性与本原指数			indexed
-thm-1.10.2	1.10	75	定理	1.10.2	有向圈长与本原指数的上界			indexed
-thm-1.10.3	1.10	76	定理	1.10.3	Wielandt 定理			indexed
-ex-1.10.1	1.10	76	例	1.10.1	本原指数的计算			indexed
-ex-1.10.2	1.10	77	例	1.10.2	本原指数的估计			indexed
-def-1.10-p79-1	1.10	79	术语		可约与不可约矩阵			indexed
-problem-1.10.1	1.10	79	习题	1.10.1				indexed
-problem-1.10.2	1.10	79	习题	1.10.2				indexed
-problem-1.10.3	1.10	79	习题	1.10.3				indexed
-problem-1.10.4	1.10	79	习题	1.10.4				indexed
-problem-1.10.5	1.10	79	习题	1.10.5				indexed
+def-1.10-p70-1	1.10	70	术语		非负矩阵	所有元素均非负的实矩阵称为非负矩阵。所有元素均为正时称为正矩阵。	Xu.Matrices.Nonnegative Xu.Matrices.Positive Xu.Matrices.Binary Xu.Matrices.nonnegative_power	defined
+def-1.10-p71-1	1.10	71	术语		本原矩阵	非负方阵 A 称为本原矩阵，如果存在正整数 k，使 Aᵏ 的所有元素均为正。	Xu.Matrices.Primitive Xu.Matrices.positive_iff Xu.Matrices.primitive_iff	defined
+def-1.10-p71-2	1.10	71	术语		矩阵的本原指数	使 Aᵏ 的所有元素均为正的最小正整数 k，记为 γ(A)。只对本原矩阵使用这个指数。	Xu.Matrices.exponent Xu.Matrices.exponent_eq	defined
+def-1.10-p71-3	1.10	71	术语		伴随有向图	以行列的公共指标集为顶点集，恰在 Aᵢⱼ>0 时连弧 i→j。伴随有向图没有平行弧。若 A 的元素为 0 或 1，则其伴随有向图的邻接矩阵就是 A。	Xu.Matrices.associated Xu.Matrices.Matches Xu.Matrices.associated_matches Xu.Matrices.associated_injective Xu.Matrices.adjacency Xu.Matrices.adjacency_binary Xu.Matrices.recover_binary Xu.Matrices.recover_graph	defined
+text-1.10-powers	1.10	71	正文		两个矩阵的幂与图 1.65	三阶矩阵 B 满足 B³=I，各次幂都含有零元素。图 1.65 中的四阶矩阵 A 满足 A² 仍含零元素而 A³ 全正，故 γ(A)=3。	Xu.PrimitiveExamples.triangle Xu.PrimitiveExamples.triangle_powers Xu.PrimitiveExamples.triangle_imprimitive Xu.PrimitiveExamples.figure165 Xu.PrimitiveExamples.figure165_powers Xu.PrimitiveExamples.figure165_exponent Xu.PrimitiveExamples.periodic	proved
+text-1.10-pattern	1.10	71	正文		零位模式与本原指数集	若两个同阶非负方阵的零元素位置相同，则两者同时本原或同时不本原。若本原，则指数相同。n 阶非负方阵共有 2^(n²) 种零位模式，故 n 阶本原方阵的本原指数集 Eₙ 是有限集。	Xu.Matrices.pattern Xu.Matrices.binaryMatrix Xu.Matrices.pattern_count Xu.Matrices.exponentSet Xu.Matrices.finite_exponents	proved
+def-1.10-p72-1	1.10	72	术语		本原有向图	存在正整数 k，使对每个有序顶点对 (x,y) 都有长为 k 的有向链从 x 到 y。允许 x=y。同一结论对所有大于 k 的长度也成立。	Xu.DGraph.Primitive Xu.DGraph.AllAt Xu.DGraph.WalkAt Xu.DGraph.all_power Xu.DGraph.all_later Xu.Matrices.power_walk	defined
+def-1.10-p72-2	1.10	72	术语		图的本原指数	满足本原有向图定义的最小正整数 k，记为 γ(D)。它等于 D 的邻接矩阵的本原指数。	Xu.DGraph.exponent Xu.DGraph.exponent_spec Xu.DGraph.all_iff Xu.DGraph.exponent_eq Xu.DGraph.exponent_equiv	defined
+def-1.10-p72-3	1.10	72	术语		Frobenius集	给定一组正整数，取它们的所有非负整数线性组合，所得集合记为 F。	Xu.Frobenius.sums Xu.Frobenius.represented	defined
+prop-1.10.1	1.10	72	命题	1.10.1	Schur 引理	若这组正整数的最大公因数为 1，则存在正整数 n₀，使每个不小于 n₀ 的整数均属于 F。	Xu.Frobenius.schur Xu.Frobenius.Tail Xu.Frobenius.tail_iff	proved
+def-1.10-p73-1	1.10	73	术语		Frobenius数	按教材的记号，φ 是使每个不小于它的整数均属于 F 的最小非负整数。若存在不能表示的非负整数，则 φ 比其中最大的数大 1。若生成数中含有 1，则 φ=0。	Xu.Frobenius.conductor Xu.Frobenius.conductor_tail Xu.Frobenius.conductor_le Xu.Frobenius.largest_gap Xu.Frobenius.one_conductor	defined
+prop-1.10.2	1.10	73	命题	1.10.2	两个互素正整数的 Frobenius 数	对互素正整数 m 和 n，有 φ(m,n)=(m−1)(n−1)。当 m,n 均大于 1 时，mn−m−n 是不能表示成 am+bn（a,b 为非负整数）的最大整数。	Xu.Frobenius.pair Xu.Frobenius.missing_pair	proved
+eq-1.10.1	1.10	73	公式	1.10.1	两个生成数的不可表示整数	假设 am+bn=(m−1)(n−1)−1，移项可得 (a+1)m+bn=(m−1)n。	Xu.Frobenius.pair_identity	proved
+thm-1.10.1	1.10	74	定理	1.10.1	本原性与有向圈长的最大公因数	有限有向图是本原的，当且仅当它强连通且所有有向圈的长度的最大公因数为 1。分解有向闭链时，每条弧按经过次数计数。	Xu.DGraph.rosenblatt Xu.DGraph.cycleLengths Xu.DGraph.period Xu.DGraph.closed_in_sums Xu.DGraph.primitive_period Xu.DGraph.detours Xu.DGraph.extend_sums Xu.DGraph.primitive_of_period	proved
+cor-1.10.1.1	1.10	75	推论	1.10.1.1	本原有向图中的短圈	设 n≥2。每个 n 阶本原有向图中都含有长小于 n 的有向圈。	Xu.DGraph.short_cycle	proved
+cor-1.10.1.2	1.10	75	推论	1.10.1.2	竞赛图的本原性与本原指数	竞赛图是本原的，当且仅当它强连通且阶 n≥4。四阶强连通竞赛图都与图 1.68 同构，本原指数为 9。当 n≥5 时，指数至多为 n+2。	Xu.DGraph.primitive_tournament Xu.DGraph.tournament_order Xu.DGraph.four_tournament Xu.DGraph.exponent_four Xu.DGraph.exponent_large	proved
+thm-1.10.2	1.10	75	定理	1.10.2	有向圈长与本原指数的上界	若 n 阶本原有向图 D 含有长为 s 的有向圈，且 n≥2，则 γ(D)≤n+s(n−2)。从任一点出发，可用恰好 n−s 步到达一个有长为 s 的有向闭链的顶点，再用 s(n−1) 步到达任意指定的终点。	Xu.DGraph.dulmage_mendelsohn Xu.DGraph.closed_walk_count Xu.DGraph.via_closed_walks Xu.DGraph.multiples_all Xu.saturation	proved
+thm-1.10.3	1.10	76	定理	1.10.3	Wielandt 定理	设 A 为 n 阶本原方阵，n≥2。取伴随有向图中长为 s≤n−1 的有向圈，则 γ(A)≤n+s(n−2)≤(n−1)²+1。	Xu.Matrices.wielandt Xu.DGraph.wielandt	proved
+ex-1.10.1	1.10	76	例	1.10.1	本原指数的计算	对 n≥2，在有向圈 1→2→⋯→n→1 上添加弧 n→2，所得有向图 Dₙ 的邻接矩阵 Aₙ 恰好达到 Wielandt 上界，γ(Aₙ)=(n−1)²+1。代码取 r=n−2，顶点编号从 0 起。	Xu.ExtremalPowers.A Xu.ExtremalPowers.entries Xu.ExtremalPowers.arc Xu.ExtremalPowers.primitive Xu.ExtremalPowers.exponent_A	proved
+eq-1.10.2	1.10	76	公式	1.10.2	Dₙ 的本原指数上界	Dₙ 强连通，且含有长度分别为 n 和 n−1 的有向圈。两数互素，故 Dₙ 是本原的，由 Wielandt 定理得 γ(Dₙ)≤(n−1)²+1。	Xu.ExtremalPowers.upper_A Xu.ExtremalPowers.strong Xu.ExtremalPowers.long Xu.ExtremalPowers.short	proved
+ex-1.10.2	1.10	77	例	1.10.2	本原指数的估计	在 Dₙ 中再添加弧 (n−1)→1，所得有向图 Hₙ 的邻接矩阵为 Bₙ。对 n≥2，有 γ(Bₙ)=(n−1)²。第 78 页式 (1.10.5) 之后的 γ(Dₙ) 应为 γ(Hₙ)。	Xu.ExtremalPowers.B Xu.ExtremalPowers.entries Xu.ExtremalPowers.exponent_B	proved
+eq-1.10.3	1.10	77	公式	1.10.3	Dₙ 的本原指数下界	从顶点 1 出发再回到 1 的正长度有向闭链必经过弧 n→1。其长度减去 n 后属于 F(n,n−1)，故不可能有长为 (n−1)² 的这种闭链。因此 γ(Dₙ)≥(n−1)²+1。	Xu.ExtremalPowers.lower_A Xu.ExtremalPowers.jumps Xu.ExtremalPowers.gap	proved
+eq-1.10.4	1.10	78	公式	1.10.4	Hₙ 的本原指数上界	在 Hₙ 中，每个顶点都在长为 n 和长为 n−1 的有向圈上。在最短有向路上添加这些圈，可将链长补至 (n−1)²，故 γ(Hₙ)≤(n−1)²。	Xu.ExtremalPowers.upper_B Xu.ExtremalPowers.tail	proved
+eq-1.10.5	1.10	78	公式	1.10.5	Hₙ 的本原指数下界	从顶点 1 到顶点 n 的任一有向链的长度减去 n−1 后属于 F(n,n−1)，因此不存在长为 (n−1)²−1 的这种链，故 γ(Hₙ)≥(n−1)²。	Xu.ExtremalPowers.lower_B Xu.ExtremalPowers.jumps	proved
+def-1.10-p79-1	1.10	79	术语		可约与不可约矩阵	若同时对方阵的行和列施以同一置换后，能将它化为含两个正阶对角块且右上角为零块的分块形式，则称该方阵可约。否则称其不可约。	Xu.Matrices.Reducible Xu.Matrices.Irreducible Xu.Matrices.permutation_blocks	defined
+problem-1.10.1	1.10	79	习题	1.10.1	含环有向图的本原性与直径	(a) 含有环的有限强连通有向图是本原的。(b) 若每个顶点都有环，且阶至少为 2，则本原指数等于直径。单点单环图是原题的例外，其本原指数为 1，直径为 0。	Xu.DGraph.primitive_loop Xu.DGraph.all_loops Xu.DGraph.diameter_le_exponent Xu.DGraph.loop_diameter Xu.DGraph.singleLoop Xu.DGraph.single_loop_exception	corrected
+problem-1.10.2	1.10	79	习题	1.10.2	两个四阶方阵的本原性	在 A 的伴随有向图中，每走一步，顶点编号的奇偶性就改变一次，所以 A 不本原。B 是例 1.10.2 中的 B₄，本原指数为 9。下图可切换两个矩阵的伴随有向图。	Xu.PrimitiveExamples.exerciseA Xu.PrimitiveExamples.exerciseB Xu.PrimitiveExamples.exerciseA_imprimitive Xu.PrimitiveExamples.exerciseB_eq Xu.PrimitiveExamples.exerciseB_exponent	proved
+problem-1.10.3	1.10	79	习题	1.10.3	达到本原指数上界的竞赛图	若 n≥5，题中矩阵的伴随有向图为强连通竞赛图。从顶点 n 到顶点 1 的有向链，长度或者等于 n−1，或者至少为 n+2。故 γ(A)=n+2。	Xu.SlowTournaments.A Xu.SlowTournaments.entries Xu.SlowTournaments.arc Xu.SlowTournaments.tournament Xu.SlowTournaments.strong Xu.SlowTournaments.excess Xu.SlowTournaments.matrix_exponent	proved
+problem-1.10.4	1.10	79	习题	1.10.4	竞赛图的本原指数能取哪些值	(a) 强连通竞赛图的阶 n≥4 时，本原指数至少为 3。(b) 原题称 n≤6 时指数不为 3。下图给出一个六阶反例。将条件改为 n≤5 后结论成立。(c) 五阶强连通竞赛图的本原指数可取值恰为 4、6、7，原题列出的 5 不能取到。沿有向 Hamilton 圈编号后，余下五条弦只有 32 种定向。(d) 至 (f) 均成立。对每个 n≥6，本原指数恰好可以取遍 3 到 n+2 的所有整数。	Xu.DGraph.tournament_exponent_lower Xu.DGraph.no_third_power Xu.TournamentPowers.sixThree Xu.TournamentPowers.six_counterexample Xu.TournamentPowers.Realized Xu.TournamentPowers.order_five Xu.DGraph.five_excludes_five Xu.TournamentPowers.chords_four Xu.TournamentPowers.order_six_and_above Xu.TournamentPowers.both_extensions Xu.DGraph.duplicate_tournament Xu.DGraph.enlarge	corrected
+problem-1.10.5	1.10	79	习题	1.10.5	非负方阵的不可约性与本原指数	(a) 非负方阵不可约，当且仅当它的伴随有向图强连通。(b) 设 A 为 n 阶不可约非负方阵，n≥2。若至少有 k 个对角元非零，k≥1，则 A 本原且 γ(A)≤2n−k−1。	Xu.Matrices.irreducible_iff Xu.Matrices.diagonal_bound Xu.DGraph.loop_bound	proved
 def-2.1-p84-1	2.1	84	术语		林（无圈图）	林没有圈。先排除环和平行边，再在对应的简单图上使用无圈谓词。	Xu.UGraph.Forest	defined
 def-2.1-p84-2	2.1	84	术语		树	连通的无圈图。先要求图简单，再使用 mathlib 的树谓词。	Xu.UGraph.Tree	defined
 def-2.1-p84-3	2.1	84	术语		有向树			indexed

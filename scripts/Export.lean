@@ -133,6 +133,20 @@ def matrixData : Json :=
     ("six",graphMatrices six), ("diamond",graphMatrices diamond),
     ("triangles",graphMatrices triangles)]
 
+def binaryRows {n : ℕ} (f : Fin n → Fin n → Bool) : Json :=
+  matrixRows (Matrix.of fun i j => (f i j).toNat)
+
+open Xu Xu.PrimitiveExamples Xu.TournamentPowers in
+def powerExamples : Json :=
+  let family (b : Bool) := toJson ((List.range 7).map fun r =>
+    binaryRows (ExtremalPowers.entries r b))
+  let slow := toJson ((List.range 4).map fun r => binaryRows (SlowTournaments.entries (r+5)))
+  Json.mkObj [("pageA",matrixRows figure165),("pageB",matrixRows triangle),
+    ("exerciseA",matrixRows exerciseA),("exerciseB",matrixRows exerciseB),
+    ("A",family false),("B",family true),("slow",slow),
+    ("sixThree",binaryRows sixThree),("sixFive",binaryRows sixFive),
+    ("fiveFour",binaryRows fiveFour),("fiveSix",binaryRows fiveSix)]
+
 run_cmd Lean.Elab.Command.liftTermElabM do
   let path ← IO.getEnv "XUGRAPH_EXPORT"
   let some dir := path | throwError "XUGRAPH_EXPORT is unset"
@@ -146,3 +160,4 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/networks.json") networks.compress
   IO.FS.writeFile (dir ++ "/tours.json") tours.compress
   IO.FS.writeFile (dir ++ "/matrices.json") matrixData.compress
+  IO.FS.writeFile (dir ++ "/powers.json") powerExamples.compress

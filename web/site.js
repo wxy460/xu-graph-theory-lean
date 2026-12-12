@@ -219,6 +219,137 @@ function initMatrices(mode){
   layout(true);
 }
 
+const powerModes = {
+  "def-1.10-p71-1":"pageA","def-1.10-p71-2":"pageA","def-1.10-p71-3":"pageA",
+  "text-1.10-powers":"pageA","def-1.10-p72-1":"pageA","def-1.10-p72-2":"pageA",
+  "ex-1.10.1":"A","ex-1.10.2":"B","thm-1.10.3":"A","cor-1.10.1.2":"exerciseB",
+  "problem-1.10.2":"exerciseA","problem-1.10.3":"slow","problem-1.10.4":"sixThree"
+};
+function powerDrawing(A, row, col, path, key) {
+  const n=A.length, r=99, xy=A.map((_,i)=>{
+    const a=-Math.PI/2+2*Math.PI*i/n;
+    return [155+r*Math.cos(a),140+r*Math.sin(a)];
+  });
+  if(n===4) xy.splice(0,n,[56,46],[254,46],[254,224],[56,224]);
+  if(n===4&&["exerciseB","B","A"].includes(key))xy.splice(0,n,[56,46],[56,224],[254,224],[254,46]);
+  if(n===2) xy.splice(0,n,[76,140],[234,140]);
+  const point=(x,y,dx,dy,scale)=>[x+scale*dx,y+scale*dy].join(",");
+  const layers=[[],[]];
+  let svg='<svg role="img" aria-label="伴随有向图" viewBox="0 0 310 280"><defs>';
+  for(const color of ["accent","warn"])
+    svg+='<marker id="pow-'+color+'" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 Z" fill="var(--'+color+')"/></marker>';
+  svg+='</defs>';
+  A.forEach((line,i)=>line.forEach((v,j)=>{
+    if(!v)return;
+    const [x,y]=xy[i],[u,w]=xy[j], dx=u-x,dy=w-y,len=Math.hypot(dx,dy)||1;
+    const active=path.some((z,h)=>h>0&&z===j&&path[h-1]===i);
+    const curve=A[j][i]?31:0;
+    const mx=(x+u)/2-dy/len*curve,my=(y+w)/2+dx/len*curve;
+    const dist=Math.hypot(mx-x,my-y);
+    const d=i===j?'M'+(x-11)+','+(y-12)+' c-39,-37 61,-37 22,0':
+      'M'+point(x,y,mx-x,my-y,17/dist)+' Q'+mx+','+my+' '+point(u,w,mx-u,my-w,18/dist);
+    layers[+active].push('<g class="matrixEdge'+(active?' lit':'')+'" data-arc="'+i+','+j+
+      '"><path d="'+d+'" marker-end="url(#pow-'+(active?'warn':'accent')+')"/></g>');
+  }));
+  svg+=layers.flat().join("");
+  xy.forEach(([x,y],i)=>{
+    svg+='<g class="matrixNode'+(i===row||i===col?' lit':'')+'" transform="translate('+x+','+y+
+      ')"><circle r="16"/><text y="5">'+(i+1)+'</text></g>';
+  });
+  return svg+'</svg>';
+}
+function initPowers(mode){
+  const labels={pageA:"A · 图 1.65",pageB:"B",exerciseA:"A",exerciseB:"B · 图 1.68",
+    A:"Aₙ · 图 1.66",B:"Bₙ · 图 1.67",slow:"Tₙ",sixThree:"六阶反例",fiveFour:"n=5, γ=4",
+    sixFive:"n=6, γ=5",fiveSix:"n=5, γ=6"};
+  const keys=[["pageA","pageB"],["exerciseA","exerciseB"],["A","B"],["slow"],
+    ["sixThree","fiveFour","sixFive","fiveSix"]].find(xs=>xs.includes(mode));
+  const tabs=$("matrixTabs"),controls=$("matrixControls"),grid=$("matrixGrid");
+  $("matrixPanel").classList.add("powerPanel");
+  let key=mode,n=5,k=1,row=0,col=0,A,table,first,letter;
+  if(keys.length>1)tabs.innerHTML=keys.map(m=>'<button data-power="'+m+'">'+labels[m]+'</button>').join("");
+  function inspect(){
+    const B=table[k],count=B[row][col],path=[];
+    if(count){
+      path.push(row);
+      for(let l=k;l>0;l--){
+        const next=A[path.at(-1)].findIndex((v,y)=>v&&table[l-1][y][col]>0);
+        path.push(next);
+      }
+    }
+    $("matrixPlot").innerHTML=powerDrawing(A,row,col,path,key);
+    grid.querySelectorAll("[data-cell]").forEach(b=>{
+      const [i,j]=b.dataset.cell.split(",").map(Number);
+      b.setAttribute("aria-pressed",row===i&&col===j);
+    });
+    grid.querySelectorAll("th").forEach(t=>t.classList.toggle("marked",
+      +t.dataset.row===row||+t.dataset.col===col));
+    $("matrixReading").textContent=letter+"^"+k+" ("+(row+1)+", "+(col+1)+") = "+count;
+    $("matrixChain").textContent=count?path.map(i=>i+1).join(" → "):"没有满足条件的有向链。";
+    $("matrixHint").textContent="选择矩阵中的元素，查看对应的一条有向链。"+
+      (B.some(r=>r.some(x=>x>=100))?"表中的 + 表示数值不小于 100。点选可查看确切数值。":"");
+  }
+  function show(){
+    const B=table[k], zeros=B.flat().filter(x=>x===0).length;
+    $("powerPick").value=k;
+    $("powerPrev").disabled=k<=1;
+    $("powerNext").disabled=k+1>=table.length;
+    $("zeroCount").textContent=zeros?"还有 "+zeros+" 个零元素":"所有元素均为正";
+    $("zeroCount").classList.toggle("positive",!zeros);
+    const symbol=letter+"^"+k;
+    grid.innerHTML='<table aria-label="'+symbol+'"><thead><tr><th>'+letter+'<sup>'+k+'</sup></th>'+
+      B.map((_,j)=>'<th scope="col" data-col="'+j+'">'+(j+1)+'</th>').join("")+
+      '</tr></thead><tbody>'+B.map((r,i)=>'<tr><th scope="row" data-row="'+i+'">'+(i+1)+'</th>'+
+        r.map((x,j)=>'<td><button type="button" class="'+(x?"nonzero":"zero")+'" data-cell="'+i+','+j+
+          '" aria-label="'+(i+1)+' '+(j+1)+' '+x+'">'+(x>=100?"+":x)+'</button></td>').join("")+
+        '</tr>').join("")+'</tbody></table>';
+    inspect();
+  }
+  function reset(){
+    const family=["A","B","slow"].includes(key), start=key==="slow"?5:2;
+    const data=db.powers[key];
+    A=family?data[n-start]:data;
+    n=A.length;
+    letter=["B","pageB","exerciseB"].includes(key)?"B":"A";
+    const I=A.map((line,i)=>line.map((_,j)=>+(i===j)));
+    table=[I];
+    first=0;
+    for(let l=1;l<=(n-1)**2+2;l++){
+      const next=table.at(-1).map(r=>r.map((_,j)=>r.reduce((s,v,i)=>s+v*A[i][j],0)));
+      table.push(next);
+      if(!first&&next.every(r=>r.every(x=>x>0)))first=l;
+      if(first&&l>first)break;
+    }
+    k=first||1;
+    row=0;col=0;
+    const missing=table[Math.max(1,k-1)].flat().indexOf(0);
+    if(missing>=0){row=Math.floor(missing/n);col=missing%n;}
+    tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.power===key));
+    controls.innerHTML=(family?'<label>阶数 <select id="orderPick">'+data.map((_,i)=>
+      '<option value="'+(start+i)+'">n = '+(start+i)+'</option>').join("")+'</select></label>':"")+
+      '<div><button id="powerPrev" aria-label="上一次幂">−</button><label>幂次 <select id="powerPick">'+
+      table.slice(1).map((_,i)=>'<option value="'+(i+1)+'">k = '+(i+1)+'</option>').join("")+
+      '</select></label><button id="powerNext" aria-label="下一次幂">+</button></div>'+
+      (first?'<button id="powerFirst">首次全正　γ = '+first+'</button>':'<b>非本原</b>')+
+      '<output id="zeroCount" aria-live="polite"></output>';
+    if(family){
+      $("orderPick").value=n;
+      $("orderPick").onchange=e=>{n=+e.target.value;reset();$("orderPick").focus();};
+    }
+    $("powerPick").onchange=e=>{k=+e.target.value;show();};
+    $("powerPrev").onclick=()=>{k--;show();};
+    $("powerNext").onclick=()=>{k++;show();};
+    if(first)$("powerFirst").onclick=()=>{k=first;show();};
+    show();
+  }
+  grid.onclick=e=>{
+    const b=e.target.closest("[data-cell]");
+    if(b){[row,col]=b.dataset.cell.split(",").map(Number);inspect();}
+  };
+  tabs.querySelectorAll("button").forEach(b=>b.onclick=()=>{key=b.dataset.power;reset();});
+  reset();
+}
+
 function tourPanel() {
   return '<figure id="tourPanel"><div class="walkNames">'+
     ["Petersen 图","Tietze 图","删去一个顶点"].map((s,i)=>
@@ -557,12 +688,13 @@ function renderDetail() {
     (r.id==="text-1.4-figure126"?walkPanel():"")+
     (["ex-1.5.5","cor-1.5.1","eq-1.5.3","eq-1.5.6","def-1.5-p34-1","def-1.5-p34-2"].includes(r.id)?networkPanel():"")+
     (["ex-1.8","text-1.8-petersen","text-1.8-maximal"].includes(r.id)?tourPanel():"")+
-    (matrixModes[r.id]?matrixPanel():"")+
+    (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     names(r).map(declaration).join("")+
     (r.state==="indexed"?'<p class="loc">条目标识　'+r.id+'　·　<a href="'+repo+'/blob/'+rev+'/catalog/targets.tsv" rel="noopener" target="_blank">查看清单 ↗</a></p>':'');
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
-  if($("matrixPanel"))initMatrices(matrixModes[r.id]);
+  if(powerModes[r.id])initPowers(powerModes[r.id]);
+  else if(matrixModes[r.id])initMatrices(matrixModes[r.id]);
   if($("tourPanel"))initTours(r.id==="text-1.8-petersen"?2:r.id==="text-1.8-maximal"?1:0);
   if($("viewChoice")){
     $("viewChoice").onchange=e=>showView(+e.target.value);
