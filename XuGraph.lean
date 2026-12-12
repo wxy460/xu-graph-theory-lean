@@ -10,6 +10,7 @@ import XuGraph.Chapter01.Bridges
 import XuGraph.Chapter01.Cartesian
 import XuGraph.Chapter01.CartesianIso
 import XuGraph.Chapter01.Center
+import XuGraph.Chapter01.ChainMap
 import XuGraph.Chapter01.Chains
 import XuGraph.Chapter01.ComplementDiameter
 import XuGraph.Chapter01.ComponentCounts
@@ -18,9 +19,11 @@ import XuGraph.Chapter01.Conference
 import XuGraph.Chapter01.Connectivity
 import XuGraph.Chapter01.Converse
 import XuGraph.Chapter01.Cube
+import XuGraph.Chapter01.CubeCycles
 import XuGraph.Chapter01.CubeDistance
 import XuGraph.Chapter01.Cuts
 import XuGraph.Chapter01.CycleDistance
+import XuGraph.Chapter01.CycleExistence
 import XuGraph.Chapter01.Cycles
 import XuGraph.Chapter01.Decomposition
 import XuGraph.Chapter01.DegreeSequence
@@ -29,6 +32,7 @@ import XuGraph.Chapter01.DirectedDiameter
 import XuGraph.Chapter01.Distance
 import XuGraph.Chapter01.Domination
 import XuGraph.Chapter01.Drawings
+import XuGraph.Chapter01.EndBlock
 import XuGraph.Chapter01.EndVertices
 import XuGraph.Chapter01.Examples
 import XuGraph.Chapter01.Exercises
@@ -52,11 +56,13 @@ import XuGraph.Chapter01.Mantel
 import XuGraph.Chapter01.MeanDistance
 import XuGraph.Chapter01.MiddleDegree
 import XuGraph.Chapter01.MinimumCycles
+import XuGraph.Chapter01.Moon
 import XuGraph.Chapter01.Moore
 import XuGraph.Chapter01.MooreEquality
 import XuGraph.Chapter01.MooreExamples
 import XuGraph.Chapter01.MultipleCycle
 import XuGraph.Chapter01.Networks
+import XuGraph.Chapter01.OddBounds
 import XuGraph.Chapter01.OddWalk
 import XuGraph.Chapter01.Operations
 import XuGraph.Chapter01.Ore
@@ -72,9 +78,12 @@ import XuGraph.Chapter01.Redei
 import XuGraph.Chapter01.Regular
 import XuGraph.Chapter01.Rotation
 import XuGraph.Chapter01.SelfComplement
+import XuGraph.Chapter01.ShortestOdd
 import XuGraph.Chapter01.Spanning
 import XuGraph.Chapter01.StrongBounds
 import XuGraph.Chapter01.Topological
+import XuGraph.Chapter01.TournamentCycles
+import XuGraph.Chapter01.TournamentDeletion
 import XuGraph.Chapter01.Tournaments
 import XuGraph.Chapter01.TransitiveSubset
 import XuGraph.Chapter01.TransitiveTournament

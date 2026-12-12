@@ -1,3 +1,4 @@
+import XuGraph.Chapter01.ChainMap
 import XuGraph.Chapter01.Decomposition
 import XuGraph.Chapter01.Distance
 import Mathlib.Algebra.Ring.Parity
@@ -15,6 +16,24 @@ def IsCircuit (p : Chain R x x) := 0 < p.length ∧ p.Trail
 
 def OddCircuit (p : Chain R x x) := p.IsCircuit ∧ Odd p.length
 def EvenCircuit (p : Chain R x x) := p.IsCircuit ∧ Even p.length
+
+theorem IsCycle.mem_tail {v : V} {p : Chain R x x} (h : p.IsCycle) (m : v ∈ p.vertices) :
+    v ∈ p.vertices.tail := by
+  rw [p.first_tail] at m
+  rcases List.mem_cons.mp m with rfl|m
+  · rw [p.last_of_tail h.1]
+    exact List.mem_append_right _ List.mem_cons_self
+  exact m
+
+theorem IsCycle.outside [Fintype V] {p : Chain R x x} (h : p.IsCycle)
+    (lt : p.length < Fintype.card V) : ∃ v, v ∉ p.vertices := by
+  classical
+  have b : p.vertices.tail.toFinset.card < (Finset.univ : Finset V).card := by
+    rw [List.toFinset_card_of_nodup h.2.1,List.length_tail,p.length_vertices,
+      Nat.add_sub_cancel,Finset.card_univ]
+    exact lt
+  obtain ⟨w,_,out⟩ := Finset.exists_mem_notMem_of_card_lt_card b
+  exact ⟨w,fun m => out (List.mem_toFinset.mpr (h.mem_tail m))⟩
 
 theorem IsCycle.cycle {p : Chain R x x} (h : p.IsCycle) : p.Cycle :=
   ⟨rfl,h.2.2,(List.dropLast_sublist _).nodup h.2.1⟩

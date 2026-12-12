@@ -261,8 +261,8 @@ def-1.6-p42-1	1.6	42	术语		泛圈	对每个满足 3≤ℓ≤n 的整数 ℓ，
 def-1.6-p42-2	1.6	42	术语		点泛圈	在 n 阶图中，对任意顶点 x 和任意满足 3≤ℓ≤n 的整数 ℓ，都有经过 x 的长为 ℓ 的圈。有向图中则要求为有向圈。	Xu.Chain.VertexPancyclic	defined
 def-1.6-p42-3	1.6	42	术语		g 泛圈	设 g 为 n 阶图的围长。对每个满足 g≤ℓ≤n 的整数 ℓ，图中都有长为 ℓ 的圈。	Xu.Chain.PancyclicFrom	defined
 def-1.6-p42-4	1.6	42	术语		点 g 泛圈	设 g 为 n 阶图的围长。对任意顶点 x 和每个满足 g≤ℓ≤n 的整数 ℓ，图中都有经过 x 的长为 ℓ 的圈。	Xu.Chain.VertexPancyclicFrom	defined
-thm-1.6.1	1.6	42	定理	1.6.1	Moon 定理			indexed
-ex-1.6.4	1.6	42	例	1.6.4	强连通竞赛图中指定两点间的有向链			indexed
+thm-1.6.1	1.6	42	定理	1.6.1	Moon 定理	任给 n 阶强连通竞赛图的一个顶点 u 和一个满足 3≤ℓ≤n 的整数 ℓ，都有经过 u 的长为 ℓ 的有向圈。先作过 u 的有向三角形，再逐步将圈长增加 1。	Xu.DGraph.moon Xu.DGraph.moon_triangle Xu.DGraph.extend_moon Xu.DGraph.exit_arc	proved
+ex-1.6.4	1.6	42	例	1.6.4	强连通竞赛图中指定两点间的有向链	在阶至少为 5、直径为 d 的强连通竞赛图中，对任意两顶点 x、y，都有从 x 到 y 的长为 d+3 的有向链。在一条最短有向路的终点接上一个或两个有向圈，所得有向链允许重复经过顶点。	Xu.DGraph.walk_diameter_add_three Xu.DGraph.moon	proved
 thm-1.6.2	1.6	43	定理	1.6.2	2 部图判定定理	至少有两个顶点的强连通有向图是 2 部图，当且仅当它不含奇有向回。按教材约定，两部都要非空。单点无边图强连通且不含奇有向回，却不能分成两个非空部分。	Xu.DGraph.Bipartite Xu.DGraph.strong_bipartite_iff_circuit Xu.DGraph.color_of_strong Xu.Chain.color_by_parity Xu.Chain.parity_of_coloring Xu.DGraph.isolated_exception	corrected
 cor-1.6.2.1	1.6	44	推论	1.6.2.1	强连通有向图与奇有向圈	至少有两个顶点的强连通有向图是 2 部图，当且仅当它不含奇有向圈。两部均非空的要求排除了单点无边图。	Xu.DGraph.strong_bipartite_iff_cycle Xu.Chain.odd_cycle_iff_circuit Xu.DGraph.isolated_exception	corrected
 cor-1.6.2.2	1.6	44	推论	1.6.2.2	无向图的 2 部性与奇圈	至少有两个顶点的无向图是 2 部图，当且仅当它不含奇圈。证明时在每个连通分支中选定起点，按从起点到各点的链长的奇偶性划分顶点。单点无边图是原命题的反例。	Xu.UGraph.bipartite_iff_no_odd Xu.UGraph.no_odd_of_bipartite Xu.UGraph.parts_nontrivial Xu.Chain.even_closed_of_no_odd Xu.DGraph.isolated_exception	corrected
@@ -270,14 +270,14 @@ cor-1.6.2.3	1.6	44	推论	1.6.2.3	有向图的 2 部性与奇圈	至少有两个
 ex-1.6.5	1.6	44	例	1.6.5	强连通有向图中的奇回	强连通有向图若含奇回，则含奇有向回，也含奇有向圈。	Xu.DGraph.directed_of_odd Xu.DGraph.proper_underlying	proved
 text-1.6-figure147	1.6	44	正文		图 1.47 中的三阶竞赛图	三个顶点按编号由小到大两两连弧。这个竞赛图不含有向圈，却不是 2 部图，说明定理 1.6.2 中不能去掉强连通条件。	Xu.DGraph.figure147 Xu.DGraph.upper	proved
 def-1.6-p45-1	1.6	45	术语		点偶泛圈	在 n 阶图中，对任意顶点 x 和任意满足 4≤ℓ≤n 的偶数 ℓ，都有经过 x 的长为 ℓ 的圈。	Xu.Chain.VertexEvenPancyclic	defined
-ex-1.6.6	1.6	45	例	1.6.6	非 2 部图中的三角形			indexed
-thm-1.6.3	1.6	45	定理	1.6.3	超立方体的点偶泛圈性			indexed
+ex-1.6.6	1.6	45	例	1.6.6	非 2 部图中的三角形	设 G 是 n 阶非 2 部简单无向图。若 4|E(G)|>(n−1)²+4，则 G 含三角形。若 G 不含三角形，则最短奇圈 C 的长度至少为 5，且每个顶点在 C 上至多有两个邻点。再对删去 C 的所有顶点后得到的图应用 Mantel 定理，即得矛盾。	Xu.UGraph.nonbipartite_triangle Xu.UGraph.shortest_odd_neighbors Xu.UGraph.odd_set_bound Xu.UGraph.triangle_free Xu.mantel_equality	proved
+thm-1.6.3	1.6	45	定理	1.6.3	超立方体的点偶泛圈性	设 n≥2。对超立方体 Qₙ 的任一顶点 x 和任一满足 4≤ℓ≤2ⁿ 的偶数 ℓ，都有经过 x 的长为 ℓ 的圈。把 Qₙ 分成两个 Qₙ₋₁，在两层中各取一条含 ℓ/2 个顶点的对应路，用两条跨层边连接对应的端点。	Xu.Cube.vertex_even_pancyclic Xu.Cube.cycle_length Xu.Cube.layer_path Xu.Cube.path_length Xu.Cube.lift_walk Xu.Cube.layer Xu.Cube.graph Xu.Chain.join_simple	proved
 def-1.6-p46-1	1.6	46	术语		逆图	保留所有边的标识，逐条交换起点和终点。	Xu.DGraph.reverse	defined
 problem-1.6.1	1.6	46	习题	1.6.1	简单无向图中的圈与块			indexed
 problem-1.6.2	1.6	46	习题	1.6.2	有向圈的存在性与弧数上界	连通的 1 正则有向图是有向圈。n 阶简单有向图若有多于 n(n−1)/2 条弧，则含有向圈。按顶点编号由小到大两两连弧，可以达到这个上界而不含有向圈。	Xu.DGraph.one_regular_cycle Xu.DGraph.acyclic_simple_underlying Xu.DGraph.cycle_of_size Xu.DGraph.sharp_acyclic Xu.DGraph.upper_tournament	proved
-problem-1.6.3	1.6	46	习题	1.6.3	竞赛图中的长有向圈与删点			indexed
+problem-1.6.3	1.6	46	习题	1.6.3	竞赛图中的长有向圈与删点	(a) 设竞赛图的最小出度和最小入度中较大者为 k 且 k>0，则图中存在长恰为 2k+1 的有向圈。(b) 阶至少为 4 的强连通竞赛图中，至少有两个不同的顶点，删去其中任意一个，所得有向图仍强连通。	Xu.DGraph.tournament_long_cycle Xu.DGraph.tournament_minIn_cycle Xu.DGraph.source_component Xu.DGraph.tournament_in_bound Xu.DGraph.two_removable Xu.DGraph.Removable Xu.DGraph.removable_other Xu.DGraph.strong_cycle_support	proved
 problem-1.6.4	1.6	46	习题	1.6.4	无有向圈的有向图与拓扑排序	不含有向圈的有限有向图的最小入度为 0。可将顶点逐一编号，使每条弧的起点编号小于终点编号。证明时按能到达各顶点的顶点数排序。	Xu.DGraph.minIn_eq_zero Xu.DGraph.source Xu.DGraph.Topological Xu.DGraph.ancestors Xu.DGraph.ancestor_lt Xu.DGraph.acyclic_iff_topological	proved
-problem-1.6.5	1.6	46	习题	1.6.5	最小度与短奇圈			indexed
+problem-1.6.5	1.6	46	习题	1.6.5	最小度与短奇圈	设 G 是 n 阶非 2 部简单无向图，k≥2。若最小度 δ>⌊2n/(2k+1)⌋，则 G 含有长至多为 2k−1 的奇圈。若最短奇圈的长 g≥5，则对该圈上各顶点的度数求和，可得 gδ≤2n。	Xu.UGraph.short_odd_cycle Xu.UGraph.odd_minimum_bound Xu.UGraph.shortest_odd Xu.Chain.ShortestOdd Xu.Chain.exists_shortest_odd Xu.Chain.odd_subcycle	proved
 problem-1.6.6	1.6	46	习题	1.6.6	逆图的度、距离与最小出度	逆图中各顶点的出度、入度分别等于原图中的入度、出度，从 x 到 y 的距离等于原图中从 y 到 x 的距离。无有向圈的有向图的最小出度为 0。	Xu.DGraph.reverse_degrees Xu.DGraph.reverse_distance Xu.DGraph.reverse_cycle Xu.DGraph.reverse_acyclic Xu.DGraph.minOut_eq_zero	proved
 def-1.6-p47-1	1.6	47	术语		传递图	在不含反向弧对的简单有向图中，若对任意顶点 x、y、z，有弧 x→y 和 y→z 时必有弧 x→z，则称它为传递图。	Xu.DGraph.Transitive	defined
 def-1.6-p47-2	1.6	47	术语		凝聚图	以强连通分支为顶点。不同分支 A、B 间有弧 A→B，当且仅当原图有弧从 A 中的顶点指向 B 中的顶点。	Xu.DGraph.SCC Xu.DGraph.componentOf Xu.DGraph.componentArc Xu.DGraph.condensation Xu.DGraph.condensation_simple	defined
