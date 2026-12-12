@@ -26,6 +26,30 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_straight_drawings(self):
+        data = self.db["grids"]
+        self.assertEqual((len(data["left"]["edges"]), len(data["right"]["edges"])), (15, 21))
+        for name, grid in data.items():
+            pts, edges = grid["points"], grid["edges"]
+            self.assertEqual(len(pts), len(set(map(tuple, pts))), name)
+            self.assertEqual(len(edges), len({tuple(sorted(e)) for e in edges}), name)
+            if grid["source"]:
+                self.assertEqual(len(pts), len(grid["source"]))
+
+            def orient(edge, v):
+                (a, b), (c, d) = (pts[i] for i in edge)
+                x, y = pts[v]
+                return (c - a) * (y - b) - (d - b) * (x - a)
+
+            for e in edges:
+                self.assertNotEqual(*e)
+                self.assertTrue(all(orient(e, v) for v in range(len(pts)) if v not in e), name)
+            for e, f in itertools.combinations(edges, 2):
+                self.assertTrue(orient(e, f[0]) * orient(e, f[1]) >= 0 or
+                                orient(f, e[0]) * orient(f, e[1]) >= 0, (name, e, f))
+        self.assertEqual(sorted(tuple(sorted(e)) for k in ("primal", "otherLayer")
+                                for e in data[k]["edges"]), list(itertools.combinations(range(8), 2)))
+
     def test_face_walks(self):
         data = self.db["faces"]
         self.assertEqual(len(data["ends"]), 12)

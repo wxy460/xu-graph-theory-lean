@@ -394,3 +394,19 @@
   #faceWalks p{font-size:14px}
   #faceWalks button{padding:3px}
 }
+
+#gridPlot{max-width:566px;margin:12px auto}
+#gridPlot svg{display:block;width:100%;overflow:visible}
+#gridPlot path{fill:none;stroke:var(--minor);stroke-width:1.9}
+#gridPlot path.on{stroke:var(--accent);stroke-width:3.5}
+#gridPlot g{cursor:pointer;outline:none}
+#gridPlot circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.8}
+#gridPlot text{fill:var(--ink);font:600 16px system-ui;text-anchor:middle;dominant-baseline:central}
+#gridPlot .neighbor circle{stroke:var(--accent);stroke-width:2.5;fill:var(--tint)}
+#gridPlot g[aria-pressed=true] circle{fill:var(--accent);stroke:var(--accent)}
+#gridPlot g[aria-pressed=true] text{fill:var(--surface)}
+#gridPlot g:is(:focus-visible,:hover) circle{stroke:var(--warn);stroke-width:4}
+#gridStat{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;border-radius:7px;padding:9px 12px;color:var(--ink);background:var(--tint);font-size:14px;font-variant-numeric:tabular-nums}
+#gridStat strong{color:var(--accent)}
+#gridTabs>span:not(:only-child){margin-inline-start:8px}
+@media(max-width:500px){#gridTabs>span:not(:only-child){margin:0}#gridPlot text{font-size:18px}}

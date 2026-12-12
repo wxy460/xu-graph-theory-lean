@@ -229,6 +229,26 @@ def vectorData := Json.mkObj [("book",vectorsBook), ("exercise",vectorsExercise)
 def treeArcs {n m : ℕ} (D : Xu.DGraph (Fin n) (Fin m)) : Json :=
   toJson ((List.finRange m).map fun i => ((D.tail i).val,(D.head i).val))
 
+def gridData {n m : ℕ} (E : Fin m → Fin n × Fin n) (P : Fin n → Xu.Grid.Point)
+    (s : Option (Fin n → Xu.Grid.Point) := none) : Json :=
+  Json.mkObj [("edges",toJson ((List.finRange m).map fun i => ((E i).1.val,(E i).2.val))),
+    ("points",toJson ((List.finRange n).map P)),
+    ("source",toJson (s.map fun q => (List.finRange n).map q))]
+
+open Xu.Grid in
+def grids : Json :=
+  Json.mkObj [("isolate",gridData isolateE isolateP),
+    ("fig32",gridData fig32E fig32P (some fig32Source)),
+    ("fig34",gridData fig34E fig34P (some fig34Source)),
+    ("fig35",gridData fig35E fig35P (some fig35Source)),
+    ("left",gridData leftE leftP (some leftSource)),
+    ("right",gridData rightE rightP (some rightSource)),
+    ("herschel",gridData herschelE herschelP),
+    ("primal",gridData primalE primalP),
+    ("otherLayer",gridData otherLayerE otherLayerP),
+    ("octahedron",gridData octahedronE octahedronP),
+    ("fan",gridData fanE fanP)]
+
 open Xu.Figure33 in
 def faces33 : Json :=
   let edges := List.finRange 12
@@ -358,6 +378,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/figure25.json") figure25.compress
   IO.FS.writeFile (dir ++ "/alkanes.json") alkaneModels.compress
   IO.FS.writeFile (dir ++ "/vectors.json") vectorData.compress
+  IO.FS.writeFile (dir ++ "/grids.json") grids.compress
   IO.FS.writeFile (dir ++ "/faces.json") faces33.compress
   IO.FS.writeFile (dir ++ "/circuit.json") circuitData.compress
   IO.FS.writeFile (dir ++ "/counts.json") countData.compress

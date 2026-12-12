@@ -199,6 +199,62 @@ function initMst(mode){
   method.onchange=root.onchange=order.onchange=draw;
   choose();
 }
+const gridViews={
+  "text-3.1-figure32":["fig32"],"text-3.1-figure34":["fig34"],"text-3.1-figure35":["fig35"],
+  "text-3.1-figure37":["herschel"],"text-1.8-herschel":["herschel"],"text-3.1-triangles":["isolate"],
+  "def-3.1-p131-2":["fig34"],"thm-3.1.4":["fig34"],"def-3.1-p132-1":["fig35"],"thm-3.1.5":["fig35"],
+  "problem-3.1.8":["primal","otherLayer"],"problem-3.1.11":["left","right"]
+};
+function gridPanel(){
+  return '<figure class="viz" id="gridPanel"><div class="vizBar" id="gridTabs"></div>'+
+    '<div id="gridPlot"></div><div id="gridStat" aria-live="polite"></div><figcaption id="gridNote"></figcaption></figure>';
+}
+function initGrid(modes){
+  const tab=$("gridTabs"), plot=$("gridPlot"), stat=$("gridStat");
+  const labels={fig32:["x","y","z","w","v","u"],fig34:["z₁","z₂","z₃","x","y"]};
+  const titles={left:"左图",right:"右图",primal:"原图",otherLayer:"补图"};
+  const pair=modes[0]==="primal";
+  let mode=modes[0],source=false,chosen=mode==="isolate"?3:0;
+  const button=(k,v,s)=>'<button data-'+k+'="'+v+'">'+s+'</button>';
+  tab.innerHTML=(modes.length>1?modes.map(k=>button("mode",k,titles[k])).join(""):"")+
+    (db.grids[mode].source?'<span class="vizBar">'+button("source",1,"题图画法")+button("source",0,"直线段表示")+'</span>':"");
+  tab.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{
+    mode=b.dataset.mode;if(!pair)chosen=0;draw();
+  });
+  tab.querySelectorAll("[data-source]").forEach(b=>b.onclick=()=>{source=!!+b.dataset.source;draw();});
+  function draw(){
+    const g=db.grids[mode], pts=source?g.source:g.points, n=pts.length;
+    const label=v=>labels[mode]?.[v]??String(v+1);
+    const sx=pts.map(p=>p[0]),sy=pts.map(p=>p[1]);
+    const map=(a,t,size)=>size*(t-Math.min(...a))/(Math.max(...a)-Math.min(...a));
+    const height=n>=8?414:326;
+    const xy=pts.map(([x,y])=>[24+map(sx,x,472),height-24-map(sy,y,height-48)]);
+    tab.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(
+      b.hasAttribute("data-mode")?b.dataset.mode===mode:!!+b.dataset.source===source)));
+    plot.innerHTML='<svg viewBox="0 0 520 '+height+'" role="group" aria-label="选择顶点">'+
+      g.edges.map(([a,b])=>'<path data-a="'+a+'" data-b="'+b+'" d="M'+xy[a]+'L'+xy[b]+'"/>').join("")+
+      xy.map(([x,y],v)=>'<g data-v="'+v+'" tabindex="0" role="button" aria-label="顶点 '+label(v)+
+        '" transform="translate('+x+' '+y+')"><circle r="'+(n>10?12:14)+'"/><text>'+label(v)+'</text></g>').join("")+'</svg>';
+    function focus(v){
+      chosen=v;
+      const adj=Array.from({length:n},(_,i)=>i).filter(i=>g.edges.some(([a,b])=>a===i&&b===v||a===v&&b===i));
+      plot.querySelectorAll("path").forEach(e=>e.classList.toggle("on",+e.dataset.a===v||+e.dataset.b===v));
+      plot.querySelectorAll("[data-v]").forEach(e=>{
+        e.setAttribute("aria-pressed",String(+e.dataset.v===v));e.classList.toggle("neighbor",adj.includes(+e.dataset.v));
+      });
+      stat.innerHTML='<div><strong>'+label(v)+'</strong>　('+g.points[v].join(", ")+')　度 '+adj.length+
+        '</div><div>邻点　'+(adj.map(label).join("、")||"无")+'</div>';
+    }
+    plot.querySelectorAll("[data-v]").forEach(e=>{
+      e.onclick=()=>focus(+e.dataset.v);
+      e.onkeydown=k=>{if(k.key==="Enter"||k.key===" "){k.preventDefault();e.onclick();}};
+    });
+    $("gridNote").textContent=n+" 个顶点，"+g.edges.length+" 条边。选择顶点，查看它的坐标和邻点。"+
+      (g.source?"切换画法时保留顶点编号。":"")+"坐标取自 Lean 核验的直线段表示。";
+    focus(chosen);
+  }
+  draw();
+}
 const faceViews=new Set(["text-3.1-figure33","def-3.1-p129-5","def-3.1-p129-6","def-3.1-p129-7",
   "def-3.1-p130-1","def-3.1-p130-2","text-3.1-sides","thm-3.1.2","text-3.1-delete","cor-3.1.3.1","problem-3.1.16"]);
 function facePanel(){
@@ -1367,6 +1423,7 @@ function renderDetail() {
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     (r.id==="problem-2.1.8"?moleculePanel():"")+
+    (gridViews[r.id]?gridPanel():"")+
     (faceViews.has(r.id)?facePanel():"")+
     (r.section==="2.6"&&+r.page<=124?circuitPanel():"")+
     (routeModes[r.id]?routePanel():"")+
@@ -1379,6 +1436,7 @@ function renderDetail() {
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
+  if($("gridPanel"))initGrid(gridViews[r.id]);
   if($("facePanel"))initFaces();
   if($("circuitPanel"))initCircuit(r.id);
   if($("routePanel"))initRoute(routeModes[r.id],r.id);
