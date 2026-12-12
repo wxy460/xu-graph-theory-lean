@@ -74,6 +74,63 @@ function drawExercise({name, vertices, directed, edges}) {
     '<defs><marker id="'+arrow+'" orient="auto" markerWidth="8" markerHeight="7" refX="6" refY="3.5"><polygon points="0 0,7 3.5,0 7,1.6 3.5" fill="var(--accent)"/></marker></defs>'+
     paths+nodes+'</svg><figcaption>'+caption+'</figcaption></figure>';
 }
+function walkPanel() {
+  const names = db.figure126.walks.map((w,i)=>
+    '<button type="button" data-walk="'+i+'" aria-pressed="false">'+w.name+'</button>').join("");
+  return '<figure id="walkPanel"><div class="walkNames" aria-label="选择序列">'+names+'</div>'+
+    '<div id="walkPlot"></div><div id="walkText"></div>'+
+    '<div class="walkNav"><button id="walkBack" type="button">上一步</button>'+
+    '<output id="walkStatus" aria-live="polite"></output>'+
+    '<button id="walkNext" type="button">下一步</button></div></figure>';
+}
+function initWalkPanel() {
+  const {arcs, walks}=db.figure126;
+  const xy=[null,[40,53],[78,233],[304,233],[342,53],[191,91]];
+  const labels=[null,[109,55],[191,20],[273,55],[354,147],[286,136],[267,159],[191,252],[115,155],[36,147]];
+  const mark=i=>"₀₁₂₃₄₅₆₇₈₉"[i];
+  const controls=Array.from($("walkPanel").querySelectorAll("[data-walk]"));
+  let index=0, step=1;
+  function paint() {
+    const w=walks[index], vs=w.vertices, es=w.edges, n=es.length;
+    const e=es[step-1], u=vs[step-1], v=vs[step];
+    const reverse=!!e && arcs[e-1][0]!==u;
+    controls.forEach((b,k)=>b.setAttribute("aria-pressed",k===index?"true":"false"));
+    const defs=["base","visited","active"].map(s=>
+      '<marker id="tip-'+s+'" refX="6" refY="3" markerWidth="7" markerHeight="6" orient="auto">'+
+      '<path class="'+s+'" d="M0,0 L6,3 L0,6 L1,3Z"/></marker>').join("");
+    const paths=arcs.map(([a,b],j)=>{
+      const i=j+1, [x,y]=xy[a], [xx,yy]=xy[b], [lx,ly]=labels[i];
+      const status=e===i?"active":es.slice(0,step).includes(i)?"visited":"base";
+      const bend=i===4||i===5 ? 28/Math.hypot(yy-y,xx-x) : 0;
+      const cx=(x+xx)/2-bend*(yy-y), cy=(y+yy)/2+bend*(xx-x);
+      const k=a===b?0:18/Math.hypot(cx-xx,cy-yy);
+      const d=a===b?"M206 83 C263 14 119 14 176 83":
+        "M"+x+" "+y+" Q"+cx+" "+cy+" "+(xx+k*(cx-xx))+" "+(yy+k*(cy-yy));
+      return '<g class="'+status+'"><path data-arc="'+i+'" d="'+d+'" marker-end="url(#tip-'+status+')"/>'+
+        '<text x="'+lx+'" y="'+ly+'">a'+mark(i)+'</text></g>';
+    }).join("");
+    const nodes=xy.slice(1).map(([x,y],i)=>
+      '<g class="walkNode '+(v===i+1?'here':'')+'" transform="translate('+x+','+y+')">'+
+      '<circle r="16"/><text y="5">x'+mark(i+1)+'</text></g>').join("");
+    const text=es.map((a,i)=>'<button type="button" data-step="'+(i+1)+'" aria-pressed="'+(step===i+1)+
+      '">a'+mark(a)+' x'+mark(vs[i+1])+'</button>').join("");
+    $("walkPlot").innerHTML='<svg viewBox="0 0 382 268" role="img" aria-label="图 1.26 · '+w.name+
+      '"><defs>'+defs+'</defs>'+paths+nodes+'</svg>';
+    if(!$("walkText").hasChildNodes()){
+      $("walkText").innerHTML='<button type="button" data-step="0">x'+mark(vs[0])+'</button>'+text;
+      $("walkText").querySelectorAll("button").forEach(b=>b.onclick=()=>{step=+b.dataset.step;paint()});
+    }
+    $("walkText").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===step)));
+    $("walkStatus").textContent=step===0?"起点 x"+mark(v):step+" / "+n+"　x"+mark(u)+" → x"+mark(v)+
+      (reverse?"（反向）":u===v?"（环）":"");
+    $("walkBack").disabled=step===0;
+    $("walkNext").disabled=step===n;
+  }
+  controls.forEach((b,i)=>b.onclick=()=>{index=i;step=1;$("walkText").replaceChildren();paint()});
+  $("walkBack").onclick=()=>{step--;paint()};
+  $("walkNext").onclick=()=>{step++;paint()};
+  paint();
+}
 const viewNames = ["图 1.2（a）","图 1.2（b）","图 1.2（c）","图 1.3（左）","图 1.3（右）","习题附图（一）","习题附图（二）","习题附图（三）"];
 function comparison() {
   return '<select id="viewChoice" aria-label="选择图形表示">'+viewNames.map((name,i)=>
@@ -199,8 +256,10 @@ function renderDetail() {
     (r.id==="problem-1.1.1"?'<div class="figures">'+db.drawings.map(drawExercise).join("")+'</div>':'')+
     (r.id==="problem-1.2.3"?comparison():"")+
     (r.id==="problem-1.3.11"?'<div class="figures">'+db.ramsey.map(drawExercise).join("")+'</div>':'')+
+    (r.id==="text-1.4-figure126"?walkPanel():"")+
     names(r).map(declaration).join("")+
     (r.state==="indexed"?'<p class="loc">条目标识　'+r.id+'　·　<a href="'+repo+'/blob/'+rev+'/catalog/targets.tsv" rel="noopener" target="_blank">查看清单 ↗</a></p>':'');
+  if($("walkPanel"))initWalkPanel();
   if($("viewChoice")){
     $("viewChoice").onchange=e=>showView(+e.target.value);
     showView(0);

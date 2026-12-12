@@ -77,6 +77,7 @@ def export(names):
         drawings = json.loads((Path(d) / "drawings.json").read_text())
         views = json.loads((Path(d) / "petersen.json").read_text())
         ramsey = json.loads((Path(d) / "ramsey.json").read_text())
+        figure126 = json.loads((Path(d) / "figure126.json").read_text())
     result = {}
     for entry in entries:
         name = entry["name"]
@@ -90,7 +91,7 @@ def export(names):
         require(name.rsplit(".", 1)[-1] in source, f"{name} stale source")
         result[name] = dict(entry, path=path, source=source)
     require(set(result) == set(names), "declaration list mismatch")
-    return result, dict(drawings=drawings, views=views, ramsey=ramsey)
+    return result, dict(drawings=drawings, views=views, ramsey=ramsey, figure126=figure126)
 
 
 def validate_evidence(targets, decls):
@@ -101,7 +102,7 @@ def validate_evidence(targets, decls):
         if state in {"proved", "corrected"}:
             require("theorem" in kinds, f"{row['id']} no theorem")
         if state in {"defined", "stated"}:
-            require(kinds & {"def", "structure"}, f"{row['id']} missing definition")
+            require(kinds & {"def", "structure", "inductive"}, f"{row['id']} missing definition")
         if state == "stated":
             require(any(decls[n]["signature"].endswith("Prop") for n in names),
                     f"{row['id']} no proposition")

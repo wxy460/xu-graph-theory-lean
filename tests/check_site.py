@@ -35,6 +35,28 @@ class SiteTests(unittest.TestCase):
                                   reference)
         self.assertEqual(self.db["views"][2]["nodes"], list(range(10)))
 
+    def test_figure_126(self):
+        data = self.db["figure126"]
+        self.assertEqual(self.db["declarations"]["Xu.Chain"]["kind"], "inductive")
+        self.assertEqual(data["arcs"], [[1, 5], [5, 5], [4, 5], [3, 4], [4, 3],
+                                         [5, 3], [3, 2], [2, 5], [2, 1]])
+        self.assertEqual([w["edges"] for w in data["walks"]],
+                         [[1, 2, 3, 3, 8, 7], [1, 2, 8, 7], [1, 8, 7],
+                          [1, 2, 6, 4, 3, 6], [1, 2, 6], [1, 6], [1, 2, 6, 7, 9],
+                          [1, 6, 7, 9]])
+        for w in data["walks"]:
+            vs, es = w["vertices"], w["edges"]
+            self.assertEqual(len(vs), len(es) + 1)
+            self.assertEqual(vs[0], 1)
+            self.assertEqual(vs[-1], 1 if w["name"].startswith("C") else 3)
+            self.assertEqual(w["directed"], w["name"] not in ["W", "T", "P"])
+            for x, e, y in zip(vs, es, vs[1:]):
+                arc = data["arcs"][e-1]
+                if w["directed"]:
+                    self.assertEqual([x, y], arc)
+                else:
+                    self.assertCountEqual([x, y], arc)
+
     def test_ramsey_witnesses(self):
         cases = [(5, 3, 3), (8, 3, 4), (13, 3, 5), (17, 4, 4)]
         self.assertEqual(len(self.db["ramsey"]), len(cases))

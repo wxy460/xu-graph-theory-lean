@@ -20,3 +20,26 @@
 #compare .chosen text{fill:var(--surface)}
 #compare path.chosen{stroke-width:3.7;stroke:var(--warn)}
 #compare g:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#walkPanel{margin:0 0 24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 9px 8px;text-align:center}
+#walkPanel button{border-radius:5px;min-height:34px}
+.walkNames,#walkText,.walkNav{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
+.walkNames button{font:600 16px var(--title);min-width:33px}
+.walkNames [aria-pressed=true]{background:var(--accent);color:var(--surface)}
+#walkPlot svg{display:block;margin:14px auto 5px;width:100%;max-width:435px}
+#walkPlot .base{color:var(--minor)}
+#walkPlot .visited{color:var(--accent)}
+#walkPlot .active{color:var(--warn)}
+#walkPlot marker path{fill:currentColor}
+#walkPlot g path{stroke:currentColor;stroke-width:1.3;fill:none}
+#walkPlot .visited path{stroke-width:2.2}
+#walkPlot .active path{stroke-width:3}
+#walkPlot text{fill:currentColor;text-anchor:middle;font:16px var(--title)}
+#walkPlot .active text,#walkPlot .walkNode text{font-weight:bold}
+#walkPlot circle{fill:var(--surface);stroke:var(--accent);stroke-width:1.5}
+#walkPlot .here circle{fill:var(--warn);stroke:var(--warn)}
+#walkPlot .here text{fill:var(--surface)}
+#walkText button{font:17px var(--title);padding:4px}
+#walkText [aria-pressed=true]{background:var(--gold);color:var(--warn);font-weight:600}
+.walkNav{border-top:1px solid var(--border);margin-top:12px;padding-top:7px;font-size:14px;justify-content:space-between}
+#walkStatus{font-variant-numeric:tabular-nums}
+@media(max-width:420px){#walkPanel button{padding-inline:4px}.walkNav{font-size:13px}.walkNames button{min-width:29px}}

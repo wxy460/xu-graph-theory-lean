@@ -12,7 +12,7 @@ def exportOne (n : Name) : MetaM Json := do
   let sig := (← Meta.ppExpr ci.type).pretty 100
   let kind := match ci with
     | .thmInfo _ => "theorem"
-    | .inductInfo _ => "structure"
+    | .inductInfo _ => if isStructure env n then "structure" else "inductive"
     | .defnInfo _ => "def"
     | _ => "other"
   return Json.mkObj [
@@ -56,6 +56,19 @@ open Xu.Ramsey in
 def ramseyDiagrams := toJson [ramseyDiagram witness33, ramseyDiagram witness34,
   ramseyDiagram witness35, ramseyDiagram witness44]
 
+open Xu.Figure126 in
+def figure126 : Json :=
+  let seq {R : Fin 9 → Fin 5 → Fin 5 → Prop} {a b : Fin 5} (name : String)
+      (directed : Bool) (p : Xu.Chain R a b) :=
+    Json.mkObj [("name", toJson name), ("directed", toJson directed),
+      ("vertices", toJson (p.vertices.map (fun x => x.val + 1))),
+      ("edges", toJson (p.edges.map (fun e => e.val + 1)))]
+  let es := (List.finRange 9).map (fun e => ((D.tail e).val + 1, (D.head e).val + 1))
+  Json.mkObj [("arcs", toJson es), ("walks", toJson [
+    seq "W" false W, seq "T" false T, seq "P" false P,
+    seq "W′" true Wdir, seq "T′" true Tdir, seq "P′" true Pdir,
+    seq "C" true C, seq "C′" true Cdir])]
+
 run_cmd Lean.Elab.Command.liftTermElabM do
   let path ← IO.getEnv "XUGRAPH_EXPORT"
   let some dir := path | throwError "XUGRAPH_EXPORT is unset"
@@ -65,3 +78,4 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/drawings.json") diagrams.compress
   IO.FS.writeFile (dir ++ "/petersen.json") petersenViews.compress
   IO.FS.writeFile (dir ++ "/ramsey.json") ramseyDiagrams.compress
+  IO.FS.writeFile (dir ++ "/figure126.json") figure126.compress

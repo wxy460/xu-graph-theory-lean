@@ -135,54 +135,60 @@ problem-1.3.10	1.3	24	习题	1.3.10	图的联	两个无边图的联同构于相�
 problem-1.3.11	1.3	24	习题	1.3.11	Ramsey 数	已证 Ramsey 数的存在性、对称性、初值与递推不等式。递推式右端两项均为偶数时，不等式严格成立。r(3,3)、r(3,4)、r(3,5) 和 r(4,4) 依次为 6、9、14 和 18。下图分别给出相应的下界。标有 r(k,ℓ) 的图既不含 k 个两两相邻的顶点，也不含 ℓ 个两两不相邻的顶点。	Xu.ramsey_33 Xu.ramsey_34 Xu.ramsey_35 Xu.ramsey_44 Xu.ramsey_symm Xu.ramsey_one Xu.ramsey_two Xu.ramsey_add Xu.ramsey_strict Xu.ramsey_exists Xu.ramsey_add_bound Xu.even_sum_adjacent Xu.Ramsey.Witness Xu.Ramsey.witness33 Xu.Ramsey.witness34 Xu.Ramsey.witness35 Xu.Ramsey.witness44 Xu.Ramsey.Witness.bound Xu.Ramsey.lower Xu.Ramsey.cyclic Xu.Ramsey.step Xu.Ramsey.certificate Xu.Ramsey.avoid Xu.Ramsey.avoid_sound	proved
 problem-1.3.12	1.3	24	习题	1.3.12	无完全子图的度序列	设 G 是不含 Kₖ₊₁ 的简单无向图，且 1 ≤ k ≤ |V|，则在同一顶点集上存在完全 k 部图 H，使得对每个顶点 x 均有 d_G(x) ≤ d_H(x)。等号对所有顶点同时成立，当且仅当 G 与 H 同构。按教材定义，完全 k 部图各部均非空，故需满足 k ≤ |V|。	Xu.erdos_domination Xu.CompleteParts Xu.byParts Xu.dominate_subset Xu.extend_parts Xu.refine_parts Xu.DominatesOn Xu.adjacentIn Xu.outside Xu.UGraph.part_limit	corrected
 problem-1.3.13	1.3	24	习题	1.3.13	Turán 极值定理	对正整数 k，不含 k+1 阶完全子图的有限简单无向图，边数至多为同阶 Turán 图的边数。等号成立当且仅当两图同构。	Xu.turan_extremal	proved
-def-1.4-p25-1	1.4	25	术语		链			indexed
-def-1.4-p25-2	1.4	25	术语		链的端点与内部点			indexed
-def-1.4-p25-3	1.4	25	术语		链长			indexed
-def-1.4-p25-4	1.4	25	术语		迹			indexed
-def-1.4-p25-5	1.4	25	术语		路			indexed
-def-1.4-p25-6	1.4	25	术语		闭链			indexed
-def-1.4-p25-7	1.4	25	术语		闭迹与回			indexed
-def-1.4-p25-8	1.4	25	术语		闭路与圈			indexed
-def-1.4-p25-9	1.4	25	术语		有向链			indexed
-def-1.4-p25-10	1.4	25	术语		有向迹			indexed
-def-1.4-p25-11	1.4	25	术语		有向路			indexed
-def-1.4-p25-12	1.4	25	术语		最长路			indexed
-def-1.4-p25-13	1.4	25	术语		Hamilton路			indexed
-ex-1.4.1	1.4	25	例	1.4.1	最长路与最小度			indexed
-def-1.4-p26-1	1.4	26	术语		连通	任意两点可以由不计方向的相邻关系逐步连接。	Xu.DGraph.Connected Xu.UGraph.Connected	defined
-def-1.4-p26-2	1.4	26	术语		连通分支			indexed
-def-1.4-p26-3	1.4	26	术语		连通分支数			indexed
-def-1.4-p26-4	1.4	26	术语		连通图			indexed
-def-1.4-p26-5	1.4	26	术语		非连通图			indexed
-thm-1.4.1	1.4	26	定理	1.4.1	有向路存在的割条件	从 x 可达 y 当且仅当每个含 x 而不含 y 的点集都至少有一条出弧。现用可达关系，尚未给出删去重复顶点得到教材所定义的路的证明。	Xu.DGraph.reach_iff_cut	partial
-thm-1.4.2	1.4	26	定理	1.4.2	Rédei 定理			indexed
-def-1.4-p27-1	1.4	27	术语		强连通	从任一点出发，沿有向边可以到达任意一点。可达关系用弧关系的自反传递闭包表示。	Xu.DGraph.Reaches Xu.DGraph.Strong	defined
-def-1.4-p27-2	1.4	27	术语		强连通分支			indexed
-def-1.4-p27-3	1.4	27	术语		强连通图			indexed
-thm-1.4.3	1.4	27	定理	1.4.3	连通与强连通的割条件	已证明有向图强连通的出割判据。其余表述待补。	Xu.DGraph.strong_iff_cut	partial
-thm-1.4.4	1.4	27	定理	1.4.4	平衡有向图的连通性			indexed
-ex-1.4.2	1.4	27	例	1.4.2	度序列与连通性			indexed
-ex-1.4.3	1.4	27	例	1.4.3	边数与强连通性			indexed
+def-1.4-p25-1	1.4	25	术语		链	链是顶点和边的交替序列，相邻两顶点是其间那条边的端点，允许顶点和边重复出现。每条边保留自己的编号，有向图中不计弧的方向。	Xu.Chain Xu.Chain.vertices Xu.Chain.edges Xu.UGraph.Walk Xu.DGraph.Walk	defined
+def-1.4-p25-2	1.4	25	术语		链的端点与内部点	链的首、末两个顶点是端点，去掉首末两项后留下的顶点为内部点。按出现次序记录，保留重复项。	Xu.Chain.endpoints Xu.Chain.interior	defined
+def-1.4-p25-3	1.4	25	术语		链长	链长按经过的边数计算。长为 k 的链的顶点序列有 k+1 项。	Xu.Chain.length Xu.Chain.length_vertices	defined
+def-1.4-p25-4	1.4	25	术语		迹	边互不相同的链。即使两条边的端点相同，只要编号不同，就视为不同的边。	Xu.Chain.Trail	defined
+def-1.4-p25-5	1.4	25	术语		路	教材第 25 页将路定义为内部点互不相同的迹。代码另用 Simple 表示全部顶点互不相同，并证明从链中删去重复经过的部分，可得到端点不变且所有顶点互不相同的路。	Xu.Chain.Path Xu.Chain.Simple Xu.Chain.simple_path Xu.Chain.erase_repetitions	defined
+def-1.4-p25-6	1.4	25	术语		闭链	两端点相同的链。按此定义，长为 0 的链也是闭链。	Xu.Chain.Closed	defined
+def-1.4-p25-7	1.4	25	术语		闭迹与回	两端点相同的迹称为闭迹，也称为回。	Xu.Chain.Circuit Xu.Chain.Trail	defined
+def-1.4-p25-8	1.4	25	术语		闭路与圈	两端点相同的路称为闭路，也称为圈。这里按第 25 页的字面定义记录，讨论非平凡圈时需另加长为正的条件。	Xu.Chain.Cycle Xu.Chain.Path	defined
+def-1.4-p25-9	1.4	25	术语		有向链	链中每一步都从所用弧的起点走向终点。	Xu.DGraph.DirectedWalk Xu.DGraph.compatible	defined
+def-1.4-p25-10	1.4	25	术语		有向迹	所用弧互不相同的有向链。	Xu.DGraph.DirectedWalk Xu.Chain.Trail	defined
+def-1.4-p25-11	1.4	25	术语		有向路	内部点互不相同的有向迹。从 x 到 y 存在有向路，当且仅当从 x 沿弧可达 y。	Xu.DGraph.DirectedWalk Xu.Chain.Path Xu.DGraph.path_iff_reach	defined
+def-1.4-p25-12	1.4	25	术语		最长路	在图中所有路中长度最大的路。证明中还单独考察所有顶点互不相同的路中最长的一条。	Xu.Chain.Longest Xu.Chain.MaximalLength	defined
+def-1.4-p25-13	1.4	25	术语		Hamilton路	经过图中所有顶点的路。Rédei 定理给出的有向路中，每个顶点恰出现一次。	Xu.Chain.Hamilton Xu.Chain.Simple	defined
+def-1.4-p25-14	1.4	25	术语		有向回	首末顶点相同的有向迹。	Xu.Chain.Circuit Xu.DGraph.DirectedWalk	defined
+def-1.4-p25-15	1.4	25	术语		有向圈	首末顶点相同的有向路。	Xu.Chain.Cycle Xu.DGraph.DirectedWalk	defined
+def-1.4-p25-16	1.4	25	术语		Pₙ	n 个顶点的路图。代码以 n−1 为参数，相继两个顶点间连一条边。	Xu.UGraph.pathGraph Xu.UGraph.counts	defined
+def-1.4-p25-17	1.4	25	术语		Cₙ	n 个顶点按循环次序连边得到的圈图。代码以 n−1 为参数，n=1 时得到一个环，n=2 时得到两条平行边。	Xu.UGraph.cycleGraph Xu.UGraph.counts	defined
+ex-1.4.1	1.4	25	例	1.4.1	最长路与最小度	简单无向图 G 中存在长至少为 δ(G) 的路。取顶点互不相同的最长路，其起点的全部邻点都在路上。	Xu.UGraph.long_path Xu.Chain.maximum Xu.Chain.prev_mem Xu.Chain.support_size	proved
+text-1.4-figure126	1.4	25	正文		图 1.26 中的链、迹、路、回与圈	图 1.26 中 W 重复经过边 a₃，T 不重复经过边，但内部点 x₅ 出现两次，P 则是长为 3 的路。W′、T′、P′ 分别是长为 6、3、2 的有向链、有向迹、有向路。C 是长为 5 的有向回，C′ 是长为 4 的有向圈。Lean 的下标从 0 开始。	Xu.Figure126.D Xu.Figure126.undirected_examples Xu.Figure126.directed_examples Xu.Figure126.W Xu.Figure126.T Xu.Figure126.P Xu.Figure126.Wdir Xu.Figure126.Tdir Xu.Figure126.Pdir Xu.Figure126.C Xu.Figure126.Cdir	proved
+def-1.4-p26-1	1.4	26	术语		连通	两点间存在一条路时称这两点连通。有向图中不计弧的方向。连通是顶点集上的等价关系。	Xu.UGraph.related Xu.DGraph.related Xu.UGraph.path_iff_reach Xu.DGraph.walk_path_iff	defined
+def-1.4-p26-2	1.4	26	术语		连通分支	每个连通等价类导出的子图是一个连通分支。	Xu.UGraph.component Xu.DGraph.component	defined
+def-1.4-p26-3	1.4	26	术语		连通分支数	以 ω 表示有限图的连通分支数，等于顶点集按连通关系划分所得的等价类数。	Xu.UGraph.components Xu.DGraph.components Xu.quotient_one	defined
+def-1.4-p26-4	1.4	26	术语		连通图	任意两点都连通的图，等价于连通分支数为 1。有向图连通当且仅当其基础图连通。	Xu.UGraph.Connected Xu.DGraph.Connected Xu.UGraph.connected_iff_one Xu.DGraph.connected_iff_one Xu.DGraph.connected_underlying	defined
+def-1.4-p26-5	1.4	26	术语		非连通图	存在两个顶点不连通的图。	Xu.UGraph.Disconnected Xu.DGraph.Disconnected	defined
+thm-1.4.1	1.4	26	定理	1.4.1	有向路存在的割条件	从 x 到 y 存在有向路，当且仅当每个含 x 而不含 y 的顶点子集都有出弧。从有向链中删去重复经过的部分，保留的顶点和弧的次序不变。	Xu.DGraph.path_iff_cut Xu.DGraph.path_iff_reach Xu.Chain.path_iff_reach Xu.Chain.of_reach Xu.Chain.erase_repetitions Xu.Chain.simple_path Xu.DGraph.reach_iff_cut	proved
+thm-1.4.2	1.4	26	定理	1.4.2	Rédei 定理	每个有限竞赛图都含有 Hamilton 有向路。逐个插入顶点，使路上相继两顶点之间的弧都由前一点指向后一点，且每个顶点恰出现一次。	Xu.DGraph.redei Xu.Chain.span Xu.Chain.insert_vertex Xu.Chain.Comparable	proved
+def-1.4-p27-1	1.4	27	术语		强连通	两个顶点互相可达，称它们强连通。这是顶点集上的等价关系。	Xu.DGraph.strongRel Xu.DGraph.Reaches Xu.DGraph.path_iff_reach	defined
+def-1.4-p27-2	1.4	27	术语		强连通分支	每个强连通等价类导出的子图是一个强连通分支。	Xu.DGraph.strongComponent	defined
+def-1.4-p27-3	1.4	27	术语		强连通图	任意两点都互相可达的有向图，等价于强连通分支数为 1。强连通图一定连通。	Xu.DGraph.Strong Xu.DGraph.strong_iff_one Xu.DGraph.strong_connected	defined
+def-1.4-p27-4	1.4	27	术语		强连通分支数	强连通分支数等于顶点集按互相可达关系划分所得的等价类数。	Xu.DGraph.strongComponents	defined
+thm-1.4.3	1.4	27	定理	1.4.3	连通与强连通的割条件	图连通当且仅当顶点集的每个非空真子集与其补集之间都有边。有向图强连通当且仅当顶点集的每个非空真子集都有出弧和入弧。	Xu.UGraph.connected_iff_cut Xu.DGraph.connected_iff_cut Xu.DGraph.strong_iff_cuts Xu.DGraph.underlying_cut Xu.UGraph.reach_iff_cut Xu.DGraph.strong_iff_cut	proved
+thm-1.4.4	1.4	27	定理	1.4.4	平衡有向图的连通性	平衡有向图强连通当且仅当它连通。每个割的出弧数等于入弧数，因而只要割中有弧，就同时有出弧和入弧。	Xu.DGraph.balanced_strong Xu.DGraph.balanced_iff Xu.DGraph.out_pos Xu.DGraph.in_pos	proved
+ex-1.4.2	1.4	27	例	1.4.2	度序列与连通性	设 n 阶简单无向图的顶点按度不减的顺序排列为 x₁,…,xₙ。若对每个满足 1 ≤ k ≤ n−d(xₙ)−1 的 k 均有 d(xₖ) ≥ k，则该图连通。	Xu.UGraph.degree_sequence_connected Xu.UGraph.no_cross Xu.UGraph.degree_in_side	proved
+ex-1.4.3	1.4	27	例	1.4.3	边数与强连通性	n 阶简单有向图若弧数大于 (n−1)²，则一定强连通。若顶点集的某个非空真子集 S 没有出弧，则至少缺少 |S|·(n−|S|) 条弧。	Xu.DGraph.strong_of_dense Xu.DGraph.strong_of_size Xu.DGraph.missing_rectangle Xu.DGraph.no_out	proved
 ex-1.4.4	1.4	28	例	1.4.4	连通图中长路的存在性			indexed
-def-1.4-p29-1	1.4	29	术语		单向连通			indexed
-def-1.4-p29-2	1.4	29	术语		割边（桥）			indexed
-def-1.4-p29-3	1.4	29	术语		连通边			indexed
-def-1.4-p29-4	1.4	29	术语		割点			indexed
-def-1.4-p29-5	1.4	29	术语		连通点			indexed
-def-1.4-p29-6	1.4	29	术语		块			indexed
-def-1.4-p29-7	1.4	29	术语		块图			indexed
-ex-1.4.5	1.4	29	例	1.4.5	单向连通图			indexed
-ex-1.4.6	1.4	29	例	1.4.6	非平凡连通图中的连通点			indexed
-problem-1.4.1	1.4	30	习题	1.4.1				indexed
-problem-1.4.2	1.4	30	习题	1.4.2				indexed
-problem-1.4.3	1.4	30	习题	1.4.3				indexed
-problem-1.4.4	1.4	30	习题	1.4.4				indexed
-problem-1.4.5	1.4	30	习题	1.4.5				indexed
-problem-1.4.6	1.4	30	习题	1.4.6				indexed
-problem-1.4.7	1.4	30	习题	1.4.7				indexed
-problem-1.4.8	1.4	30	习题	1.4.8				indexed
-problem-1.4.9	1.4	30	习题	1.4.9				indexed
-problem-1.4.10	1.4	30	习题	1.4.10				indexed
+def-1.4-p29-1	1.4	29	术语		单向连通	任意两顶点 x、y 之间，从 x 到 y 或从 y 到 x 至少有一个方向可达。	Xu.DGraph.Unilateral	defined
+def-1.4-p29-2	1.4	29	术语		割边（桥）	删去后使连通分支数增加的边称为割边，也称为桥。	Xu.UGraph.Bridge Xu.UGraph.deletedEdge	defined
+def-1.4-p29-3	1.4	29	术语		连通边	删去后连通分支数不增加的边。	Xu.UGraph.ConnectedEdge	defined
+def-1.4-p29-4	1.4	29	术语		割点	若删去某顶点及其所有关联边后，图的连通分支数增加，则称该顶点为割点。	Xu.UGraph.CutVertex Xu.UGraph.componentsAfter Xu.UGraph.withoutVertex	defined
+def-1.4-p29-5	1.4	29	术语		连通点	删去后连通分支数不增加的顶点。在至少有两个顶点的连通图中，删去连通点后所得的图仍然连通。	Xu.UGraph.ConnectedVertex Xu.UGraph.connected_after_iff	defined
+def-1.4-p29-6	1.4	29	术语		块	不含割点的连通图称为块。图 G 的块是 G 中不含割点的极大连通子图，这里的极大按子图包含关系定义。	Xu.UGraph.Block Xu.UGraph.IsBlock	defined
+def-1.4-p29-7	1.4	29	术语		块图	由原图的割点和块构成的 2 部图，一部的顶点对应原图的割点，另一部的顶点对应原图的块。割点 x 与块 B 之间连边，当且仅当 x 属于 B。	Xu.UGraph.blockGraph Xu.UGraph.BlockNode Xu.UGraph.blockAdj Xu.UGraph.blockGraph_bipartite	defined
+ex-1.4.5	1.4	29	例	1.4.5	单向连通图	有限有向图单向连通，当且仅当它含有一条经过所有顶点的有向链。链上可以重复经过顶点。	Xu.DGraph.unilateral_iff Xu.DGraph.expand_reaches Xu.Chain.span Xu.Chain.ordered Xu.Chain.append	proved
+ex-1.4.6	1.4	29	例	1.4.6	非平凡连通图中的连通点	至少有两个顶点的有限连通图至少有两个连通点。取一条各顶点互不相同的最长路，删去其任一端点后，所得图仍连通。	Xu.UGraph.two_connected_vertices Xu.UGraph.two_endpoints Xu.UGraph.after_endpoint Xu.UGraph.same_after Xu.UGraph.neighbor_without Xu.UGraph.without_of_chain Xu.Chain.reverse Xu.Chain.reverse_max Xu.Chain.simple_endpoints	proved
+problem-1.4.1	1.4	30	习题	1.4.1	链、迹和闭路的分解			indexed
+problem-1.4.2	1.4	30	习题	1.4.2	经过所有顶点的有向链	有向图强连通，当且仅当对每一对指定的起点 x 和终点 y，都有一条从 x 到 y 且经过所有顶点的有向链。	Xu.DGraph.strong_cover Xu.DGraph.unilateral_iff Xu.Chain.append Xu.Chain.mem_append	proved
+problem-1.4.3	1.4	30	习题	1.4.3	最小出度、最小入度与有向路长	简单有向图中有一条有向路，其长度至少为最小出度和最小入度中的较大者。	Xu.DGraph.long_path Xu.Chain.maximum Xu.Chain.prev_mem Xu.Chain.next_mem Xu.DGraph.out_neighbors_bound Xu.DGraph.in_neighbors_bound	proved
+problem-1.4.4	1.4	30	习题	1.4.4	割条件与最长路的公共顶点			indexed
+problem-1.4.5	1.4	30	习题	1.4.5	平衡有向图的强连通性	有限平衡有向图的连通性与强连通性等价。	Xu.DGraph.balanced_strong Xu.DGraph.connected_iff_cut Xu.DGraph.strong_iff_cuts	proved
+problem-1.4.6	1.4	30	习题	1.4.6	删去顶点与图的连通性	阶大于 2 的无向图 G 连通，当且仅当存在两个不同的顶点 x 和 y，使得分别删去 x 与 y 后所得的图均连通。	Xu.UGraph.connected_iff_deletions Xu.UGraph.two_endpoints Xu.UGraph.lift_without	proved
+problem-1.4.7	1.4	30	习题	1.4.7	连通分支数与边数			indexed
+problem-1.4.8	1.4	30	习题	1.4.8	强连通分支数与弧数			indexed
+problem-1.4.9	1.4	30	习题	1.4.9	强连通的充分条件	n 阶简单有向图中，若每一对不存在弧 x→y 的顶点 x、y 都满足 d⁺(x)+d⁻(y) ≥ n−1，则该图强连通。另一充分条件是最小度至少为 k，且弧数大于 n(n−1)−(k+1)(n−k−1)。	Xu.DGraph.strong_of_missing_degrees Xu.DGraph.strong_of_size Xu.DGraph.no_out Xu.DGraph.no_out_arc Xu.DGraph.no_out_bound Xu.DGraph.no_in_bound Xu.DGraph.missing_rectangle	proved
+problem-1.4.10	1.4	30	习题	1.4.10	割边与块的计数			indexed
 def-1.5-p31-1	1.5	31	术语		距离			indexed
 def-1.5-p31-2	1.5	31	术语		最短路			indexed
 def-1.5-p31-3	1.5	31	术语		直径			indexed
