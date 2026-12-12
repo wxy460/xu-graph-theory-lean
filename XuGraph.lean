@@ -8,6 +8,7 @@ import XuGraph.Chapter01.BlockSets
 import XuGraph.Chapter01.BlockSplit
 import XuGraph.Chapter01.Blocks
 import XuGraph.Chapter01.BondyChvatal
+import XuGraph.Chapter01.BondyThomassen
 import XuGraph.Chapter01.Boundary
 import XuGraph.Chapter01.Bridges
 import XuGraph.Chapter01.Cartesian
@@ -33,7 +34,9 @@ import XuGraph.Chapter01.Cycles
 import XuGraph.Chapter01.Decomposition
 import XuGraph.Chapter01.DegreeSequence
 import XuGraph.Chapter01.Diameter
+import XuGraph.Chapter01.DirectedBypass
 import XuGraph.Chapter01.DirectedDiameter
+import XuGraph.Chapter01.DirectedInsertion
 import XuGraph.Chapter01.DisjointPaths
 import XuGraph.Chapter01.Distance
 import XuGraph.Chapter01.Domination
@@ -54,6 +57,7 @@ import XuGraph.Chapter01.Examples
 import XuGraph.Chapter01.Exercises
 import XuGraph.Chapter01.ExtendTrail
 import XuGraph.Chapter01.Extrema
+import XuGraph.Chapter01.Fan
 import XuGraph.Chapter01.FiniteProducts
 import XuGraph.Chapter01.FiveGraphs
 import XuGraph.Chapter01.GirthBounds
@@ -89,7 +93,9 @@ import XuGraph.Chapter01.LinearForest
 import XuGraph.Chapter01.LongPaths
 import XuGraph.Chapter01.Longest
 import XuGraph.Chapter01.Mantel
+import XuGraph.Chapter01.MaximalInsertion
 import XuGraph.Chapter01.MeanDistance
+import XuGraph.Chapter01.Meyniel
 import XuGraph.Chapter01.MiddleDegree
 import XuGraph.Chapter01.MinimumCycles
 import XuGraph.Chapter01.Moon
@@ -103,6 +109,7 @@ import XuGraph.Chapter01.OddCycleCounts
 import XuGraph.Chapter01.OddWalk
 import XuGraph.Chapter01.Operations
 import XuGraph.Chapter01.Ore
+import XuGraph.Chapter01.OreLongestCycle
 import XuGraph.Chapter01.OrePosa
 import XuGraph.Chapter01.Orientations
 import XuGraph.Chapter01.Parts
