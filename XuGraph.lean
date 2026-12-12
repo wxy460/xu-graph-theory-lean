@@ -323,6 +323,7 @@ import XuGraph.Chapter03.Apex
 import XuGraph.Chapter03.ApexModels
 import XuGraph.Chapter03.ArcCuts
 import XuGraph.Chapter03.AugmentedRims
+import XuGraph.Chapter03.BinaryBasis
 import XuGraph.Chapter03.BookGrids
 import XuGraph.Chapter03.BoundaryCycles
 import XuGraph.Chapter03.BoundaryOfBlock
@@ -330,6 +331,7 @@ import XuGraph.Chapter03.BranchExample
 import XuGraph.Chapter03.BranchFaces
 import XuGraph.Chapter03.BranchPaths
 import XuGraph.Chapter03.ChartrandHarary
+import XuGraph.Chapter03.CombinatorialDual
 import XuGraph.Chapter03.CommonFace
 import XuGraph.Chapter03.CompleteLayers
 import XuGraph.Chapter03.ConeDegrees
@@ -343,6 +345,9 @@ import XuGraph.Chapter03.DegreeSquares
 import XuGraph.Chapter03.DiamondDrawings
 import XuGraph.Chapter03.DiskArcs
 import XuGraph.Chapter03.DiskDrawing
+import XuGraph.Chapter03.DualDimensions
+import XuGraph.Chapter03.DualForests
+import XuGraph.Chapter03.DualSpaces
 import XuGraph.Chapter03.EdgeClasses
 import XuGraph.Chapter03.EdgeContraction
 import XuGraph.Chapter03.EdgeCurvature
@@ -360,6 +365,7 @@ import XuGraph.Chapter03.FaceSeparation
 import XuGraph.Chapter03.FaceSigns
 import XuGraph.Chapter03.FaceVertices
 import XuGraph.Chapter03.Faces
+import XuGraph.Chapter03.FacialBasis
 import XuGraph.Chapter03.FacialTriangle
 import XuGraph.Chapter03.Figure33
 import XuGraph.Chapter03.FoldDrawing
@@ -368,6 +374,8 @@ import XuGraph.Chapter03.ForestPlanar
 import XuGraph.Chapter03.FragmentConnected
 import XuGraph.Chapter03.FragmentRims
 import XuGraph.Chapter03.FreeSegment
+import XuGraph.Chapter03.FundamentalCover
+import XuGraph.Chapter03.GeometricDual
 import XuGraph.Chapter03.Gluing
 import XuGraph.Chapter03.GraphBranches
 import XuGraph.Chapter03.GridAugmented
@@ -390,6 +398,7 @@ import XuGraph.Chapter03.HerschelThree
 import XuGraph.Chapter03.IncidentCycle
 import XuGraph.Chapter03.IncidentFaces
 import XuGraph.Chapter03.JoinDrawings
+import XuGraph.Chapter03.KfourBases
 import XuGraph.Chapter03.KuratowskiSmall
 import XuGraph.Chapter03.Layers
 import XuGraph.Chapter03.LiftClusters
@@ -409,11 +418,13 @@ import XuGraph.Chapter03.OddFaces
 import XuGraph.Chapter03.OrientedDrawing
 import XuGraph.Chapter03.OuterBlocks
 import XuGraph.Chapter03.OuterBounds
+import XuGraph.Chapter03.OuterComplement
 import XuGraph.Chapter03.OuterEar
 import XuGraph.Chapter03.OuterFace
 import XuGraph.Chapter03.OuterFaceExamples
 import XuGraph.Chapter03.OuterHamilton
 import XuGraph.Chapter03.OuterObstructions
+import XuGraph.Chapter03.OuterPairs
 import XuGraph.Chapter03.OuterPancyclic
 import XuGraph.Chapter03.OuterReduction
 import XuGraph.Chapter03.Outerplanar
@@ -446,6 +457,7 @@ import XuGraph.Chapter03.Separation
 import XuGraph.Chapter03.SideCounts
 import XuGraph.Chapter03.SimpleArcs
 import XuGraph.Chapter03.SingleEdge
+import XuGraph.Chapter03.SixOuter
 import XuGraph.Chapter03.SlitRegions
 import XuGraph.Chapter03.SmallDegrees
 import XuGraph.Chapter03.SmallPlanar
@@ -463,6 +475,8 @@ import XuGraph.Chapter03.Subdivisions
 import XuGraph.Chapter03.Surfaces
 import XuGraph.Chapter03.Tait
 import XuGraph.Chapter03.Thickness
+import XuGraph.Chapter03.ThinCycleBasis
+import XuGraph.Chapter03.ThinDual
 import XuGraph.Chapter03.ThreeTerminals
 import XuGraph.Chapter03.TreeFaces
 import XuGraph.Chapter03.TriangularFaces
@@ -476,6 +490,7 @@ import XuGraph.Chapter03.TwoTerminals
 import XuGraph.Chapter03.Uncontract
 import XuGraph.Chapter03.UniqueOuterCycle
 import XuGraph.Chapter03.UnitDistances
+import XuGraph.Chapter03.VertexCuts
 import XuGraph.Chapter03.VertexDisks
 import XuGraph.Chapter04.Flow
 import XuGraph.Chapter05.Matching

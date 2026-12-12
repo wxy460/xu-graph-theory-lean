@@ -26,6 +26,26 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_fundamental_cycles(self):
+        d = self.db["branches"]
+        for b in d["bases"]:
+            for j, cycle in enumerate(b["cycles"]):
+                if j in b["tree"]:
+                    self.assertFalse(cycle)
+                    continue
+                self.assertEqual(set(cycle) - set(b["tree"]), {j})
+                ends = [v for i in cycle for v in d["k4"][i]]
+                self.assertTrue(all(ends.count(v) == 2 for v in set(ends)))
+            self.assertEqual(b["times"], [sum(i in c for c in b["cycles"]) for i in range(6)])
+        self.assertEqual([b["times"][3] for b in d["bases"]], [3, 1])
+
+    def test_outer_pair(self):
+        d = self.db["branches"]
+        all_edges = [tuple(sorted(e)) for g in d["six"] for e in g]
+        self.assertEqual(sorted(all_edges), list(itertools.combinations(range(6), 2)))
+        for pt in d["sixPoints"]:
+            self.assertEqual(len(set(map(tuple, pt))), 6)
+
     def test_outer_boundaries(self):
         d = self.db["branches"]
         self.assertEqual(d["diamondBounds"], [[0, 1, 2, 3], [0, 3, 4]])

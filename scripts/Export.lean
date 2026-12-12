@@ -86,12 +86,24 @@ def petersenViews : Json :=
       (x.val, y.val)
     Json.mkObj [("nodes", toJson nodes), ("edges", toJson edges)])
 
-open Xu.UGraph in
+open Xu.UGraph Xu.Grid in
 def branchFigures : Json :=
   let is := List.finRange 26
   let ks := List.finRange 4
   let ns {n : ℕ} := Prod.map (@Fin.val n) (@Fin.val n)
+  let labels := List.finRange 6
+  let list := fun C : Finset (Fin 6) => (labels.filter (· ∈ C)).map Fin.val
+  let system (T : Finset (Fin 6)) (B : Fin 6 → Finset (Fin 6)) := Json.mkObj [
+    ("tree",toJson (list T)), ("cycles",toJson (labels.map fun i => list (B i))),
+    ("times",toJson (labels.map fun i => systemCount T B i))]
   Json.mkObj [("edges", toJson (is.map fun e => ns (Fig316.ends e))),
+    ("six",toJson [((List.finRange 8).map fun i => ns (sixE i)),
+      ((List.finRange 7).map fun i => ns (sixCompE i))]),
+    ("sixPoints",toJson [labels.map sixP, labels.map sixCompP]),
+    ("k4",toJson (labels.map fun i => ns (k4E i))),
+    ("k4Points",toJson (ks.map k4P)),
+    ("bases",Json.arr #[system FourBases.path FourBases.pathCycles,
+      system FourBases.star FourBases.starCycles]),
     ("labels", toJson (is.map fun e => if e.val < 9 then 0 else (Fig316.label e).val + 1)),
     ("pins", toJson (ks.map fun i => (Fig316.pins i).map Fin.val)),
     ("original", toJson ((List.finRange 8).map fun e => ns (Fig319.original e))),

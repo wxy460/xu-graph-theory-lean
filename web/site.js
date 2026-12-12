@@ -278,11 +278,84 @@ function initRims(modes,id){
   }
   draw();
 }
+const baseViews=new Set(["text-3.2-k4","thm-3.2.2","problem-3.2.4"]);
+function basesPanel(){
+  return '<figure class="viz" id="basesPanel"><div class="vizBar">'+
+    ["支撑树为路","支撑树为星"].map((t,i)=>'<button type="button" data-tree="'+i+'">'+t+'</button>').join("")+
+    '<label>选择边 <select id="basePick">'+db.branches.k4.map((e,i)=>'<option value="'+i+'">'+e.join("")+'</option>').join("")+
+    '</select></label></div><div id="basePair"><div id="basePlot"></div><div><div id="baseRows"></div>'+
+    '<div id="baseCount" aria-live="polite"></div></div></div>'+
+    '<figcaption>实线表示树边，虚线表示余边。选择一条边，查看包含它的基本圈。</figcaption></figure>';
+}
+function initBases(){
+  const {bases,k4,k4Points}=db.branches, modes=$("basesPanel").querySelectorAll("[data-tree]");
+  const pts=k4Points.map(([x,y])=>[28+39*x,242-36*y]), label=i=>k4[i].join("");
+  let state=0, selected=3;
+  function render(){
+    const {tree,cycles,times}=bases[state];
+    modes.forEach((b,i)=>b.setAttribute("aria-pressed",i===state));
+    $("basePick").value=String(selected);
+    const lines=k4.map(([a,b],i)=>{
+      const d="M"+pts[a].join(",")+"L"+pts[b].join(",");
+      return '<g data-edge="'+i+'" class="'+(tree.includes(i)?"tree":"chord")+'" role="button" tabindex="0" aria-label="'+label(i)+
+        '" aria-pressed="'+(selected===i)+'"><path class="ink" d="'+d+'"/><path class="hit" d="'+d+'"/></g>';
+    });
+    const nodes=pts.map(([x,y],i)=>'<g class="branchDot'+(k4[selected].includes(i)?' mark':'')+'" transform="translate('+x+' '+y+
+      ')"><circle r="20"/><text y="1">'+i+'</text></g>').join("");
+    $("basePlot").innerHTML='<svg viewBox="0 0 290 270" role="group" aria-label="K₄">'+lines.join("")+nodes+'</svg>';
+    $("basePlot").querySelectorAll("[data-edge]").forEach(g=>{
+      const pick=()=>{selected=+g.dataset.edge;render()};
+      g.onclick=pick;
+      g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){
+        e.preventDefault();pick();$("basePlot").querySelector('[data-edge="'+selected+'"]').focus();
+      }};
+    });
+    $("baseRows").innerHTML='<div><span>余边</span><span>基本圈的边集</span></div>'+cycles.map((c,i)=>c.length?
+      '<div class="'+(c.includes(selected)?"on":"")+'"><b>'+label(i)+'</b><span>{'+c.map(j=>j===selected?
+        '<strong>'+label(j)+'</strong>':label(j)).join(", ")+'}</span></div>':"").join("");
+    $("baseCount").textContent="边 "+label(selected)+" 出现在 "+times[selected]+" 个基本圈中。";
+  }
+  modes.forEach((b,i)=>b.onclick=()=>{state=i;render()});
+  $("basePick").onchange=e=>{selected=+e.target.value;render()};
+  render();
+}
+function sixPanel(){
+  return '<figure class="viz" id="sixPanel"><div class="vizBar"><span>选择顶点</span>'+
+    db.branches.sixPoints[0].map((_,v)=>'<button data-pick="'+v+'" type="button">'+v+'</button>').join("")+
+    '</div><div class="drawingPair" id="sixPlots" aria-live="polite"></div>'+
+    '<figcaption>两图的顶点编号相同。选定顶点后，查看它在两图中各有哪些邻点。</figcaption></figure>';
+}
+function initSix(){
+  const {six,sixPoints}=db.branches, picks=$("sixPanel").querySelectorAll("[data-pick]");
+  function render(x){
+    picks.forEach((b,i)=>b.setAttribute("aria-pressed",i===x));
+    $("sixPlots").innerHTML=six.map((edges,i)=>{
+      const pt=sixPoints[i], title=i?"补图":"原图";
+      const near=edges.filter(e=>e.includes(x)).flat().filter(y=>y!==x).sort((a,b)=>a-b);
+      const lines=edges.map(([a,b])=>'<path class="'+(a===x||b===x?"selected":"")+'" d="M'+pt[a].join(",")+"L"+pt[b].join(",")+'"/>').join("");
+      const nodes=pt.map(([u,v],j)=>'<g role="button" tabindex="0" aria-label="'+j+'" aria-pressed="'+(j===x)+'" data-pt="'+j+
+        '" data-side="'+i+'" class="branchDot'+(j===x?' mark':near.includes(j)?' adjacent':'')+'" transform="translate('+u+' '+v+
+        ')"><circle r="19"/><text y="1">'+j+'</text></g>').join("");
+      return '<div><strong>'+title+'</strong><svg viewBox="0 0 320 252" role="group" aria-label="'+title+'">'+lines+nodes+
+        '</svg><span>邻点　'+near.join("、")+'</span></div>';
+    }).join("");
+    $("sixPlots").querySelectorAll("[data-pt]").forEach(g=>{
+      const pick=()=>render(+g.dataset.pt);
+      g.onclick=pick;
+      g.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){
+        e.preventDefault();const {pt,side}=g.dataset;pick();
+        $("sixPlots").querySelector('[data-side="'+side+'"][data-pt="'+pt+'"]').focus();
+      }};
+    });
+  }
+  picks.forEach((b,i)=>b.onclick=()=>render(i));
+  render(1);
+}
 const diamondViews=new Set(["text-3.2-diamond","problem-3.2.7"]);
 function diamondPanel(){
   return '<figure class="viz" id="diamondPanel"><div class="vizBar">'+
     ["外部面边界","Hamilton 圈"].map((t,i)=>'<button type="button" aria-pressed="'+(i===0)+'" data-mode="'+i+'">'+t+'</button>').join("")+
-    '</div><div id="diamondPlot"></div><figcaption id="diamondStatus" aria-live="polite"></figcaption></figure>';
+    '</div><div class="drawingPair" id="diamondPlot"></div><figcaption id="diamondStatus" aria-live="polite"></figcaption></figure>';
 }
 function initDiamond(){
   const {diamond,diamondPoints,diamondBounds}=db.branches, modes=$("diamondPanel").querySelectorAll("button");
@@ -1683,6 +1756,8 @@ function renderDetail() {
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     (r.id==="problem-2.1.8"?moleculePanel():"")+
+    (baseViews.has(r.id)?basesPanel():"")+
+    (r.id==="problem-3.2.8"?sixPanel():"")+
     (diamondViews.has(r.id)?diamondPanel():"")+
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
@@ -1699,6 +1774,8 @@ function renderDetail() {
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
+  if($("basesPanel"))initBases();
+  if($("sixPanel"))initSix();
   if($("diamondPanel"))initDiamond();
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));

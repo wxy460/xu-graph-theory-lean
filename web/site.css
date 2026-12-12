@@ -439,12 +439,29 @@
 #splitStat{padding:10px;border-radius:7px;background:var(--tint);text-align:center;font-size:14px;font-weight:600}
 #splitRemoved{width:auto;accent-color:var(--accent)}
 @container(max-width:490px){#splitPlots{grid-template-columns:1fr}}
-#diamondPlot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px;margin:14px auto;max-width:714px;text-align:center;font-size:14px}
-#diamondPlot svg{display:block;width:100%;max-width:320px;margin:10px auto}
-#diamondPlot path{stroke:var(--minor);stroke-width:2;stroke-dasharray:6 5}
-#diamondPlot path.selected{stroke:var(--accent);stroke-width:5;stroke-dasharray:none}
+#basePair{display:grid;grid-template-columns:minmax(195px,280px) minmax(235px,1fr);max-width:674px;align-items:center;gap:24px;margin:15px auto}
+#basePlot svg{display:block;width:100%;max-width:260px;margin:auto}
+#basePlot [data-edge],#sixPlots [data-pt]{cursor:pointer;outline:none;pointer-events:auto}
+#basePlot .ink{stroke:var(--ink);stroke-width:3;fill:none}
+#basePlot .chord .ink{stroke:var(--minor);stroke-width:2.5;stroke-dasharray:6 5}
+#basePlot .hit{fill:none;stroke:transparent;stroke-width:19}
+#basePlot [aria-pressed=true] .ink{stroke:var(--accent);stroke-width:6}
+#basePlot [data-edge]:is(:hover,:focus-visible) .ink,#sixPlots [data-pt]:is(:hover,:focus-visible) circle{stroke:var(--warn);stroke-width:5}
+#baseRows>div{display:grid;grid-template-columns:50px 1fr;padding:7px 9px;font:14px/1.8 var(--mono);border-radius:6px}
+#baseRows>div:first-child{color:var(--minor);font:13px/1.6 system-ui}
+#baseRows .on{background:var(--tint);margin:2px auto}
+#baseRows strong{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#baseCount{font-size:14px;font-weight:600;margin:10px auto;padding-top:10px;border-top:1px solid var(--border)}
+#sixPlots .adjacent circle{fill:var(--tint);stroke:var(--accent)}
+#sixPlots path:not(.selected){stroke-dasharray:none;opacity:.7}
+#sixPlots span{font:600 14px system-ui}
+@container (max-width:485px){#basePair{grid-template-columns:minmax(0,1fr);gap:8px}#basePlot svg{max-width:210px}#baseRows>div{padding:5px 6px;grid-template-columns:42px 1fr;font-size:13px}}
+.drawingPair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px;margin:14px auto;max-width:714px;text-align:center;font-size:14px}
+.drawingPair svg{display:block;width:100%;max-width:320px;margin:10px auto}
+.drawingPair path{stroke:var(--minor);stroke-width:2;stroke-dasharray:6 5}
+.drawingPair path.selected{stroke:var(--accent);stroke-width:5;stroke-dasharray:none}
 #diamondPlot span{font:600 14px ui-monospace,monospace;color:var(--accent)}
-#diamondPanel button[aria-pressed=true],#branchPanel button[aria-pressed=true]{color:var(--surface);background:var(--accent);border-color:var(--accent)}
+#basesPanel button[aria-pressed=true],#sixPanel button[aria-pressed=true],#diamondPanel button[aria-pressed=true],#branchPanel button[aria-pressed=true]{color:var(--surface);background:var(--accent);border-color:var(--accent)}
 #branchPlot svg{display:block;margin:15px auto;max-width:480px;width:100%}
 #branchPlot svg[role=group]{max-width:364px}
 #branchPlot path{stroke:var(--ink);stroke-width:2.6;fill:none}
