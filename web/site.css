@@ -119,3 +119,29 @@
 .powerPanel #matrixGrid button.zero[aria-pressed=true]{color:var(--surface);background:var(--warn)}
 .powerPanel #matrixChain{overflow-wrap:anywhere;max-width:54ch;margin-inline:auto;font-variant-numeric:tabular-nums}
 .powerPanel #matrixGrid sup{font:600 .74em/1 system-ui,sans-serif}
+
+#treePanel{margin:0 0 24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:center;gap:18px}
+#treePlot{text-align:center}
+#treePlot svg{display:block;width:100%;max-width:286px;max-height:300px;margin:0 auto 8px}
+#treePlot g{cursor:pointer;color:var(--minor)}
+#treePlot path{fill:none;stroke:currentColor;stroke-width:2;opacity:.55}
+#treePlot .cotree path{stroke-dasharray:8 6}
+#treePlot .marked{color:var(--accent)}
+#treePlot .chosen,#treePlot g:hover{color:var(--warn)}
+#treePlot .marked path,#treePlot g:hover path{stroke-width:5;opacity:1}
+#treePlot circle{fill:var(--surface);stroke:var(--ink);stroke-width:2.4;pointer-events:none}
+#treePlot text{font:italic 19px Georgia,serif;fill:currentColor;dominant-baseline:central;text-anchor:middle}
+#treePlot .marked text{font-weight:700}
+.treeLegend,.treeLegend span{display:flex;justify-content:center;gap:18px;color:var(--minor);font-size:13px}
+.treeLegend span{align-items:center;gap:6px}
+.treeLegend span:before{content:"";display:block;width:22px;border-top:2px solid}
+.treeLegend span+span:before{border-top-style:dashed}
+.treeOptions{width:min(100%,305px);margin:auto}
+.treeOptions figcaption{font:700 18px/1.5 var(--title);margin-bottom:15px}
+.treeChoice{margin:0 0 15px}
+.treeChoice span,#treeResult span{display:block;color:var(--minor);font-size:13px;margin-bottom:5px}
+.treeChoice>div{display:flex;gap:6px;flex-wrap:wrap}
+.treeChoice button{font:italic 18px Georgia,serif;border:1px solid var(--border);padding:5px;min-width:39px;min-height:38px;border-radius:6px}
+.treeChoice button[aria-pressed=true]{color:var(--warn);background:var(--gold);border-color:var(--warn)}
+#treeResult{border-top:1px solid var(--border);padding-top:12px}
+#treeResult strong{font:italic 19px Georgia,serif;color:var(--accent)}

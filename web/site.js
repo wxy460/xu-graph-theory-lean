@@ -74,6 +74,46 @@ function drawExercise({name, vertices, directed, edges, n}) {
     '<defs><marker id="'+arrow+'" orient="auto" markerWidth="8" markerHeight="7" refX="6" refY="3.5"><polygon points="0 0,7 3.5,0 7,1.6 3.5" fill="var(--accent)"/></marker></defs>'+
     paths+nodes+'</svg><figcaption>'+caption+'</figcaption></figure>';
 }
+const treeModes = {
+  "text-2.1-figure25":1, "thm-2.1.6":1, "cor-2.1.6":1,
+  "thm-2.1.7":0, "cor-2.1.7":0, "problem-2.1.14":1,
+  "def-2.1-p88-2":1, "def-2.1-p88-5":0
+};
+const treeLabel = i => "a"+"₁₂₃₄₅₆₇₈₉"[i];
+function treePanel(){
+  const group = (tree, label) => '<div class="treeChoice"><span>'+label+'</span><div>'+
+    db.figure25.map((e,i)=>e.tree===tree?'<button data-tree-edge="'+i+'">'+treeLabel(i)+'</button>':"").join("")+
+    '</div></div>';
+  return '<figure id="treePanel"><div id="treePlot"></div><div class="treeOptions">'+
+    '<figcaption>图 2.5　支撑树与余树</figcaption>'+
+    group(false,"加到支撑树中的边")+group(true,"加到余树中的边")+
+    '<div id="treeResult" aria-live="polite"></div></div></figure>';
+}
+function initTree(first){
+  const vertices=[[132,22],[26,136],[132,172],[224,98],[244,180],[132,285]];
+  const labels=[[62,66],[193,48],[163,122],[254,131],[151,230],[190,193],[209,250],[57,230],[71,134]];
+  function show(pick){
+    const {tree, marked}=db.figure25[pick];
+    const active=new Set(marked);
+    $("treeResult").innerHTML='<span>'+(tree?"键的边集":"圈的边集")+'</span><strong>{'+
+      marked.map(treeLabel).join(", ")+'}</strong>';
+    $("treePanel").querySelectorAll("button").forEach(b=>{
+      b.setAttribute("aria-pressed",+b.dataset.treeEdge===pick);
+    });
+    const paths=db.figure25.map(({ends:[a,b],tree:inTree},i)=>{
+      const [x,y]=vertices[a], [u,v]=vertices[b], [lx,ly]=labels[i];
+      const state=(inTree?"tree":"cotree")+(active.has(i)?" marked":"")+(pick===i?" chosen":"");
+      return '<g data-line="'+i+'" class="'+state+'"><title>'+treeLabel(i)+' · '+(inTree?"支撑树 T":"余树")+'</title>'+
+        '<path d="M'+x+' '+y+'L'+u+' '+v+'"/><text x="'+lx+'" y="'+ly+'">'+treeLabel(i)+'</text></g>';
+    }).join("");
+    const dots=vertices.map(([x,y])=>'<circle r="7" cx="'+x+'" cy="'+y+'"/>').join("");
+    $("treePlot").innerHTML='<svg viewBox="0 0 280 307" role="img" aria-label="图 2.5　支撑树与余树">'+paths+dots+
+      '</svg><div class="treeLegend"><span>支撑树 T</span><span>余树</span></div>';
+    $("treePlot").querySelectorAll("[data-line]").forEach(g=>g.onclick=()=>show(+g.dataset.line));
+  }
+  $("treePanel").querySelectorAll("button").forEach(b=>b.onclick=()=>show(+b.dataset.treeEdge));
+  show(first);
+}
 const matrixModes = {
   "def-1.9-p61-1": "adj", "text-1.9-adj":"adj", "def-1.9-p61-2":"base",
   "def-1.9-p62-1":"signed", "text-1.9-inc":"ends",
@@ -689,10 +729,12 @@ function renderDetail() {
     (["ex-1.5.5","cor-1.5.1","eq-1.5.3","eq-1.5.6","def-1.5-p34-1","def-1.5-p34-2"].includes(r.id)?networkPanel():"")+
     (["ex-1.8","text-1.8-petersen","text-1.8-maximal"].includes(r.id)?tourPanel():"")+
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
+    (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     names(r).map(declaration).join("")+
     (r.state==="indexed"?'<p class="loc">条目标识　'+r.id+'　·　<a href="'+repo+'/blob/'+rev+'/catalog/targets.tsv" rel="noopener" target="_blank">查看清单 ↗</a></p>':'');
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
+  if($("treePanel"))initTree(treeModes[r.id]);
   if(powerModes[r.id])initPowers(powerModes[r.id]);
   else if(matrixModes[r.id])initMatrices(matrixModes[r.id]);
   if($("tourPanel"))initTours(r.id==="text-1.8-petersen"?2:r.id==="text-1.8-maximal"?1:0);

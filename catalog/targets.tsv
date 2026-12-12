@@ -444,55 +444,58 @@ problem-1.10.2	1.10	79	习题	1.10.2	两个四阶方阵的本原性	在 A 的伴
 problem-1.10.3	1.10	79	习题	1.10.3	达到本原指数上界的竞赛图	若 n≥5，题中矩阵的伴随有向图为强连通竞赛图。从顶点 n 到顶点 1 的有向链，长度或者等于 n−1，或者至少为 n+2。故 γ(A)=n+2。	Xu.SlowTournaments.A Xu.SlowTournaments.entries Xu.SlowTournaments.arc Xu.SlowTournaments.tournament Xu.SlowTournaments.strong Xu.SlowTournaments.excess Xu.SlowTournaments.matrix_exponent	proved
 problem-1.10.4	1.10	79	习题	1.10.4	竞赛图的本原指数能取哪些值	(a) 强连通竞赛图的阶 n≥4 时，本原指数至少为 3。(b) 原题称 n≤6 时指数不为 3。下图给出一个六阶反例。将条件改为 n≤5 后结论成立。(c) 五阶强连通竞赛图的本原指数可取值恰为 4、6、7，原题列出的 5 不能取到。沿有向 Hamilton 圈编号后，余下五条弦只有 32 种定向。(d) 至 (f) 均成立。对每个 n≥6，本原指数恰好可以取遍 3 到 n+2 的所有整数。	Xu.DGraph.tournament_exponent_lower Xu.DGraph.no_third_power Xu.TournamentPowers.sixThree Xu.TournamentPowers.six_counterexample Xu.TournamentPowers.Realized Xu.TournamentPowers.order_five Xu.DGraph.five_excludes_five Xu.TournamentPowers.chords_four Xu.TournamentPowers.order_six_and_above Xu.TournamentPowers.both_extensions Xu.DGraph.duplicate_tournament Xu.DGraph.enlarge	corrected
 problem-1.10.5	1.10	79	习题	1.10.5	非负方阵的不可约性与本原指数	(a) 非负方阵不可约，当且仅当它的伴随有向图强连通。(b) 设 A 为 n 阶不可约非负方阵，n≥2。若至少有 k 个对角元非零，k≥1，则 A 本原且 γ(A)≤2n−k−1。	Xu.Matrices.irreducible_iff Xu.Matrices.diagonal_bound Xu.DGraph.loop_bound	proved
-def-2.1-p84-1	2.1	84	术语		林（无圈图）	林没有圈。先排除环和平行边，再在对应的简单图上使用无圈谓词。	Xu.UGraph.Forest	defined
-def-2.1-p84-2	2.1	84	术语		树	连通的无圈图。先要求图简单，再使用 mathlib 的树谓词。	Xu.UGraph.Tree	defined
-def-2.1-p84-3	2.1	84	术语		有向树			indexed
-thm-2.1.1	2.1	84	定理	2.1.1	树与路的唯一性	简单无向图是树当且仅当顶点集非空且任意两点之间恰有一条路。一般图中的环和重边还需单独处理。	Xu.Simple.unique_path	partial
-thm-2.1.2	2.1	84	定理	2.1.2	树的删边判据			indexed
-thm-2.1.3	2.1	85	定理	2.1.3	树的连通性与边数	有限简单无向图是树，当且仅当它连通且边数加一等于顶点数。	Xu.Simple.tree_count	partial
-cor-2.1.3	2.1	85	推论	2.1.3	林的边数与连通分支数			indexed
-ex-2.1.1	2.1	85	例	2.1.1	无孤立点的林中 1 度点的个数			indexed
-ex-2.1.2	2.1	85	例	2.1.2	从集合族中删去同一个元素			indexed
-def-2.1-p86-1	2.1	86	术语		支撑树	在固定的顶点类型上取一棵边集包含于原图的树。这里处理简单无向图。	Xu.Simple.SpanningTree	partial
-def-2.1-p86-2	2.1	86	术语		支撑林			indexed
-thm-2.1.4	2.1	86	定理	2.1.4	支撑树、连通性与割	已证明简单无向图存在支撑树当且仅当它连通。割条件尚待补全。	Xu.Simple.spanning_iff_connected	partial
-cor-2.1.4	2.1	86	推论	2.1.4	支撑林与图的边数下界			indexed
-ex-2.1.3	2.1	86	例	2.1.3	保持两点距离的支撑树			indexed
-def-2.1-p87-1	2.1	87	术语		根			indexed
-def-2.1-p87-2	2.1	87	术语		有根树			indexed
-def-2.1-p87-3	2.1	87	术语		内向树			indexed
-def-2.1-p87-4	2.1	87	术语		外向树			indexed
-def-2.1-p87-5	2.1	87	术语		树形图			indexed
-thm-2.1.5	2.1	87	定理	2.1.5	支撑外向树与内向树的存在性			indexed
-def-2.1-p88-1	2.1	88	术语		余图			indexed
-def-2.1-p88-2	2.1	88	术语		余树			indexed
-def-2.1-p88-3	2.1	88	术语		余林			indexed
-def-2.1-p88-4	2.1	88	术语		圈秩（Betti数）			indexed
-def-2.1-p88-5	2.1	88	术语		键（极小割）			indexed
-thm-2.1.6	2.1	88	定理	2.1.6	在支撑林上加边所得的唯一圈			indexed
-cor-2.1.6	2.1	88	推论	2.1.6	圈数下界			indexed
-thm-2.1.7	2.1	89	定理	2.1.7	支撑林与键			indexed
-cor-2.1.7	2.1	89	推论	2.1.7	键数下界			indexed
-problem-2.1.1	2.1	89	习题	2.1.1				indexed
-problem-2.1.2	2.1	89	习题	2.1.2				indexed
-problem-2.1.3	2.1	89	习题	2.1.3				indexed
-problem-2.1.4	2.1	90	习题	2.1.4				indexed
-problem-2.1.5	2.1	90	习题	2.1.5				indexed
-problem-2.1.6	2.1	90	习题	2.1.6				indexed
-problem-2.1.7	2.1	90	习题	2.1.7				indexed
-problem-2.1.8	2.1	90	习题	2.1.8				indexed
-problem-2.1.9	2.1	90	习题	2.1.9				indexed
-problem-2.1.10	2.1	90	习题	2.1.10				indexed
-problem-2.1.11	2.1	90	习题	2.1.11				indexed
-problem-2.1.12	2.1	90	习题	2.1.12				indexed
-problem-2.1.13	2.1	90	习题	2.1.13				indexed
-def-2.1-p91-1	2.1	91	术语		树图			indexed
-def-2.1-p91-2	2.1	91	术语		图的n次幂			indexed
-problem-2.1.14	2.1	91	习题	2.1.14				indexed
-problem-2.1.15	2.1	91	习题	2.1.15				indexed
-problem-2.1.16	2.1	91	习题	2.1.16				indexed
-problem-2.1.17	2.1	91	习题	2.1.17				indexed
-problem-2.1.18	2.1	91	习题	2.1.18				indexed
+def-2.1-p84-1	2.1	84	术语		林（无圈图）	不含圈的图称为林。无向图中的环是长为 1 的圈，两条重边构成长为 2 的圈，所以林一定是简单图。有向图按基图判断。	Xu.UGraph.Forest Xu.DGraph.Forest Xu.UGraph.forest_simple	defined
+def-2.1-p84-2	2.1	84	术语		树	连通的无圈图称为树。	Xu.UGraph.Tree	defined
+def-2.1-p84-3	2.1	84	术语		有向树	基图是树的有向图。这里对各条弧的方向没有额外要求。	Xu.DGraph.Tree	defined
+thm-2.1.1	2.1	84	定理	2.1.1	树与路的唯一性	无向图是树，当且仅当它无环，且任意两个不同顶点之间恰有一条路。在林中，起点和终点分别相同的两条迹必相同。	Xu.UGraph.tree_unique_path Xu.UGraph.forest_trail Xu.UGraph.forest_unique Xu.Simple.unique_path	proved
+thm-2.1.2	2.1	84	定理	2.1.2	树的删边判据	无向图是树，当且仅当它连通，且删去任意一条边后恰有两个连通分支。	Xu.UGraph.tree_edge_deletion Xu.UGraph.forest_iff_essential Xu.UGraph.essential_iff	proved
+text-2.1-components	2.1	84	正文		林与各连通分支的关系	图是林，当且仅当它的每个连通分支都是树。孤立点本身构成一棵树。	Xu.UGraph.forest_iff_components Xu.UGraph.component_connected Xu.UGraph.forest_restrict	proved
+thm-2.1.3	2.1	85	定理	2.1.3	树的连通性与边数	有限无向图是树，当且仅当它连通，且边数比顶点数少 1。证明利用了第 1.9 节的关联矩阵秩公式。	Xu.UGraph.tree_size Xu.DGraph.forest_rank Xu.Simple.tree_count	proved
+cor-2.1.3	2.1	85	推论	2.1.3	林的边数与连通分支数	有限无向图是林，当且仅当边数与连通分支数之和等于顶点数。	Xu.UGraph.forest_size Xu.DGraph.single_in_range	proved
+ex-2.1.1	2.1	85	例	2.1.1	无孤立点的林中 1 度点的个数	无孤立点的林中，1 度点的个数至少是连通分支数的两倍。	Xu.UGraph.forest_leaves	proved
+ex-2.1.2	2.1	85	例	2.1.2	从集合族中删去同一个元素	设 X 为 n 元集，n≥1。给定至多 n 个互不相同的子集，可选取 x∈X，使各子集删去 x 后仍互不相同。空集和所有单点集构成 n+1 个子集，此时结论不成立。	Xu.Bondy.erase Xu.Bondy.erase_injective Xu.Bondy.sharpFamily Xu.Bondy.sharp	proved
+def-2.1-p86-1	2.1	86	术语		支撑树	保留原图的全部顶点，选取一部分边，使所得子图为树。有向图中不计弧的方向。	Xu.UGraph.SpanningTree Xu.DGraph.SpanningTree Xu.Simple.SpanningTree	defined
+def-2.1-p86-2	2.1	86	术语		支撑林	本身是林且连通分支数与原图相同的支撑子图。对于有限图，这等价于每个连通分支内恰好选取一棵支撑树。	Xu.UGraph.SpanningForest Xu.DGraph.SpanningForest Xu.UGraph.same_components Xu.UGraph.meets_iff_related	defined
+thm-2.1.4	2.1	86	定理	2.1.4	支撑树、连通性与割	以下三个条件等价。图含支撑树。图连通。顶点集的每个非空真子集与其补集之间都有边。	Xu.UGraph.spanning_tree_iff Xu.UGraph.spanning_tree_iff_cut Xu.UGraph.tree_of_spanning_forest Xu.Simple.spanning_iff_connected	proved
+cor-2.1.4	2.1	86	推论	2.1.4	支撑林与图的边数下界	每个有限图都含支撑林。若图的阶为 ν，连通分支数为 ω，则边数至少为 ν−ω。任意无圈边集都可以扩充为支撑林的边集。	Xu.UGraph.spanning_forest_exists Xu.UGraph.extend_forest Xu.UGraph.component_lower Xu.UGraph.spanning_size	proved
+ex-2.1.3	2.1	86	例	2.1.3	保持两点距离的支撑树	给定有限无向连通图 G 和顶点 x，存在一棵支撑树 T，使每个顶点 y 都满足 d_T(x,y)=d_G(x,y)。对每个异于 x 的顶点，在通往 x 的一条最短路上保留第一条边。	Xu.UGraph.distance_tree Xu.Chain.distance_forest Xu.Chain.restricted_distance Xu.UGraph.small_span	proved
+def-2.1-p87-1	2.1	87	术语		根	在树中指定的一个顶点称为根。	Xu.UGraph.rootAt	defined
+def-2.1-p87-2	2.1	87	术语		有根树	无向树指定根后称为有根树。有向图中，教材将内向树和外向树统称为有根树。	Xu.UGraph.RootedTree Xu.DGraph.RootedTree	defined
+def-2.1-p87-3	2.1	87	术语		内向树	以 x 为根的有向树，其中每个顶点都能沿弧的方向到达 x。	Xu.DGraph.InTree Xu.DGraph.SpanningInTree	defined
+def-2.1-p87-4	2.1	87	术语		外向树	以 x 为根的有向树，其中从 x 出发沿弧的方向可以到达每个顶点。	Xu.DGraph.OutTree Xu.DGraph.SpanningOutTree	defined
+def-2.1-p87-5	2.1	87	术语		树形图	内向树和外向树的统称。	Xu.DGraph.Arborescence	defined
+thm-2.1.5	2.1	87	定理	2.1.5	支撑外向树与内向树的存在性	固定根 x，令 S 遍历顶点集所有含 x 的真子集。无向图含支撑树当且仅当每个这样的 S 与其补集之间都有边。有向图含以 x 为根的支撑外向树当且仅当每个这样的 S 都有出弧，含以 x 为根的支撑内向树当且仅当每个这样的 S 都有入弧。	Xu.UGraph.rooted_cut Xu.DGraph.spanning_out_cut Xu.DGraph.spanning_in_cut Xu.DGraph.out_distance_tree Xu.DGraph.in_distance_tree	proved
+def-2.1-p88-1	2.1	88	术语		余图	从原图 G 中删去子图 H 的全部边，保留 G 的所有顶点，所得图称为 H 在 G 中的余图。	Xu.UGraph.cograph	defined
+def-2.1-p88-2	2.1	88	术语		余树	支撑树在原图中的余图。余树本身不一定是树。	Xu.UGraph.Cotree	defined
+def-2.1-p88-3	2.1	88	术语		余林	支撑林在原图中的余图。	Xu.UGraph.Coforest	defined
+def-2.1-p88-4	2.1	88	术语		圈秩（Betti数）	设 ε、ν、ω 分别为边数、顶点数和连通分支数。圈秩 ε−ν+ω 等于任一余林的边数。	Xu.UGraph.cycleRank Xu.UGraph.cycle_rank_count	defined
+def-2.1-p88-5	2.1	88	术语		键（极小割）	割是顶点子集与其补集之间全部边组成的非空边集。若一个割的任意真子集都不是割，则称这个割为键。	Xu.UGraph.CutEdges Xu.UGraph.IsCut Xu.UGraph.Bond Xu.UGraph.bonds	defined
+thm-2.1.6	2.1	88	定理	2.1.6	在支撑林上加边所得的唯一圈	设 F 是 G 的支撑林。将任意一条不属于 F 的边 e 加入 F 后，所得图恰有一个圈，且该圈经过 e。按边集区分圈。	Xu.UGraph.fundamental_cycle Xu.UGraph.cycle_insertion Xu.UGraph.unique_even_on Xu.UGraph.forest_no_cycle	proved
+cor-2.1.6	2.1	88	推论	2.1.6	圈数下界	图中至少有 ε−ν+ω 个不同的圈。余林中的每一条边与支撑林形成一个圈，每个这样的圈只含一条余林中的边。	Xu.UGraph.cycle_lower	proved
+text-2.1-figure25	2.1	88	正文		图 2.5 的支撑树、余树、圈与键	图 2.5 中的支撑树 T 由 a₁、a₃、a₄、a₅、a₉ 组成。加入 a₂ 后，唯一的圈由 a₁、a₂、a₃、a₉ 组成。下图可分别查看四个圈和五个键。	Xu.Figure25.ends Xu.Figure25.graph Xu.Figure25.tree Xu.Figure25.spanning Xu.Figure25.circuit Xu.Figure25.cycles Xu.Figure25.side Xu.Figure25.cut Xu.Figure25.bonds	proved
+thm-2.1.7	2.1	89	定理	2.1.7	支撑林与键	设 F 是 G 的支撑林。余林不含 G 的键。将 F 中任意一条边 e 加入余林后，所得图恰含 G 的一个键，该键包含 e。	Xu.UGraph.coforest_no_bond Xu.UGraph.fundamental_bond Xu.UGraph.spanning_meets_cut Xu.UGraph.unique_cut_on	proved
+cor-2.1.7	2.1	89	推论	2.1.7	键数下界	图中至少有 ν−ω 个不同的键。支撑林中的不同边对应不同的键。	Xu.UGraph.bond_lower	proved
+text-2.1-figure27	2.1	89	正文		图 2.7 中删边后连通分支数增加的反例	删去一个割中的全部边，连通分支数必增加。图 2.7 表明逆命题不成立。粗边中恰有一条属于右侧的四边形，但任何割与这个四边形的公共边数都是偶数。	Xu.UGraph.deletion_increases Xu.Figure27.ends Xu.Figure27.removed Xu.Figure27.connected Xu.Figure27.more_components Xu.Figure27.not_cut	proved
+problem-2.1.1	2.1	89	习题	2.1.1	最长路的端点、公共顶点与长路的条数			indexed
+problem-2.1.2	2.1	89	习题	2.1.2	树中各度数的顶点个数			indexed
+problem-2.1.3	2.1	89	习题	2.1.3	树的 2 部划分与 1 度点			indexed
+problem-2.1.4	2.1	90	习题	2.1.4	删点后同构的两棵支撑树的直径			indexed
+problem-2.1.5	2.1	90	习题	2.1.5	将林的边集划分为路			indexed
+problem-2.1.6	2.1	90	习题	2.1.6	最小度与指定的树子图			indexed
+problem-2.1.7	2.1	90	习题	2.1.7	树中两两相交的子树			indexed
+problem-2.1.8	2.1	90	习题	2.1.8	饱和烃的分子模型与同分异构体			indexed
+problem-2.1.9	2.1	90	习题	2.1.9	删去一道试题后区分学生	10 个学生参加有 10 道题的考试。若任意两人的答对题目集合都不同，则可删去一道题，使任意两人的答对题目集合仍然不同。	Xu.Bondy.test_question	proved
+problem-2.1.10	2.1	90	习题	2.1.10	给各子集添加同一元素	给定 n 元集 X 的 n 个互不相同的子集，n≥1。存在 x∈X，使各子集与 {x} 取并后仍互不相同。	Xu.Bondy.includeItem Xu.Bondy.include_injective	proved
+problem-2.1.11	2.1	90	习题	2.1.11	支撑外向树、支撑内向树与图的定向	已证 (a) 的三个割判据及 (b) 中强连通有向图对每个根都含支撑外向树和支撑内向树的结论。(c) 和 (d) 尚待核验。	Xu.DGraph.spanning_out_iff Xu.DGraph.spanning_in_iff Xu.DGraph.strong_rooted Xu.UGraph.rooted_cut Xu.DGraph.spanning_out_cut Xu.DGraph.spanning_in_cut	partial
+problem-2.1.12	2.1	90	习题	2.1.12	割的分解与两个键的对称差	每个割都是若干个互不相交的键的并。两个不同的键的对称差是割，因而至少含一个键。若两键相同，则对称差为空集。圈的个数和键的个数分别至少为 ε−ν+ω 和 ν−ω。	Xu.UGraph.cut_partition Xu.UGraph.bond_difference Xu.UGraph.bond_same Xu.UGraph.cut_has_bond Xu.UGraph.cycle_lower Xu.UGraph.bond_lower	proved
+problem-2.1.13	2.1	90	习题	2.1.13	极小割与两侧导出子图的连通性			indexed
+def-2.1-p91-1	2.1	91	术语		树图	以连通图 G 的各棵支撑树为顶点。两棵不同的支撑树相邻，当且仅当它们恰有 ν−2 条公共边，其中 ν 是 G 的阶。	Xu.UGraph.TreeNode Xu.UGraph.treeGraph	defined
+def-2.1-p91-2	2.1	91	术语		图的n次幂	设 n 为正整数。Gⁿ 与 G 有相同的顶点集，两个不同的顶点相邻当且仅当它们在 G 中的距离不超过 n。	Xu.UGraph.power	defined
+problem-2.1.14	2.1	91	习题	2.1.14	支撑树外各边所成圈的对称差	对支撑树 T 以外的每条边 e，取 T+e 中的唯一圈。将这些圈的边集依次取对称差，所得子图中各顶点的度均为偶数，且每条树外边都在其中。	Xu.UGraph.cycleSum Xu.UGraph.cycle_sum_even Xu.UGraph.fundamental_sum	proved
+problem-2.1.15	2.1	91	习题	2.1.15	树图的连通性	连通图的树图连通。在一棵支撑树中删去一条边，再添上一条原来不在树中的边，若所得图仍为支撑树，则两棵树在树图中相邻。	Xu.UGraph.tree_graph_connected Xu.UGraph.exchange_adj	proved
+problem-2.1.16	2.1	91	习题	2.1.16	支撑树之间的换边序列	从任一支撑树 T 出发，均可逐次换边得到指定的支撑树 H。每次删去一条属于当前树而不属于 H 的边，换入一条属于 H 而不属于当前树的边，且所得图仍是支撑树。	Xu.UGraph.Exchange Xu.UGraph.spanning_exchange Xu.UGraph.exchange_sequence	proved
+problem-2.1.17	2.1	91	习题	2.1.17	边不交支撑树与划分间的边数	若图中含有 k 棵边不交的支撑树，则对任意将顶点集分为 n 个非空部分的划分，连接不同部分的边数至少为 k(n−1)。每棵支撑树在各部分收缩为点后仍连通，因此至少有 n−1 条这样的边。	Xu.UGraph.acrossParts Xu.UGraph.collapseParts Xu.UGraph.collapse_connected Xu.UGraph.packing_bound	proved
+problem-2.1.18	2.1	91	习题	2.1.18	图的幂的直径与 Hamilton 连通性			indexed
 def-2.2-p91-1	2.2	91	术语		顶点空间			indexed
 def-2.2-p91-2	2.2	91	术语		边空间			indexed
 def-2.2-p92-1	2.2	92	术语		权函数			indexed

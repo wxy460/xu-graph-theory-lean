@@ -1,5 +1,6 @@
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import XuGraph.Chapter01.Graphs
+import XuGraph.Chapter01.Cycles
+import XuGraph.Chapter01.Bridges
 
 namespace Xu
 
@@ -7,11 +8,15 @@ variable {V E : Type*}
 
 namespace UGraph
 
-def Forest (G : UGraph V E) : Prop := ∃ h : G.Simple, (G.toSimpleGraph h).IsAcyclic
+def Forest (G : UGraph V E) : Prop := Chain.Acyclic G.step
 
-def Tree (G : UGraph V E) : Prop := ∃ h : G.Simple, (G.toSimpleGraph h).IsTree
+def Tree (G : UGraph V E) : Prop := G.Connected ∧ G.Forest
 
 end UGraph
+
+def DGraph.Tree (D : DGraph V E) := D.underlying.Tree
+
+def DGraph.Forest (D : DGraph V E) := D.underlying.Forest
 
 namespace Simple
 

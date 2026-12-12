@@ -26,6 +26,33 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_tree_and_cotree(self):
+        edges = self.db["figure25"]
+        self.assertEqual([e["ends"] for e in edges], [[0,1],[0,3],[2,3],[3,4],
+                         [2,5],[2,4],[4,5],[1,5],[1,2]])
+        tree = {i for i,e in enumerate(edges) if e["tree"]}
+        self.assertEqual(tree, {0,2,3,4,8})
+
+        def reached(indices, start):
+            seen = {start}
+            for _ in range(5):
+                for j in indices:
+                    ends = set(edges[j]["ends"])
+                    if seen & ends:
+                        seen |= ends
+            return seen
+
+        self.assertEqual(reached(tree,0), set(range(6)))
+        for i, edge in enumerate(edges):
+            x, y = edge["ends"]
+            if i in tree:
+                side = reached(tree - {i}, x)
+                self.assertNotIn(y, side)
+                expected = {j for j,e in enumerate(edges) if len(side.intersection(e["ends"])) == 1}
+            else:
+                expected = {i} | {j for j in tree if y not in reached(tree - {j}, x)}
+            self.assertEqual(edge["marked"], sorted(expected))
+
     def test_primitive_powers(self):
         data = self.db["powers"]
         def check(A, exponent):

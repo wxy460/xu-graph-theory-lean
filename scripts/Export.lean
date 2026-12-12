@@ -147,6 +147,15 @@ def powerExamples : Json :=
     ("sixThree",binaryRows sixThree),("sixFive",binaryRows sixFive),
     ("fiveFour",binaryRows fiveFour),("fiveSix",binaryRows fiveSix)]
 
+open Xu.Figure25 in
+def figure25 : Json :=
+  let row (S : Finset (Fin 9)) := ((List.finRange 9).filter (· ∈ S)).map Fin.val
+  let lines := (List.finRange 9).map fun e =>
+    let (x,y) := ends e
+    Json.mkObj [("ends",toJson (x.val,y.val)), ("tree",toJson (decide (e ∈ tree))),
+      ("marked",toJson (row (if e ∈ tree then cut e else circuit e)))]
+  toJson lines
+
 run_cmd Lean.Elab.Command.liftTermElabM do
   let path ← IO.getEnv "XUGRAPH_EXPORT"
   let some dir := path | throwError "XUGRAPH_EXPORT is unset"
@@ -161,3 +170,4 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/tours.json") tours.compress
   IO.FS.writeFile (dir ++ "/matrices.json") matrixData.compress
   IO.FS.writeFile (dir ++ "/powers.json") powerExamples.compress
+  IO.FS.writeFile (dir ++ "/figure25.json") figure25.compress
