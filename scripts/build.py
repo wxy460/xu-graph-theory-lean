@@ -81,6 +81,8 @@ def export(names):
         matrices = json.loads((Path(d) / "matrices.json").read_text())
         tours = json.loads((Path(d) / "tours.json").read_text())
         networks = json.loads((Path(d) / "networks.json").read_text())
+        paths = json.loads((Path(d) / "paths.json").read_text())
+        puzzles = json.loads((Path(d) / "puzzles.json").read_text())
         mst = json.loads((Path(d) / "mst.json").read_text())
         counts = json.loads((Path(d) / "counts.json").read_text())
         vectors = json.loads((Path(d) / "vectors.json").read_text())
@@ -102,7 +104,8 @@ def export(names):
     require(set(result) == set(names), "declaration list mismatch")
     return result, dict(drawings=drawings, views=views, ramsey=ramsey, figure126=figure126,
                         networks=networks, tours=tours, matrices=matrices, powers=powers,
-                        figure25=figure25, alkanes=alkanes, vectors=vectors, counts=counts, mst=mst)
+                        figure25=figure25, alkanes=alkanes, vectors=vectors, counts=counts, mst=mst,
+                        paths=paths, puzzles=puzzles)
 
 
 def validate_evidence(targets, decls):

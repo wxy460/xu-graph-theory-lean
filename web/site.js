@@ -199,6 +199,194 @@ function initMst(mode){
   method.onchange=root.onchange=order.onchange=draw;
   choose();
 }
+const routeModes={"text-2.5-figure223":"tree","ex-2.5.1":"example","def-2.5-p115-1":"example",
+  "thm-2.5":"example","text-2.5-s3":"example","text-2.5-figure228":"matrix","def-2.5-p119-1":"matrix",
+  "text-2.5-diameter":"matrix","problem-2.5.3":"grid","problem-2.5.4":"inward","problem-2.5.5":"fares"};
+function routePanel(){
+  return '<figure id="routePanel" class="viz"><div class="vizBar" id="routeControls"></div>'+
+    '<div id="routeWork"><div id="routePlot"></div><div id="routeTable"></div></div>'+
+    '<div id="routeLabels"></div><div id="routeResult" aria-live="polite"></div>'+
+    '<div class="vizBar" id="routeSteps"></div><figcaption id="routeCaption"></figcaption></figure>';
+}
+function routeSVG(data,key,selected,path,seen,name){
+  const grid=key==="grid",tree=key==="tree";
+  const coords=tree?mstPlots.book:grid?
+    [[27,153],[150,30],[150,153],[150,276],[273,30],[273,153],[273,276],[396,30],[396,153],[396,276],[519,153]]:
+    key==="matrix"?[[34,157],[159,267],[370,157],[159,50],[370,267],[370,50]]:
+    [[30,153],[155,32],[155,274],[365,32],[365,153],[365,274]];
+  const edges=[],labels=[],rank=e=>path.includes(e)?2:selected.includes(e)?1:0;
+  const order=[...data.edges.keys()].filter(i=>!tree||i%2===0).sort((i,j)=>rank(i)-rank(j));
+  for(const i of order){
+    const [u,v]=data.edges[i],[x,y]=coords[u],[a,b]=coords[v],dx=a-x,dy=b-y;
+    const bend=key==="matrix"&&data.edges.some(([i,j])=>i===v&&j===u)?40:0;
+    const l=Math.hypot(dx,dy),mx=(x+a)/2+dy/l*bend,my=(y+b)/2-dx/l*bend;
+    const point=t=>[(1-t)**2*x+2*t*(1-t)*mx+t*t*a,(1-t)**2*y+2*t*(1-t)*my+t*t*b];
+    const theta=l>210?.83:.72,[ax,ay]=point(theta),[bx,by]=point(theta-.015);
+    const angle=Math.atan2(ay-by,ax-bx)*180/Math.PI;
+    const [tx,ty]=point(tree?({4:.68,16:.68,20:.78,22:.78}[i]??.5):grid?.42:.40);
+    const cls=["faint","chosen","route"][rank(i)];
+    edges.push('<g class="'+cls+'" data-route-edge="'+i+'"><title>'+name(u)+(tree?' − ':' → ')+name(v)+
+      '　边权 '+data.costs[i]+'</title><path d="M'+x+' '+y+'Q'+mx+' '+my+' '+a+' '+b+'"/>'+
+      (tree?'':'<polygon points="-8,-6 7,0 -8,6" transform="translate('+ax+' '+ay+') rotate('+angle+')"/>')+'</g>');
+    labels.push('<g class="'+cls+'" transform="translate('+tx+' '+ty+')"><rect x="-13" y="-12" width="26" height="24" rx="5"/>'+
+      '<text>'+data.costs[i]+'</text></g>');
+  }
+  const nodes=coords.map(([x,y],v)=>'<g class="'+(seen.has(v)?'fixed':'fresh')+'" transform="translate('+x+' '+y+')">'+
+    '<circle r="'+(grid?20:18)+'"/><text>'+name(v)+'</text></g>');
+  return '<svg role="img" aria-label="路线" viewBox="0 0 '+(grid?546:400)+' 306">'+[...edges,...labels,...nodes].join("")+'</svg>';
+}
+function initRoute(mode,id){
+  const backward=mode==="inward",key=backward?"grid":mode,fares=key==="fares",data=db.paths[key];
+  const table=fares||key==="matrix",tree=key==="tree",example=key==="example";
+  const name=v=>key==="grid"&&v===10?"y₀":(example&&v>0?"y":"x")+"₀₁₂₃₄₅₆₇₈₉"[fares?v+1:v];
+  const n=data.runs[0].labels.length,vs=Array.from({length:n},(_,j)=>j);
+  let r=0,v=tree?5:key==="grid"?10:1,step=n-1,choice=0;
+  if(key==="matrix"){r=id==="text-2.5-diameter"?5:1;v=r===5?1:4;}
+  if(example){step=id==="text-2.5-s3"?3:1;v=data.edges[data.runs[0].steps[step-1]][1];}
+  const menu=(id,label,options)=>'<select id="'+id+'" aria-label="'+label+'">'+options.map((s,i)=>
+    '<option value="'+i+'">'+s+'</option>').join("")+'</select>';
+  $("routePanel").classList.add(mode);
+  $("routeControls").innerHTML=tree?menu("routeMode","路线",["最小树中的路","原图中的最短路"]):
+    backward?menu("routeMode","根",["根 x₀","根 x₁ · 最小权内向树","根 x₁ · 最短路内向树"]):
+    (table?menu("routeFrom","起点",vs.map(i=>"起点 "+name(i))):'<b>起点 '+name(0)+'</b>')+
+      menu("routeTo","终点",vs.map(i=>"终点 "+name(i)));
+  $("routeCaption").textContent=fares?"按行选起点，按列选终点。":(table?"选取表中任一项，查看相应的最短路。":"")+
+    (tree?"棕色标出选定的路线。":"粗线表示树中的弧，棕色标出选定的路线。");
+  if(backward)$("routeCaption").textContent="粗线表示树中的弧。";
+  function draw(){
+    const run=data.runs[r],original=tree&&!choice;
+    const selected=backward?[[],db.paths.incoming,db.paths.toward][choice]:
+      original?db.mst.book.runs[0].prim[0].steps.map(i=>i*2):run.steps.slice(0,step);
+    const seen=new Set(backward?(choice?vs:[0]):[r,...selected.map(i=>data.edges[i][1])]);
+    let path=[];
+    if(!backward){
+      for(let x=v;x!==r;){
+        const e=selected.find(i=>data.edges[i][1]===x);
+        if(e===undefined||path.length>=n)throw Error("Invalid path data");
+        path.unshift(e);x=data.edges[e][0];
+      }
+      if(!tree)$("routeTo").value=v;
+    }
+    const labels=run.labels[step];
+    if(!fares)$("routePlot").innerHTML=routeSVG(data,key,selected,path,seen,name);
+    if(table){
+      $("routeFrom").value=r;
+      $("routeTable").innerHTML='<table><thead><tr><th>↘</th>'+vs.map(name).map(s=>'<th scope="col">'+s+'</th>').join("")+
+        '</tr></thead><tbody>'+data.runs.map((row,i)=>'<tr><th scope="row">'+name(i)+'</th>'+
+          row.labels.at(-1).map((val,j)=>'<td><button data-route-pair="'+i+','+j+'" aria-label="'+name(i)+' → '+name(j)+'　'+val+
+          '" aria-pressed="'+(r===i&&v===j)+'">'+val+'</button></td>').join("")+'</tr>').join("")+'</tbody></table>';
+      $("routeTable").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+        [r,v]=b.dataset.routePair.split(",").map(Number);draw();
+        $("routeTable").querySelector('[aria-pressed=true]').focus({preventScroll:true});
+      });
+    }
+    if(example||mode==="grid"){
+      $("routeLabels").innerHTML='<small>顶点标号</small>'+vs.map(i=>'<span class="'+(seen.has(i)?'fixed':'')+'">'+
+        name(i)+' <b>'+(labels[i]??'∞')+'</b></span>').join("");
+    }
+    const sum=es=>es.reduce((s,i)=>s+data.costs[i],0);
+    if(backward)$("routeResult").innerHTML=choice?'总权　<strong>'+sum(selected)+'</strong>':index.get(id).note.split("。")[0]+'。';
+    else{
+      const direct=data.edges.findIndex(([a,b])=>a===r&&b===v);
+      const route=[r,...path.map(i=>data.edges[i][1])].map(name).join(' → ');
+      const tariff=fares&&r!==v?'<small>'+(direct<0?'无直达航线':'直达票价 '+data.costs[direct])+'</small>':'';
+      const num=path.length>1?path.map(i=>data.costs[i]).join(' + ')+' = ':'';
+      $("routeResult").innerHTML='<b>'+route+'</b><span>'+(fares?"最低票价":original?"权和":"距离")+'　'+num+
+        '<strong>'+sum(path)+'</strong></span>'+tariff;
+    }
+    if(example){
+      $("routeSteps").innerHTML=vs.map(i=>'<button data-route-step="'+i+'" aria-pressed="'+(i===step)+'">'+
+        (i?'第 '+i+' 步':'初始')+'</button>').join("");
+      $("routeSteps").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+        step=+b.dataset.routeStep;v=step?data.edges[run.steps[step-1]][1]:r;draw();
+        $("routeSteps").children[step].focus({preventScroll:true});
+      });
+    }
+  }
+  if(tree||backward)$("routeMode").onchange=e=>{choice=+e.target.value;draw();};
+  else $("routeTo").onchange=e=>{v=+e.target.value;step=n-1;draw();};
+  if(table)$("routeFrom").onchange=e=>{r=+e.target.value;draw();};
+  draw();
+}
+const puzzleModes={"ex-2.5.2":0,"text-2.5-figure229":0,"text-2.5-figure230":1,"problem-2.5.6":2,"problem-2.5.2":4};
+function puzzlePanel(){
+  return '<figure id="puzzlePanel" class="viz"><div class="vizBar" id="puzzleChoice"></div>'+
+    '<div id="puzzlePlot"></div><div id="puzzleInfo" aria-live="polite"></div><div id="puzzleWay"></div>'+
+    '<div id="puzzlePlay" class="vizBar"><button id="puzzleBack">上一步</button><span id="puzzleAt"></span>'+
+    '<button id="puzzleNext">下一步</button><button id="puzzleReset">重来</button></div>'+
+    '<div class="vizBar" id="puzzleMoves"></div><figcaption id="puzzleCaption"></figcaption></figure>';
+}
+function initPuzzle(mode){
+  const river=mode===4,source=river?db.puzzles.river:db.puzzles.water;
+  const choices=river?["第 3 次 · 狼","第 3 次 · 卷心菜"]:source.map(d=>d.caps.join("、")+" 升");
+  let id=river?0:mode,history=[],step=0,manual=false;
+  const option=$("puzzleChoice");
+  option.innerHTML='<select id="puzzleSet" aria-label="'+(river?'路线':'选择桶的容量')+'">'+
+    choices.map((c,i)=>'<option value="'+i+'">'+c+'</option>').join("")+'</select>';
+  $("puzzleSet").value=id;
+  const names=["摆渡人","狼","山羊","卷心菜"];
+  const waterLabel=(from,to)=>{
+    const i=from.findIndex((v,j)=>v>to[j]),j=from.findIndex((v,j)=>v<to[j]);
+    return "ABC"[i]+" → "+"ABC"[j]+"　"+(from[i]-to[i])+" 升";
+  };
+  function reset(){
+    const d=source[id];
+    step=0;manual=!river&&!d.solution.length;
+    history=river?d:[d.states[0].levels,...d.solution];
+    draw();
+  }
+  function draw(){
+    const now=history[step],prev=history[step-1],d=source[id],moves=$("puzzleMoves");
+    $("puzzlePlay").classList.toggle("manual",manual);
+    $("puzzleBack").disabled=step===0;
+    $("puzzleBack").textContent=manual?"撤销":"上一步";
+    $("puzzleNext").hidden=manual;
+    $("puzzleNext").disabled=step===history.length-1;
+    $("puzzleAt").textContent=manual?"已倒 "+step+" 次":step+" / "+(history.length-1);
+    $("puzzleWay").textContent=step?"":"初始";
+    if(river){
+      const bank=side=>'<section><b>'+(side?'对岸':'出发岸')+'</b><div>'+
+        names.map((s,i)=>'<span class="'+(i?'cargo':'boatman')+'">'+(now[i]===side?s:'')+'</span>').join("")+'</div></section>';
+      const boat='<svg viewBox="0 0 80 62" aria-hidden="true"><path d="M6 37h68l-13 15H18Z" fill="currentColor"/>'+
+        '<path d="M39 37V5L13 30H39" fill="none" stroke="currentColor" stroke-width="4"/></svg>';
+      $("puzzlePlot").innerHTML='<div class="banks">'+bank(false)+'<div class="river '+(now[0]?'arrived':'')+'">'+boat+'</div>'+bank(true)+'</div>';
+      $("puzzleInfo").textContent="已过河次数　"+step;
+      if(step){
+        const cargo=names.slice(1).find((_,i)=>prev[i+1]!==now[i+1]);
+        $("puzzleWay").textContent=cargo?cargo+"　"+(now[0]?"→ 对岸":"← 出发岸"):"独自返回";
+      }
+      return;
+    }
+    const state=d.states.find(s=>s.levels.join()===now.join());
+    const split=now.filter(n=>n*2===d.caps[0]).length===2;
+    const jug=(cap,j)=>{
+      const h=cap*11,level=now[j]*11;
+      return '<g transform="translate('+(j*111+15)+' 0)">'+
+        '<text x="47" y="19">'+"ABC"[j]+' · '+cap+' 升</text>'+
+        '<rect class="water" x="3" width="88" height="'+level+'" y="'+(170-level)+'" rx="3"/>'+
+        '<path d="M2 '+(170-h)+'V165Q2 171 8 171H86Q92 171 92 165V'+(170-h)+'"/>'+
+        Array.from({length:cap-1},(_,i)=>'<path class="tick" d="M3 '+(159-i*11)+'h9"/>').join("")+
+        '<text class="amount" x="47" y="196">'+now[j]+' 升</text></g>';
+    };
+    $("puzzlePlot").innerHTML='<svg id="jugPlot" viewBox="0 0 346 212" role="img" aria-label="'+
+      now.join("、")+' 升">'+d.caps.map(jug).join("")+'</svg>';
+    $("puzzleInfo").innerHTML='<span>可达状态　<b>'+d.states.length+'</b></span><span>'+
+      (split?"已平分":d.solution.length?"最少倾倒次数　<b>"+d.solution.length+"</b>":"无法平分")+'</span>';
+    if(step)$("puzzleWay").textContent=waterLabel(prev,now);
+    moves.innerHTML=state.next.map((to,j)=>'<button data-pour="'+j+'">'+waterLabel(now,to)+'</button>').join("")+
+      (manual&&d.solution.length?'<button id="puzzleDemo">按最短方案演示</button>':'');
+    moves.querySelectorAll('[data-pour]').forEach(b=>b.onclick=()=>{
+      manual=true;history=history.slice(0,step+1);history.push(state.next[+b.dataset.pour]);step++;draw();
+    });
+    if($("puzzleDemo"))$("puzzleDemo").onclick=reset;
+    $("puzzleCaption").textContent="每次倒到一桶空或另一桶满。选择倾倒方向，可自行尝试。";
+  }
+  $("puzzleSet").onchange=e=>{id=+e.target.value;reset();};
+  $("puzzleBack").onclick=()=>{step--;draw();};
+  $("puzzleNext").onclick=()=>{step++;draw();};
+  $("puzzleReset").onclick=reset;
+  reset();
+}
 const countModes = {"ex-2.3":"six","text-2.3-figure218":"four"};
 function countPanel(mode){
   const table=mode==="four",d=db.counts[mode];
@@ -1034,6 +1222,8 @@ function renderDetail() {
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     (r.id==="problem-2.1.8"?moleculePanel():"")+
+    (routeModes[r.id]?routePanel():"")+
+    (r.id in puzzleModes?puzzlePanel():"")+
     (mstModes[r.id]?mstPanel():"")+
     (countModes[r.id]?countPanel(countModes[r.id]):"")+
     (vectorModes[r.id]?vectorPanel():"")+
@@ -1042,6 +1232,8 @@ function renderDetail() {
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
+  if($("routePanel"))initRoute(routeModes[r.id],r.id);
+  if($("puzzlePanel"))initPuzzle(puzzleModes[r.id]);
   if($("mstPanel"))initMst(mstModes[r.id]);
   if($("countPanel"))initCounts(countModes[r.id]);
   if($("vectorPanel"))initVectors(r.id);

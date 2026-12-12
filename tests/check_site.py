@@ -26,6 +26,104 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_shortest_paths(self):
+        paths = self.db["paths"]
+        for key, n, roots in [("tree", 7, 1), ("example", 6, 1), ("matrix", 6, 6),
+                              ("grid", 11, 1), ("fares", 6, 6)]:
+            d = paths[key]
+            edges, costs = d["edges"], d["costs"]
+            self.assertEqual(len(edges), len(costs))
+            self.assertEqual(len(d["runs"]), roots)
+            self.assertTrue(all(w > 0 for w in costs))
+            distances = [[0 if i == j else float("inf") for j in range(n)] for i in range(n)]
+            for (u, v), w in zip(edges, costs):
+                self.assertEqual(distances[u][v], float("inf"))
+                distances[u][v] = w
+            for k, u, v in itertools.product(range(n), repeat=3):
+                distances[u][v] = min(distances[u][v], distances[u][k] + distances[k][v])
+            for r, run in enumerate(d["runs"]):
+                self.assertEqual(len(run["steps"]), n - 1)
+                self.assertEqual(len(run["labels"]), n)
+                self.assertEqual(run["labels"][-1], distances[r])
+                labels, seen = [None]*n, {r}
+                labels[r] = 0
+                self.assertEqual(run["labels"][0], labels)
+                for j, selected in enumerate(run["steps"], 1):
+                    candidates = []
+                    for i, (u, v) in enumerate(edges):
+                        if u in seen and v not in seen:
+                            val = labels[u] + costs[i]
+                            candidates.append((val, i))
+                            if labels[v] is None or val < labels[v]:
+                                labels[v] = val
+                    self.assertEqual(min(candidates)[1], selected)
+                    self.assertEqual(run["labels"][j], labels)
+                    seen.add(edges[selected][1])
+        self.assertEqual(paths["matrix"]["runs"][1]["labels"][-1][4], 5)
+        self.assertEqual(paths["fares"]["runs"][0]["labels"][-1][1], 35)
+        self.assertEqual(sum(self.db["mst"]["book"]["cost"][e] for e in paths["minimum"]), 13)
+        self.assertEqual(paths["tree"]["runs"][0]["labels"][-1][5], 8)
+        grid = paths["grid"]
+        for key, total in [("incoming", 40), ("toward", 47)]:
+            tree = paths[key]
+            self.assertEqual(sum(grid["costs"][e] for e in tree), total)
+            targets = dict(grid["edges"][e] for e in tree)
+            self.assertEqual(set(targets), set(range(11)) - {1})
+            for start in range(11):
+                for _ in range(10):
+                    start = targets.get(start, start)
+                self.assertEqual(start, 1)
+
+    def test_all_pours(self):
+        for d, count, minimum in zip(self.db["puzzles"]["water"], [26,25,16,17], [8,0,7,0]):
+            caps = d["caps"]
+            states = {tuple(r["levels"]):r for r in d["states"]}
+            self.assertEqual(len(d["states"]), count)
+            start = (caps[0],0,0)
+            todo, dist = [start], {start:0}
+            for x in todo:
+                actual = []
+                for i, j in itertools.permutations(range(3), 2):
+                    amount = min(x[i], caps[j]-x[j])
+                    if not amount:
+                        continue
+                    dest = list(x)
+                    dest[i] -= amount
+                    dest[j] += amount
+                    actual.append(dest)
+                    if tuple(dest) not in dist:
+                        dist[tuple(dest)] = dist[x]+1
+                        todo.append(tuple(dest))
+                self.assertEqual(states[x]["distance"], dist[x])
+                self.assertEqual(states[x]["next"], actual)
+            self.assertEqual(set(dist), set(states))
+            best = min((dist[x] for x in dist if x.count(caps[0]//2)==2), default=0)
+            self.assertEqual(minimum, best)
+            self.assertEqual(len(d["solution"]), best)
+            x = start
+            for y in d["solution"]:
+                self.assertIn(y, states[x]["next"])
+                x = tuple(y)
+            if best:
+                self.assertEqual(x.count(caps[0]//2), 2)
+
+    def test_river_crossing(self):
+        plans = [[(False,)*4]]
+        for _ in range(7):
+            new = []
+            for path in plans:
+                s = path[-1]
+                self.assertNotEqual(s, (True,)*4)
+                for rider in range(4):
+                    if s[rider] == s[0]:
+                        t = tuple(not v if i in (0,rider) else v for i,v in enumerate(s))
+                        if t[0] == t[2] or (t[1] != t[2] and t[3] != t[2]):
+                            new.append(path+[t])
+            plans = new
+        solutions = [[list(v) for v in path] for path in plans if all(path[-1])]
+        self.assertEqual(len(solutions), 2)
+        self.assertEqual(solutions, self.db["puzzles"]["river"])
+
     def test_minimum_tree_algorithms(self):
         for key, n, minimum in [("book", 7, 21), ("left", 7, 18), ("right", 6, 10)]:
             d = self.db["mst"][key]

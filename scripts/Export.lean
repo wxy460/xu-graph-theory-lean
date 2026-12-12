@@ -264,6 +264,55 @@ open Xu Xu.MinimumExercises in
 def mstData := Json.mkObj [("book",mstRuns Figure219.graph Figure219.cost),
   ("left",mstRuns Left.graph Left.cost),("right",mstRuns Right.graph Right.cost)]
 
+def arcIds {n : ℕ} (F : Finset (Fin n)) := ((List.finRange n).filter (· ∈ F)).map Fin.val
+
+open Xu in
+def routeData {n : ℕ} {E : Type} [DecidableEq E] (D : DGraph (Fin n) E) (w : E → ℕ)
+    (es : List E) (roots : List (Fin n)) : Json :=
+  let run (r : Fin n) :=
+    let start := (List.finRange n).map fun v => labelValue (D.mooreLabels w es r 0 v)
+    let init := (D.dijkstra w es r 0,([] : List ℕ),[start])
+    let (_,steps,labels) := (List.range (n-1)).foldl (fun (s,ids,rows) _ =>
+      let row := (List.finRange n).map fun v => labelValue (D.relaxed w es s v)
+      match D.shortestPick w es s with
+      | none => (s,ids,row :: rows)
+      | some e => (D.shortestAdd w s e,es.idxOf e :: ids,row :: rows)) init
+    Json.mkObj [("steps",toJson steps.reverse),("labels",toJson labels.reverse)]
+  Json.mkObj [("edges",toJson (es.map fun e => ((D.tail e).val,(D.head e).val))),
+    ("costs",toJson (es.map w)),("runs",toJson (roots.map run))]
+
+open Xu in
+def pathData := Json.mkObj [
+  ("tree",routeData Figure219.graph.paired (Figure219.cost ∘ Prod.fst) Figure223.edges [0]),
+  ("minimum",toJson (Figure223.route.edges.map Fin.val)),
+  ("example",routeData Figure224.graph Figure224.cost (List.finRange 10) [0]),
+  ("matrix",routeData Figure228.graph Figure228.cost (List.finRange 12) (List.finRange 6)),
+  ("grid",routeData RouteExercise.graph RouteExercise.cost (List.finRange 22) [0]),
+  ("incoming",toJson (arcIds RouteExercise.incoming)),
+  ("toward",toJson (arcIds RouteExercise.toward)),
+  ("fares",routeData Fares.graph Fares.cost (List.finRange 24) (List.finRange 6))]
+
+open Xu.Pouring in
+def jugData (a b c : ℕ) (schedule : List (State × ℕ)) (solution : List State) : Json :=
+  let water (s : State) := [s.1,s.2.1,s.2.2]
+  let states := schedule.map fun p =>
+    Json.mkObj [("levels",toJson (water p.1)),("distance",toJson p.2),
+      ("next",toJson ((pour a b c p.1).map water))]
+  Json.mkObj [("caps",toJson [a,b,c]),("states",toJson states),
+    ("solution",toJson (solution.map water))]
+
+open Xu.RiverCrossing in
+def crossingData : Json :=
+  let bits (s : Bank) := [s.ferry,s.wolf,s.goat,s.cabbage]
+  toJson ((plans Xu.RiverCrossing.origin 7).map fun path => (Xu.RiverCrossing.origin :: path).map bits)
+
+open Xu.Pouring in
+def puzzleData := Json.mkObj [("river",crossingData),("water",toJson [
+  jugData 12 9 5 TwelveFive.schedule TwelveFive.solution,
+  jugData 12 9 7 TwelveSeven.schedule [],
+  jugData 8 5 3 EightThree.schedule EightThree.solution,
+  jugData 8 5 7 EightSeven.schedule []])]
+
 run_cmd Lean.Elab.Command.liftTermElabM do
   let path ← IO.getEnv "XUGRAPH_EXPORT"
   let some dir := path | throwError "XUGRAPH_EXPORT is unset"
@@ -291,3 +340,5 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/vectors.json") vectorData.compress
   IO.FS.writeFile (dir ++ "/counts.json") countData.compress
   IO.FS.writeFile (dir ++ "/mst.json") mstData.compress
+  IO.FS.writeFile (dir ++ "/paths.json") pathData.compress
+  IO.FS.writeFile (dir ++ "/puzzles.json") puzzleData.compress

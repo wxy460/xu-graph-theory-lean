@@ -277,3 +277,61 @@
 #mstPanel figcaption{margin-top:10px}
 @container(max-width:510px){.mstWork{grid-template-columns:1fr;gap:9px}.mstControls{display:grid;grid-template-columns:1fr 1fr}#mstPanel select{padding-inline:5px;width:100%}#mstInfo{padding:8px}#mstSum{display:inline;font-size:20px;margin-left:8px}.mstNew{display:inline-block;border:0;margin:0 5px;padding:0}#mstInfo small:last-of-type{display:block;margin-top:3px}#mstValues.labels span{min-width:21%}.mstSteps{display:grid;grid-template-columns:1fr 1fr;gap:5px}#mstSteps{grid-area:1/1/2/3;gap:4px}#mstSteps button{flex:1;max-width:44px}}
 @container(max-width:330px){#mstPanel select{font-size:13px;padding-inline:2px}#mstInfo{padding:7px 2px}#mstValues span{padding:3px 4px;font-size:13px}.mstNew{display:block}}
+.viz{margin:0 0 24px;padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);min-width:0;container-type:inline-size}
+.vizBar{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.vizBar button,.vizBar select{padding:5px 10px;border:1px solid var(--border);border-radius:6px;font-size:14px;line-height:1.55;width:auto;background:var(--surface);max-width:100%}
+.viz button[aria-pressed=true]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.viz figcaption{margin-top:10px;font-size:13px;color:var(--minor)}
+.viz figcaption:empty,#routeTable:empty,#routeLabels:empty,#routePlot:empty{display:none}
+#routeWork{margin:14px 0;display:grid;align-items:center;gap:14px}
+#routePanel.matrix #routeWork{grid-template-columns:minmax(0,1fr) minmax(221px,42%)}
+#routePlot svg{display:block;margin:auto;width:100%;max-height:327px}
+#routePlot .faint{color:var(--minor)}
+#routePlot .chosen{color:var(--accent)}
+#routePlot .route{color:var(--warn)}
+#routePlot path{fill:none;stroke:currentColor;stroke-width:2.25}
+#routePlot .faint path{opacity:.48}
+#routePlot polygon{fill:currentColor}
+#routePlot .chosen path,#routePlot .route path{stroke-width:4.5}
+#routePlot text,#jugPlot text{font:600 18px system-ui;text-anchor:middle;dominant-baseline:central;fill:currentColor}
+#routePlot rect,#routePlot circle{fill:var(--surface)}
+#routePlot .route rect{fill:var(--gold)}
+#routePlot .chosen rect{fill:var(--tint)}
+#routePlot circle{stroke:var(--minor);stroke-width:2}
+#routePlot .fixed circle{fill:var(--accent);stroke:var(--accent)}
+#routePlot .fixed text{fill:var(--surface)}
+#routeTable table{border-collapse:separate;border-spacing:3px;width:100%;table-layout:fixed;margin:0 auto;max-width:465px;text-align:center;font-variant-numeric:tabular-nums}
+#routeTable th{font-size:15px;color:var(--minor)}
+#routeTable th,#routeTable td{padding:0}
+#routeTable button{width:100%;padding:5px 0;font-size:14px;border-radius:5px;font-weight:600;background:var(--code)}
+#routeTable button:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+#routeTable button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+#routePanel.fares #routeTable button{padding-block:7px}
+#routeLabels{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;margin-bottom:12px;color:var(--minor)}
+#routeLabels span{background:var(--code);padding:3px 8px;border-radius:4px;font-size:14px}
+#routeLabels .fixed{color:var(--accent);background:var(--tint)}
+#routeResult,#puzzleInfo{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 20px;padding:7px 10px;background:var(--tint);color:var(--accent);text-align:center;border-radius:6px}
+#routeResult strong,#puzzleInfo b{font-size:17px}
+#routeResult b{font-size:16px}
+#routeSteps:not(:empty),#puzzleMoves:not(:empty){margin-top:12px}
+#routeSteps button{font-size:13px;padding:5px 8px}
+#jugPlot{display:block;width:100%;max-height:235px;margin:12px auto}
+#jugPlot path{fill:none;stroke:var(--minor);stroke-width:2.5;stroke-linecap:round}
+#jugPlot .tick{stroke-width:1.45}
+#jugPlot .water{fill:#52b3cb;opacity:.62}
+#jugPlot .amount{font-size:20px;fill:var(--accent)}
+#puzzleWay{padding:9px;text-align:center;color:var(--warn);font-weight:600}
+#puzzleAt{font-variant-numeric:tabular-nums;padding:0 5px}
+#puzzleMoves:empty{display:none}
+#puzzleMoves{border-top:1px solid var(--border);padding-top:11px}
+#puzzleDemo{background:var(--tint)}
+.banks{display:grid;grid-template-columns:1fr minmax(90px,34%) 1fr;overflow:hidden;margin:14px auto;border-radius:9px;background:var(--code);max-width:536px}
+.banks section{text-align:center;padding:12px 0}
+.banks section b{font-size:14px;color:var(--minor)}
+.banks span{display:block;line-height:30px;height:30px;font-size:15px}
+.banks .boatman{color:var(--accent);font-weight:600}
+.river{display:flex;align-items:center;background:repeating-linear-gradient(176deg,#52b3cb26,#52b3cb26 14px,#52b3cb3b 15px,#52b3cb3b 17px);color:var(--accent)}
+.river.arrived{justify-content:flex-end}
+.river svg{width:49%;margin-inline:5px}
+@container(max-width:575px){#routePanel.matrix #routeWork{grid-template-columns:1fr;gap:5px}#routePanel.matrix #routePlot svg{max-height:255px}#routeTable button{padding-block:4px}#routeTable table{max-width:350px}}
+@container(max-width:340px){.vizBar button,.vizBar select{padding:4px 7px;font-size:13px}.vizBar{gap:5px}#routeLabels span{font-size:13px;padding-inline:5px}#puzzleInfo,#routeResult{font-size:14px;gap:2px 10px}#routeSteps button{min-width:29%}.banks span{font-size:13px}.banks{grid-template-columns:1fr 27% 1fr}#routeResult b{font-size:14px}#routeTable table{border-spacing:2px}}
