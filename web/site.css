@@ -359,3 +359,38 @@
 #circuitResults sub{line-height:0}
 @container(max-width:560px){#circuitWork{grid-template-columns:1fr;gap:12px}#circuitPlot svg{max-height:226px}}
 @container(max-width:485px){#circuitResults{grid-template-columns:1fr}#circuitResults div:nth-child(2n+1):not(:first-child){border-top:1px solid var(--border);padding-top:4px;margin-top:3px}}
+
+#facePlot{max-width:650px;margin:12px auto 0}
+#facePlot svg{display:block;width:100%;border-radius:8px}
+#facePlot .activeFace{fill:var(--tint)}
+#facePlot g path{fill:none;stroke:currentColor;stroke-width:2}
+#facePlot .on,#facePlot .chosen{color:var(--accent)}
+#facePlot .off,#facePlot .other{color:var(--minor)}
+#facePlot .on path{stroke-width:4}
+#facePlot .now{color:var(--warn)}
+#facePlot .now path{stroke-width:6}
+#facePlot text{text-anchor:middle;dominant-baseline:central;fill:currentColor;font:600 16px system-ui}
+#facePlot .chosen,#facePlot .other{font-size:21px;font-style:italic}
+#facePlot .other{opacity:.72}
+#facePlot circle{stroke:var(--ink);stroke-width:2;fill:var(--surface)}
+#facePlot .arrived{fill:var(--warn);stroke:var(--surface)}
+#faceTabs button,#faceWalks button{font-variant-numeric:tabular-nums}
+#faceTabs b{font-weight:500;border-left:1px solid var(--border);padding-left:6px;margin-left:3px}
+#faceSum,#faceWalks div{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;font-size:14px}
+#faceSum{margin:10px 0 14px;color:var(--minor);justify-content:center;column-gap:30px}
+#faceSum span:first-child,#faceSum b{color:var(--accent);font-weight:600}
+#faceWalks{border-radius:8px;background:var(--code);margin-top:10px;padding:11px}
+#faceWalks p{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin:6px 0 0;font-size:15px}
+#faceWalks p b{padding-right:4px}
+#faceWalks button{border-radius:4px;padding:2px 5px;color:var(--ink);font-weight:600}
+#faceWalks i{font-size:.91em;font-weight:400;color:var(--minor);padding-right:5px}
+#faceWalks [aria-pressed=true] i{color:inherit}
+@container (max-width:450px){
+  #faceTabs{display:grid;grid-template-columns:repeat(3,1fr)}
+  #facePlot text{font-size:21px}
+  #facePlot .edgeName{font-size:18px}
+  #facePlot .off .edgeName{display:none}
+  #facePlot .chosen,#facePlot .other{font-size:26px}
+  #faceWalks p{font-size:14px}
+  #faceWalks button{padding:3px}
+}

@@ -26,6 +26,24 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_face_walks(self):
+        data = self.db["faces"]
+        self.assertEqual(len(data["ends"]), 12)
+        self.assertEqual(data["degrees"], [9, 1, 6, 3, 2, 3])
+        self.assertEqual([len(w) for w in data["walks"]], [2, 1, 2, 1, 1, 1])
+        incident = [[] for _ in data["ends"]]
+        for face, walks in enumerate(data["walks"]):
+            self.assertEqual(sum(len(steps) for _, steps in walks), data["degrees"][face])
+            for start, steps in walks:
+                here = start
+                for edge, end in steps:
+                    self.assertEqual(sorted(data["ends"][edge]), sorted([here, end]))
+                    incident[edge].append(face)
+                    here = end
+                self.assertEqual(here, start)
+        self.assertEqual(incident, data["sides"])
+        self.assertEqual([i + 1 for i, (a, b) in enumerate(incident) if a == b], [8, 11, 12])
+
     def test_circuit_equations(self):
         data = self.db["circuit"]
         self.assertEqual(data["edges"], [[0, 1], [2, 1], [3, 0], [3, 1], [2, 3]])

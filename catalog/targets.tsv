@@ -666,26 +666,30 @@ def-3.1-p129-4	3.1	129	术语		地图	平图也称为地图。	Xu.UGraph.PlaneMa
 def-3.1-p129-5	3.1	129	术语		面	从平面中去掉平图的全部顶点和边，余下部分的每个连通分支称为一个面。每个面都是开集。	Xu.Region Xu.UGraph.Representation.Face Xu.Region.atPoint Xu.Region.connected Xu.Region.maximal Xu.Region.isOpen Xu.Region.eq_of_mem	defined
 def-3.1-p129-6	3.1	129	术语		面的边界	面 f 的边界 B_G(f) 是边集。若一条边的内部有一点在 f 的拓扑边界上，则将该边计入 B_G(f)。边在边界上出现的次数另计。	Xu.UGraph.Representation.boundary Xu.Region.border	defined
 def-3.1-p129-7	3.1	129	术语		内部面与外部面	有界的面为内部面，无界的面为外部面。每个有限平图恰有一个外部面。	Xu.UGraph.Representation.InteriorFace Xu.UGraph.Representation.ExteriorFace Xu.UGraph.Representation.exterior_unique Xu.Region.unique_exterior	defined
-def-3.1-p130-1	3.1	130	术语		面的度	按边在面边界上出现的次数计数。若同一条边的两侧属于同一个面，则这条边对该面的度贡献 2。尚需从平面表示构造边与面的对应关系。	Xu.FaceAssignment Xu.FaceAssignment.degree	partial
+text-3.1-figure33	3.1	129	正文		图 3.3 的六个面与边界上的八条闭链	图 3.3 有 10 个顶点、12 条边、3 个连通分支和 6 个面。按图中标号列出各面的边界，核验八条闭链的端点和每条边的出现次数。f₀ 与 f₂ 的边界各由两条闭链构成。按 f₀ 到 f₅ 的顺序，各面的度依次为 9、1、6、3、2、3。	Xu.Figure33.graph Xu.Figure33.walks Xu.Figure33.closed_walks Xu.Figure33.assignment Xu.Figure33.multiplicities Xu.Figure33.degrees Xu.Figure33.handshake Xu.Figure33.components Xu.Figure33.faces	proved
+def-3.1-p130-1	3.1	130	术语		面的度	面 f 的度 d_G(f) 是各条边在它的边界上出现的次数之和。同一条边两侧的面若相同，该边对这个面的度贡献 2。	Xu.UGraph.Representation.faceDegree Xu.UGraph.Representation.incidence Xu.UGraph.Representation.degree_count Xu.UGraph.Representation.incidence_pos Xu.UGraph.Representation.incidence_two Xu.FaceAssignment.degree	defined
 def-3.1-p130-2	3.1	130	术语		面集与面数	平图 G 的面集记作 F(G)，面数记作 φ(G)。有限平图的面集有限，面数等于内部面数加 1。	Xu.UGraph.Representation.Face Xu.UGraph.Representation.faceCount Xu.UGraph.Representation.faces_finite Xu.UGraph.Representation.count_inner	defined
-thm-3.1.2	3.1	130	定理	3.1.2	平图的面度和	若已指定每条边两侧所属的面，且边集和面集均有限，面度和等于边数的两倍。尚需从平面嵌入构造这些数据。	Xu.FaceAssignment.degree_sum	partial
+thm-3.1.2	3.1	130	定理	3.1.2	平图的面度和	任意有限平图的面度和等于边数的两倍。由平面表示确定每条边两侧的面，割边在同一个面的边界上计两次，其他边在两个面的边界上各计一次。	Xu.UGraph.Representation.face_handshake Xu.UGraph.Representation.face_degree_sum Xu.UGraph.Representation.faceAssignment Xu.UGraph.Representation.sides Xu.UGraph.Representation.same_face Xu.FaceAssignment.degree_sum	proved
 thm-3.1.3	3.1	130	定理	3.1.3	连通平图的 Euler 公式	连通平图满足 ν−ε+φ=2。这里 ν、ε、φ 分别是顶点数、边数和面数。Lean 证明使用连续复对数和线性代数，先求出内部面数，再加上唯一的外部面。	Xu.UGraph.Representation.euler Xu.UGraph.Representation.euler_lower Xu.UGraph.Representation.euler_upper Xu.UGraph.Representation.dimension_faces Xu.UGraph.Representation.class_dimension	proved
 eq-3.1.1	3.1	130	公式	3.1.1	连通平图的点数、边数与面数	在自然数中写成 ν+φ=ε+2，避免使用截断减法。	Xu.UGraph.Representation.euler	proved
 eq-3.1.2	3.1	130	公式	3.1.2	用支撑树估计面数的下界	设 T 是连通平图 G 的支撑树，沿用 G 的平面表示。由 φ(T)=1 得 φ(G)≥φ(T)+ε−ν+1。	Xu.UGraph.Representation.tree_face_lower Xu.UGraph.Representation.tree_face Xu.UGraph.Representation.extra_faces	proved
 eq-3.1.3	3.1	130	公式	3.1.3	用支撑树估计面数的上界	在同一条件下有 φ(G)≤φ(T)+ε−ν+1。结合下界，φ(G)−φ(T) 恰为不在 T 中的边数。	Xu.UGraph.Representation.tree_face_upper Xu.UGraph.Representation.extra_faces	proved
 text-3.1-one	3.1	130	正文		面数与圈的存在性	平图至少有一个面。它恰有一个面当且仅当它是林，至少有两个面当且仅当它含有圈。	Xu.UGraph.Representation.faces_positive Xu.UGraph.Representation.forest_iff_one Xu.UGraph.Representation.cycle_iff_faces	proved
 text-3.1-log	3.1	130	正文		Euler 公式的另一种证明	在每个内部面中取一点 p，并在各顶点预先指定 z−p 的对数值。沿各边从起点处的指定值出发连续选取 z−p 的对数，终点值与终点处指定值之差是 2πi 的整数倍。这些整数构成一个边向量。改变顶点处对数的选择，边向量只相差一个顶点函数在各边两端的差。在有理数域上将边空间对这些差向量构成的子空间取商，各内部面给出的向量类恰好构成商空间的一组基。由此得到内部面数等于商空间的维数 ε−ν+ω。	Xu.UGraph.Representation.gradient Xu.UGraph.Representation.EdgeClasses Xu.PlaneLog.period Xu.UGraph.Representation.LogLift Xu.UGraph.Representation.charge_lift Xu.UGraph.Representation.faceIndex Xu.UGraph.Representation.index_on Xu.UGraph.Representation.exterior_zero Xu.PlaneLog.product_obstruction Xu.UGraph.Representation.inner_independent Xu.UGraph.Representation.arc_logs Xu.UGraph.Representation.single_lift Xu.UGraph.Representation.single_mem Xu.UGraph.Representation.face_span_top Xu.UGraph.Representation.faceBasis	proved
-def-3.1-p131-1	3.1	131	术语		极大平面图			indexed
-def-3.1-p131-2	3.1	131	术语		三角剖分平图			indexed
+text-3.1-sides	3.1	130	正文		一条边两侧的面与割边	每条边恰好在一个或两个面的边界上。它恰好在一个面的边界上当且仅当它是割边。删去一条边后，原来边界上含有该边的面都在同一个面内，其他面保持不变。	Xu.UGraph.Representation.openArc Xu.UGraph.Representation.erase Xu.UGraph.Representation.merged Xu.UGraph.Representation.boundary_iff Xu.UGraph.Representation.unaffected Xu.UGraph.Representation.face_deletion Xu.UGraph.Representation.incident_exists Xu.UGraph.Representation.incident_components Xu.UGraph.Representation.bridge_iff_one Xu.UGraph.Representation.nonbridge_iff_two Xu.UGraph.Representation.sides_exist	proved
+def-3.1-p131-1	3.1	131	术语		极大平面图	若在简单平面图的任意两个不相邻顶点之间加一条边，所得图均为非平面图，则称该图为极大平面图。	Xu.UGraph.MaximalPlanar	defined
+def-3.1-p131-2	3.1	131	术语		三角剖分平图	极大平面图的平面表示，也简称为三角剖分图。	Xu.UGraph.Triangulation	defined
 cor-3.1.3.1	3.1	131	推论	3.1.3.1	一般平图的 Euler 公式	任意平图满足 ν−ε+φ=1+ω，其中 ω 为连通分支数。允许有孤立点、环和重边。	Xu.UGraph.Representation.euler_components Xu.UGraph.Representation.class_dimension	proved
 cor-3.1.3.2	3.1	131	推论	3.1.3.2	面数与平面表示无关	同一有限图的任意两个平面表示的面数相同。	Xu.UGraph.Representation.invariant	proved
-cor-3.1.3.3	3.1	131	推论	3.1.3.3	简单 2 部连通平面图的边数上界	在 Euler 等式及每个面的度至少为 4 的假设下推出边数上界。尚未由平面性和 2 部性证明这些假设。	Xu.FaceAssignment.bipartite_bound	partial
-cor-3.1.3.4	3.1	131	推论	3.1.3.4	K₃,₃ 的非平面性			indexed
+cor-3.1.3.3	3.1	131	推论	3.1.3.3	简单 2 部连通平面图的边数上界	ν≥3 的简单 2 部连通平面图至多有 2ν−4 条边。若图含圈，则围长至少为 4。若图是林，则直接按连通分支数计算边数。去掉连通条件，结论仍成立。	Xu.UGraph.Planar.bipartite_edges Xu.UGraph.Representation.bipartite_bound Xu.UGraph.Representation.girth_sum Xu.UGraph.bipartite_girth	proved
+cor-3.1.3.4	3.1	131	推论	3.1.3.4	K₃,₃ 的非平面性	K₃,₃ 是 6 阶简单 2 部图，有 9 条边，超过 6 阶简单 2 部平面图的边数上界 8，故 K₃,₃ 是非平面图。	Xu.UGraph.nonplanar_biclique_three Xu.UGraph.biclique_simple Xu.UGraph.biclique_coloring	proved
 text-3.1-rank	3.1	131	正文		面数与圈秩	平图的面数等于第 2.1 节定义的圈秩加 1。	Xu.UGraph.Representation.faces_cycle_rank	proved
-thm-3.1.4	3.1	132	定理	3.1.4	极大简单平面图的边数			indexed
-cor-3.1.4.1	3.1	132	推论	3.1.4.1	简单平面图的边数上界	在 Euler 等式及每个面的度至少为 3 的假设下证明 |E| + 6 ≤ 3|V|。尚未证明平面图满足这些假设。	Xu.FaceAssignment.edge_bound	partial
-cor-3.1.4.2	3.1	132	推论	3.1.4.2	简单平面图的最小度上界			indexed
-cor-3.1.4.3	3.1	132	推论	3.1.4.3	K₅ 的非平面性			indexed
+text-3.1-delete	3.1	131	正文		删去割边或非割边后的面数	删去一条割边，面数不变。删去一条非割边，面数减少 1。	Xu.UGraph.Representation.erase_bridge Xu.UGraph.Representation.erase_nonbridge	proved
+text-3.1-boundary	3.1	131	正文		面边界中的圈与面度下界	平图至少有两个面时，每个面的边界都含有一个圈，因而每个面的度都不小于图的围长。证明利用内部面给出的基，排除边界上的边构成林的可能性。	Xu.UGraph.Representation.incident_difference Xu.UGraph.Representation.sides_scale Xu.UGraph.Representation.facePotential Xu.UGraph.Representation.potential_zero_iff Xu.UGraph.Representation.cut_not_single Xu.UGraph.Representation.support_cycle Xu.UGraph.Representation.boundary_cycle Xu.UGraph.Representation.boundary_length Xu.UGraph.Representation.girth_le_degree	proved
+thm-3.1.4	3.1	132	定理	3.1.4	极大简单平面图的边数	设 G 是阶 ν≥3 的简单平面图。已证 ε=3ν−6 时 G 是极大平面图，并证明了该等式等价于 G 连通且每个面的度都为 3。尚待证明极大性蕴含这些条件。	Xu.UGraph.maximal_of_size Xu.UGraph.Representation.all_three_iff Xu.UGraph.Representation.all_degrees	partial
+cor-3.1.4.1	3.1	132	推论	3.1.4.1	简单平面图的边数上界	ν≥3 的简单平面图至多有 3ν−6 条边。若图含圈，则每个面的度至少为 3。若图是林，则边数至多为 ν−1。	Xu.UGraph.Planar.edges Xu.UGraph.Representation.edge_bound Xu.UGraph.girth_simple	proved
+cor-3.1.4.2	3.1	132	推论	3.1.4.2	简单平面图的最小度上界	任一简单平面图的最小度至多为 5。阶至少为 3 时，由边数上界可知平均度小于 6。	Xu.UGraph.Planar.min_degree Xu.UGraph.average_bounds	proved
+cor-3.1.4.3	3.1	132	推论	3.1.4.3	K₅ 的非平面性	K₅ 有 10 条边。5 阶简单平面图至多有 9 条边，故 K₅ 是非平面图。	Xu.UGraph.nonplanar_complete_five Xu.UGraph.complete_degree	proved
 thm-3.1.5	3.1	133	定理	3.1.5	平面图的直线段表示			indexed
 thm-3.1.6	3.1	134	定理	3.1.6	Grinberg 定理			indexed
 def-3.1-p135-1	3.1	135	术语		Grinberg图			indexed
@@ -694,26 +698,26 @@ def-3.1-p135-3	3.1	135	术语		Tutte子图			indexed
 ex-3.1.1	3.1	135	例	3.1.1	Grinberg 图的非 Hamilton 性			indexed
 ex-3.1.2	3.1	135	例	3.1.2	Tutte 子图的 Hamilton 路			indexed
 ex-3.1.3	3.1	136	例	3.1.3	Tutte 图的非 Hamilton 性			indexed
-problem-3.1.1	3.1	138	习题	3.1.1				indexed
-problem-3.1.2	3.1	138	习题	3.1.2				indexed
-problem-3.1.3	3.1	138	习题	3.1.3				indexed
-problem-3.1.4	3.1	138	习题	3.1.4				indexed
-problem-3.1.5	3.1	138	习题	3.1.5				indexed
-problem-3.1.6	3.1	138	习题	3.1.6				indexed
-problem-3.1.7	3.1	138	习题	3.1.7				indexed
-problem-3.1.8	3.1	138	习题	3.1.8				indexed
-problem-3.1.9	3.1	138	习题	3.1.9				indexed
-problem-3.1.10	3.1	138	习题	3.1.10				indexed
-problem-3.1.11	3.1	138	习题	3.1.11				indexed
+problem-3.1.1	3.1	138	习题	3.1.1	连通分支、块与平面性			indexed
+problem-3.1.2	3.1	138	习题	3.1.2	指定外部面和圈的内外			indexed
+problem-3.1.3	3.1	138	习题	3.1.3	平面图与三角剖分图的支撑子图			indexed
+problem-3.1.4	3.1	138	习题	3.1.4	顶点度数分布、2 度点与面数			indexed
+problem-3.1.5	3.1	138	习题	3.1.5	各面均为 4 度面的连通平图	连通平图的每个面若都是 4 度面，则 4φ=2ε。由 Euler 公式得 ε=2ν−4。	Xu.UGraph.Representation.four_faces Xu.UGraph.Representation.all_degrees	proved
+problem-3.1.6	3.1	138	习题	3.1.6	3 正则平图的面度分布	设 φᵢ 是连通 3 正则平图中度为 i 的面数。由 3ν=2ε 和 Euler 公式可得 ∑ᵢ(6−i)φᵢ=12，故至少有一个面的度小于 6。	Xu.UGraph.Representation.faceClass Xu.UGraph.Representation.cubic_balance Xu.UGraph.Representation.cubic_small_face Xu.sum_by_class	proved
+problem-3.1.7	3.1	138	习题	3.1.7	围长与边数上界及 Petersen 图的非平面性	若连通平面图的围长为有限整数 g≥3，则 ε≤⌊g(ν−2)/(g−2)⌋。Petersen 图的围长为 5，阶为 10，若能嵌入平面，边数至多为 13，实际却有 15 条边。	Xu.UGraph.Planar.girth_inequality Xu.UGraph.Planar.girth_quotient Xu.UGraph.petersen_nonplanar Xu.UGraph.petersen_girth	proved
+problem-3.1.8	3.1	138	习题	3.1.8	简单平面图与补图的平面性			indexed
+problem-3.1.9	3.1	138	习题	3.1.9	小度数顶点与 4 正则三角剖分图			indexed
+problem-3.1.10	3.1	138	习题	3.1.10	平面点集中的单位距离点对			indexed
+problem-3.1.11	3.1	138	习题	3.1.11	两个图的直线段表示			indexed
 def-3.1-p139-1	3.1	139	术语		交叉数			indexed
 def-3.1-p139-2	3.1	139	术语		厚度			indexed
-problem-3.1.12	3.1	139	习题	3.1.12				indexed
-problem-3.1.13	3.1	139	习题	3.1.13				indexed
-problem-3.1.14	3.1	139	习题	3.1.14				indexed
-problem-3.1.15	3.1	139	习题	3.1.15				indexed
-problem-3.1.16	3.1	139	习题	3.1.16				indexed
-problem-3.1.17	3.1	139	习题	3.1.17				indexed
-problem-3.1.18	3.1	139	习题	3.1.18				indexed
+problem-3.1.12	3.1	139	习题	3.1.12	顶点度的平方和			indexed
+problem-3.1.13	3.1	139	习题	3.1.13	由围长估计最小度	平面图的围长至少为 4 时，最小度至多为 3。围长至少为 6 时，最小度至多为 2。这里将林的围长记为 ∞。	Xu.UGraph.Planar.degree_three Xu.UGraph.Planar.degree_two Xu.UGraph.Planar.min_girth	proved
+problem-3.1.14	3.1	139	习题	3.1.14	极小非平面图与割点			indexed
+problem-3.1.15	3.1	139	习题	3.1.15	三维空间中的嵌入			indexed
+problem-3.1.16	3.1	139	习题	3.1.16	每条边的端点与邻面的度数倒数和	设 G 是至少有一条边的连通平图，将每条边 e 的两个端点的度与两侧的面度各自的倒数之和减去 1 记为 D_G(e)。割边两侧取同一个面，环的两个端点取同一个顶点。对所有边求和得 ν+φ−ε=2。原题未排除单点无边图，此时左端空和为 0。	Xu.UGraph.Representation.edgeCurvature Xu.UGraph.Representation.curvature_sum Xu.UGraph.Representation.reciprocal_vertices Xu.UGraph.Representation.reciprocal_faces Xu.reciprocal_sum Xu.singletonMap Xu.empty_curvature	corrected
+problem-3.1.17	3.1	139	习题	3.1.17	图的厚度与完全图的分解			indexed
+problem-3.1.18	3.1	139	习题	3.1.18	交叉数与最小度			indexed
 def-3.2-p140-1	3.2	140	术语		边的细分			indexed
 def-3.2-p140-2	3.2	140	术语		细分图			indexed
 thm-3.2.1	3.2	141	定理	3.2.1	Kuratowski 定理			indexed

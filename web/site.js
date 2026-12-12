@@ -199,6 +199,72 @@ function initMst(mode){
   method.onchange=root.onchange=order.onchange=draw;
   choose();
 }
+const faceViews=new Set(["text-3.1-figure33","def-3.1-p129-5","def-3.1-p129-6","def-3.1-p129-7",
+  "def-3.1-p130-1","def-3.1-p130-2","text-3.1-sides","thm-3.1.2","text-3.1-delete","cor-3.1.3.1","problem-3.1.16"]);
+function facePanel(){
+  return '<figure class="viz" id="facePanel"><div class="vizBar" id="faceTabs" role="group" aria-label="选择面"></div>'+
+    '<div id="facePlot"></div><div id="faceSum"></div><div class="vizBar">'+
+    '<button id="facePrev">上一步</button><button id="faceNext">下一步</button>'+
+    '<button id="faceAll">显示全部</button></div><div id="faceWalks" aria-live="polite"></div>'+
+    '<figcaption>图 3.3　选择一个面，查看构成边界的闭链。边上的“×2”表示这条边在该面的边界上出现两次。</figcaption></figure>';
+}
+function initFaces(){
+  const {ends,sides,walks,degrees}=db.faces;
+  const points=[[255,31],[540,146],[141,146],[307,146],[84,146],[255,263],[287,82],[359,117],[425,44],[521,44]];
+  const names=[[260,14],[559,141],[129,126],[269,126],[94,120],[254,280],[273,58],[381,114],[422,22],[523,22]];
+  const labels=[[407,72],[176,81],[428,130],[410,218],[320,212],[240,196],[175,224],[110,166],[20,104],[214,128],[315,119],[470,65]];
+  const outlines=["M255,31L540,146L255,263L141,146Z","M84,146a32,32 0 1 0 -64,0a32,32 0 1 0 64,0Z",
+    "M255,31L540,146H141Z","M307,146H540L255,263Q325,211 307,146Z",
+    "M307,146Q325,211 255,263Q240,193 307,146Z","M141,146H307Q240,193 255,263Z"];
+  const fpos=[[80,57],[51,148],[250,92],[381,174],[281,206],[209,174]];
+  const sub=n=>String(n).replace(/[0-9]/g,i=>"₀₁₂₃₄₅₆₇₈₉"[i]);
+  const x=v=>"x"+sub(v+1), f=v=>"f"+sub(v), edge=v=>"e"+sub(v+1);
+  const tx=([a,b],s,c)=>'<text x="'+a+'" y="'+b+'" class="'+c+'">'+s+'</text>';
+  const tabs=$("faceTabs");
+  tabs.innerHTML=degrees.map((d,i)=>'<button data-face="'+i+'">'+f(i)+' <b>'+d+'</b></button>').join("");
+  let face=0, step=-1;
+  const choose=i=>{face=i;step=-1;draw();};
+  tabs.querySelectorAll("button").forEach(b=>b.onclick=()=>choose(+b.dataset.face));
+  function draw(){
+    const routes=walks[face], len=degrees[face];
+    tabs.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",String(face===i)));
+    const steps=routes.flatMap(([start,es])=>es.map(([e,v],i)=>[e,i?es[i-1][1]:start,v]));
+    const [current,,dest]=steps[step]||[];
+    const exterior=face===0;
+    const shade='<path class="activeFace" fill-rule="evenodd" d="'+
+      (exterior?'M0,0H584V294H0Z'+outlines[0]+outlines[1]:outlines[face])+'"/>';
+    const arcs=ends.map(([a,b],e)=>{
+      const mult=sides[e].filter(i=>i===face).length;
+      const path=e===8?outlines[1]:'M'+points[a]+(e===4?'Q325,211 ':e===5?'Q240,193 ':'L')+points[b];
+      return '<g data-edge="'+e+'" data-count="'+mult+'" class="'+(e===current?"now":mult?"on":"off")+
+        '"><path d="'+path+'"/>'+tx(labels[e],edge(e)+(mult===2?" ×2":""),"edgeName")+'</g>';
+    }).join("");
+    const verts=points.map(([a,b],i)=>'<circle cx="'+a+'" cy="'+b+'" r="'+(i===dest?7:5)+
+      '" class="'+(i===dest?'arrived':'')+'"/>'+tx(names[i],x(i),"vertexName")).join("");
+    $("facePlot").innerHTML='<svg viewBox="0 0 584 294" role="img" aria-label="图 3.3　'+f(face)+'">'+
+      shade+arcs+verts+fpos.map((p,i)=>tx(p,f(i),i===face?"chosen":"other")).join("")+'</svg>';
+    $("faceSum").innerHTML='<span>'+(exterior?'外部面':'内部面')+'　d('+f(face)+') = '+len+'</span>'+
+      '<span>面度和　'+degrees.map((n,i)=>i===face?'<b>'+n+'</b>':n).join(' + ')+' = '+2*ends.length+'</span>';
+    let j=0;
+    $("faceWalks").innerHTML='<div><strong>边界上的闭链</strong><span>'+(current===undefined?
+      'φ = '+degrees.length:(step+1)+' / '+len+'　'+x(steps[step][1])+' → '+x(dest))+'</span></div>'+
+      routes.map(([start,es])=>'<p><b>'+x(start)+'</b>'+es.map(([e,v])=>{
+        const k=j++;
+        return '<button data-step="'+k+'" aria-pressed="'+(step===k)+'"><i>'+edge(e)+'</i> '+x(v)+'</button>';
+      }).join("")+'</p>').join("");
+    $("faceWalks").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+      step=+b.dataset.step;draw();
+      $("faceWalks").querySelector('[data-step="'+step+'"]').focus({preventScroll:true});
+    });
+    $("facePrev").disabled=step<=0;
+    $("faceNext").disabled=step===len-1;
+    $("faceAll").disabled=step<0;
+  }
+  $("facePrev").onclick=()=>{--step;draw();};
+  $("faceNext").onclick=()=>{++step;draw();};
+  $("faceAll").onclick=()=>choose(face);
+  draw();
+}
 function circuitPanel(){
   return '<figure class="viz" id="circuitPanel"><div class="vizBar">'+
     '<button data-basis="book">正文支撑树</button><button data-basis="exercise">习题支撑树</button>'+
@@ -1251,6 +1317,10 @@ function declaration(n) {
     '<span>'+escapeHTML(d.axioms.join(" · ")||"无公理依赖")+'</span></details></section>';
 }
 const formula = {
+  "thm-3.1.2":"∑<sub>f ∈ F(G)</sub> d<sub>G</sub>(f) = 2ε(G)",
+  "thm-3.1.3":"ν − ε + φ = 2",
+  "cor-3.1.3.1":"ν − ε + φ = 1 + ω",
+  "problem-3.1.6":"5φ₁ + 4φ₂ + 3φ₃ + 2φ₄ + φ₅ − φ₇ − 2φ₈ − ⋯ = 12",
   "thm-1.3.2":'<math display="block"><mrow><munder><mo>∑</mo><mrow><mi>x</mi><mo>∈</mo><mi>V</mi></mrow></munder><msub><mi>d</mi><mi>G</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mo stretchy="false">∣</mo><mi>E</mi><mo stretchy="false">∣</mo></mrow></math>',
   "thm-1.3.1":"∑<sub>x ∈ V</sub> d⁺(x) = ∑<sub>x ∈ V</sub> d⁻(x) = |E|",
   "thm-6.1.2":"χ(G) ≤ Δ(G) + 1",
@@ -1297,6 +1367,7 @@ function renderDetail() {
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     (r.id==="problem-2.1.8"?moleculePanel():"")+
+    (faceViews.has(r.id)?facePanel():"")+
     (r.section==="2.6"&&+r.page<=124?circuitPanel():"")+
     (routeModes[r.id]?routePanel():"")+
     (r.id in puzzleModes?puzzlePanel():"")+
@@ -1308,6 +1379,7 @@ function renderDetail() {
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
+  if($("facePanel"))initFaces();
   if($("circuitPanel"))initCircuit(r.id);
   if($("routePanel"))initRoute(routeModes[r.id],r.id);
   if($("puzzlePanel"))initPuzzle(puzzleModes[r.id]);
