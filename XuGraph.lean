@@ -9,6 +9,7 @@ import XuGraph.Chapter01.Cartesian
 import XuGraph.Chapter01.CartesianIso
 import XuGraph.Chapter01.Center
 import XuGraph.Chapter01.Chains
+import XuGraph.Chapter01.ComplementDiameter
 import XuGraph.Chapter01.ComponentCounts
 import XuGraph.Chapter01.Conference
 import XuGraph.Chapter01.Connectivity
@@ -35,14 +36,18 @@ import XuGraph.Chapter01.IteratedLine
 import XuGraph.Chapter01.Kings
 import XuGraph.Chapter01.Layers
 import XuGraph.Chapter01.LineCounts
+import XuGraph.Chapter01.LineCycle
 import XuGraph.Chapter01.LineDiameter
 import XuGraph.Chapter01.LineDistance
+import XuGraph.Chapter01.LineGraph
+import XuGraph.Chapter01.LineObstructions
 import XuGraph.Chapter01.LongPaths
 import XuGraph.Chapter01.Longest
 import XuGraph.Chapter01.Mantel
 import XuGraph.Chapter01.MeanDistance
 import XuGraph.Chapter01.MiddleDegree
 import XuGraph.Chapter01.Moore
+import XuGraph.Chapter01.MooreEquality
 import XuGraph.Chapter01.MooreExamples
 import XuGraph.Chapter01.MultipleCycle
 import XuGraph.Chapter01.Networks
@@ -52,6 +57,7 @@ import XuGraph.Chapter01.Orientations
 import XuGraph.Chapter01.Parts
 import XuGraph.Chapter01.PathSplit
 import XuGraph.Chapter01.Petersen
+import XuGraph.Chapter01.PetersenLine
 import XuGraph.Chapter01.ProductDistance
 import XuGraph.Chapter01.ProductSlices
 import XuGraph.Chapter01.Ramsey
@@ -63,6 +69,11 @@ import XuGraph.Chapter01.Spanning
 import XuGraph.Chapter01.StrongBounds
 import XuGraph.Chapter01.Tournaments
 import XuGraph.Chapter01.WalkExamples
+import XuGraph.Chapter01.Whitney
+import XuGraph.Chapter01.WhitneyFour
+import XuGraph.Chapter01.WhitneySmall
+import XuGraph.Chapter01.WhitneyStars
+import XuGraph.Chapter01.WhitneyTriangle
 import XuGraph.Chapter02.Trees
 import XuGraph.Chapter03.Faces
 import XuGraph.Chapter04.Flow

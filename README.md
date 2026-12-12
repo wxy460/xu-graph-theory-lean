@@ -1,17 +1,17 @@
 # 《图论及其应用》Lean 4 对照
 
-[在线对照页](https://raw.githack.com/wxy460/xu-graph-theory-lean/site/targets.html) · [下载单文件离线版](https://raw.githubusercontent.com/wxy460/xu-graph-theory-lean/site/targets.html) · [条目清单](catalog/targets.tsv) · [构建记录](https://github.com/wxy460/xu-graph-theory-lean/actions)
+[在线对照页](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html) · [下载单文件离线版](https://raw.githubusercontent.com/wxy460/xu-graph-theory-lean/site/targets.html) · [条目清单](catalog/targets.tsv) · [构建记录](https://github.com/wxy460/xu-graph-theory-lean/actions)
 
 本项目按徐俊明编著《图论及其应用》第 4 版（中国科学技术大学出版社，2019 年）整理术语、定理、推论、例题和习题。全书共 7 章，形式化工作仍在进行。打开“收录与核验”可查看当前版本的条目数和证明状态。目录依据扫描件和书末索引整理，仍需逐页核对。
 
 ## 怎样对照阅读
 
-在线版从 GitHub 的 `site` 分支读取。首次访问 raw.githack.com 时，点击 **Open the page**。也可以把离线版另存为 `targets.html` 后用浏览器打开。
+在线版由 HTML Preview 从 GitHub 的 `site` 分支读取，首次加载可能需要一些时间。若网页打不开，也可以把离线版另存为 `targets.html` 后用浏览器打开。
 
-- [定理 1.3.2（握手定理）](https://raw.githack.com/wxy460/xu-graph-theory-lean/site/targets.html#thm-1.3.2)适用于含环和重边的有限无向图。一个环对所在顶点的度贡献 2。
-- [推论 1.3.2](https://raw.githack.com/wxy460/xu-graph-theory-lean/site/targets.html#cor-1.3.2)证明奇度点的个数为偶数。同一编号可能对应多种条目，可按类型筛选。
-- [习题 1.1.1](https://raw.githack.com/wxy460/xu-graph-theory-lean/site/targets.html#problem-1.1.1)的五幅图由 Lean 导出的顶点和端点表生成。
-- [习题 1.1.4](https://raw.githack.com/wxy460/xu-graph-theory-lean/site/targets.html#problem-1.1.4)给出含环时的反例和一般定向计数公式。
+- [定理 1.3.2（握手定理）](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#thm-1.3.2)适用于含环和重边的有限无向图。一个环对所在顶点的度贡献 2。
+- [推论 1.3.2](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#cor-1.3.2)证明奇度点的个数为偶数。同一编号可能对应多种条目，可按类型筛选。
+- [习题 1.1.1](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-1.1.1)的五幅图由 Lean 导出的顶点和端点表生成。
+- [习题 1.1.4](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-1.1.4)给出含环时的反例和一般定向计数公式。
 
 点击页码，选择自己的 PDF 文件，可将教材与代码并排阅读。本站按 380 页扫描本换算页码，纸书第 1 页对应 PDF 第 18 页。PDF 只在当前浏览器中打开，仓库不收录教材扫描件。网页上的题名和释义由项目整理。
 

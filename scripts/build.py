@@ -129,7 +129,7 @@ def build():
     template = (src / "index.html").read_text()
     html = template.replace("/*CSS*/", (src / "site.css").read_text())
     html = html.replace("/*APP*/", (src / "site.js").read_text())
-    html = html.replace("/*DATA*/", raw.replace("<", "\\u003c"))
+    html = html.replace("/*DATA*/", raw.replace("<", "\\u003c").replace("&", "\\u0026"))
     for name in ["index.html", "targets.html"]:
         (out / name).write_text(html, encoding="utf-8")
     (out / "catalog.json").write_text(raw + "\n", encoding="utf-8")

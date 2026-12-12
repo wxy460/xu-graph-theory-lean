@@ -16,7 +16,9 @@ class SiteTests(unittest.TestCase):
     def test_pages_embed_export(self):
         html = (SITE / "targets.html").read_text()
         self.assertEqual((SITE / "index.html").read_text(), html)
-        raw = re.search(r'<script type="application/json" id="data">(.*?)</script>', html, re.S)
+        raw = re.search(r'<div hidden id="data">(.*?)</div>', html, re.S)
+        self.assertIsNotNone(raw)
+        self.assertNotRegex(raw.group(1), r"[<&]")
         self.assertEqual(json.loads(raw.group(1)), self.db)
         self.assertIn("connect-src 'none'", html)
 
