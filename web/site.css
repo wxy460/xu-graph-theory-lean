@@ -203,3 +203,45 @@
 #vectorGrid .zero{color:var(--minor);opacity:.65}
 #vectorGrid .pivot{background:var(--gold);color:var(--warn);font-weight:700}
 @media(max-width:480px){#vectorPanel{padding:9px}#vectorPanel figcaption button{font-size:13px;padding:6px}}
+#countPanel{margin:0 0 24px;padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);min-width:0;container-type:inline-size}
+.countBar{display:flex;align-items:center;justify-content:center;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+#countPanel button,#countPanel select{padding:5px 10px;border:1px solid var(--border);border-radius:6px;font-size:14px;line-height:1.55}
+#countPanel select{width:auto;background:var(--surface);min-width:96px;text-align:center}
+#countPanel button.peer{background:var(--tint);border-color:var(--accent)}
+#countPanel button[aria-pressed=true]{background:var(--accent);color:var(--surface);border-color:var(--accent);font-weight:650}
+.countWork{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(193px,31%);padding:14px 0;gap:16px}
+#countPlot{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+#countPlot>div{text-align:center;min-width:0;font-size:13px}
+#countPlot svg{display:block;width:100%;max-height:312px;margin:0 auto}
+#countPlot .chosen{color:var(--accent)}
+#countPlot .unused{color:var(--minor)}
+#countPlot .unused path,#countPlot .unused polygon{opacity:.44}
+#countPlot .required{color:var(--warn)}
+#countPlot path{stroke:currentColor;stroke-width:4;fill:none}
+#countPlot .unused path{stroke-width:1.6;stroke-dasharray:5 3}
+#countPlot polygon{fill:currentColor}
+#countPlot rect,#countPlot circle{fill:var(--surface)}
+#countPlot text{fill:currentColor;font:600 17px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+#countPlot circle{stroke:currentColor;stroke-width:2}
+#countPlot [data-color="0"]{color:var(--accent)}
+#countPlot [data-color="1"]{color:var(--warn)}
+#countPlot [data-color="2"]{color:var(--keyword)}
+#countPlot [data-color="3"]{color:var(--ink)}
+#countPlot [data-color="0"] circle{fill:var(--tint)}
+#countPlot [data-color="1"] circle{fill:var(--gold)}
+#countPlot [data-color="2"] circle{fill:color-mix(in srgb,var(--keyword) 10%,var(--surface))}
+#countPlot [data-color="3"] circle{fill:var(--code)}
+.countGroup,.countFilters{display:grid;gap:5px}
+.countGroup{grid-template-columns:repeat(4,1fr)}
+#countPanel .countGroup button{display:flex;flex-direction:column;align-items:center;line-height:1.15;gap:3px;padding:6px 0;font-variant-numeric:tabular-nums}
+.countGroup small{font-size:10px;opacity:.8}
+.countOptions{display:grid;gap:6px}
+.countOptions>span,#countPanel figcaption{font-size:13px;color:var(--minor)}
+.countFilters{grid-template-columns:repeat(5,1fr);margin-bottom:9px}
+#countPanel .countFilters button{padding:6px 1px}
+#countSet{font-size:16px;letter-spacing:.04em;color:var(--accent);padding-bottom:6px}
+#countInfo{background:var(--tint);color:var(--accent);padding:8px;font-size:14px;border-radius:6px;text-align:center;line-height:1.8}
+#countInfo span{display:inline-block;white-space:nowrap;margin-inline:4px}
+#countPanel figcaption{margin-top:10px}
+@container (max-width:530px){.countWork{grid-template-columns:minmax(0,1fr);gap:10px}.countOptions{grid-template-columns:1fr 1fr;align-items:center}.countOptions>:nth-child(-n+3){grid-column:1/-1}.countOptions>span:nth-of-type(2){display:none}.countFilters{margin:0}#countPanel .countGroup button{flex-direction:row;justify-content:center;gap:9px;min-height:34px}}
+@container (max-width:336px){.countOptions{grid-template-columns:1fr}#countSet{padding:0}.countBar{gap:4px}#countPanel button,#countPanel select{padding-inline:5px;font-size:13px}#countPanel select{min-width:83px}#countInfo span{margin-inline:1px}#countPlot>div{font-size:12px}}

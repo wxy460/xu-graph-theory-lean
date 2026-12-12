@@ -26,6 +26,47 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_spanning_tree_enumeration(self):
+        for key, n, count in [("six", 6, 66), ("four", 4, 16)]:
+            d = self.db["counts"][key]
+            expected = set()
+            for candidate in itertools.combinations(range(len(d["edges"])), n - 1):
+                reached = {0}
+                for _ in range(n - 1):
+                    for i in candidate:
+                        u, v = d["edges"][i]
+                        if u in reached or v in reached:
+                            reached.update((u, v))
+                if len(reached) == n:
+                    expected.add(candidate)
+            self.assertEqual(count, len(d["trees"]))
+            self.assertEqual(expected, {tuple(t) for t in d["trees"]})
+            self.assertEqual(count, len(expected))
+
+    def test_tournament_tree_types(self):
+        d = self.db["counts"]["four"]
+        edges = list(itertools.combinations(range(4), 2))
+        self.assertEqual([tuple(e) for e in d["edges"]], edges)
+        self.assertEqual(len(d["representatives"]), 8)
+        self.assertEqual(len(d["rename"]), 16)
+        self.assertEqual(len(d["group"]), 16)
+
+        def transform(t, p=range(4)):
+            return sorted((p[edges[k][0]], p[edges[k][1]]) for k in t)
+
+        classes = {}
+        for i, t in enumerate(d["trees"]):
+            rename = d["rename"][i]
+            self.assertEqual(sorted(rename), list(range(4)))
+            group = d["group"][i]
+            rep = d["representatives"][group]
+            self.assertEqual(d["group"][rep], group)
+            self.assertEqual(transform(t, rename), transform(d["trees"][rep]))
+            canonical = tuple(min(transform(t, p) for p in itertools.permutations(range(4))))
+            self.assertEqual(classes.setdefault(canonical, group), group)
+        self.assertEqual(len(classes), 8)
+        self.assertEqual(set(classes.values()), set(range(8)))
+
     def test_vector_bases(self):
         for key, vertices, tree, scale, g, f in [
             ("book", 6, range(5), 2, [18,15,7,8,10,1,9,14,4], [-4,4,3,1,3,0,1,-4,0]),

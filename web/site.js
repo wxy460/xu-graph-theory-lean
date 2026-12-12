@@ -122,6 +122,90 @@ function initMolecules(){
   $("carbonOnly").onchange=render;
   render();
 }
+const countModes = {"ex-2.3":"six","text-2.3-figure218":"four"};
+function countPanel(mode){
+  const table=mode==="four",d=db.counts[mode];
+  const filters=table?
+    '<div class="countGroup" aria-label="支撑树编号">'+d.group.map((g,i)=>
+      '<button data-count-pick="'+i+'" aria-label="第 '+(i+1)+' 棵，同构类 '+(g+1)+'">'+(i+1)+
+        '<small>'+["Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ","Ⅵ","Ⅶ","Ⅷ"][g]+'</small></button>').join("")+'</div>':
+    '<div class="countOptions"><span>按弧筛选</span><div class="countFilters">'+
+      [-1,...d.edges.keys()].map(i=>'<button data-count-filter="'+i+'">'+(i<0?"全部":countArc(i))+'</button>').join("")+
+      '</div><span>支撑树的弧集</span><strong id="countSet"></strong><button id="countReset">教材中的支撑树</button></div>';
+  return '<figure id="countPanel" class="'+mode+'"><div class="countBar">'+
+    '<button id="countPrev">上一棵</button><select id="countSelect" aria-label="支撑树编号"></select>'+
+    '<button id="countNext">下一棵</button></div><div class="countWork">'+
+    '<div id="countPlot"></div>'+filters+'</div><div id="countInfo" aria-live="polite"></div>'+
+    '<figcaption>'+(table?'图 2.18 中的支撑树按从左到右、从上到下的顺序编号。同色顶点相互对应。点选一棵树，查看它与本类代表之间的同构。':
+      '粗线标出支撑树，箭头保留原图的弧向。选择一条弧，查看所有含这条弧的支撑树。')+'</figcaption></figure>';
+}
+const countArc = i => "a"+"₁₂₃₄₅₆₇₈₉"[i];
+function initCounts(mode){
+  const four=mode==="four",d=db.counts[mode],select=$("countSelect");
+  const vertices=four?[[118,22],[118,117],[24,200],[212,200]]:
+    [[180,26],[35,132],[86,302],[180,186],[325,132],[274,302]];
+  const order=d.trees.map((_,i)=>i);
+  if(!four)order.reverse();
+  const sub=i=>"x"+"₁₂₃₄₅₆"[i];
+  const number=i=>four?i+1:d.trees.length-i;
+  let list=order,at=0,filter=-1;
+  function plot(i,name,rename){
+    const active=d.trees[i], coords=vertices;
+    const paths=d.edges.map(([u,v],e)=>{
+      const selected=active.includes(e);
+      if(four&&!selected)return "";
+      const [x,y]=coords[u],[a,b]=coords[v],dx=a-x,dy=b-y;
+      const angle=Math.atan2(dy,dx)*180/Math.PI,k=four?.62:.75;
+      const label=four?"":'<g transform="translate('+(x+dx*.43)+' '+(y+dy*.43)+')">'+
+        '<rect x="-15" y="-12" width="30" height="24" rx="5"/><text>'+countArc(e)+'</text></g>';
+      return '<g data-count-arc="'+e+'" class="'+(selected?"chosen":"unused")+(e===filter?" required":"")+'">'+
+        '<title>'+sub(u)+' → '+sub(v)+'</title><path d="M'+x+' '+y+'L'+a+' '+b+'"/>'+
+        '<polygon points="-8,-6 7,0 -8,6" transform="translate('+(x+dx*k)+' '+(y+dy*k)+') rotate('+angle+')"/>'+label+'</g>';
+    }).join("");
+    const nodes=coords.map(([x,y],v)=>
+      '<g class="point" data-color="'+(four?(rename?rename[v]:v):"plain")+'" transform="translate('+x+' '+y+')">'+
+      '<circle r="'+(four?18:17)+'"/><text>'+sub(v)+'</text></g>').join("");
+    return '<div><svg role="img" aria-label="'+name+'" viewBox="0 0 '+(four?'236 224':'360 332')+'">'+
+      paths+nodes+'</svg>'+(four?'<b>'+name+'</b>':'')+'</div>';
+  }
+  function draw(){
+    const i=list[at],active=d.trees[i];
+    select.value=String(i);
+    if(four){
+      const g=d.group[i],rep=d.representatives[g],rename=d.rename[i];
+      $("countPlot").innerHTML=plot(i,"所选的树 · "+number(i),rename)+plot(rep,"本类代表 · "+number(rep));
+      $("countInfo").innerHTML='<div><b>同构类 '+(g+1)+'</b>　同类的支撑树　'+
+        order.filter(j=>d.group[j]===g).map(number).join("、")+'</div><div>顶点对应　'+
+        rename.map((v,j)=>'<span>'+sub(j)+' → '+sub(v)+'</span>').join(' ')+'</div>';
+      $("countPanel").querySelectorAll("[data-count-pick]").forEach(b=>{
+        const j=Number(b.dataset.countPick);
+        b.setAttribute("aria-pressed",i===j);
+        b.classList.toggle("peer",g===d.group[j]);
+      });
+    }else{
+      $("countPlot").innerHTML=plot(i,"图 2.17 的支撑树 "+number(i));
+      $("countSet").textContent="{"+active.map(countArc).join(", ")+"}";
+      $("countInfo").textContent=(filter<0?"全部":"含 "+countArc(filter))+" · "+list.length+" 棵　"+
+        (at+1)+" / "+list.length;
+      $("countPanel").querySelectorAll("[data-count-filter]").forEach(b=>
+        b.setAttribute("aria-pressed",Number(b.dataset.countFilter)===filter));
+    }
+  }
+  function choose(k){
+    filter=k;
+    list=order.filter(i=>k<0||d.trees[i].includes(k));
+    at=0;
+    select.innerHTML=list.map(i=>'<option value="'+i+'">第 '+number(i)+' 棵</option>').join("");
+    draw();
+  }
+  $("countPanel").querySelectorAll("[data-count-pick]").forEach(b=>b.onclick=()=>{at=+b.dataset.countPick;draw();});
+  $("countPanel").querySelectorAll("[data-count-filter]").forEach(b=>b.onclick=()=>choose(+b.dataset.countFilter));
+  if(!four)$("countReset").onclick=()=>choose(-1);
+  select.onchange=()=>{at=list.indexOf(+select.value);draw();};
+  $("countPrev").onclick=()=>{at=(at+list.length-1)%list.length;draw();};
+  $("countNext").onclick=()=>{at=(at+1)%list.length;draw();};
+  choose(-1);
+}
 const vectorModes = {
   "text-2.2-figure29":"C", "text-2.2-figure210":"C", "text-2.2-figure211":"B",
   "text-2.2-figure213":"B", "text-2.2-figure216":"BC", "thm-2.2.6":"BC",
@@ -873,12 +957,14 @@ function renderDetail() {
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     (r.id==="problem-2.1.8"?moleculePanel():"")+
+    (countModes[r.id]?countPanel(countModes[r.id]):"")+
     (vectorModes[r.id]?vectorPanel():"")+
     names(r).map(declaration).join("")+
     (r.state==="indexed"?'<p class="loc">条目标识　'+r.id+'　·　<a href="'+repo+'/blob/'+rev+'/catalog/targets.tsv" rel="noopener" target="_blank">查看清单 ↗</a></p>':'');
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
+  if($("countPanel"))initCounts(countModes[r.id]);
   if($("vectorPanel"))initVectors(r.id);
   if($("treePanel"))initTree(treeModes[r.id]);
   if(powerModes[r.id])initPowers(powerModes[r.id]);

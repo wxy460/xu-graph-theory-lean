@@ -226,6 +226,22 @@ def vectorsExercise : Json :=
 
 def vectorData := Json.mkObj [("book",vectorsBook), ("exercise",vectorsExercise)]
 
+def treeArcs {n m : ℕ} (D : Xu.DGraph (Fin n) (Fin m)) : Json :=
+  toJson ((List.finRange m).map fun i => ((D.tail i).val,(D.head i).val))
+
+open Xu in
+def countData : Json :=
+  let six := Json.mkObj [("edges",treeArcs MatrixExamples.six),
+    ("trees",toJson (Figure217.trees.map fun l => l.map Fin.val))]
+  let four := Json.mkObj [("edges",treeArcs Figure218.graph),
+    ("trees",toJson ((List.finRange 16).map fun i =>
+      ((List.finRange 6).filter (· ∈ Figure218.edges i)).map Fin.val)),
+    ("group",toJson ((List.finRange 16).map (Fin.val ∘ Figure218.group))),
+    ("representatives",toJson ((List.finRange 8).map (Fin.val ∘ Figure218.representative))),
+    ("rename",toJson ((List.finRange 16).map fun i =>
+      (List.finRange 4).map (Fin.val ∘ Figure218.rename i)))]
+  Json.mkObj [("six",six),("four",four)]
+
 run_cmd Lean.Elab.Command.liftTermElabM do
   let path ← IO.getEnv "XUGRAPH_EXPORT"
   let some dir := path | throwError "XUGRAPH_EXPORT is unset"
@@ -251,3 +267,4 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/figure25.json") figure25.compress
   IO.FS.writeFile (dir ++ "/alkanes.json") alkaneModels.compress
   IO.FS.writeFile (dir ++ "/vectors.json") vectorData.compress
+  IO.FS.writeFile (dir ++ "/counts.json") countData.compress

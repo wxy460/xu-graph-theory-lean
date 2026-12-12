@@ -563,28 +563,37 @@ problem-2.2.6	2.2	101	习题	2.2.6	用基本圈、基本键的对称差表示圈
 problem-2.2.7	2.2	101	习题	2.2.7	沿圈求和、割的平衡与割边	边向量是割向量，当且仅当沿每个圈按绕行方向带符号求和都得到 0。边向量是圈向量，当且仅当任意顶点子集的出割与入割的权相等。圈向量在每条割边上的取值为 0。	Xu.DGraph.zero_on_cycles Xu.DGraph.cycle_iff_all_cuts Xu.DGraph.bridge_vanish	proved
 problem-2.2.8	2.2	101	习题	2.2.8	部分弧反向后的圈向量	任意选取一些弧，将它们反向，并把原圈向量在这些弧上的取值变号，其余各弧上的取值保持不变。所得向量是新图的圈向量。	Xu.DGraph.reverseEdges Xu.DGraph.reverseWeight Xu.DGraph.reverse_edges_cycle	proved
 problem-2.2.9	2.2	101	习题	2.2.9	整数圈向量与偶图	对任一整数圈向量，取值为奇数的边所成的子图是偶图。存在每条边上的取值均为 1 或 −1 的圈向量，当且仅当基图是无割边的偶图。偶图本身就不含割边。	Xu.DGraph.integral_balance Xu.DGraph.odd_support_even Xu.DGraph.unit_iff_even Xu.DGraph.reorientation Xu.DGraph.all_ones Xu.UGraph.even_no_bridge	proved
-def-2.3-p102-1	2.3	102	术语		幺模矩阵			indexed
-def-2.3-p102-2	2.3	102	术语		全幺模矩阵			indexed
-def-2.3-p102-3	2.3	102	术语		支撑树数			indexed
-prop-2.3.1	2.3	102	命题	2.3.1	支撑林与幺模基矩阵			indexed
-prop-2.3.2	2.3	102	命题	2.3.2	关联矩阵删行后的幺模性			indexed
-thm-2.3.1	2.3	103	定理	2.3.1	用基矩阵计算支撑树数			indexed
-cor-2.3.1.1	2.3	103	推论	2.3.1.1	幺模基矩阵与支撑树数			indexed
-cor-2.3.1.2	2.3	104	推论	2.3.1.2	固定支撑树后的行列式公式			indexed
-ex-2.3	2.3	104	例	2.3	图 2.17 的支撑树数			indexed
-cor-2.3.1.3	2.3	105	推论	2.3.1.3	竞赛图的支撑树数			indexed
-thm-2.3.2	2.3	106	定理	2.3.2	矩阵–树定理			indexed
-thm-2.3.3	2.3	107	定理	2.3.3	Laplace 特征值与支撑树数			indexed
-cor-2.3.3	2.3	107	推论	2.3.3	Cayley 公式			indexed
-problem-2.3.1	2.3	107	习题	2.3.1				indexed
-problem-2.3.2	2.3	107	习题	2.3.2				indexed
-problem-2.3.3	2.3	107	习题	2.3.3				indexed
-problem-2.3.4	2.3	108	习题	2.3.4				indexed
-problem-2.3.5	2.3	108	习题	2.3.5				indexed
-problem-2.3.6	2.3	108	习题	2.3.6				indexed
-problem-2.3.7	2.3	108	习题	2.3.7				indexed
-problem-2.3.8	2.3	108	习题	2.3.8				indexed
-problem-2.3.9	2.3	108	习题	2.3.9				indexed
+def-2.3-p102-1	2.3	102	术语		幺模矩阵	若一个 n×m 矩阵中所有 min(n,m) 阶子式的值都属于 {0,1,−1}，则称它为幺模矩阵。	Xu.SignedUnit Xu.RowUnimodular Xu.Unimodular Xu.BasisMatrix.row_iff	defined
+def-2.3-p102-2	2.3	102	术语		全幺模矩阵	若一个矩阵的任一阶子式的值都属于 {0,1,−1}，则称它为全幺模矩阵。第 102 页定义时限定为方阵，习题 2.3.1 也讨论矩形矩阵。这里分别给出两种定义，并证明它们在方阵上等价。	Xu.SquareTotallyUnimodular Xu.TotallyUnimodular Xu.square_total_iff Xu.total_unimodular	defined
+def-2.3-p102-3	2.3	102	术语		支撑树数	以 τ(G) 表示图 G 中支撑树的数目，按边集区分。对有向图，只要求所选弧构成的支撑子图的基图是支撑树，不指定根或方向。图连通当且仅当 τ(G)>0。	Xu.UGraph.spanningTrees Xu.UGraph.treeCount Xu.DGraph.treeCount Xu.UGraph.treeCount_pos Xu.UGraph.orientation_count	defined
+prop-2.3.1	2.3	102	命题	2.3.1	支撑林与幺模基矩阵	无环有向图中任一支撑林 F 所对应的割空间基矩阵 B_F 与圈空间基矩阵 C_F 都是幺模矩阵。	Xu.DGraph.forest_unimodular Xu.DGraph.bond_signs Xu.DGraph.cycle_signs Xu.IdentityBlock.row_units Xu.integral_minor Xu.unit_minor	proved
+prop-2.3.2	2.3	102	命题	2.3.2	关联矩阵删行后的幺模性	从无环有向图的关联矩阵中删去任意一行，所得矩阵为幺模矩阵。事实上，它的任一阶子式都只可能取 0、1 或 −1。	Xu.DGraph.reducedIncidence Xu.DGraph.reduced_eq Xu.DGraph.reduced_total Xu.DGraph.reduced_unimodular	proved
+eq-2.3.1	2.3	102	公式	2.3.1	两个支撑林对应的子式之积	两个支撑林 F、F₁ 所对应的割空间基矩阵分别取对方弧集所对应的列，对 F 和 F₁ 沿用一致的次序，所得两个方阵互为逆矩阵，故行列式之积为 1。	Xu.IdentityBlock.exchange Xu.IdentityBlock.determinant_product	proved
+text-2.3-columns	2.3	102	正文		基矩阵的列何时对应支撑树	设 D 为 ν 阶连通有向图，B 是其割空间的基矩阵。选取 ν−1 条弧，B 中对应的列构成可逆方阵当且仅当这些弧构成一棵支撑树。对圈空间的基矩阵则选取其余各列。	Xu.UGraph.spanningForests Xu.UGraph.trees_eq_forests Xu.selected_columns Xu.DGraph.cut_minor Xu.DGraph.cycle_minor	proved
+thm-2.3.1	2.3	103	定理	2.3.1	用基矩阵计算支撑树数	设 B、C 分别为无环连通有向图 D 的割空间和圈空间的幺模基矩阵，则 τ(D)=det(BBᵀ)=det(CCᵀ)。对不连通图，两个行列式均等于支撑林的数目。	Xu.DGraph.tree_gram Xu.DGraph.cut_gram Xu.DGraph.cycle_gram Xu.gram_count Xu.gram_minor	proved
+cor-2.3.1.1	2.3	103	推论	2.3.1.1	幺模基矩阵与支撑树数	对无环连通有向图，将割空间的幺模基矩阵 B 与圈空间的幺模基矩阵 C 上下拼成方阵，其行列式的绝对值等于支撑树数。	Xu.DGraph.stacked_size Xu.DGraph.stacked_gram Xu.DGraph.stacked_trees	proved
+eq-2.3.2	2.3	103	公式	2.3.2	Binet–Cauchy 公式与子式的平方和	对 ν 阶连通图的割空间基矩阵 B，det(BBᵀ) 等于 B 中所有 ν−1 阶子式的平方和。证明从交换环上的 Binet–Cauchy 公式出发。	Xu.Binet.expansion Xu.Binet.cauchy_binet Xu.Binet.gram Xu.Binet.minor_square	proved
+cor-2.3.1.2	2.3	104	推论	2.3.1.2	固定支撑树后的行列式公式	对无环连通有向图 D，取任一支撑树 F 对应的 B_F、C_F，再从关联矩阵中删去任意一行得到 K。将这三个矩阵分别右乘各自的转置，所得三个方阵的行列式均为 τ(D)。	Xu.DGraph.forest_determinants Xu.DGraph.reduced_basis Xu.DGraph.matrix_tree	proved
+ex-2.3	2.3	104	例	2.3	图 2.17 的支撑树数	图 2.17 的有向图有 6 个顶点、9 条弧。由删去最后一行的关联矩阵、割空间基矩阵和圈空间基矩阵，分别算得支撑树数均为 66。下图可逐一查看这 66 棵支撑树，Lean 已核验枚举无遗漏、无重复。	Xu.MatrixExamples.six Xu.MatrixExamples.six_incidence Xu.Figure217.K Xu.Figure217.reduced_gram Xu.Figure217.reduced_count Xu.Figure214.B Xu.Figure214.C Xu.Figure217.P Xu.Figure217.entries Xu.Figure217.tree_valid Xu.Figure217.bases Xu.Figure217.bond_gram Xu.Figure217.cycle_gram Xu.Figure217.determinants Xu.Figure217.tree_count Xu.TreeListing.enumerate Xu.TreeListing.distinct Xu.TreeListing.sound Xu.TreeListing.exhaustive Xu.Figure217.trees Xu.Figure217.sixty_six Xu.Figure217.no_repeats Xu.Figure217.all_trees	proved
+cor-2.3.1.3	2.3	105	推论	2.3.1.3	竞赛图的支撑树数	n 阶竞赛图的基图是完全图。对 n≥2，任一 n 阶竞赛图均有 nⁿ⁻² 棵支撑树。	Xu.DGraph.tournament_trees Xu.DGraph.Tournament Xu.UGraph.cayley	proved
+thm-2.3.2	2.3	106	定理	2.3.2	矩阵–树定理	任取无环连通无向图 G 的一个定向，从所得有向图的关联矩阵中删去任意一行得到 K，则 τ(G)=det(KKᵀ)。	Xu.UGraph.matrix_tree Xu.DGraph.matrix_tree_int Xu.DGraph.reduced_gram Xu.UGraph.orientation_count	proved
+eq-2.3.3	2.3	106	公式	2.3.3	Laplace 特征多项式的零根	设 ν 阶连通无向图的 Laplace 矩阵为 L。它恰有一个零特征值，其他特征值均为正。按重数列出非零特征值 μ₂,…,μᵥ，则 det(λI−L)=λ∏ᵢ₌₂ᵛ(λ−μᵢ)。	Xu.UGraph.laplaceValues Xu.UGraph.laplace_factor Xu.UGraph.laplace_det_zero Xu.UGraph.laplace_zero Xu.UGraph.laplace_factor_zero Xu.UGraph.laplace_positive	proved
+text-2.3-figure218	2.3	106	正文		图 2.18 的 16 棵支撑树与有向同构类	图 2.18 的竞赛图 T₄ 有 16 棵支撑树。原书说其中互不同构的只有 6 棵。按有向图同构的定义，保留弧的方向时恰有 8 个同构类。每棵树都给出了到本类代表的同构，不同类的代表可用各顶点的出度与入度所成的有序对的集合区分。	Xu.Figure218.graph Xu.Figure218.tournament Xu.Figure218.tree_count Xu.Figure218.trees Xu.Figure218.sixteen Xu.Figure218.all_trees Xu.Figure218.no_repeats Xu.Figure218.edges Xu.Figure218.numbered Xu.Figure218.tree Xu.Figure218.each_tree Xu.Figure218.group Xu.Figure218.representative Xu.Figure218.rename Xu.Figure218.naming Xu.Figure218.to_representative Xu.DGraph.degreePairs Xu.DGraph.Iso.degree_pairs Xu.Figure218.pair_certificates Xu.Figure218.iso_iff Xu.Figure218.eight_classes	corrected
+thm-2.3.3	2.3	107	定理	2.3.3	Laplace 特征值与支撑树数	ν 阶连通无向图 G 的 Laplace 矩阵的所有代数余子式都等于 τ(G)。将全部非零特征值按其重数相乘，再除以 ν，即得 τ(G)。	Xu.UGraph.laplace_tree Xu.UGraph.minor_tree Xu.UGraph.real_cofactor_tree Xu.UGraph.real_minor_tree Xu.UGraph.nonzero_others Xu.UGraph.spectral_tree	proved
+cor-2.3.3	2.3	107	推论	2.3.3	Cayley 公式	当 n≥2 时，完全图 Kₙ 的支撑树数为 nⁿ⁻²。这里用全 1 矩阵 J 将其 Laplace 矩阵 L 补成 nI，由 det(L+J)=n²τ(Kₙ) 得出结论。	Xu.UGraph.cayley Xu.UGraph.det_ones_laplace Xu.rank_one_det	proved
+eq-2.3.4	2.3	107	公式	2.3.4	非零特征值的乘积与主对角元的代数余子式	设 L 是 ν 阶连通无向图 G 的 Laplace 矩阵，nₓₓ 为其第 x 个对角元的代数余子式。由特征多项式在 0 处的导数得到 μ₂⋯μᵥ=∑ₓnₓₓ=ντ(G)。	Xu.derivative_charpoly_at_zero Xu.derivative_zero_factor Xu.UGraph.cofactor_product Xu.UGraph.tree_eigen_product	proved
+text-2.3-derivative	2.3	107	正文		对特征多项式求导时的矩阵下标	原书两处求导符号后的 Lₓₓ 应改为 L。对 det(λI−L) 求导，结果为所有 det(λI−Lₓₓ) 之和，其中 Lₓₓ 表示删去第 x 行和第 x 列所得矩阵。以 K₂ 为例，λ=0 时原矩阵和删行删列后矩阵的特征多项式的导数分别为 −2 和 1。	Xu.derivative_determinant Xu.derivative_charpoly Xu.derivative_principal Xu.UGraph.Whitney.derivative_mismatch	corrected
+text-2.3-regular	2.3	107	正文		正则图的两个矩阵的最大特征值	k 正则图的邻接矩阵 A 的最大特征值是 k。若 A 的特征值为 λᵢ，则 L=kI−A 的特征值为 k−λᵢ，最小值为 0。原书说 k 也是 L 的最大特征值，但 1 正则图 K₂ 的 L 有特征值 2。	Xu.UGraph.adjacencyReal Xu.UGraph.adjacency_hermitian Xu.UGraph.adjValues Xu.UGraph.adjacency_factor Xu.charpoly_scalar_sub Xu.UGraph.laplace_regular_factor Xu.UGraph.regular_principal Xu.UGraph.regular_adj_max Xu.UGraph.Whitney.regular_laplace_above_degree	corrected
+text-2.3-complete	2.3	107	正文		完全图的 Laplace 特征多项式	完全图 Kₙ 的 Laplace 特征多项式为 λ(λ−n)ⁿ⁻¹。若 n≥2，它的非零特征值只有 n，重数为 n−1。	Xu.UGraph.complete_shift Xu.UGraph.complete_laplace_polynomial Xu.scalar_rank_one Xu.det_shift_ones	proved
+problem-2.3.1	2.3	107	习题	2.3.1	基矩阵、关联矩阵的全幺模性与 2 部图	(a) 支撑林对应的割空间和圈空间的基矩阵均为全幺模矩阵。(b) 无环有向图的关联矩阵全幺模。(c) 至少有两个顶点的简单无向图，其关联矩阵全幺模当且仅当它是 2 部图。奇圈对应的子式是非零偶数。按教材要求两部均非空，单点无边图是原题的反例。	Xu.DGraph.bond_total Xu.DGraph.cycle_total Xu.complete_rows Xu.DGraph.incidence_total Xu.DGraph.column_singleton Xu.column_sum_zero Xu.UGraph.unsigned Xu.UGraph.total_of_bipartite Xu.sign_rows_cols Xu.Chain.alternating Xu.Chain.zero_of_odd Xu.even_minor_singular Xu.UGraph.odd_minor_nonsingular Xu.UGraph.no_odd_of_total Xu.UGraph.total_iff_bipartite Xu.UGraph.singleton_exception	corrected
+problem-2.3.2	2.3	107	习题	2.3.2	删行关联矩阵与圈空间基矩阵的行列式	无环连通有向图的关联矩阵删去一行后得到 K，将圈空间的幺模基矩阵 C 接在 K 下方，所得方阵的行列式的绝对值等于支撑树数。	Xu.DGraph.stacked_incidence Xu.DGraph.stacked_trees	proved
+problem-2.3.3	2.3	107	习题	2.3.3	关联矩阵与其转置的乘积的代数余子式	设 M 是无环连通有向图 D 的关联矩阵，则 MMᵀ 中每个元素的代数余子式均为 τ(D)。	Xu.DGraph.cofactor_trees Xu.DGraph.incidence_cofactor Xu.DGraph.matrix_tree_int	proved
+problem-2.3.4	2.3	108	习题	2.3.4	支撑树数是 Laplace 矩阵的特征根吗	(a) 连通简单无向图 G 的 Laplace 矩阵 L 的所有代数余子式都等于 τ(G)。(b) τ(G) 未必是 L 的特征根。K₂ 只有一棵支撑树，而 L 的特征根为 0 和 2。(c) 设 J 为全 1 矩阵，ν 为图的阶，则 τ(G)=det(J+L)/ν²。	Xu.UGraph.laplace_tree Xu.UGraph.Whitney.single_edge_complete Xu.UGraph.Whitney.single_edge_trees Xu.UGraph.Whitney.single_edge_polynomial Xu.UGraph.Whitney.tree_not_eigenvalue Xu.UGraph.shiftedLaplace Xu.row_vector_det Xu.rank_one_det Xu.UGraph.det_ones_laplace Xu.UGraph.tree_count_shift	corrected
+problem-2.3.5	2.3	108	习题	2.3.5	正则图的邻接特征根与支撑树数	设 G 是 ν 阶连通 k 正则简单无向图，k≥1。邻接矩阵的特征根 k 的重数为 1。对其余各个不同的特征根 λⱼ，设重数为 mⱼ，则 τ(G)=∏ⱼ(k−λⱼ)ᵐʲ/ν。	Xu.UGraph.adjValues Xu.UGraph.adjMultiplicity Xu.UGraph.regular_max_simple Xu.UGraph.laplace_regular_factor Xu.UGraph.regular_trees	proved
+problem-2.3.6	2.3	108	习题	2.3.6	圈、缺一条边的完全图与完全 2 部图的支撑树数	(a) 圈 Cₙ 有 n 棵支撑树。(b) n≥3 时，Kₙ 删去一条边后的支撑树数为 (n−2)n^(n−3)。扫描本中 −3 印在指数之外，按此读法，n=3 时算得 24，实际只有 1 棵。(c) 完全 2 部图 Kₘ,ₙ 有 m^(n−1)n^(m−1) 棵支撑树。	Xu.UGraph.trees_by_erasing Xu.UGraph.cycle_trees Xu.UGraph.complete_delete_connected Xu.DGraph.laplace_delete_arc Xu.DGraph.incidence_length Xu.UGraph.missing_edge_shift Xu.UGraph.missing_edge_trees Xu.UGraph.missing_edge_exception Xu.UGraph.biclique_shift Xu.UGraph.biclique_trees	corrected
+problem-2.3.7	2.3	108	习题	2.3.7	支撑树数的删边与收缩公式	收缩非环弧 a 时保留其他各弧的编号，则 τ(D)=τ(D·a)+τ(D−a)。若按第 20 页的定义合并重边，等式可能不成立。传递竞赛图 T₃ 有 3 棵支撑树，删去弧 0→1 后只有 1 棵。收缩该弧时保留两条同向重弧得到 2 棵，合并这两条重弧后只剩 1 棵。	Xu.DGraph.deleteArc Xu.DGraph.identify Xu.DGraph.contractArc Xu.DGraph.tree_criterion Xu.DGraph.tree_delete_iff Xu.DGraph.tree_contract_iff Xu.DGraph.delete_tree_count Xu.DGraph.contract_tree_count Xu.DGraph.deletion_contraction Xu.ContractionExample.triangle Xu.ContractionExample.admissible Xu.ContractionExample.contracted Xu.ContractionExample.simplified Xu.ContractionExample.after_merging Xu.ContractionExample.deletion_count Xu.ContractionExample.contraction_count Xu.ContractionExample.simplified_count Xu.ContractionExample.count_fails	corrected
+problem-2.3.8	2.3	108	习题	2.3.8	将每条边换成 k 条重边后的支撑树数	将 ν 阶简单无向图 G 中的每条边替换为 k 条端点相同的边，所得图 H 满足 τ(H)=k^(ν−1)τ(G)。这一公式对不连通图也成立。	Xu.UGraph.parallelCopies Xu.UGraph.copies_laplace Xu.UGraph.copies_minor Xu.UGraph.parallel_trees	proved
+problem-2.3.9	2.3	108	习题	2.3.9	无有向圈的有向图中支撑外向树的数目	设有向图 D 不含有向圈。以 x 为根的支撑外向树的数目为 ∏_{y≠x}d⁻(y)。对每个异于 x 的顶点独立选一条入弧，所得弧集恰好构成一棵这样的树。	Xu.DGraph.outTreeCount Xu.DGraph.Choices Xu.DGraph.chosenArcs Xu.DGraph.one_incoming Xu.DGraph.chosen_tree Xu.DGraph.choose_tree Xu.DGraph.chosen_injective Xu.DGraph.arborescence_product	proved
 def-2.4-p109-1	2.4	109	术语		最小连接问题			indexed
 def-2.4-p109-2	2.4	109	术语		最小树			indexed
 def-2.4-p110-1	2.4	110	算法		Prim算法			indexed
