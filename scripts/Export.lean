@@ -270,6 +270,24 @@ def gridData {n m : ℕ} (E : Fin m → Fin n × Fin n) (P : Fin n → Xu.Grid.P
     ("points",toJson ((List.finRange n).map P)),
     ("source",toJson (s.map fun q => (List.finRange n).map q))]
 
+def numberedPairs {n m : ℕ} (E : Fin m → Fin n × Fin n) : Json :=
+  toJson ((List.finRange m).map fun i => ((E i).1.val, (E i).2.val))
+
+def dualFigures : Json :=
+  Json.mkObj [("fig322", numberedPairs Xu.Figure322.edges),
+    ("dual322", numberedPairs Xu.Figure322.other),
+    ("left", gridData Xu.Figure323.edges (Xu.Figure323.positions false)),
+    ("right", gridData Xu.Figure323.edges (Xu.Figure323.positions true)),
+    ("leftDual", numberedPairs (Xu.Figure323.other false)),
+    ("rightDual", numberedPairs (Xu.Figure323.other true)),
+    ("prism", gridData Xu.Figure324.edges Xu.Figure324.coords),
+    ("bonds", gridData Xu.Figure324.other Xu.Figure324.places),
+    ("cycles", toJson ((List.finRange 14).map fun i =>
+      let c := Xu.Figure324.table i
+      Json.mkObj [("start", toJson c.1.val),
+        ("steps", toJson (c.2.1.map fun p => (p.1.val,p.2.val))),
+        ("shore", toJson (c.2.2.map Fin.val))]))]
+
 def crossed {n m k : ℕ} (E : Fin m → Fin n × Fin n) (P : Fin n → Xu.Grid.Point)
     (C : Fin k → Fin m × Fin m) : Json :=
   (gridData E P).setObjVal! "hits" (toJson ((List.finRange k).map fun i => ((C i).1.val,(C i).2.val)))
@@ -436,6 +454,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/figure25.json") figure25.compress
   IO.FS.writeFile (dir ++ "/alkanes.json") alkaneModels.compress
   IO.FS.writeFile (dir ++ "/vectors.json") vectorData.compress
+  IO.FS.writeFile (dir ++ "/duals.json") dualFigures.compress
   IO.FS.writeFile (dir ++ "/grids.json") grids.compress
   IO.FS.writeFile (dir ++ "/faces.json") faces33.compress
   IO.FS.writeFile (dir ++ "/circuit.json") circuitData.compress

@@ -26,6 +26,51 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_dual_edges(self):
+        d = self.db["duals"]
+        for left, right, degrees in (
+            (d["fig322"], d["dual322"], [6, 3, 4, 3, 2]),
+            (d["left"]["edges"], d["leftDual"], [3, 3, 3, 3, 5, 3]),
+            (d["right"]["edges"], d["rightDual"], [3, 3, 3, 3, 4, 4]),
+            (d["prism"]["edges"], d["bonds"]["edges"], [4, 3, 4, 3, 4]),
+        ):
+            self.assertEqual(len(left), len(right))
+            self.assertEqual([sum(e.count(i) for e in right) for i in range(len(degrees))], degrees)
+            evens = set()
+            for bits in itertools.product((False, True), repeat=len(left)):
+                odd = set()
+                for use, (x, y) in zip(bits, left):
+                    if use:
+                        odd ^= {x}
+                        odd ^= {y}
+                if not odd:
+                    evens.add(frozenset(i for i, b in enumerate(bits) if b))
+            cuts = {frozenset(i for i, (x, y) in enumerate(right) if bits[x] != bits[y])
+                    for bits in itertools.product((False, True), repeat=len(degrees))}
+            self.assertEqual(evens, cuts)
+        self.assertEqual(d["dual322"][7], [0, 0])
+        self.assertEqual(d["left"]["edges"], d["right"]["edges"])
+        minimal = {b for b in cuts if b and not any(a and a < b for a in cuts)}
+        self.assertEqual(len(d["cycles"]), len(minimal))
+        self.assertEqual(len(minimal), 14)
+        for index, row in enumerate(d["cycles"]):
+            u = row["start"]
+            edges, seen = set(), set()
+            for e, v in row["steps"]:
+                self.assertNotIn(u, seen)
+                self.assertNotIn(e, edges)
+                self.assertEqual({u, v}, set(left[e]))
+                seen.add(u)
+                edges.add(e)
+                u = v
+            self.assertEqual(u, row["start"])
+            if index == 4:
+                self.assertEqual(edges, {2, 4, 5, 7})
+            s = row["shore"]
+            self.assertEqual(edges, {i for i, (x, y) in enumerate(right) if (x in s) != (y in s)})
+            minimal.remove(frozenset(edges))
+        self.assertFalse(minimal)
+
     def test_fundamental_cycles(self):
         d = self.db["branches"]
         for b in d["bases"]:

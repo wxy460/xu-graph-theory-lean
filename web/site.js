@@ -278,6 +278,102 @@ function initRims(modes,id){
   }
   draw();
 }
+const dualViews={
+  "text-3.3-draw":322,"text-3.3-figure322":322,"def-3.3-p146-1":322,"eq-3.3.1":322,
+  "text-3.3-figure323":323,"text-3.3-figure324":324,"text-3.3-four":324,
+  "thm-3.3.1":324,"def-3.3-p148-1":324,"thm-3.3.2":324,"problem-3.3.1":324,
+  "def-3.3-p150-1":1,"def-3.3-p150-2":1,"problem-3.3.7":1
+};
+function dualPanel(view){
+  const wheel=view===1, cycle=view===324;
+  return '<figure class="viz" id="dualPanel"><div class="vizBar">'+
+    (wheel?'<label>轮的阶 <select id="wheelOrder">'+Array.from({length:9},(_,i)=>'<option>'+ (i+4)+'</option>').join("")+'</select></label>':
+      view===323?["图 3.23(a)","图 3.23(b)"].map((s,i)=>'<button type="button" data-mode="'+i+'">'+s+'</button>').join(""):'<b>图 3.'+(view-300)+'</b>')+
+    '<label>'+(cycle?"选择圈":"选择边")+' <select id="dualPick"></select></label>'+
+    (cycle?'<button type="button" id="dualPrev">上一个圈</button><button type="button" id="dualNext">下一个圈</button>':"")+
+    '</div><div class="drawingPair" id="dualPair"></div><div id="dualState" aria-live="polite"></div>'+
+    '<figcaption id="dualNote"></figcaption></figure>';
+}
+function initDual(view){
+  const d=db.duals, wheel=view===1, cycle=view===324, modes=$("dualPanel").querySelectorAll("[data-mode]");
+  const sub=n=>String(n).replace(/\d/g,j=>"₀₁₂₃₄₅₆₇₈₉"[j]);
+  let k=cycle?4:view===322?7:0, second=false, r=5;
+  const mark=(i,right)=>(wheel?(i<r?"r":"s")+sub(i%r+1):"e"+sub(i+1))+(right?(cycle?"′":"*"):"");
+  const face=i=>"f"+sub(wheel?(i===r?0:i+1):i);
+  const vertex=i=>wheel?"v"+sub(i===r?0:i+1):String.fromCharCode(65+i);
+  const edgeList=(L,right)=>"{"+L.map(i=>mark(i,right)).join(", ")+"}";
+  const options=()=>{const opts=cycle?d.cycles.map((row,i)=>(i+1)+" · "+row.steps.length+" 边"+(i===4?" · 教材所选的圈":"")):
+    Array.from({length:wheel?2*r:view===323?10:9},(_,i)=>(wheel?(i<r?"轮缘边 ":"辐条 "):"")+mark(i,false));
+    $("dualPick").innerHTML=opts.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join("")};
+  function graph(right){
+    if(cycle)return right?d.bonds:d.prism;
+    if(wheel){
+      const range=Array.from({length:r},(_,i)=>i);
+      const points=range.map(i=>{const a=2*Math.PI*(i+(right ? .5 : 0))/r;
+        return [160+125*Math.sin(a),126-104*Math.cos(a)]}).concat([[160,126]]);
+      const spokes=range.map(i=>[r,i]), rim=range.map(i=>[i,(i+1)%r]);
+      return {points,edges:right?spokes.concat(range.map(i=>[(i+r-1)%r,i])):rim.concat(spokes)};
+    }
+    if(view===323)return right?{points:[[27,120],[115,120],[190,120],[280,120],[168,22],[168,222]],
+      edges:second?d.rightDual:d.leftDual,curves:{0:[56,25],1:[111,92]}}:(second?d.right:d.left);
+    return right?{edges:d.dual322,points:[[69,60],[55,224],[289,73],[182,110],[106,136]],
+      curves:{0:[184,4],1:[180,67]}}:{edges:d.fig322,
+      points:[[127,46],[259,37],[285,222],[44,182],[154,133],[38,28]],curves:{4:[118,200],5:[86,118]}};
+  }
+  function draw(right,G,selected,chosen,caption,below){
+    const paths=G.edges.map(([a,b],i)=>{
+      const [x,y]=G.points[a],[u,v]=G.points[b], c=G.curves?.[i], same=a===b;
+      const path="M"+x+","+y+(same?" C-16,60 52,-32 69,60":(c?"Q"+c.join(",")+" ":"L")+u+","+v);
+      const lx=same?27:c?(x+u+c[0]*2)/4:(x+u)/2,ly=same?26:c?(y+v+c[1]*2)/4:(y+v)/2;
+      return '<g class="stroke" data-edge="'+i+'" role="button" tabindex="0" aria-label="'+mark(i,right)+'" aria-pressed="'+selected.includes(i)+
+        '"><path class="ink" d="'+path+'"/><path class="hit" d="'+path+'"/><text x="'+lx+'" y="'+ly+'">'+mark(i,right)+'</text></g>';
+    }).join("");
+    const nodes=G.points.map(([x,y],i)=>'<g class="branchDot'+(chosen.includes(i)?' mark':'')+'" transform="translate('+x+' '+y+
+      ')"><circle r="'+(wheel&&r>8?13:15)+'"/><text y="0">'+(right?face(i):vertex(i))+'</text></g>').join("");
+    return '<div><b>'+caption+'</b><svg viewBox="0 0 320 250" role="group" aria-label="'+caption+'">'+paths+nodes+'</svg><span>'+below+'</span></div>';
+  }
+  function render(){
+    modes.forEach((b,i)=>b.setAttribute("aria-pressed",second===!!i));
+    $("dualPick").value=String(k);
+    const L=graph(false), R=graph(true), row=cycle?d.cycles[k]:null;
+    const left=cycle?row.steps.map(p=>p[0]).sort((a,b)=>a-b):[k];
+    const right=wheel?[k<r?r+(k+1)%r:k-r]:left;
+    const [a,b]=L.edges[left[0]], [u,v]=R.edges[right[0]];
+    const degrees=R.points.map((p,i)=>R.edges.flat().filter(j=>i===j).length);
+    const inside=cycle?row.shore:[u,v], outside=R.points.map((p,i)=>i).filter(i=>!inside.includes(i));
+    const route=cycle?[row.start,...row.steps.map(p=>p[1])]:[a,b];
+    $("dualPair").innerHTML=draw(false,L,left,route,wheel?"W"+sub(r+1):"原图 G",cycle?edgeList(left,false):
+      mark(k,false)+" = "+vertex(a)+vertex(b))+draw(true,R,right,inside,cycle?"对应的键":wheel?"同构像 W"+sub(r+1)+"*":"对偶图 G*",
+      cycle?edgeList(right,true):mark(right[0],true)+" = "+face(u)+face(v));
+    $("dualState").textContent=cycle?"第 "+(k+1)+" 个，共 "+d.cycles.length+" 个　"+route.map(vertex).join("→"):
+      wheel?mark(k,false)+" ↦ "+mark(right[0],true)+"　"+vertex(a)+" ↦ "+face(a)+"　"+vertex(b)+" ↦ "+face(b):
+      "边的两侧　"+face(u)+"、"+face(v)+(u===v?" · 割边对应环":"")+"　面度 "+degrees[u]+"、"+degrees[v];
+    $("dualNote").textContent=cycle?"删去键中的边后，顶点集分为 {"+inside.map(face).join(", ")+"} 和 {"+outside.map(face).join(", ")+"} 两部分。点选一条边，可切换到经过它的圈。":
+      wheel?"同构将轮心映到外部面，将轮缘顶点映到三角形面。轮缘边 rᵢ 的像是下一条辐条的对偶边，辐条 sᵢ 的像是 rᵢ 的对偶边。":
+      view===323?"外部面 "+face(4)+" 的面度为 "+degrees[4]+"。各面的度依次为 "+degrees.join("、")+"。":
+      "外部面用 "+face(0)+" 表示。点选任一条边，查看对应的对偶边。割边在面的度中计两次，环在顶点的度中计两次。";
+    $("dualPair").querySelectorAll("svg").forEach((svg,j)=>svg.querySelectorAll("[data-edge]").forEach(g=>{
+      const i=+g.dataset.edge;
+      const pick=()=>{
+        if(cycle){do{k=(k+1)%d.cycles.length}while(!d.cycles[k].steps.some(p=>p[0]===i))}
+        else k=j&&wheel?(i<r?r+i:(i-1+r)%r):i;
+        render();
+      };
+      g.onclick=pick;
+      g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){
+        e.preventDefault();pick();$("dualPair").querySelectorAll("svg")[j].querySelector('[data-edge="'+i+'"]').focus();
+      }};
+    }));
+  }
+  modes.forEach((b,i)=>b.onclick=()=>{second=!!i;render()});
+  if(cycle){
+    $("dualPrev").onclick=()=>{k=(k+d.cycles.length-1)%d.cycles.length;render()};
+    $("dualNext").onclick=()=>{k=(k+1)%d.cycles.length;render()};
+  }
+  if(wheel){$("wheelOrder").value=String(r+1);$("wheelOrder").onchange=e=>{r=+e.target.value-1;k=0;options();render()}}
+  $("dualPick").onchange=e=>{k=+e.target.value;render()};
+  options();render();
+}
 const baseViews=new Set(["text-3.2-k4","thm-3.2.2","problem-3.2.4"]);
 function basesPanel(){
   return '<figure class="viz" id="basesPanel"><div class="vizBar">'+
@@ -1756,6 +1852,7 @@ function renderDetail() {
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     (r.id==="problem-2.1.8"?moleculePanel():"")+
+    (dualViews[r.id]?dualPanel(dualViews[r.id]):"")+
     (baseViews.has(r.id)?basesPanel():"")+
     (r.id==="problem-3.2.8"?sixPanel():"")+
     (diamondViews.has(r.id)?diamondPanel():"")+
@@ -1774,6 +1871,7 @@ function renderDetail() {
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
+  if($("dualPanel"))initDual(dualViews[r.id]);
   if($("basesPanel"))initBases();
   if($("sixPanel"))initSix();
   if($("diamondPanel"))initDiamond();
