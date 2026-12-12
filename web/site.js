@@ -278,6 +278,32 @@ function initRims(modes,id){
   }
   draw();
 }
+const diamondViews=new Set(["text-3.2-diamond","problem-3.2.7"]);
+function diamondPanel(){
+  return '<figure class="viz" id="diamondPanel"><div class="vizBar">'+
+    ["外部面边界","Hamilton 圈"].map((t,i)=>'<button type="button" aria-pressed="'+(i===0)+'" data-mode="'+i+'">'+t+'</button>').join("")+
+    '</div><div id="diamondPlot"></div><figcaption id="diamondStatus" aria-live="polite"></figcaption></figure>';
+}
+function initDiamond(){
+  const {diamond,diamondPoints,diamondBounds}=db.branches, modes=$("diamondPanel").querySelectorAll("button");
+  function render(k){
+    modes.forEach((b,i)=>b.setAttribute("aria-pressed",i===k));
+    $("diamondPlot").innerHTML=diamondPoints.map((pt,i)=>{
+      const ids=diamondBounds[k?0:i], vertices=new Set(ids.flatMap(j=>diamond[j])), title=i?"画法二":"画法一";
+      const edges=diamond.map(([a,b],j)=>'<path d="M'+pt[a].join(",")+"L"+pt[b].join(",")+'" class="'+
+        (ids.includes(j)?"selected":"")+'"/>').join("");
+      const dots=pt.map(([x,y],j)=>'<g class="branchDot'+(vertices.has(j)?' mark':'')+'" transform="translate('+x+' '+y+
+        ')"><circle r="18"/><text y="1">'+j+'</text></g>').join("");
+      const names=ids.map(j=>diamond[j].join("")).join("、");
+      return '<div><strong>'+title+'</strong><svg viewBox="0 0 320 252" role="img" aria-label="'+title+'　'+
+        modes[k].textContent+'　'+names+'">'+edges+dots+'</svg><span>'+names+'</span></div>';
+    }).join("");
+    $("diamondStatus").textContent=k?"两种画法中高亮的四条边构成同一个 Hamilton 圈。":
+      "高亮部分为外部面边界。第二种画法的边界不经过顶点 1。";
+  }
+  modes.forEach((b,i)=>b.onclick=()=>render(i));
+  render(0);
+}
 const bridgeViews=new Set(["text-3.2-figure316","def-3.2-p141-1","def-3.2-p141-2"]);
 const minorViews=new Set(["text-3.2-figure319","def-3.2-p143-1"]);
 function branchPanel(minor){
@@ -1657,6 +1683,7 @@ function renderDetail() {
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     (r.id==="problem-2.1.8"?moleculePanel():"")+
+    (diamondViews.has(r.id)?diamondPanel():"")+
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (gridViews[r.id]?gridPanel():"")+
@@ -1672,6 +1699,7 @@ function renderDetail() {
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
+  if($("diamondPanel"))initDiamond();
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("gridPanel"))initGrid(gridViews[r.id],r.id);

@@ -439,7 +439,12 @@
 #splitStat{padding:10px;border-radius:7px;background:var(--tint);text-align:center;font-size:14px;font-weight:600}
 #splitRemoved{width:auto;accent-color:var(--accent)}
 @container(max-width:490px){#splitPlots{grid-template-columns:1fr}}
-#branchPanel button[aria-pressed=true]{color:var(--surface);background:var(--accent);border-color:var(--accent)}
+#diamondPlot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px;margin:14px auto;max-width:714px;text-align:center;font-size:14px}
+#diamondPlot svg{display:block;width:100%;max-width:320px;margin:10px auto}
+#diamondPlot path{stroke:var(--minor);stroke-width:2;stroke-dasharray:6 5}
+#diamondPlot path.selected{stroke:var(--accent);stroke-width:5;stroke-dasharray:none}
+#diamondPlot span{font:600 14px ui-monospace,monospace;color:var(--accent)}
+#diamondPanel button[aria-pressed=true],#branchPanel button[aria-pressed=true]{color:var(--surface);background:var(--accent);border-color:var(--accent)}
 #branchPlot svg{display:block;margin:15px auto;max-width:480px;width:100%}
 #branchPlot svg[role=group]{max-width:364px}
 #branchPlot path{stroke:var(--ink);stroke-width:2.6;fill:none}

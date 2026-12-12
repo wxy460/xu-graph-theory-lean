@@ -26,6 +26,21 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_outer_boundaries(self):
+        d = self.db["branches"]
+        self.assertEqual(d["diamondBounds"], [[0, 1, 2, 3], [0, 3, 4]])
+        for coords, ids in zip(d["diamondPoints"], d["diamondBounds"], strict=True):
+            boundary = []
+            for i, (u, v) in enumerate(d["diamond"]):
+                x, y = coords[u]
+                a, b = coords[v]
+                signs = [(a-x)*(t-y)-(b-y)*(s-x) for j, (s, t) in enumerate(coords)
+                         if j not in (u, v)]
+                self.assertNotIn(0, signs)
+                if min(signs) > 0 or max(signs) < 0:
+                    boundary.append(i)
+            self.assertEqual(boundary, ids)
+
     def test_branch_contacts_and_minor(self):
         d = self.db["branches"]
         self.assertEqual(d["edges"][:9], [[i, (i+1) % 9] for i in range(9)])

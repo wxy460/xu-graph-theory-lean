@@ -97,7 +97,11 @@ def branchFigures : Json :=
     ("original", toJson ((List.finRange 8).map fun e => ns (Fig319.original e))),
     ("retained", toJson ((List.finRange 5).map fun e => ns (Fig319.retained e))),
     ("star", toJson (ks.map fun e => ns (Fig319.star e))),
-    ("pick", toJson ((List.finRange 5).map fun i => (Fig319.pick i).val.val))]
+    ("pick", toJson ((List.finRange 5).map fun i => (Fig319.pick i).val.val)),
+    ("diamond", toJson ((List.finRange 5).map fun i => ns (Diamond.ends i))),
+    ("diamondPoints", toJson [ks.map Diamond.quad, ks.map Diamond.tri]),
+    ("diamondBounds", toJson ([Diamond.rim, Diamond.face].map fun C =>
+      ((List.finRange 5).filter (· ∈ C)).map Fin.val))]
 
 open Xu.UGraph.Fig315 in
 def subdivisionRoutes : Json :=
