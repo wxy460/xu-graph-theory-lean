@@ -284,26 +284,32 @@ def-1.6-p47-2	1.6	47	术语		凝聚图	以强连通分支为顶点。不同分�
 problem-1.6.7	1.6	47	习题	1.6.7	凝聚图与无有向圈的有向图	凝聚图不含有向圈。简单有向图不含有向圈，当且仅当它与自己的凝聚图同构。	Xu.DGraph.condensation_acyclic Xu.DGraph.lift_component_path Xu.DGraph.component_injective Xu.DGraph.condensation_iso	proved
 problem-1.6.8	1.6	47	习题	1.6.8	正则图的围长与阶数下界	设 G 是 n 阶 k 正则简单无向图，围长为 g。(a) 当 g=4 时，n≥2k，取等号时 G 与 Kₖ,ₖ 同构。(b) 当 g=5 时，n≥k²+1。(c) 若此时直径为 2，则 n=k²+1。k=2 和 k=3 的例子分别是五边形和 Petersen 图。(d) 若 g=2r+1，则 n≥1+k∑_{i=0}^{r−1}(k−1)ⁱ。若 g=2r+2，则 n≥2∑_{i=0}^{r}(k−1)ⁱ。两式分别从一个顶点和一条边的两个端点出发逐层计数得到。	Xu.UGraph.girth_four_bound Xu.UGraph.girth_four_unique Xu.UGraph.biclique Xu.UGraph.biclique_regular Xu.UGraph.biclique_girth Xu.UGraph.girth_five_bound Xu.UGraph.girth_five_diameter_two Xu.UGraph.pentagon Xu.UGraph.petersen_girth Xu.UGraph.CommonRule Xu.UGraph.common_girth Xu.UGraph.common_regular_girth Xu.UGraph.odd_girth_bound Xu.UGraph.even_girth_bound Xu.UGraph.vertex_bound Xu.UGraph.edge_bound Xu.UGraph.branch Xu.UGraph.branch_bound Xu.UGraph.sibling_branches Xu.UGraph.opposite_branches	proved
 problem-1.6.9	1.6	47	习题	1.6.9	传递竞赛图与传递子竞赛图	竞赛图是传递的，当且仅当它不含有向圈。传递竞赛图中各顶点的出度两两不同，入度也两两不同。在同构意义下，每个正整数 n 对应唯一的 n 阶传递竞赛图，也对应唯一的 n 阶无有向圈的竞赛图。竞赛图的凝聚图是传递的。阶至少为 2ⁿ⁻¹ 的竞赛图含 n 阶传递子竞赛图。	Xu.DGraph.tournament_transitive_iff Xu.DGraph.transitive_degrees Xu.DGraph.upper_transitive Xu.DGraph.transitive_iso_upper Xu.DGraph.acyclic_iso_upper Xu.DGraph.condensation_transitive Xu.DGraph.TransitiveOn Xu.DGraph.transitive_subset Xu.DGraph.transitive_subtournament	proved
-def-1.7-p47-1	1.7	47	术语		Euler迹			indexed
-def-1.7-p47-2	1.7	47	术语		Euler回			indexed
-def-1.7-p47-3	1.7	47	术语		Euler图			indexed
-thm-1.7.1	1.7	48	定理	1.7.1	Euler 有向图判定定理			indexed
-cor-1.7.1	1.7	48	推论	1.7.1	指定端点的 Euler 有向迹			indexed
-thm-1.7.2	1.7	49	定理	1.7.2	Euler 无向图判定定理			indexed
-ex-1.7.1	1.7	49	例	1.7.1	Königsberg 七桥问题			indexed
-cor-1.7.2	1.7	49	推论	1.7.2	Euler 迹与奇度点			indexed
-ex-1.7.2	1.7	50	例	1.7.2	de Bruijn 有向图与 Kautz 有向图的 Euler 回			indexed
-problem-1.7.1	1.7	51	习题	1.7.1				indexed
-problem-1.7.2	1.7	51	习题	1.7.2				indexed
-problem-1.7.3	1.7	51	习题	1.7.3				indexed
-problem-1.7.4	1.7	51	习题	1.7.4				indexed
-problem-1.7.5	1.7	51	习题	1.7.5				indexed
-problem-1.7.6	1.7	51	习题	1.7.6				indexed
-problem-1.7.7	1.7	51	习题	1.7.7				indexed
-problem-1.7.8	1.7	52	习题	1.7.8				indexed
-problem-1.7.9	1.7	52	习题	1.7.9				indexed
-problem-1.7.10	1.7	52	习题	1.7.10				indexed
-problem-1.7.11	1.7	52	习题	1.7.11				indexed
+def-1.7-p47-1	1.7	47	术语		Euler迹	包含图中每个顶点和每条边的迹称为 Euler 迹。有向图中沿弧的方向行进。每条边恰好经过一次，但顶点可以重复经过。起点与终点可以相同。	Xu.Chain.Euler Xu.Chain.EulerFrom Xu.Chain.HasEulerTrail	defined
+def-1.7-p47-2	1.7	47	术语		Euler回	起点与终点相同的 Euler 迹称为 Euler 回。把起点移到回上任一顶点，仍得到 Euler 回。	Xu.Chain.EulerCircuit Xu.Chain.rotate_loop Xu.Chain.Eulerian.at_vertex	defined
+def-1.7-p47-3	1.7	47	术语		Euler图	含有 Euler 回的图称为 Euler 图。单点无边图中，长为 0 的迹经过唯一的顶点，因而也是 Euler 回。	Xu.Chain.Eulerian Xu.DGraph.Eulerian Xu.UGraph.Eulerian Xu.Chain.Eulerian.hasTrail	defined
+thm-1.7.1	1.7	48	定理	1.7.1	Euler 有向图判定定理	有向图是 Euler 图，当且仅当它连通且每个顶点的入度与出度相等。取一条最长有向迹，平衡条件保证其首尾重合。若回上某一顶点仍有未用的出弧，就可把它作为起点并在走完一周后沿该弧延长这条迹。	Xu.DGraph.euler_iff Xu.DGraph.trail_balance Xu.DGraph.balanced_stuck Xu.DGraph.connected_of_euler Xu.Chain.euler_of_stuck Xu.Chain.longest_trail Xu.Chain.LongestTrail Xu.Chain.Stuck Xu.Chain.LongestTrail.used Xu.Chain.edgeSum	proved
+cor-1.7.1	1.7	48	推论	1.7.1	指定端点的 Euler 有向迹	连通有向图中，若 x≠y，则存在从 x 到 y 的 Euler 有向迹，当且仅当 x 的出度比入度大 1，y 的入度比出度大 1，其余顶点均平衡。原书未明写 x≠y。若 x=y，则各顶点都应平衡，有向三角形即为原判据的反例。	Xu.DGraph.open_euler Xu.DGraph.euler_from_iff Xu.DGraph.EndBalance Xu.DGraph.endBalance_iff Xu.DGraph.addArc Xu.Chain.euler_cut Xu.DGraph.same_end_exception	corrected
+thm-1.7.2	1.7	49	定理	1.7.2	Euler 无向图判定定理	无向图是 Euler 图，当且仅当它连通且各顶点的度均为偶数。Lean 直接对迹经过每个顶点的次数进行奇偶性分析。环对度数的贡献为 2，重边逐条计数。	Xu.UGraph.euler_iff Xu.UGraph.walk_parity Xu.UGraph.even_stuck Xu.UGraph.connected_of_euler Xu.Chain.euler_of_stuck Xu.UGraph.even_iff_balanced_orientation	proved
+ex-1.7.1	1.7	49	例	1.7.1	Königsberg 七桥问题	图 1.50 中，A、B、C、D 四个顶点的度依次为 3、5、3、3。七座桥既不能各走一次后回到原处，也不能从一处出发，在另一处结束并恰好走遍每座桥一次。	Xu.UGraph.sevenBridges Xu.UGraph.bridge_degrees Xu.UGraph.koenigsberg Xu.UGraph.euler_trail_iff	proved
+cor-1.7.2	1.7	49	推论	1.7.2	Euler 迹与奇度点	无向图含 Euler 迹，当且仅当它连通且至多有两个奇度点。恰有两个奇度点时，它们必为开 Euler 迹的两个端点。没有奇度点时，Euler 迹为闭迹。	Xu.UGraph.euler_trail_iff Xu.UGraph.euler_open_iff Xu.UGraph.euler_from_iff Xu.UGraph.EndParity Xu.UGraph.oddVertices Xu.UGraph.odd_pair Xu.UGraph.addEdge Xu.Chain.euler_cut	proved
+text-1.7-cycle	1.7	49	正文		有向圈与无向圈的 Euler 回	有向圈和无向圈都是 Euler 图。沿圈依次走过每条边，再回到起点。	Xu.DGraph.cycle_euler Xu.UGraph.cycle_euler Xu.DGraph.forget_euler	proved
+text-1.7-path	1.7	49	正文		有向路与无向路的 Euler 迹	长为 n 的有向路与无向路都有从顶点 0 到顶点 n 的 Euler 迹。	Xu.DGraph.path_euler Xu.UGraph.path_euler Xu.DGraph.forget_walk	proved
+text-1.7-complete	1.7	49	正文		完全图的 Euler 回	完全有向图都是 Euler 图。完全无向图是 Euler 图，当且仅当它的阶为奇数。	Xu.DGraph.complete_euler Xu.UGraph.complete_euler_iff Xu.UGraph.regular_euler_iff	proved
+text-1.7-bipartite	1.7	49	正文		完全 2 部图的 Euler 回	对正整数 n、m，完全 2 部图 Kₙ,ₘ 是 Euler 图，当且仅当 n 和 m 均为偶数。每个顶点的度等于另一部的顶点数。	Xu.UGraph.completeBipartite_euler Xu.UGraph.completeBipartite_connected Xu.UGraph.left_degree Xu.UGraph.right_degree	proved
+text-1.7-two	1.7	49	正文		完全 2 部图 K₂,ₘ 的 Euler 迹	纸书第 49 页称 K₂,ₘ 含 Euler 迹当且仅当 m 为奇数。按同页推论，闭迹也算 Euler 迹，故 K₂,₂ 是反例。对任意正整数 m，K₂,ₘ 均有 Euler 迹。它有开 Euler 迹当且仅当 m 为奇数，有 Euler 回当且仅当 m 为偶数。	Xu.UGraph.two_by_trail Xu.UGraph.two_by_open Xu.UGraph.two_by_two_exception	corrected
+ex-1.7.2	1.7	50	例	1.7.2	de Bruijn 有向图与 Kautz 有向图的 Euler 回	设 d≥2、n≥1。B(d,n) 的顶点是用 d 个符号组成的长为 n 的序列。K(d,n) 使用 d+1 个符号，且相邻两项不同。把序列左移一位并在末尾补入一个符号，在 K(d,n) 中要求所补符号与原序列末项不同，从原序列向所得序列连弧。两图都是 d 正则强连通 Euler 有向图，阶分别为 dⁿ 和 dⁿ+dⁿ⁻¹。	Xu.deBruijn_word_euler Xu.kautz_word_euler Xu.deBruijnWords Xu.kautzWords Xu.freeLetters Xu.distinctNeighbors Xu.Alphabet.Word Xu.Alphabet.graph Xu.Alphabet.front Xu.Alphabet.back Xu.Alphabet.shift Xu.deBruijn_euler Xu.kautz_euler Xu.DGraph.regular_euler Xu.DGraph.Isomorphic.regular Xu.DGraph.Isomorphic.strong	proved
+text-1.7-cube	1.7	50	正文		超立方体的 Euler 回	超立方体 Qₙ 连通且为 n 正则图，因而是 Euler 图当且仅当 n 为偶数。	Xu.UGraph.cube_euler_iff Xu.UGraph.asGraph_euler_iff Xu.cube_regular Xu.cube_diameter	proved
+problem-1.7.1	1.7	51	习题	1.7.1	Euler 图与边不交的圈分解	图是 Euler 图，当且仅当它连通且边集可分解为若干边不交的圈。有向图的分解要求每个圈都是有向圈。每条边在全部圈中恰好出现一次。	Xu.DGraph.euler_partition_iff Xu.UGraph.euler_partition_iff Xu.Chain.CyclePartition Xu.Chain.Eulerian.partition Xu.DGraph.partition_balanced Xu.UGraph.partition_even Xu.Chain.partition_sum	proved
+problem-1.7.2	1.7	51	习题	1.7.2	有向图的弧集划分与出入度差	设 D 是连通有向图，各顶点出度与入度之差的绝对值之和为 2ℓ，且 ℓ≥1，则弧集可划分为 ℓ 条非空有向迹的弧集。添加 ℓ 条弧使各顶点平衡，再从有向 Euler 回中删去这些弧，即得所求划分。	Xu.DGraph.directed_trail_partition Xu.DGraph.imbalance Xu.DGraph.imbalance_sums Xu.DGraph.assign_slots Xu.DGraph.balance_by_arcs Xu.Chain.TrailPartition Xu.Chain.Segment Xu.Chain.partition_by_markers Xu.Chain.split_markers	proved
+problem-1.7.3	1.7	51	习题	1.7.3	指定两点间的边不交有向路	设 D 是连通有向图，顶点 x 的出度比入度大 ℓ，顶点 y 的入度比出度大 ℓ，其余顶点均平衡，则至少有 ℓ 条从 x 到 y 的边不交有向路。先将弧集划分为 ℓ 条从 x 到 y 的有向迹，再分别删去重复顶点间的有向回。	Xu.DGraph.disjoint_paths_of_balance Xu.DGraph.paths_of_segments Xu.DGraph.directed_trail_partition	proved
+problem-1.7.4	1.7	51	习题	1.7.4	出入度之差至多为 1 的定向	每个无向图都可以定向，使各顶点的出度和入度之差的绝对值至多为 1。把奇度点两两配对并给每对加一条边，对所得各顶点度均为偶数的图作平衡定向，最后删去新增的边。	Xu.UGraph.almost_balanced_orientation Xu.DGraph.AlmostBalanced Xu.UGraph.odd_pairing Xu.UGraph.repair_odd Xu.UGraph.overlay Xu.UGraph.overlay_degree	proved
+problem-1.7.5	1.7	51	习题	1.7.5	每条弧所在的有向圈数	设 D 是连通有向图，每个顶点的出度与入度之差的绝对值至多为 1。若每条弧都在奇数个有向圈中，则各顶点的出度与入度同奇偶，因而相等，故 D 是 Euler 图。逆命题不成立。在两个顶点之间沿两个方向各连两条弧，所得图是 Euler 图，但每条弧恰在两个有向圈中。	Xu.DGraph.euler_of_odd_cycles Xu.DGraph.cycle_equal Xu.Chain.cycle_sum_parity Xu.Chain.CycleEdges Xu.Chain.cyclesThrough Xu.DGraph.AlmostBalanced Xu.DGraph.doubleDigon Xu.DGraph.doubleDigon_euler Xu.DGraph.doubleDigon_pairs Xu.DGraph.doubleDigon_count Xu.DGraph.odd_cycle_converse_fails	proved
+problem-1.7.6	1.7	51	习题	1.7.6	有 2k 个奇度点的图的边集划分	若连通无向图恰有 2k 个奇度点且 k≥1，则边集可划分为 k 条非空迹的边集。先按习题 1.7.4 定向，此时恰好在奇度点处出度与入度相差 1。应用习题 1.7.2 后再去掉方向。	Xu.UGraph.odd_trail_partition Xu.UGraph.oriented_imbalance Xu.UGraph.almost_balanced_orientation Xu.DGraph.directed_trail_partition Xu.Chain.TrailPartition	proved
+problem-1.7.7	1.7	51	习题	1.7.7	每条边所在的圈数与 Euler 图	连通无向图是 Euler 图，当且仅当每条边都在奇数个圈中。按边集区分圈，改变起点或反向走一遍仍算同一个圈。固定边 e，在所有含 e 且对应子图各顶点的度均为偶数的边集中，按包含关系极小的恰是经过 e 的圈的边集。利用对称差配对可证，当全图各顶点的度均为偶数时，这样的极小边集有奇数个。	Xu.UGraph.euler_iff_odd_cycles Xu.UGraph.odd_cycle_count Xu.Chain.CycleEdges Xu.Chain.cycleSets Xu.Chain.cyclesThrough Xu.Chain.cycle_sum_parity Xu.UGraph.EvenOn Xu.UGraph.evenOn_closed Xu.UGraph.minimal_cycle_iff Xu.UGraph.cycle_minimal Xu.UGraph.cycle_in_even Xu.UGraph.cycle_degree Xu.BinaryFamily.MinimalAt Xu.BinaryFamily.atoms Xu.BinaryFamily.odd_atoms Xu.BinaryFamily.upper_even Xu.BinaryFamily.toggle_even	proved
+problem-1.7.8	1.7	52	习题	1.7.8	从指定顶点出发的迹能否延长为 Euler 回	设 G 是无向 Euler 图，x 是 G 的一个顶点。从 x 出发的每条迹都可以沿原顺序延拓为 Euler 回，当且仅当 G−x 不含圈。若有一个圈不经过 x，则从 x 出发避开该圈的所有边，走到无法继续为止，所得的迹无法延拓为 Euler 回。	Xu.UGraph.extends_iff Xu.UGraph.ExtendsAt Xu.UGraph.AcyclicWithout Xu.UGraph.avoiding_cycle_obstruction Xu.UGraph.remaining_cycle Xu.UGraph.closes_outside Xu.Chain.extend_avoiding Xu.Chain.stuck_terminal	proved
+problem-1.7.9	1.7	52	习题	1.7.9	图与补图中 Euler 回和 Euler 迹的例子	(a) 五边形及其补图都是 Euler 图。(b) 四边形是 Euler 图，其补图不是。(c) 六个顶点的路及其补图均不是 Euler 图，只有前者含 Euler 迹。(d) 给四边形加一条对角线后，所得图有开 Euler 迹，删去该对角线后得到 Euler 图。	Xu.EulerExamples.both_euler Xu.EulerExamples.only_original Xu.EulerExamples.only_open_trail Xu.EulerExamples.diagonal Xu.EulerExamples.delete_diagonal Xu.UGraph.complement_euler_iff Xu.UGraph.complement_trail_iff	proved
+problem-1.7.10	1.7	52	习题	1.7.10	非 Euler 正则图的补图	简单无向连通正则图 G 若不是 Euler 图，则其正则度为奇数，阶为偶数。补图各顶点的度均为偶数，故补图若连通，就是 Euler 图。	Xu.UGraph.regular_complement_euler Xu.UGraph.odd_regular_even_order Xu.UGraph.complement_euler_iff	proved
+problem-1.7.11	1.7	52	习题	1.7.11	重线图与序列表示的同构	对 d≥2、n≥1，例 1.5.5 中的两种重线图分别与例 1.7.2 中用序列定义的 B(d,n) 和 K(d,n) 同构。把长为 n+1 的序列看作一条弧，去掉末项得到起点，去掉首项得到终点。前一弧的终点与后一弧的起点相同，恰好对应前一序列的后 n 项与后一序列的前 n 项依次相同。	Xu.deBruijn_word_iso Xu.kautz_word_iso Xu.Alphabet.iterate_iso Xu.Alphabet.line_step Xu.Alphabet.overlap Xu.Alphabet.ends_injective Xu.Alphabet.extend Xu.Alphabet.singleton	proved
 def-1.8-p52-1	1.8	52	术语		Hamilton圈			indexed
 def-1.8-p52-2	1.8	52	术语		Hamilton图			indexed
 def-1.8-p52-3	1.8	52	术语		非Hamilton图			indexed
