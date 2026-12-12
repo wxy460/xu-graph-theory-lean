@@ -147,6 +147,13 @@ def powerExamples : Json :=
     ("sixThree",binaryRows sixThree),("sixFive",binaryRows sixFive),
     ("fiveFour",binaryRows fiveFour),("fiveSix",binaryRows fiveSix)]
 
+def modelRow {k : ℕ} (p : Fin k → Fin (k+1)) : Json :=
+  toJson ((List.finRange k).map fun i => (p i).val)
+
+open Xu.Alkane in
+def alkaneModels : Json := toJson [modelRow methane,modelRow ethane,modelRow propane,
+  modelRow butane,modelRow isobutane]
+
 open Xu.Figure25 in
 def figure25 : Json :=
   let row (S : Finset (Fin 9)) := ((List.finRange 9).filter (· ∈ S)).map Fin.val
@@ -171,3 +178,4 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/matrices.json") matrixData.compress
   IO.FS.writeFile (dir ++ "/powers.json") powerExamples.compress
   IO.FS.writeFile (dir ++ "/figure25.json") figure25.compress
+  IO.FS.writeFile (dir ++ "/alkanes.json") alkaneModels.compress

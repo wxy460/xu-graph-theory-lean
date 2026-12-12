@@ -26,6 +26,24 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_molecules(self):
+        rows = self.db["alkanes"]
+        self.assertEqual(len(rows), 5)
+        for m, row, skeleton in zip([1, 2, 3, 4, 4], rows,
+                                    [[0], [1,1], [1,1,2], [1,1,2,2], [1,1,1,3]]):
+            self.assertEqual(len(row), 3*m + 1)
+            carbon = [0] * m
+            degree = [0] * (len(row)+1)
+            for v, u in enumerate(row, 1):
+                self.assertTrue(0 <= u < min(v, m))
+                degree[v] += 1
+                degree[u] += 1
+                if v < m:
+                    carbon[v] += 1
+                    carbon[u] += 1
+            self.assertEqual(degree, [4]*m + [1]*(2*m+2))
+            self.assertEqual(sorted(carbon), skeleton)
+
     def test_tree_and_cotree(self):
         edges = self.db["figure25"]
         self.assertEqual([e["ends"] for e in edges], [[0,1],[0,3],[2,3],[3,4],

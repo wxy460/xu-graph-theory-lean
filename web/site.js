@@ -74,6 +74,54 @@ function drawExercise({name, vertices, directed, edges, n}) {
     '<defs><marker id="'+arrow+'" orient="auto" markerWidth="8" markerHeight="7" refX="6" refY="3.5"><polygon points="0 0,7 3.5,0 7,1.6 3.5" fill="var(--accent)"/></marker></defs>'+
     paths+nodes+'</svg><figcaption>'+caption+'</figcaption></figure>';
 }
+const molecules=["甲烷","乙烷","丙烷","正丁烷","异丁烷"];
+function moleculePanel(){
+  return '<figure id="molecule"><figcaption>'+
+    '<div>'+molecules.map((name,i)=>'<button data-mol="'+i+'">'+name+'</button>').join("")+'</div>'+
+    '<label><input type="checkbox" id="carbonOnly">只看碳骨架</label></figcaption>'+
+    '<div id="moleculeBody" aria-live="polite"></div>'+
+    '<div class="molHint">切换正丁烷与异丁烷，比较两种碳骨架。</div></figure>';
+}
+function initMolecules(){
+  let pick=0;
+  function render(){
+    const parent=db.alkanes[pick], carbon=$("carbonOnly").checked;
+    const m=(parent.length-1)/3, n=2*m+2;
+    const sub=n=>String(n).replace(/[0-9]/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
+    const formula="C"+(m===1?"":sub(m))+"H"+sub(n);
+    const atoms=[], degrees=Array(m).fill(0);
+    const branched=pick===4;
+    if(branched)atoms.push([220,124],[111,124],[329,124],[220,214]);
+    else for(let j=0;j<m;j++)atoms.push([220+(j-(m-1)/2)*84,124]);
+    const offsets=atoms.map(([x,y],i)=>{
+      const delta=branched?
+        [[[0,-79]],[[0,-73],[-75,0],[0,73]],[[0,-73],[75,0],[0,73]],[[-69,15],[0,72],[69,15]]][i]:
+        [[0,-79],[0,79],...(i===0?[[-67,0]]:[]),...(i===m-1?[[67,0]]:[])];
+      return delta.map(([u,v])=>[x+u,y+v]);
+    });
+    const bonds=parent.map((a,j)=>{
+      const b=j+1;
+      if(b<m){degrees[a]++;degrees[b]++;}
+      else if(carbon)return "";
+      else atoms.push(offsets[a].shift());
+      const [x,y]=atoms[a],[u,v]=atoms[b];
+      return '<path class="'+(b<m?"cc":"ch")+'" d="M'+x+" "+y+"L"+u+" "+v+'"/>';
+    }).join("");
+    const nodes=atoms.map(([x,y],i)=>{
+      const c=i<m;
+      return '<g class="'+(c?"carbon":"hydrogen")+'" transform="translate('+x+" "+y+')">'+
+        '<circle r="'+(c?22:17)+'"/><text>'+(c?"C":"H")+'</text></g>';
+    }).join("");
+    const label=molecules[pick]+"　"+formula;
+    $("moleculeBody").innerHTML='<svg viewBox="0 0 440 '+(branched?328:248)+'" role="img" aria-label="'+
+      label+(carbon?"　碳骨架":"")+'">'+bonds+nodes+'</svg><div><strong>'+molecules[pick]+'　C'+(m===1?'':'<sub>'+m+'</sub>')+'H<sub>'+n+'</sub></strong>'+
+      '<span>碳原子在碳骨架中的度</span><b>'+degrees.sort((a,b)=>b-a).join("，")+'</b></div>';
+    $("molecule").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.mol===pick));
+  }
+  $("molecule").querySelectorAll("button").forEach(b=>b.onclick=()=>{pick=+b.dataset.mol;render();});
+  $("carbonOnly").onchange=render;
+  render();
+}
 const treeModes = {
   "text-2.1-figure25":1, "thm-2.1.6":1, "cor-2.1.6":1,
   "thm-2.1.7":0, "cor-2.1.7":0, "problem-2.1.14":1,
@@ -730,10 +778,12 @@ function renderDetail() {
     (["ex-1.8","text-1.8-petersen","text-1.8-maximal"].includes(r.id)?tourPanel():"")+
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
+    (r.id==="problem-2.1.8"?moleculePanel():"")+
     names(r).map(declaration).join("")+
     (r.state==="indexed"?'<p class="loc">条目标识　'+r.id+'　·　<a href="'+repo+'/blob/'+rev+'/catalog/targets.tsv" rel="noopener" target="_blank">查看清单 ↗</a></p>':'');
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
+  if($("molecule"))initMolecules();
   if($("treePanel"))initTree(treeModes[r.id]);
   if(powerModes[r.id])initPowers(powerModes[r.id]);
   else if(matrixModes[r.id])initMatrices(matrixModes[r.id]);

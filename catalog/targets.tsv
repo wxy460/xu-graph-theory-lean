@@ -476,26 +476,26 @@ text-2.1-figure25	2.1	88	正文		图 2.5 的支撑树、余树、圈与键	图 2
 thm-2.1.7	2.1	89	定理	2.1.7	支撑林与键	设 F 是 G 的支撑林。余林不含 G 的键。将 F 中任意一条边 e 加入余林后，所得图恰含 G 的一个键，该键包含 e。	Xu.UGraph.coforest_no_bond Xu.UGraph.fundamental_bond Xu.UGraph.spanning_meets_cut Xu.UGraph.unique_cut_on	proved
 cor-2.1.7	2.1	89	推论	2.1.7	键数下界	图中至少有 ν−ω 个不同的键。支撑林中的不同边对应不同的键。	Xu.UGraph.bond_lower	proved
 text-2.1-figure27	2.1	89	正文		图 2.7 中删边后连通分支数增加的反例	删去一个割中的全部边，连通分支数必增加。图 2.7 表明逆命题不成立。粗边中恰有一条属于右侧的四边形，但任何割与这个四边形的公共边数都是偶数。	Xu.UGraph.deletion_increases Xu.Figure27.ends Xu.Figure27.removed Xu.Figure27.connected Xu.Figure27.more_components Xu.Figure27.not_cut	proved
-problem-2.1.1	2.1	89	习题	2.1.1	最长路的端点、公共顶点与长路的条数			indexed
-problem-2.1.2	2.1	89	习题	2.1.2	树中各度数的顶点个数			indexed
-problem-2.1.3	2.1	89	习题	2.1.3	树的 2 部划分与 1 度点			indexed
-problem-2.1.4	2.1	90	习题	2.1.4	删点后同构的两棵支撑树的直径			indexed
-problem-2.1.5	2.1	90	习题	2.1.5	将林的边集划分为路			indexed
-problem-2.1.6	2.1	90	习题	2.1.6	最小度与指定的树子图			indexed
-problem-2.1.7	2.1	90	习题	2.1.7	树中两两相交的子树			indexed
-problem-2.1.8	2.1	90	习题	2.1.8	饱和烃的分子模型与同分异构体			indexed
+problem-2.1.1	2.1	89	习题	2.1.1	最长路的端点、公共顶点与长路的条数	非平凡树中，最长路的两个端点均为 1 度点，所有最长路至少有一个公共顶点。若 k≥3 且直径至少为 2k−3，则树中至少有 ν−k 条长不小于 k 的路。取一对直径端点，到这两点的距离都小于 k 的顶点至多有两个。按无序端点对计数，反向走同一条路只计一次。	Xu.UGraph.longest_leaves Xu.UGraph.common_longest Xu.UGraph.longest_diameter Xu.UGraph.median Xu.UGraph.short_from_both Xu.UGraph.longPairs Xu.UGraph.long_paths_count	proved
+problem-2.1.2	2.1	89	习题	2.1.2	树中各度数的顶点个数	设非平凡树中有 νᵢ 个 i 度点，最大度为 Δ，则 ν₁≥Δ，且 ν₁=2 时这棵树是一条路。或者对所有 2≤i≤Δ 都有 ν₁≥νᵢ，或者 ν₂>ν₁ 且对所有 3≤i≤Δ 都有 ν₁>νᵢ。又有 ν₁=2+∑_{d(x)≥3}(d(x)−2)。	Xu.UGraph.degreeClass Xu.UGraph.max_degree_le_leaves Xu.UGraph.two_leaves_path Xu.UGraph.degree_alternatives Xu.UGraph.leaf_formula	proved
+problem-2.1.3	2.1	89	习题	2.1.3	树的 2 部划分与 1 度点	非平凡树是 2 部图。设其 2 部划分为 {X,Y}。若 |X|≥|Y|，则 X 中至少有一个 1 度点。更一般地，若 |X|=|Y|+k 且 k≥0，则 X 中至少有 k+1 个 1 度点。	Xu.UGraph.tree_bipartite Xu.UGraph.large_part_leaf Xu.UGraph.part_leaves	proved
+problem-2.1.4	2.1	90	习题	2.1.4	删点后同构的两棵支撑树的直径	在路 0−1−2−3 上加边 13，取所得图的两棵支撑树，分别为这条路和以 1 为中心的星。删去顶点 3 后，两棵树都变成路 0−1−2，但原来的直径分别为 3 和 2。若要求删点后的同构还使被删顶点在两棵树中的邻集一一对应，则它可扩充为原来两棵树的同构，因而两树直径相等。	Xu.TreeDeletion.host Xu.TreeDeletion.line Xu.TreeDeletion.star Xu.TreeDeletion.trees Xu.TreeDeletion.deleted_iso Xu.TreeDeletion.diameters Xu.TreeDeletion.counterexample Xu.UGraph.marked_iso Xu.UGraph.marked_diameter	corrected
+problem-2.1.5	2.1	90	习题	2.1.5	将林的边集划分为路	若林中恰有 2k 个奇度点，则其边集可划分为 k 条边不交的路的边集。每次删去一条长为正的最长路上的所有边，两个端点的度由奇数变为偶数，其余顶点的度的奇偶性不变。	Xu.UGraph.forest_leaf_path Xu.UGraph.remove_leaf_path Xu.UGraph.partition_forest Xu.UGraph.forest_paths	proved
+problem-2.1.6	2.1	90	习题	2.1.6	最小度与指定的树子图	设 T 是 k 阶树。若简单无向图 H 的最小度至少为 k−1，则 H 含有与 T 同构的子图。先删去 T 中一个 1 度点，将剩下的树嵌入 H，再选取尚未使用的邻点补回这个 1 度点。	Xu.UGraph.thin_vertex Xu.UGraph.forest_embedding Xu.UGraph.iso_copy Xu.UGraph.contains_tree	proved
+problem-2.1.7	2.1	90	习题	2.1.7	树中两两相交的子树	一棵树中的一族子树，若任意两棵都有公共顶点，则所有子树有公共顶点。若公共顶点集 B 非空，则 B 导出的子图是一棵树，因为连接 B 中任意两点的唯一路包含在每一棵子树中。	Xu.UGraph.helly_on Xu.UGraph.subtree_helly Xu.UGraph.forest_convex Xu.UGraph.joined_intersection Xu.UGraph.intersection_tree	proved
+problem-2.1.8	2.1	90	习题	2.1.8	饱和烃的分子模型与同分异构体	饱和烃的分子图是一棵树，碳原子和氢原子的度分别为 4 和 1。对每个正整数 m，CₘHₙ 存在当且仅当 n=2m+2。把一个氢原子换成碳原子，再给它接上三个氢原子，即可由较小的分子图构造较大的分子图。正丁烷和异丁烷的分子式相同，分子图不同构。	Xu.UGraph.Alkane Xu.UGraph.hydrogen_count Xu.UGraph.attachThree Xu.UGraph.grow_alkane Xu.Alkane.Exists Xu.Alkane.build Xu.Alkane.exists_iff Xu.Alkane.model Xu.Alkane.methane Xu.Alkane.ethane Xu.Alkane.propane Xu.Alkane.butane Xu.Alkane.isobutane Xu.Alkane.examples Xu.Alkane.isomers	proved
 problem-2.1.9	2.1	90	习题	2.1.9	删去一道试题后区分学生	10 个学生参加有 10 道题的考试。若任意两人的答对题目集合都不同，则可删去一道题，使任意两人的答对题目集合仍然不同。	Xu.Bondy.test_question	proved
 problem-2.1.10	2.1	90	习题	2.1.10	给各子集添加同一元素	给定 n 元集 X 的 n 个互不相同的子集，n≥1。存在 x∈X，使各子集与 {x} 取并后仍互不相同。	Xu.Bondy.includeItem Xu.Bondy.include_injective	proved
-problem-2.1.11	2.1	90	习题	2.1.11	支撑外向树、支撑内向树与图的定向	已证 (a) 的三个割判据及 (b) 中强连通有向图对每个根都含支撑外向树和支撑内向树的结论。(c) 和 (d) 尚待核验。	Xu.DGraph.spanning_out_iff Xu.DGraph.spanning_in_iff Xu.DGraph.strong_rooted Xu.UGraph.rooted_cut Xu.DGraph.spanning_out_cut Xu.DGraph.spanning_in_cut	partial
+problem-2.1.11	2.1	90	习题	2.1.11	支撑外向树、支撑内向树与图的定向	由割判据可知，强连通有向图中每个顶点都可作为支撑外向树或支撑内向树的根。有向图是以 x 为根的外向树，当且仅当它不含有向圈，x 的入度为 0，其余各点的入度均为 1。给定简单连通无向图和根 x，可将图定向，使其含有以 x 为根的支撑外向树 T，且每条树外弧与 T 形成有向圈，每个有向圈恰含一条树外弧。	Xu.UGraph.rooted_cut Xu.DGraph.spanning_out_cut Xu.DGraph.spanning_in_cut Xu.DGraph.spanning_out_iff Xu.DGraph.spanning_in_iff Xu.DGraph.strong_rooted Xu.DGraph.out_tree_degrees Xu.DepthTree.maximal Xu.DepthTree.no_cross Xu.DepthTree.exists_orientation Xu.DepthTree.orientation_cycles	proved
 problem-2.1.12	2.1	90	习题	2.1.12	割的分解与两个键的对称差	每个割都是若干个互不相交的键的并。两个不同的键的对称差是割，因而至少含一个键。若两键相同，则对称差为空集。圈的个数和键的个数分别至少为 ε−ν+ω 和 ν−ω。	Xu.UGraph.cut_partition Xu.UGraph.bond_difference Xu.UGraph.bond_same Xu.UGraph.cut_has_bond Xu.UGraph.cycle_lower Xu.UGraph.bond_lower	proved
-problem-2.1.13	2.1	90	习题	2.1.13	极小割与两侧导出子图的连通性			indexed
+problem-2.1.13	2.1	90	习题	2.1.13	极小割与两侧导出子图的连通性	连通无向图中，顶点集的非空真子集 S 所确定的割极小，当且仅当两侧导出的子图均连通。割的大小等于 S 内各点的度之和减去 S 内部边数的两倍。若 G 是简单图且割的大小小于最小度 δ，则 |S|>δ。原题允许重边，用一条边连接两个各有三条重边的 2 阶图，便有 δ=3、|S|=2，割中只有一条边。将连通换成强连通后，有向三角形给出极小割判据的反例。	Xu.UGraph.minimal_cut_iff Xu.UGraph.cut_degree_sum Xu.UGraph.small_cut_side Xu.CutExamples.parallel Xu.CutExamples.parallel_cut Xu.CutExamples.directed_triangle	corrected
 def-2.1-p91-1	2.1	91	术语		树图	以连通图 G 的各棵支撑树为顶点。两棵不同的支撑树相邻，当且仅当它们恰有 ν−2 条公共边，其中 ν 是 G 的阶。	Xu.UGraph.TreeNode Xu.UGraph.treeGraph	defined
 def-2.1-p91-2	2.1	91	术语		图的n次幂	设 n 为正整数。Gⁿ 与 G 有相同的顶点集，两个不同的顶点相邻当且仅当它们在 G 中的距离不超过 n。	Xu.UGraph.power	defined
 problem-2.1.14	2.1	91	习题	2.1.14	支撑树外各边所成圈的对称差	对支撑树 T 以外的每条边 e，取 T+e 中的唯一圈。将这些圈的边集依次取对称差，所得子图中各顶点的度均为偶数，且每条树外边都在其中。	Xu.UGraph.cycleSum Xu.UGraph.cycle_sum_even Xu.UGraph.fundamental_sum	proved
 problem-2.1.15	2.1	91	习题	2.1.15	树图的连通性	连通图的树图连通。在一棵支撑树中删去一条边，再添上一条原来不在树中的边，若所得图仍为支撑树，则两棵树在树图中相邻。	Xu.UGraph.tree_graph_connected Xu.UGraph.exchange_adj	proved
 problem-2.1.16	2.1	91	习题	2.1.16	支撑树之间的换边序列	从任一支撑树 T 出发，均可逐次换边得到指定的支撑树 H。每次删去一条属于当前树而不属于 H 的边，换入一条属于 H 而不属于当前树的边，且所得图仍是支撑树。	Xu.UGraph.Exchange Xu.UGraph.spanning_exchange Xu.UGraph.exchange_sequence	proved
 problem-2.1.17	2.1	91	习题	2.1.17	边不交支撑树与划分间的边数	若图中含有 k 棵边不交的支撑树，则对任意将顶点集分为 n 个非空部分的划分，连接不同部分的边数至少为 k(n−1)。每棵支撑树在各部分收缩为点后仍连通，因此至少有 n−1 条这样的边。	Xu.UGraph.acrossParts Xu.UGraph.collapseParts Xu.UGraph.collapse_connected Xu.UGraph.packing_bound	proved
-problem-2.1.18	2.1	91	习题	2.1.18	图的幂的直径与 Hamilton 连通性			indexed
+problem-2.1.18	2.1	91	习题	2.1.18	图的幂的直径与 Hamilton 连通性	设 G 是连通无向图，n 为正整数。在 Gⁿ 中，任意两点的距离等于它们在 G 中的距离除以 n 后向上取整。因此 G 中的直径端点在 Gⁿ 中仍是直径端点，且 d(Gⁿ)=⌈d(G)/n⌉。G³ 是 Hamilton 连通的，即任意两个不同的顶点之间都有 Hamilton 路。若 G 的阶至少为 3，则 G³ 含有 Hamilton 圈。	Xu.UGraph.powerGraph Xu.UGraph.power_adj Xu.UGraph.power_distance_le Xu.UGraph.power_distance Xu.UGraph.power_diameter Xu.UGraph.power_diameter_eq Xu.UGraph.joined_split_at Xu.UGraph.cube_partition Xu.UGraph.cube_path_on Xu.UGraph.cube_hamilton_connected Xu.UGraph.cube_hamiltonian	proved
 def-2.2-p91-1	2.2	91	术语		顶点空间			indexed
 def-2.2-p91-2	2.2	91	术语		边空间			indexed
 def-2.2-p92-1	2.2	92	术语		权函数			indexed
