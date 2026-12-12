@@ -278,6 +278,61 @@ function initRims(modes,id){
   }
   draw();
 }
+const bridgeViews=new Set(["text-3.2-figure316","def-3.2-p141-1","def-3.2-p141-2"]);
+const minorViews=new Set(["text-3.2-figure319","def-3.2-p143-1"]);
+function branchPanel(minor){
+  const labels=minor?["原图","删边","收缩","删去孤立点"]:["全部分支","B₁","B₂","B₃","B₄"];
+  const caption=minor?"图 3.19　选择一步，查看图的变化。":"图 3.16　虚线表示圈 H。选择一个分支，查看它的边和接触点。";
+  return '<figure class="viz" id="branchPanel"><div class="vizBar">'+
+    labels.map((t,i)=>'<button type="button" aria-pressed="'+(i===0)+'" data-show="'+i+'">'+t+'</button>').join("")+
+    '</div><div id="branchPlot"></div><div id="branchStat" aria-live="polite"></div><figcaption>'+caption+'</figcaption></figure>';
+}
+function initBranch(minor){
+  const d=db.branches, frame=$("branchPlot"), buttons=$("branchPanel").querySelectorAll("[data-show]");
+  const sub="₀₁₂₃₄₅₆₇₈₉", name=i=>"x"+sub[i+1];
+  const pt=[[42,121],[182,70],[322,121],[322,210],[322,310],[231,365],[133,365],[42,310],[42,210],
+    [42,73],[182,22],[322,73],[182,118],[115,143],[249,143],[182,175],[182,241]];
+  const pos=[[34,141],[134,141],[234,141],[334,141],[434,141],[84,36],[284,36]];
+  function dot([x,y],text,marked){
+    return '<g class="branchDot'+(marked?' mark':'')+'" transform="translate('+x+' '+y+')">'+
+      '<circle r="'+(text?text.length>2?27:19:7)+'"/>'+(text?'<text y="1">'+text+'</text>':'')+'</g>';
+  }
+  const line=(p,[a,b],cls)=>'<path class="'+cls+'" d="M'+p[a].join(',')+'L'+p[b].join(',')+'"/>';
+  function branches(i){
+    const part=k=>d.edges.filter((_,e)=>d.labels[e]===k);
+    const bits=[1,2,3,4], p=d.pins[i-1]||[], inside=part(i).flat();
+    frame.innerHTML='<svg viewBox="0 0 364 392" role="group" aria-label="图 3.16">'+
+      part(0).map(e=>line(pt,e,"ring")).join("")+
+      bits.map(k=>'<g class="unit'+(i&&i!==k?' muted':'')+'" role="button" tabindex="0" aria-label="B'+sub[k]+
+        '" aria-pressed="'+(i===k)+'" data-branch="'+k+'">'+
+        part(k).map(e=>line(pt,e,"segment")+line(pt,e,"grab")).join("")+'</g>').join("")+
+      pt.map((v,j)=>dot(v,j<9?name(j):"",j<9?p.includes(j):i&&inside.includes(j))).join("")+'</svg>';
+    frame.querySelectorAll("[data-branch]").forEach(g=>{
+      const toggle=()=>show(i===+g.dataset.branch?0:+g.dataset.branch);
+      g.onclick=toggle;
+      g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){
+        e.preventDefault();const k=g.dataset.branch;toggle();frame.querySelector('[data-branch="'+k+'"]').focus();
+      }};
+    });
+    return i?"B"+sub[i]+"　边数 "+part(i).length+"　接触点集 {"+p.map(name).join(", ")+"}":
+      bits.map(k=>"B"+sub[k]+"　"+part(k).length+" 条边").join("　·　");
+  }
+  function steps(i){
+    const shift=i===3?50:0, after=[[183+shift,141],[43+shift,141],[97+shift,36],[269+shift,36],[323+shift,141]];
+    const drawing=i<2?d.original.map((e,j)=>line(pos,e,!i?"":j>=d.retained.length?"remove":j===0?"selected":"")).join("")+
+      pos.map((v,j)=>dot(v,String(j),i&&(j===1||j===2))).join(""):
+      d.star.map(e=>line(after,e,"")).join("")+
+      after.map((v,j)=>dot(v,j?String(d.pick[j]):"1,2",j===0)).join("")+(i===2?dot(pos[4],"4",false):"");
+    frame.innerHTML='<svg viewBox="0 0 468 178" role="img" aria-label="图 3.19　'+buttons[i].textContent+'">'+drawing+'</svg>';
+    return ["G　7 个顶点　·　8 条边","删去三条虚线边。","收缩边 12，将顶点 1 和 2 合并为一个顶点。","删去孤立点 4，得到星 K₁,₄。"][i];
+  }
+  function show(i){
+    buttons.forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
+    $("branchStat").textContent=minor?steps(i):branches(i);
+  }
+  buttons.forEach((b,i)=>b.onclick=()=>show(i));
+  show(0);
+}
 const splitViews=new Set(["text-3.2-figure315","def-3.2-p140-2","thm-3.2.1","problem-3.2.1"]);
 function splitPanel(){
   return '<figure id="splitPanel" class="viz"><div class="vizBar">'+
@@ -1603,6 +1658,7 @@ function renderDetail() {
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     (r.id==="problem-2.1.8"?moleculePanel():"")+
     (splitViews.has(r.id)?splitPanel():"")+
+    (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (gridViews[r.id]?gridPanel():"")+
     (faceViews.has(r.id)?facePanel():"")+
     (r.section==="2.6"&&+r.page<=124?circuitPanel():"")+
@@ -1617,6 +1673,7 @@ function renderDetail() {
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
   if($("splitPanel"))initSplit();
+  if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("gridPanel"))initGrid(gridViews[r.id],r.id);
   if($("facePanel"))initFaces();
   if($("circuitPanel"))initCircuit(r.id);

@@ -26,6 +26,25 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_branch_contacts_and_minor(self):
+        d = self.db["branches"]
+        self.assertEqual(d["edges"][:9], [[i, (i+1) % 9] for i in range(9)])
+        self.assertEqual(d["labels"], [0]*9+[1]*5+[2]*7+[3]*4+[4])
+        self.assertEqual(d["pins"], [[0, 1, 2], [0, 1, 2], [3, 5, 6, 8], [4, 7]])
+        out = {}
+        for i, pins in enumerate(d["pins"], 1):
+            nodes = {x for e, k in zip(d["edges"], d["labels"]) if k == i for x in e}
+            self.assertEqual(sorted(nodes & set(range(9))), pins)
+            for x in nodes - set(pins):
+                self.assertEqual(out.setdefault(x, i), i)
+        self.assertEqual(sorted(out), list(range(9,17)))
+        self.assertEqual(d["original"][:5], d["retained"])
+        a, b = d["retained"][0]
+        self.assertEqual((a, b), (1, 2))
+        self.assertEqual([[a if x == b else x for x in e] for e in d["retained"][1:]],
+                         [[d["pick"][x] for x in e] for e in d["star"]])
+        self.assertEqual({x for e in d["retained"] for x in e}, set(range(7)) - {4})
+
     def test_subdivision_routes(self):
         r = self.db["subdivision"]
         self.assertEqual(len(r), 9)

@@ -86,6 +86,19 @@ def petersenViews : Json :=
       (x.val, y.val)
     Json.mkObj [("nodes", toJson nodes), ("edges", toJson edges)])
 
+open Xu.UGraph in
+def branchFigures : Json :=
+  let is := List.finRange 26
+  let ks := List.finRange 4
+  let ns {n : ℕ} := Prod.map (@Fin.val n) (@Fin.val n)
+  Json.mkObj [("edges", toJson (is.map fun e => ns (Fig316.ends e))),
+    ("labels", toJson (is.map fun e => if e.val < 9 then 0 else (Fig316.label e).val + 1)),
+    ("pins", toJson (ks.map fun i => (Fig316.pins i).map Fin.val)),
+    ("original", toJson ((List.finRange 8).map fun e => ns (Fig319.original e))),
+    ("retained", toJson ((List.finRange 5).map fun e => ns (Fig319.retained e))),
+    ("star", toJson (ks.map fun e => ns (Fig319.star e))),
+    ("pick", toJson ((List.finRange 5).map fun i => (Fig319.pick i).val.val))]
+
 open Xu.UGraph.Fig315 in
 def subdivisionRoutes : Json :=
   let idV := fun v : Bool × Fin 5 => (if v.1 then 5 else 0) + v.2.val
@@ -395,6 +408,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   let js ← roots.mapM fun n => exportOne deps n
   IO.FS.writeFile (dir ++ "/verified.json") (Json.arr js).compress
   IO.FS.writeFile (dir ++ "/drawings.json") diagrams.compress
+  IO.FS.writeFile (dir ++ "/branches.json") branchFigures.compress
   IO.FS.writeFile (dir ++ "/subdivision.json") subdivisionRoutes.compress
   IO.FS.writeFile (dir ++ "/petersen.json") petersenViews.compress
   IO.FS.writeFile (dir ++ "/ramsey.json") ramseyDiagrams.compress
