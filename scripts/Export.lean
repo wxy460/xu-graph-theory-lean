@@ -96,6 +96,26 @@ def networks := toJson (
   networkSeries (floweredBase 2 (by decide)) (fun i : Fin 2 => toString i.val) "B" ++
   networkSeries (kautzBase 2 (by decide)) (fun i : Fin 3 => toString i.val) "K")
 
+open Xu.Hamilton in
+def tourData {V : Type} [DecidableEq V] (vertices : List V) (index : V → Nat)
+    (nbr : V → List V) (deletions : List (V × V)) : Json :=
+  let pairs := vertices.flatMap fun a =>
+    (vertices.filter fun b => index a < index b).map (a, ·)
+  let edges := (pairs.filter (fun p => decide (p.2 ∈ nbr p.1))).map (Prod.map index index)
+  let paths := (pairs.filter (fun p => decide (p.2 ∉ nbr p.1))).map fun p =>
+    ((witness nbr p.2 (vertices.length - 1) p.1 [p.1]).getD []).map index
+  let cuts := deletions.map fun (x,y) =>
+    ((witness nbr y (vertices.length - 1) y [x]).getD []).map index
+  Json.mkObj [("size",toJson vertices.length),("edges",toJson edges),
+    ("paths",toJson paths),("deletions",toJson cuts)]
+
+open Xu.Hamilton in
+def tours : Json :=
+  let vs := [false,true].flatMap fun side => (List.finRange 5).map (side, ·)
+  let remove := vs.map fun (a,i) => ((a,i),(!a,i))
+  toJson [tourData vs (fun (b,i) => (if b then 5 else 0) + i.val) petNeighbors remove,
+    tourData (List.finRange 12) Fin.val tietzeNeighbors []]
+
 run_cmd Lean.Elab.Command.liftTermElabM do
   let path ← IO.getEnv "XUGRAPH_EXPORT"
   let some dir := path | throwError "XUGRAPH_EXPORT is unset"
@@ -107,3 +127,4 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/ramsey.json") ramseyDiagrams.compress
   IO.FS.writeFile (dir ++ "/figure126.json") figure126.compress
   IO.FS.writeFile (dir ++ "/networks.json") networks.compress
+  IO.FS.writeFile (dir ++ "/tours.json") tours.compress

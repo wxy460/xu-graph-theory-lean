@@ -26,6 +26,28 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_hamilton_cycles(self):
+        self.assertEqual([g["size"] for g in self.db["tours"]], [10, 12])
+        for graph in self.db["tours"]:
+            n = graph["size"]
+            nodes = set(range(n))
+            edges = {tuple(sorted(e)) for e in graph["edges"]}
+            self.assertEqual(len(edges), 3*n//2)
+            missing = set(itertools.combinations(range(n), 2)) - edges
+            self.assertEqual(len(graph["paths"]), len(missing))
+            for path in graph["paths"]:
+                self.assertCountEqual(path, nodes)
+                missing.remove((path[0], path[-1]))
+                for u, v in zip(path, path[1:]):
+                    self.assertIn(tuple(sorted((u, v))), edges)
+            self.assertFalse(missing)
+            self.assertEqual(len(graph["deletions"]), 10 if n == 10 else 0)
+            for index, cycle in enumerate(graph["deletions"]):
+                self.assertEqual(cycle[0], cycle[-1])
+                self.assertCountEqual(cycle[:-1], nodes - {index})
+                for u, v in zip(cycle, cycle[1:]):
+                    self.assertIn(tuple(sorted((u, v))), edges)
+
     def test_petersen_bijections(self):
         reference = {frozenset((i, j)) for i in range(5)
                      for i, j in [(i, (i+1)%5), (i+5, 5+(i+2)%5), (i, i+5)]}

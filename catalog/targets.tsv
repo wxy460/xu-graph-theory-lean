@@ -310,42 +310,65 @@ problem-1.7.8	1.7	52	习题	1.7.8	从指定顶点出发的迹能否延长为 Eul
 problem-1.7.9	1.7	52	习题	1.7.9	图与补图中 Euler 回和 Euler 迹的例子	(a) 五边形及其补图都是 Euler 图。(b) 四边形是 Euler 图，其补图不是。(c) 六个顶点的路及其补图均不是 Euler 图，只有前者含 Euler 迹。(d) 给四边形加一条对角线后，所得图有开 Euler 迹，删去该对角线后得到 Euler 图。	Xu.EulerExamples.both_euler Xu.EulerExamples.only_original Xu.EulerExamples.only_open_trail Xu.EulerExamples.diagonal Xu.EulerExamples.delete_diagonal Xu.UGraph.complement_euler_iff Xu.UGraph.complement_trail_iff	proved
 problem-1.7.10	1.7	52	习题	1.7.10	非 Euler 正则图的补图	简单无向连通正则图 G 若不是 Euler 图，则其正则度为奇数，阶为偶数。补图各顶点的度均为偶数，故补图若连通，就是 Euler 图。	Xu.UGraph.regular_complement_euler Xu.UGraph.odd_regular_even_order Xu.UGraph.complement_euler_iff	proved
 problem-1.7.11	1.7	52	习题	1.7.11	重线图与序列表示的同构	对 d≥2、n≥1，例 1.5.5 中的两种重线图分别与例 1.7.2 中用序列定义的 B(d,n) 和 K(d,n) 同构。把长为 n+1 的序列看作一条弧，去掉末项得到起点，去掉首项得到终点。前一弧的终点与后一弧的起点相同，恰好对应前一序列的后 n 项与后一序列的前 n 项依次相同。	Xu.deBruijn_word_iso Xu.kautz_word_iso Xu.Alphabet.iterate_iso Xu.Alphabet.line_step Xu.Alphabet.overlap Xu.Alphabet.ends_injective Xu.Alphabet.extend Xu.Alphabet.singleton	proved
-def-1.8-p52-1	1.8	52	术语		Hamilton圈			indexed
-def-1.8-p52-2	1.8	52	术语		Hamilton图			indexed
-def-1.8-p52-3	1.8	52	术语		非Hamilton图			indexed
-ex-1.8	1.8	53	例	1.8	Petersen 图的非 Hamilton 性			indexed
-thm-1.8.1	1.8	53	定理	1.8.1	删点后的连通分支数			indexed
-cor-1.8.1.1	1.8	53	推论	1.8.1.1	Hamilton 图无割点			indexed
-cor-1.8.1.2	1.8	53	推论	1.8.1.2	奇阶 2 部图的非 Hamilton 性			indexed
-def-1.8-p54-1	1.8	54	术语		极大非Hamilton图			indexed
-lem-1.8	1.8	54	引理	1.8	极大非 Hamilton 图的度序列			indexed
-thm-1.8.2	1.8	55	定理	1.8.2	Dirac 定理			indexed
-thm-1.8.3	1.8	55	定理	1.8.3	简单图的 Hamilton 性与顶点度			indexed
-thm-1.8.4	1.8	56	定理	1.8.4	简单无向图的 Hamilton 性判据			indexed
+def-1.8-p52-1	1.8	52	术语		Hamilton圈	经过图中每个顶点的圈称为 Hamilton 圈。有向图中要求是有向圈。沿用第 1.6 节中圈长为正的约定，首尾重合，除首尾外顶点不重复。有限图中的圈是 Hamilton 圈，当且仅当圈长等于图的阶。	Xu.Chain.HamiltonCycle Xu.Chain.HamiltonCycle.length_eq Xu.Chain.HamiltonCycle.of_length Xu.Chain.HamiltonCycle.to_path	defined
+def-1.8-p52-2	1.8	52	术语		Hamilton图	含有 Hamilton 圈的图称为 Hamilton 图。可从圈上的任一顶点出发，沿圈依次经过所有顶点后回到起点。	Xu.Chain.Hamiltonian Xu.UGraph.Hamiltonian Xu.DGraph.Hamiltonian Xu.Chain.hamiltonian_iff Xu.Chain.Hamiltonian.at_vertex Xu.Hamilton.HasCycle	defined
+def-1.8-p52-3	1.8	52	术语		非Hamilton图	不含 Hamilton 圈的图称为非 Hamilton 图。	Xu.UGraph.NonHamiltonian Xu.DGraph.NonHamiltonian	defined
+text-1.8-complete	1.8	52	正文		完全图中的 Hamilton 圈	阶至少为 3 的完全无向图含 Hamilton 圈。依次连接所有顶点，再连接最后一个顶点和起点。	Xu.UGraph.complete_hamilton Xu.UGraph.close_span Xu.Chain.span	proved
+ex-1.8	1.8	53	例	1.8	Petersen 图的非 Hamilton 性	Petersen 图中没有 Hamilton 圈。从指定顶点出发，逐步选取相邻顶点，要求除首尾外各顶点互不相同。Lean 证明了搜索判据与 Hamilton 圈的存在性等价，并核验了搜索结果。	Xu.Hamilton.petersen_nonhamiltonian Xu.Hamilton.pet_adj Xu.Hamilton.pet_search Xu.Hamilton.cycle_search Xu.Hamilton.search_iff Xu.Hamilton.search Xu.Hamilton.witness Xu.Hamilton.witness_found Xu.Hamilton.witness_valid Xu.Hamilton.petNeighbors Xu.petersen	proved
+thm-1.8.1	1.8	53	定理	1.8.1	删点后的连通分支数	若 G 是 Hamilton 无向图，则对每个非空顶点子集 S，均有 ω(G−S)≤|S|。从 S 中的一个顶点出发沿 Hamilton 圈走一周，删去 S 后至多留下 |S| 段。原书未明写 S 非空，取 S=∅ 时不等式变为 1≤0。	Xu.UGraph.hamilton_delete Xu.UGraph.componentsWithout Xu.UGraph.outsideSet Xu.UGraph.count_along Xu.UGraph.partAt Xu.UGraph.empty_deletion	corrected
+cor-1.8.1.1	1.8	53	推论	1.8.1.1	Hamilton 图无割点	每个 Hamilton 无向图都无割点。删去任一顶点后，剩下的图至多有一个连通分支。	Xu.UGraph.hamilton_no_cut Xu.UGraph.hamilton_delete Xu.UGraph.ConnectedVertex	proved
+cor-1.8.1.2	1.8	53	推论	1.8.1.2	奇阶 2 部图的非 Hamilton 性	奇阶 2 部图不含 Hamilton 圈。更一般地，若 2 部图中存在 Hamilton 圈，则两部的顶点数相等。	Xu.UGraph.odd_bipartite Xu.UGraph.hamilton_equally_bipartite Xu.UGraph.hamilton_parts Xu.UGraph.hamilton_regular_subgraph	proved
+text-1.8-strong	1.8	53	正文		Hamilton 有向图的强连通性	Hamilton 有向图必强连通。从任一顶点沿 Hamilton 有向圈出发，都能到达其他任一顶点。	Xu.DGraph.hamilton_strong Xu.Chain.Hamiltonian.reaches Xu.UGraph.hamilton_connected	proved
+text-1.8-herschel	1.8	53	正文		Herschel 图的非 Hamilton 性			indexed
+text-1.8-figure154	1.8	53	正文		图 1.54 的删点集与连通分支			indexed
+def-1.8-p54-1	1.8	54	术语		极大非Hamilton图	在非 Hamilton 简单无向图中，若任意两个不同的不相邻顶点之间加一条边后都能得到 Hamilton 图，就称原图为极大非 Hamilton 图。阶至少为 3 时，每对不相邻顶点之间都有 Hamilton 路。	Xu.Hamilton.MaximalNonHamiltonian Xu.Hamilton.maximal_extension Xu.Hamilton.maximal_path	defined
+lem-1.8	1.8	54	引理	1.8	极大非 Hamilton 图中不相邻两点的度和	设 G 是 n 阶极大非 Hamilton 简单无向图，n≥3。若 x 与 y 是两个不同的不相邻顶点，则 d(x)+d(y)≤n−1。在 x 与 y 之间加边，取所得图的一个 Hamilton 圈，去掉新边即得一条从 x 到 y 的 Hamilton 路。	Xu.Hamilton.maximal_nonedge Xu.Hamilton.maximal_path Xu.UGraph.rotate_span Xu.UGraph.cut_added_edge Xu.Chain.cut_hamilton	proved
+text-1.8-petersen	1.8	54	正文		Petersen 图满足删点后的分支数上界	Petersen 图中，删去 1 个或 2 个顶点后图仍连通，删去 3 个或 4 个顶点后连通分支数分别至多为 2 或 3，删去至少 5 个顶点后至多有 5 个连通分支。故对每个非空点集 S，均有 ω(G−S)≤|S|，但原图不含 Hamilton 圈。	Xu.Hamilton.petersen_deletion Xu.Hamilton.pet_avoiding Xu.Hamilton.pet_bound Xu.UGraph.bound_avoiding Xu.UGraph.deletion_order Xu.Hamilton.petersen_nonhamiltonian	proved
+text-1.8-maximal	1.8	54	正文		图 1.56 的 Petersen 图与 Tietze 图	Petersen 图和 Tietze 图均为极大非 Hamilton 图。用一个三角形代替 Petersen 图中的一个顶点，把原来与这个顶点关联的三条边分别接到三角形的三个顶点上，就得到 Tietze 图。	Xu.Hamilton.petersen_maximal Xu.Hamilton.tietze_maximal Xu.Hamilton.tietze Xu.Hamilton.tietzeNeighbors Xu.Hamilton.tietze_search Xu.Hamilton.pet_paths Xu.Hamilton.tietze_paths Xu.Hamilton.maximal_by_search Xu.Hamilton.path_search	proved
+thm-1.8.2	1.8	55	定理	1.8.2	Dirac 定理	若 n 阶简单无向图满足 n≥3 且最小度 δ≥n/2，则它含有 Hamilton 圈。	Xu.Hamilton.dirac Xu.Hamilton.DiracCondition Xu.Hamilton.dirac_implies_ore	proved
+thm-1.8.3	1.8	55	定理	1.8.3	Ore 定理	若 n 阶简单无向图满足 n≥3，且任意两个不同的不相邻顶点的度和均至少为 n，则它含有 Hamilton 圈。此处利用闭包证明。	Xu.Hamilton.ore Xu.Hamilton.ore_closure Xu.Hamilton.closure_iff Xu.Hamilton.complete	proved
+eq-1.8.1	1.8	55	公式	1.8.1	极大非 Hamilton 图中不相邻两点的度和上界	极大非 Hamilton 图中，不相邻两顶点的度和至多为 n−1。若度和至少为 n，就可从一条 Hamilton 路中删去一条边，再补入两条边构成 Hamilton 圈。	Xu.Hamilton.maximal_nonedge Xu.UGraph.endpoint_sets Xu.UGraph.endpoint_union	proved
+eq-1.8.2	1.8	55	公式	1.8.2	Dirac 条件	Dirac 条件要求 2δ≥n，因而任意两顶点的度和均至少为 n。	Xu.Hamilton.dirac Xu.Hamilton.DiracCondition Xu.Hamilton.dirac_implies_ore	proved
+eq-1.8.3	1.8	55	公式	1.8.3	Ore 条件	Ore 条件要求对每一对不相邻的不同顶点 x、y，均有 d(x)+d(y)≥n。	Xu.Hamilton.ore Xu.Hamilton.OreCondition Xu.Hamilton.ore_closure	proved
+thm-1.8.4	1.8	56	定理	1.8.4	Pósa 定理	设 G 是 n 阶简单无向图，n≥3。若对每个满足 1≤i≤n/2 的整数 i，度至多为 i 的顶点都少于 i 个，则 G 含有 Hamilton 圈。将范围缩小至 1≤i<n/2，结论仍成立。	Xu.Hamilton.posa Xu.Hamilton.posa_strict Xu.Hamilton.strict_mono Xu.Hamilton.closed_complete Xu.Hamilton.max_pair Xu.Hamilton.low_bound	proved
+eq-1.8.4	1.8	56	公式	1.8.4	最长圈上的两个不相交点集			indexed
+eq-1.8.5	1.8	56	公式	1.8.5	两顶点在最长圈上的邻点总数			indexed
+eq-1.8.6	1.8	56	公式	1.8.6	两顶点在最长圈外的邻点总数			indexed
+eq-1.8.7	1.8	56	公式	1.8.7	Pósa 条件	按原书的范围，对每个 1≤i≤n/2 的整数 i，要求 |{z∈V(G) ∣ d(z)≤i}|<i。习题 1.8.8 另讨论端点 i=n/2。	Xu.Hamilton.posa Xu.Hamilton.PosaCondition Xu.Hamilton.StrictRange Xu.Hamilton.low Xu.Hamilton.pos_strict	proved
 thm-1.8.5	1.8	57	定理	1.8.5	强连通简单有向图中的有向圈			indexed
+eq-1.8.8	1.8	57	公式	1.8.8	度和最大的不相邻两点中较小的度	在闭包中选使度和最大的不相邻两点 x、y，设 d(x)≤d(y)，则 2d(x)≤d(x)+d(y)≤n−1。不与 y 相邻且不同于 y 的顶点，其度均不超过 d(x)。	Xu.Hamilton.half_bound Xu.Hamilton.low_bound Xu.Hamilton.max_pair	proved
+eq-1.8.9	1.8	57	公式	1.8.9	不存在 S 路时 x 与 S 之间的弧数			indexed
+eq-1.8.10	1.8	57	公式	1.8.10	不存在 S 路时圈外顶点与两指定顶点之间的弧数			indexed
+text-1.8-cycle	1.8	57	正文		圈图与三种度条件			indexed
 cor-1.8.5.1	1.8	58	推论	1.8.5.1	Meyniel 条件			indexed
 cor-1.8.5.2	1.8	58	推论	1.8.5.2	Ghouila-Houri 条件			indexed
+eq-1.8.11	1.8	58	公式	1.8.11	圈上顶点与 S 之间的弧数			indexed
+eq-1.8.12	1.8	58	公式	1.8.12	存在 S 路时 x 与 S 之间的弧数			indexed
+eq-1.8.13	1.8	58	公式	1.8.13	存在 S 路时圈外顶点与两指定顶点之间的弧数			indexed
+eq-1.8.14	1.8	58	公式	1.8.14	从圈上指定顶点到有向路及反向的弧数			indexed
+eq-1.8.15	1.8	58	公式	1.8.15	指定顶点与有向路外其余圈上顶点之间的弧数			indexed
 cor-1.8.5.3	1.8	59	推论	1.8.5.3	Nash-Williams 条件			indexed
-cor-1.8.5.4	1.8	59	推论	1.8.5.4	强连通竞赛图的 Hamilton 性			indexed
+cor-1.8.5.4	1.8	59	推论	1.8.5.4	强连通竞赛图的 Hamilton 性	至少有两个顶点的强连通竞赛图含 Hamilton 有向圈。按圈长为正的约定，单点无弧图是强连通竞赛图，却不含有向圈。	Xu.DGraph.camion Xu.DGraph.moon Xu.DGraph.moon_triangle Xu.DGraph.singletonTournament Xu.DGraph.singleton_exception	corrected
 cor-1.8.5.5	1.8	59	推论	1.8.5.5	Woodall 条件			indexed
-cor-1.8.5.6	1.8	59	推论	1.8.5.6	竞赛图的 Hamilton 路			indexed
-thm-1.8.6	1.8	59	定理	1.8.6	线有向图的 Hamilton 性			indexed
-problem-1.8.1	1.8	59	习题	1.8.1				indexed
-problem-1.8.2	1.8	59	习题	1.8.2				indexed
-def-1.8-p60-1	1.8	60	术语		闭包			indexed
-def-1.8-p60-2	1.8	60	术语		Hamilton连通			indexed
-problem-1.8.3	1.8	60	习题	1.8.3				indexed
-problem-1.8.4	1.8	60	习题	1.8.4				indexed
-problem-1.8.5	1.8	60	习题	1.8.5				indexed
-problem-1.8.6	1.8	60	习题	1.8.6				indexed
-problem-1.8.7	1.8	60	习题	1.8.7				indexed
-problem-1.8.8	1.8	60	习题	1.8.8				indexed
-problem-1.8.9	1.8	60	习题	1.8.9				indexed
-problem-1.8.10	1.8	60	习题	1.8.10				indexed
-problem-1.8.11	1.8	60	习题	1.8.11				indexed
-problem-1.8.12	1.8	60	习题	1.8.12				indexed
-problem-1.8.13	1.8	60	习题	1.8.13				indexed
-problem-1.8.14	1.8	60	习题	1.8.14				indexed
+cor-1.8.5.6	1.8	59	推论	1.8.5.6	竞赛图的 Hamilton 路	每个有限竞赛图都含有 Hamilton 有向路。这也是第 1.4 节的 Rédei 定理。	Xu.DGraph.tournament_path Xu.DGraph.redei Xu.Chain.HamiltonPath	proved
+thm-1.8.6	1.8	59	定理	1.8.6	线有向图的 Hamilton 性	连通有向图 D 至少有一条弧时，线有向图 L(D) 是 Hamilton 图，当且仅当 D 是 Euler 图。沿 Euler 回依次经过的弧，恰好是线有向图中 Hamilton 圈依次经过的顶点。	Xu.DGraph.line_hamilton_iff Xu.DGraph.from_line Xu.DGraph.to_line Xu.DGraph.euler_of_line_hamilton Xu.DGraph.line_hamilton_of_euler	proved
+text-1.8-star	1.8	59	正文		星 K₁,₃ 的线图			indexed
+problem-1.8.1	1.8	59	习题	1.8.1	Hamilton 图的必要条件及其逆命题			indexed
+problem-1.8.2	1.8	59	习题	1.8.2	有向图 Hamilton 性的六条充分条件及其逆命题			indexed
+def-1.8-p60-1	1.8	60	术语		闭包	在 n 阶简单无向图中，反复连接度和至少为 n 的不相邻两点，直至再也找不到这样的点对。所得图称为原图的闭包。	Xu.Hamilton.Additions Xu.Hamilton.Closed Xu.Hamilton.IsClosure Xu.Hamilton.closure Xu.Hamilton.closure_spec	defined
+def-1.8-p60-2	1.8	60	术语		Hamilton连通	对任意两个不同的顶点 x、y，都存在一条从 x 到 y 的 Hamilton 路。在有向图中要分别考虑两个方向。	Xu.Chain.HamiltonConnected Xu.Chain.HamiltonPath	defined
+problem-1.8.3	1.8	60	习题	1.8.3	简单有向图的弧数与 Hamilton 性			indexed
+problem-1.8.4	1.8	60	习题	1.8.4	简单无向图的边数与 Hamilton 性			indexed
+problem-1.8.5	1.8	60	习题	1.8.5	添加一条边是否改变 Hamilton 性	若 n 阶简单无向图 G 中不相邻两点 x、y 满足 d(x)+d(y)≥n，则 G+xy 是 Hamilton 图当且仅当 G 是 Hamilton 图。	Xu.UGraph.add_edge_hamilton_iff Xu.UGraph.cut_added_edge Xu.UGraph.rotate_span Xu.Hamilton.insert_iff Xu.Hamilton.eligible_order	proved
+problem-1.8.6	1.8	60	习题	1.8.6	闭包的唯一性与 Hamilton 性	闭包与加边的次序无关。图与其闭包同时具有或同时不具有 Hamilton 圈。满足 Ore 条件时闭包是完全图，由此可得 Ore 定理和 Dirac 定理。	Xu.Hamilton.closure_unique Xu.Hamilton.Additions.le_closed Xu.Hamilton.closure_iff Xu.Hamilton.Additions.preserve Xu.Hamilton.ore_closure Xu.Hamilton.dirac Xu.Hamilton.ore	proved
+problem-1.8.7	1.8	60	习题	1.8.7	距离为 2 的顶点对与范更华条件			indexed
+problem-1.8.8	1.8	60	习题	1.8.8	由闭包证明 Pósa 定理并推出 Ore 定理	(a) 用闭包证明 Pósa 定理。(b) 按式 (1.8.7) 的原范围，Ore 条件不一定推出 Pósa 条件。四边形满足 Ore 条件，但在 i=2 时有 4 个度至多为 2 的顶点。把范围改为 1≤i<n/2 后，Ore 条件可推出这一范围内的 Pósa 条件，从而可由 Pósa 定理推出 Ore 定理。	Xu.Hamilton.posa Xu.Hamilton.posa_strict Xu.Hamilton.ore_implies_strict Xu.Hamilton.ore_via_posa Xu.Hamilton.square_exception Xu.Hamilton.low_clique Xu.Hamilton.one_outside Xu.Hamilton.outside_hits	corrected
+problem-1.8.9	1.8	60	习题	1.8.9	等 2 部图中 Hamilton 圈的充分条件			indexed
+problem-1.8.10	1.8	60	习题	1.8.10	包含指定路的 Hamilton 圈			indexed
+problem-1.8.11	1.8	60	习题	1.8.11	非 Hamilton 图中的长路			indexed
+problem-1.8.12	1.8	60	习题	1.8.12	保证存在 Hamilton 路的度和条件			indexed
+problem-1.8.13	1.8	60	习题	1.8.13	有向图的 Hamilton 连通性			indexed
+problem-1.8.14	1.8	60	习题	1.8.14	五种 Hamilton 判定问题的等价性			indexed
 def-1.9-p61-1	1.9	61	术语		邻接矩阵	每个矩阵元记录相应的边数。无向图的环计两次，有向图的环计一次。	Xu.DGraph.adjMatrix Xu.UGraph.adjMatrix Xu.UGraph.adjMatrix_symm	defined
 def-1.9-p61-2	1.9	61	术语		矩阵表示			indexed
 def-1.9-p62-1	1.9	62	术语		关联矩阵	无环有向图中，起点记 1、终点记 −1，其他位置记 0。无向图使用 0 或 1 表示关联。还证明了有向图中每列之和为 0。	Xu.DGraph.incidence Xu.UGraph.incidence Xu.DGraph.incidence_sum	defined

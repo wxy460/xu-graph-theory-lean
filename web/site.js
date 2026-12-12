@@ -74,6 +74,82 @@ function drawExercise({name, vertices, directed, edges, n}) {
     '<defs><marker id="'+arrow+'" orient="auto" markerWidth="8" markerHeight="7" refX="6" refY="3.5"><polygon points="0 0,7 3.5,0 7,1.6 3.5" fill="var(--accent)"/></marker></defs>'+
     paths+nodes+'</svg><figcaption>'+caption+'</figcaption></figure>';
 }
+function tourPanel() {
+  return '<figure id="tourPanel"><div class="walkNames">'+
+    ["Petersen 图","Tietze 图","删去一个顶点"].map((s,i)=>
+      '<button type="button" data-tour="'+i+'">'+s+'</button>').join("")+
+    '</div><div id="tourPlot"></div><div class="routeChoice">'+
+    '<label><span id="tourAction"></span> <select id="tourPick"></select></label>'+
+    '<button type="button" id="tourToggle"></button></div>'+
+    '<output id="tourText" aria-live="polite"></output><figcaption id="tourCaption"></figcaption></figure>';
+}
+function initTours(mode) {
+  let original=false;
+  const buttons=$("tourPanel").querySelectorAll("[data-tour]"), pick=$("tourPick");
+  function renderChoices(i) {
+    original=false;
+    mode=i;
+    buttons.forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.tour)===i));
+    $("tourAction").textContent=i===2?"删去的顶点":"添加的边";
+    const g=db.tours[i===1?1:0];
+    pick.replaceChildren(...(i===2?g.deletions:g.paths).map((path,j)=>
+      new Option(i===2?label(j):label(path[0])+" — "+label(path.at(-1)),String(j))));
+    renderGraph();
+  }
+  const label=v=>String(mode===1?v+1:(v+1)%10);
+  function renderGraph() {
+    const cut=mode===2, i=Number(pick.value), g=db.tours[mode===1?1:0];
+    const route=cut?g.deletions[i]:g.paths[i];
+    const from=route[0], to=route.at(-1), removed=cut&&!original?i:-1;
+    const points=Array.from({length:g.size},(_,v)=>{
+      if(mode===1 && (v===0||v>=10))return ({0:[209,25],10:[131,25],11:[170,65]})[v];
+      const t=(v%5)*Math.PI*2/5, r=v<5?144:72;
+      return [Math.round(170+r*Math.sin(t)),Math.round((mode===1?175:165)-r*Math.cos(t))];
+    });
+    const key=(a,b)=>a<b?a*16+b:b*16+a;
+    const active=new Set(original?[]:route.slice(1).map((v,k)=>key(route[k],v)));
+    const path=(a,b,cls,cmd)=>'<path data-a="'+a+'" data-b="'+b+'" class="'+cls+
+      '" d="M'+points[a]+' '+cmd+' '+points[b]+'"/>';
+    let drawing=g.edges.filter(([a,b])=>a!==removed&&b!==removed).map(([a,b])=>
+      path(a,b,original?"plain":active.has(key(a,b))?"chosen":"unused","L")).join("");
+    if(!original&&!cut) {
+      const [x,y]=points[from],[u,v]=points[to],d=Math.hypot(y-v,x-u);
+      let bend="L", best=-Infinity;
+      for(const k of [0,28,-28,52,-52,82,-82,114,-114]) {
+        const cx=(x+u)/2+k*(v-y)/d,cy=(y+v)/2+k*(x-u)/d;
+        let clearance=30;
+        for(let step=1;step<32;step++) {
+          const t=step/32,s=1-t,px=s*s*x+2*s*t*cx+t*t*u,py=s*s*y+2*s*t*cy+t*t*v;
+          clearance=Math.min(clearance,px,340-px,py,320-py);
+          points.forEach(([a,b],j)=>{
+            if(j!==from&&j!==to)clearance=Math.min(clearance,Math.hypot(px-a,py-b));
+          });
+        }
+        const score=Math.min(clearance,21)-Math.abs(k)*0.03;
+        if(score>best){best=score;bend=k?"Q"+cx+","+cy:"L";}
+      }
+      drawing+=path(from,to,"added",bend);
+    }
+    drawing+=points.map(([x,y],j)=>{
+      if(j===removed)return "";
+      const mark=!original&&!cut&&(j===from||j===to);
+      return '<g class="'+(mark?"endpoint":"")+'" transform="translate('+x+' '+y+')">'+
+        '<circle r="13"/><text y="5">'+label(j)+'</text></g>';
+    }).join("");
+    const description=original?"原图不含 Hamilton 圈。":(cut?route:route.concat(from)).map(label).join(" → ");
+    $("tourPlot").innerHTML='<svg viewBox="0 0 340 320" role="img" aria-label="'+
+      (mode===1?"Tietze 图":"Petersen 图")+' · '+description+'">'+drawing+'</svg>';
+    $("tourToggle").textContent=original?"显示 Hamilton 圈":"显示原图";
+    $("tourText").textContent=description;
+    $("tourCaption").textContent=(cut?"删去一个顶点后，其余九个顶点导出的子图含有一个 Hamilton 圈。":
+      "选一条缺边，查看添加该边后经过每个顶点的圈。虚线表示新添加的边。")+"图和圈的顶点顺序由 Lean 导出。编号按本站图示。";
+  }
+  buttons.forEach(b=>b.onclick=()=>renderChoices(Number(b.dataset.tour)));
+  pick.onchange=()=>{original=false;renderGraph();};
+  $("tourToggle").onclick=()=>{original=!original;renderGraph();};
+  renderChoices(mode);
+}
+
 function networkPanel() {
   const choices=db.networks.map(({family,n},i)=>
     '<button type="button" data-network="'+i+'">'+family+'(2,'+n+')</button>').join("");
@@ -335,10 +411,12 @@ function renderDetail() {
     (r.id==="problem-1.3.11"?'<div class="figures">'+db.ramsey.map(drawExercise).join("")+'</div>':'')+
     (r.id==="text-1.4-figure126"?walkPanel():"")+
     (["ex-1.5.5","cor-1.5.1","eq-1.5.3","eq-1.5.6","def-1.5-p34-1","def-1.5-p34-2"].includes(r.id)?networkPanel():"")+
+    (["ex-1.8","text-1.8-petersen","text-1.8-maximal"].includes(r.id)?tourPanel():"")+
     names(r).map(declaration).join("")+
     (r.state==="indexed"?'<p class="loc">条目标识　'+r.id+'　·　<a href="'+repo+'/blob/'+rev+'/catalog/targets.tsv" rel="noopener" target="_blank">查看清单 ↗</a></p>':'');
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
+  if($("tourPanel"))initTours(r.id==="text-1.8-petersen"?2:r.id==="text-1.8-maximal"?1:0);
   if($("viewChoice")){
     $("viewChoice").onchange=e=>showView(+e.target.value);
     showView(0);

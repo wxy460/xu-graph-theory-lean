@@ -59,3 +59,20 @@
 #swapEnds{font:22px/1 var(--mono);padding:5px}
 #routeText{display:block;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 #networkPanel>figcaption{font-size:13px;max-width:42em;margin:9px auto 0}
+
+#tourPanel{margin:0 0 24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;text-align:center;padding:12px 10px}
+#tourPanel button{border-radius:5px;font-weight:600;font-family:inherit;padding:7px 10px}
+#tourPanel .walkNames button{font:600 14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+#tourPanel figcaption{font-size:13px;max-width:42em;color:var(--minor);margin:9px auto 0}
+#tourPlot svg{display:block;margin:8px auto 0;width:100%;max-width:360px;overflow:visible}
+#tourPlot path{stroke:var(--accent);stroke-width:2;fill:none}
+#tourPlot .chosen{stroke-width:3.6}
+#tourPlot .unused{stroke:var(--minor);opacity:.38;stroke-width:1.4}
+#tourPlot .added{stroke:var(--warn);stroke-width:3.6;stroke-dasharray:7 3}
+#tourPlot circle{stroke:var(--accent);stroke-width:1.8;fill:var(--surface)}
+#tourPlot .endpoint circle{stroke:var(--warn);fill:var(--gold)}
+#tourPlot text{font:600 15px var(--mono);fill:var(--ink);text-anchor:middle}
+#tourText{display:block;font-weight:600;font-variant-numeric:tabular-nums}
+#tourPick{min-width:88px}
+#tourToggle{border:1px solid var(--border);color:var(--accent);font-size:14px}
+@media(max-width:460px){#tourPanel .walkNames button,#tourToggle{font-size:13px;padding:6px}#tourPanel .routeChoice{gap:5px}#tourText{font-size:14px}}
