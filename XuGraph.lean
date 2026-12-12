@@ -237,6 +237,7 @@ import XuGraph.Chapter02.Embedding
 import XuGraph.Chapter02.Fares
 import XuGraph.Chapter02.Figure214
 import XuGraph.Chapter02.Figure217
+import XuGraph.Chapter02.Figure232
 import XuGraph.Chapter02.Figure25
 import XuGraph.Chapter02.FigureTrees
 import XuGraph.Chapter02.ForestComponents
@@ -255,6 +256,7 @@ import XuGraph.Chapter02.IncidenceMinors
 import XuGraph.Chapter02.IntegralCycles
 import XuGraph.Chapter02.InwardBounds
 import XuGraph.Chapter02.InwardPaths
+import XuGraph.Chapter02.Kirchhoff
 import XuGraph.Chapter02.Kruskal
 import XuGraph.Chapter02.LeafPaths
 import XuGraph.Chapter02.MarkedDeletion
@@ -292,6 +294,7 @@ import XuGraph.Chapter02.SignedEdges
 import XuGraph.Chapter02.SignedIncidence
 import XuGraph.Chapter02.SpanningForests
 import XuGraph.Chapter02.StateSearch
+import XuGraph.Chapter02.Steiner
 import XuGraph.Chapter02.SubtreeHelly
 import XuGraph.Chapter02.SupportDegree
 import XuGraph.Chapter02.TreeCounts

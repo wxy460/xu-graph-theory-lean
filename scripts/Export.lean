@@ -229,6 +229,16 @@ def vectorData := Json.mkObj [("book",vectorsBook), ("exercise",vectorsExercise)
 def treeArcs {n m : ℕ} (D : Xu.DGraph (Fin n) (Fin m)) : Json :=
   toJson ((List.finRange m).map fun i => ((D.tail i).val,(D.head i).val))
 
+open Xu.Figure232 in
+def circuitData : Json :=
+  let basis (t : Fin 3 → Fin 5) (c : Fin 2 → Fin 5)
+      (B : Matrix (Fin 3) (Fin 5) ℤ) (C : Matrix (Fin 2) (Fin 5) ℤ) :=
+    Json.mkObj [("tree",toJson ((List.finRange 3).map (Fin.val ∘ t))),
+      ("extra",toJson ((List.finRange 2).map (Fin.val ∘ c))), ("B",matrixRows B), ("C",matrixRows C)]
+  Json.mkObj [("edges", treeArcs graph), ("M",matrixRows graph.incidence),
+    ("book",basis Book.tree Book.extra Book.B Book.C),
+    ("exercise",basis Exercise.tree Exercise.extra Exercise.B Exercise.C)]
+
 open Xu in
 def countData : Json :=
   let six := Json.mkObj [("edges",treeArcs MatrixExamples.six),
@@ -338,6 +348,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/figure25.json") figure25.compress
   IO.FS.writeFile (dir ++ "/alkanes.json") alkaneModels.compress
   IO.FS.writeFile (dir ++ "/vectors.json") vectorData.compress
+  IO.FS.writeFile (dir ++ "/circuit.json") circuitData.compress
   IO.FS.writeFile (dir ++ "/counts.json") countData.compress
   IO.FS.writeFile (dir ++ "/mst.json") mstData.compress
   IO.FS.writeFile (dir ++ "/paths.json") pathData.compress

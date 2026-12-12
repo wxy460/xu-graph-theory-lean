@@ -335,3 +335,27 @@
 .river svg{width:49%;margin-inline:5px}
 @container(max-width:575px){#routePanel.matrix #routeWork{grid-template-columns:1fr;gap:5px}#routePanel.matrix #routePlot svg{max-height:255px}#routeTable button{padding-block:4px}#routeTable table{max-width:350px}}
 @container(max-width:340px){.vizBar button,.vizBar select{padding:4px 7px;font-size:13px}.vizBar{gap:5px}#routeLabels span{font-size:13px;padding-inline:5px}#puzzleInfo,#routeResult{font-size:14px;gap:2px 10px}#routeSteps button{min-width:29%}.banks span{font-size:13px}.banks{grid-template-columns:1fr 27% 1fr}#routeResult b{font-size:14px}#routeTable table{border-spacing:2px}}
+
+#circuitWork{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(210px,1fr);gap:18px;align-items:center;margin:18px auto}
+#circuitPlot svg{display:block;width:100%;max-height:284px}
+#circuitPlot path{stroke:currentColor;fill:none;stroke-width:2}
+#circuitPlot circle{stroke:var(--minor);stroke-width:2;fill:var(--surface)}
+#circuitPlot rect{fill:var(--code);stroke:var(--border)}
+#circuitPlot .inTree{color:var(--accent)}
+#circuitPlot .outside{color:var(--minor)}
+#circuitPlot .inTree path{stroke-width:5}
+#circuitPlot polygon{fill:currentColor}
+#circuitPlot text{font:600 17px system-ui;fill:var(--ink);dominant-baseline:central;text-anchor:middle}
+#circuitPanel .w{color:var(--warn);fill:var(--warn)}
+#circuitPanel .u{color:var(--accent);fill:var(--accent)}
+#circuitSliders{margin:9px auto 0;max-width:360px}
+#circuitSliders label{display:grid;align-items:center;grid-template-columns:30px minmax(0,1fr) 36px;gap:5px;padding:4px 0}
+#circuitSliders input{margin:0;width:100%;padding:0;height:23px;cursor:pointer;accent-color:currentColor;color:inherit}
+#circuitSliders output{text-align:right;font-weight:600}
+#circuitResults{display:grid;grid-template-columns:1fr 1fr;font-variant-numeric:tabular-nums;gap:2px 12px;padding:10px;background:var(--code);border-radius:8px;font-size:14px}
+#circuitResults div{display:flex;align-items:baseline}
+#circuitResults b{flex:none;width:48px;color:var(--minor)}
+#circuitResults strong{color:var(--accent)}
+#circuitResults sub{line-height:0}
+@container(max-width:560px){#circuitWork{grid-template-columns:1fr;gap:12px}#circuitPlot svg{max-height:226px}}
+@container(max-width:485px){#circuitResults{grid-template-columns:1fr}#circuitResults div:nth-child(2n+1):not(:first-child){border-top:1px solid var(--border);padding-top:4px;margin-top:3px}}

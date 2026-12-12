@@ -199,6 +199,81 @@ function initMst(mode){
   method.onchange=root.onchange=order.onchange=draw;
   choose();
 }
+function circuitPanel(){
+  return '<figure class="viz" id="circuitPanel"><div class="vizBar">'+
+    '<button data-basis="book">正文支撑树</button><button data-basis="exercise">习题支撑树</button>'+
+    '<button id="circuitReset">恢复原值</button></div><div id="circuitWork"><div id="circuitPlot"></div>'+
+    '<div><div class="vizBar"><button data-channel="0">网络 N</button><button data-channel="1">网络 N′</button></div>'+
+    '<div id="circuitSliders"></div></div></div><div id="circuitResults" aria-live="polite"></div>'+
+    '<figcaption>粗边组成支撑树。调节余树上的电流和支撑树上的电压，查看五条支路的取值。切换支撑树时，各支路的电流与电压保持不变。'+
+    '两个网络共用同一有向图。切换网络可分别调节各自的电流和电压。</figcaption></figure>';
+}
+function initCircuit(id){
+  const g=db.circuit, panel=$("circuitPanel");
+  const coords=[[22,201],[198,201],[374,201],[198,23]];
+  const tags=[[105,228],[291,228],[72,80],[198,103],[324,80]];
+  const name=(s,i)=>s+"₁₂₃₄₅"[i], num=x=>String(x).replace("-","−");
+  const dot=(a,b)=>a.reduce((r,x,i)=>r+x*b[i],0);
+  const expand=(mat,vals)=>g.edges.map((_,e)=>dot(mat.map(row=>row[e]),vals));
+  const solution=(i,u)=>({w:expand(g.book.C,i),u:expand(g.book.B,u)});
+  let pair,key,active;
+  function reset(){
+    pair=[solution([2,3],[1,4,-2]),solution([-1,2],[-3,2,1])];
+    key=id==="problem-2.6.1"?"exercise":"book";
+    active=0;
+    controls();
+  }
+  function controls(){
+    const d=g[key], state=pair[active];
+    panel.querySelectorAll("[data-basis]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.basis===key));
+    panel.querySelectorAll("[data-channel]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.channel===active));
+    function variable(s,i){
+      const val=state[s][i],lim=Math.max(9,Math.abs(val));
+      return '<label class="'+s+'"><b>'+name(s,i)+'</b><input type="range" min="'+(-lim)+'" max="'+lim+'" value="'+val+
+        '" data-branch="'+i+'" data-quantity="'+s+'"><output>'+num(val)+'</output></label>';
+    }
+    $("circuitSliders").innerHTML=d.extra.map(e=>variable("w",e)).join("")+d.tree.map(e=>variable("u",e)).join("");
+    $("circuitSliders").oninput=e=>{
+      const slider=e.target, s=slider.dataset.quantity;
+      const v=state[s].slice();
+      v[+slider.dataset.branch]=slider.valueAsNumber;
+      state[s]=s==="w"?expand(d.C,d.extra.map(i=>v[i])):expand(d.B,d.tree.map(i=>v[i]));
+      slider.nextElementSibling.textContent=num(slider.valueAsNumber);
+      draw();
+    };
+    draw();
+  }
+  function draw(){
+    const d=g[key],{w,u}=pair[active];
+    const edges=g.edges.map(([a,b],i)=>{
+      const [x,y]=coords[a],[X,Y]=coords[b],dx=X-x,dy=Y-y;
+      return '<g class="'+(d.tree.includes(i)?'inTree':'outside')+'"><path d="M'+x+' '+y+'L'+X+' '+Y+'"/>'+
+        '<polygon points="-9,-7 8,0 -9,7" transform="translate('+(x+dx*.77)+' '+(y+dy*.77)+') rotate('+
+        Math.atan2(dy,dx)*180/Math.PI+')"/></g>';
+    });
+    const nodes=coords.map(([x,y],i)=>'<g transform="translate('+x+' '+y+')"><circle r="16"/><text>'+i+'</text></g>');
+    const labels=tags.map(([x,y],i)=>'<g transform="translate('+x+' '+y+')" data-wire="'+i+'" data-w="'+w[i]+'" data-u="'+u[i]+
+      '"><rect x="-48" y="-22" width="96" height="46" rx="8"/><text y="-9">'+name("e",i)+'</text><text y="11" style="font-size:'+Math.min(17,145/(num(w[i]).length+num(u[i]).length+5))+'px">'+
+      '<tspan class="w">w '+num(w[i])+'</tspan> <tspan class="u">u '+num(u[i])+'</tspan></text></g>');
+    $("circuitPlot").innerHTML='<svg viewBox="0 0 396 258" role="img" aria-label="图 2.32">'+
+      [...edges,...nodes,...labels].join("")+'</svg>';
+    function row(label,xs){
+      return '<div><b>'+label+'</b><span>('+xs.map(num).join(", ")+')ᵀ</span></div>';
+    }
+    function cross(label,x,y){
+      const terms=x.map((v,i)=>v*y[i]);
+      const expr=terms.map((v,i)=>(i&&v>=0?"+":"")+num(v)).join(" ");
+      return '<div><b>'+label+'</b><span>'+expr+' = <strong>'+num(dot(x,y))+'</strong></span></div>';
+    }
+    $("circuitResults").innerHTML=row("w",w)+row("u",u)+
+      row("B<sub>F</sub> w",d.B.map(r=>dot(r,w)))+row("C<sub>F</sub> u",d.C.map(r=>dot(r,u)))+
+      cross("uᵀw′",pair[0].u,pair[1].w)+cross("wᵀu′",pair[0].w,pair[1].u);
+  }
+  panel.querySelectorAll("[data-basis]").forEach(b=>b.onclick=()=>{key=b.dataset.basis;controls();});
+  panel.querySelectorAll("[data-channel]").forEach(b=>b.onclick=()=>{active=+b.dataset.channel;controls();});
+  $("circuitReset").onclick=reset;
+  reset();
+}
 const routeModes={"text-2.5-figure223":"tree","ex-2.5.1":"example","def-2.5-p115-1":"example",
   "thm-2.5":"example","text-2.5-s3":"example","text-2.5-figure228":"matrix","def-2.5-p119-1":"matrix",
   "text-2.5-diameter":"matrix","problem-2.5.3":"grid","problem-2.5.4":"inward","problem-2.5.5":"fares"};
@@ -1222,6 +1297,7 @@ function renderDetail() {
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     (r.id==="problem-2.1.8"?moleculePanel():"")+
+    (r.section==="2.6"&&+r.page<=124?circuitPanel():"")+
     (routeModes[r.id]?routePanel():"")+
     (r.id in puzzleModes?puzzlePanel():"")+
     (mstModes[r.id]?mstPanel():"")+
@@ -1232,6 +1308,7 @@ function renderDetail() {
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
+  if($("circuitPanel"))initCircuit(r.id);
   if($("routePanel"))initRoute(routeModes[r.id],r.id);
   if($("puzzlePanel"))initPuzzle(puzzleModes[r.id]);
   if($("mstPanel"))initMst(mstModes[r.id]);

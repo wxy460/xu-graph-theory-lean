@@ -637,12 +637,23 @@ problem-2.5.3	2.5	121	习题	2.5.3	从 x₀ 到其余顶点的最短有向路	�
 problem-2.5.4	2.5	121	习题	2.5.4	指定根的支撑内向树与最短路	习题图中的 x₀ 没有入弧，故不存在以 x₀ 为根的支撑内向树。唯一可作根的是左上角顶点 x₁。以 x₁ 为根时，最小权支撑内向树的权和为 40，将弧反向后用 Moore–Dijkstra 算法求得的最短路内向树的权和为 47。要求权和最小时，可在反向图中枚举支撑外向树再取最小值。	Xu.DGraph.ShortestInTree Xu.DGraph.inward_of_reverse Xu.DGraph.dijkstra_inward Xu.DGraph.MinimumInTree Xu.DGraph.minimumInward Xu.DGraph.minimum_inward_correct Xu.DGraph.minimum_inward_none Xu.RouteExercise.no_incoming Xu.RouteExercise.only_root Xu.RouteExercise.no_inward Xu.RouteExercise.minimum Xu.RouteExercise.shortest_inward	corrected
 problem-2.5.5	2.5	121	习题	2.5.5	六座城市之间的最低票价和路线	六座城市之间允许转机。表中每项为相应两座城市之间的最低票价。由 x₁ 到 x₂，直达票价为 50，经 x₆ 转机只需 35。点选表格可查看一条最便宜的路线。	Xu.Fares.graph Xu.Fares.cost Xu.Fares.fares Xu.Fares.rows Xu.Fares.all_routes Xu.Fares.fare_table	proved
 problem-2.5.6	2.5	121	习题	2.5.6	平分 8 升水所需的最少倾倒次数	用 5 升桶和 3 升桶平分一只 8 升满桶中的水，最少需要 7 次倾倒。将两个空桶改为 5 升和 7 升后，17 个可达状态中没有平分状态。	Xu.Pouring.EightThree.schedule Xu.Pouring.EightThree.checked Xu.Pouring.EightThree.solution Xu.Pouring.EightThree.route Xu.Pouring.EightThree.steps Xu.Pouring.EightThree.fewest Xu.Pouring.EightSeven.schedule Xu.Pouring.EightSeven.checked Xu.Pouring.EightSeven.count Xu.Pouring.EightSeven.cannot_split Xu.Pouring.EightSeven.missing	proved
-def-2.6-p122-1	2.6	122	术语		电网络方程			indexed
-def-2.6-p122-2	2.6	122	术语		Kirchhoff电流定律			indexed
-def-2.6-p122-3	2.6	122	术语		Kirchhoff电压定律			indexed
-problem-2.6.1	2.6	124	习题	2.6.1				indexed
-problem-2.6.2	2.6	124	习题	2.6.2				indexed
-def-2.6-p125-1	2.6	125	术语		Steiner树问题			indexed
+def-2.6-p122-1	2.6	122	术语		电网络方程	将电网络的节点和支路分别看成顶点和有向边。给每条支路指定参考方向，电流和电压均取带符号的实数，分别满足 Kirchhoff 电流定律和电压定律。	Xu.DGraph.ElectricNetwork Xu.DGraph.KCL Xu.DGraph.KVL	defined
+def-2.6-p122-2	2.6	122	术语		Kirchhoff 电流定律	每个节点流出的电流之和等于流入的电流之和，故电流列向量是圈向量。	Xu.DGraph.KCL Xu.DGraph.kcl_vector	defined
+def-2.6-p122-3	2.6	122	术语		Kirchhoff 电压定律	沿基图中任一圈绕行一周，顺着弧的方向取正号，逆着弧的方向取负号，各支路电压的代数和为 0。	Xu.DGraph.KVL Xu.DGraph.signedWalk Xu.DGraph.kvl_vector	defined
+def-2.6-p122-4	2.6	122	术语		电流列向量	按支路编号排列的电流列向量 w，满足 Kirchhoff 电流定律。	Xu.DGraph.CurrentVector	defined
+def-2.6-p122-5	2.6	122	术语		电压列向量	按支路编号排列的电压列向量 u，满足 Kirchhoff 电压定律。	Xu.DGraph.VoltageVector	defined
+eq-2.6.1	2.6	122	公式	2.6.1	Kirchhoff 电流定律的矩阵形式	设 M 是有向图的关联矩阵，则电流列向量 w 满足 Kirchhoff 电流定律当且仅当 Mw=0。	Xu.DGraph.realIncidence Xu.DGraph.incidence_flow Xu.DGraph.kcl_matrix	proved
+eq-2.6.2	2.6	122	公式	2.6.2	Kirchhoff 电压定律的矩阵形式	以圈空间的全部向量为行组成矩阵 C，则电压列向量 u 满足 Kirchhoff 电压定律当且仅当 Cu=0。这也等价于 u 属于割空间。	Xu.DGraph.allCycles Xu.DGraph.zero_on_cycles Xu.DGraph.kvl_vector Xu.DGraph.kvl_matrix	proved
+text-2.6-figure231	2.6	122	正文		图 2.31 的五条支路及其方向	由左至右将底部三点依次编号为 0、1、2，顶部为 3。五条弧依次为 0→1、2→1、3→0、3→1、2→3，基图连通。	Xu.Figure232.graph Xu.Figure232.connected	proved
+text-2.6-rank	2.6	123	正文		电流方程与电压方程中独立方程的个数	设电网络有 ν 个节点、ε 条支路，基图连通。用支撑树 F 对应的基矩阵列方程，B_F w=0 给出 ν−1 个线性无关的电流方程，C_F u=0 给出 ε−ν+1 个线性无关的电压方程。	Xu.DGraph.network_dimensions Xu.DGraph.independent_currents Xu.DGraph.independent_voltages Xu.DGraph.kcl_basis Xu.DGraph.kvl_basis	proved
+text-2.6-current	2.6	123	正文		由余树上的电流确定全部电流	将余树的边排在前面，记 B_F=(B₁ I)。给定余树上的电流 w_c，支撑树上的电流为 w_t=−B₁w_c，全部电流为 w=C_Fᵀw_c。	Xu.DGraph.tree_currents Xu.DGraph.recover_current Xu.DGraph.extend_cycle	proved
+text-2.6-voltage	2.6	123	正文		由支撑树上的电压确定全部电压	将余树的边排在前面，记 C_F=(I C₂)。给定支撑树上的电压 u_t，余树上的电压为 u_c=−C₂u_t，全部电压为 u=B_Fᵀu_t。	Xu.DGraph.cotree_voltages Xu.DGraph.recover_voltage Xu.DGraph.extend_cut	proved
+text-2.6-figure232	2.6	123	正文		图 2.32 的支撑树与独立方程	图中粗边 e₃、e₄、e₅ 构成支撑树。电流方程为 −w₁+w₃=0、w₁+w₂+w₄=0、w₂+w₅=0，电压方程为 u₁+u₃−u₄=0、u₂−u₄−u₅=0。	Xu.Figure232.graph Xu.Figure232.Book.tree Xu.Figure232.Book.extra Xu.Figure232.Book.potentials Xu.Figure232.Book.B Xu.Figure232.Book.C Xu.Figure232.Book.entries Xu.Figure232.Book.spanning Xu.Figure232.Book.bases Xu.Figure232.Book.current_law Xu.Figure232.Book.voltage_law	proved
+text-2.6-solve	2.6	124	正文		图 2.32 的支路电流与电压	以 w₁、w₂ 为自由变量，得 w₃=w₁、w₄=−w₁−w₂、w₅=−w₂。以 u₃、u₄、u₅ 为自由变量，得 u₁=−u₃+u₄、u₂=u₄+u₅。	Xu.Figure232.Book.current_solution Xu.Figure232.Book.voltage_solution Xu.DGraph.coordinate_solution	proved
+problem-2.6.1	2.6	124	习题	2.6.1	用指定的支撑树列电网络方程	改用支撑树 F={e₁,e₂,e₄}。由三个独立电流方程得 w₁=w₃、w₂=−w₅、w₄=w₅−w₃。由两个独立电压方程得 u₃=u₄−u₁、u₅=u₂−u₄。两套方程的解集相同。	Xu.Figure232.graph Xu.Figure232.Exercise.tree Xu.Figure232.Exercise.extra Xu.Figure232.Exercise.potentials Xu.Figure232.Exercise.B Xu.Figure232.Exercise.C Xu.Figure232.Exercise.entries Xu.Figure232.Exercise.spanning Xu.Figure232.Exercise.bases Xu.Figure232.Exercise.current_law Xu.Figure232.Exercise.voltage_law Xu.Figure232.Exercise.current_solution Xu.Figure232.Exercise.voltage_solution Xu.Figure232.same_solutions	proved
+problem-2.6.2	2.6	124	习题	2.6.2	Tellegen 定理	两个电网络 N、N′ 对应同一个有向图。任一网络的电压列向量与另一网络的电流列向量正交，即 uᵀw′=0 且 wᵀu′=0。	Xu.DGraph.ElectricNetwork Xu.DGraph.tellegen Xu.DGraph.orthogonal	proved
+def-2.6-p125-1	2.6	125	术语		Steiner 树问题	给定非空顶点集 S，求一棵包含 S 中所有顶点且权和最小的树，允许使用其他顶点。在有限图中，存在这样的树当且仅当 S 包含在同一连通分支内。S 为全体顶点时即为最小树问题。	Xu.UGraph.SteinerTree Xu.UGraph.MinimumSteinerTree Xu.UGraph.steiner_exists Xu.UGraph.steiner_minimum_iff Xu.UGraph.steiner_spanning	defined
+text-2.6-steiner	2.6	125	正文		Steiner 树判定问题的 NP 完备性	给定简单无向图、非空顶点集 S 和非负整数 k，判定是否存在一棵包含 S 中全部顶点且至多有 k 条边的树。这里采用单位边权，仅形式化了该判定问题的 NP 完备性陈述，尚未证明。	Xu.Complexity.encodeSteiner Xu.Complexity.steinerLanguage Xu.Complexity.SteinerNPComplete	stated
 def-3.1-p128-1	3.1	128	术语		曲面嵌入			indexed
 def-3.1-p128-2	3.1	128	术语		曲面表示			indexed
 thm-3.1.1	3.1	128	定理	3.1.1	球面嵌入与平面嵌入			indexed

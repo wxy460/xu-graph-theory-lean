@@ -26,6 +26,37 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_circuit_equations(self):
+        data = self.db["circuit"]
+        self.assertEqual(data["edges"], [[0, 1], [2, 1], [3, 0], [3, 1], [2, 3]])
+        self.assertEqual(data["M"], [[(a == i) - (b == i) for a, b in data["edges"]]
+                                     for i in range(4)])
+
+        def dot(a, b):
+            return sum(x * y for x, y in zip(a, b))
+
+        def expand(A, values):
+            return tuple(dot(col, values) for col in zip(*A))
+
+        for key, tree in (("book", [2, 3, 4]), ("exercise", [0, 1, 3])):
+            d = data[key]
+            self.assertEqual(d["tree"], tree)
+            self.assertEqual(d["extra"], sorted(set(range(5)) - set(tree)))
+            for A, pivots in ((d["B"], tree), (d["C"], d["extra"])):
+                self.assertEqual(len(A), len(pivots))
+                for i, row in enumerate(A):
+                    self.assertEqual(len(row), 5)
+                    self.assertEqual([row[j] for j in pivots], [int(j == i) for j in range(len(A))])
+            for b in d["B"] + data["M"]:
+                for c in d["C"]:
+                    self.assertEqual(dot(b, c), 0)
+            for w1, w2, u3, u4, u5 in itertools.product(range(-2, 3), repeat=5):
+                w = (w1, w2, w1, -w1 - w2, -w2)
+                u = (u4 - u3, u4 + u5, u3, u4, u5)
+                self.assertEqual(expand(d["C"], [w[j] for j in d["extra"]]), w)
+                self.assertEqual(expand(d["B"], [u[j] for j in tree]), u)
+                self.assertEqual(dot(u, w), 0)
+
     def test_shortest_paths(self):
         paths = self.db["paths"]
         for key, n, roots in [("tree", 7, 1), ("example", 6, 1), ("matrix", 6, 6),
