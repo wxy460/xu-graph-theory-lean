@@ -196,14 +196,14 @@ def-1.5-p31-2	1.5	31	术语		最短路	路的长度等于两端点之间的距�
 def-1.5-p31-3	1.5	31	术语		直径	有限图中所有有序顶点对之间距离的最大值。无向图的直径有限当且仅当它连通，有向图的直径有限当且仅当它强连通。	Xu.Chain.diameter Xu.UGraph.diameter Xu.DGraph.diameter Xu.Chain.diametral Xu.UGraph.diameter_finite Xu.DGraph.diameter_finite Xu.Chain.diameter_bound	defined
 ex-1.5.1	1.5	31	例	1.5.1	强连通有向图的直径下界	对 n 阶强连通有向图，若最大度 Δ=1，则直径为 n−1。若 Δ≥2，则直径至少为 ⌈log_Δ(n(Δ−1)+1)⌉−1。	Xu.DGraph.diameter_degree_one Xu.DGraph.diameter_lower	proved
 text-1.5-diam	1.5	31	正文		直径为 1 的图与单点例外	当阶至少为 2 时，有向图的直径为 1 当且仅当任意两个不同顶点间都有两个方向的弧，无向图的直径为 1 当且仅当任意两个不同顶点都相邻。单点图满足相邻条件，但直径为 0。	Xu.DGraph.diameter_one Xu.UGraph.diameter_one Xu.Chain.diameter_singleton	corrected
-text-1.5-path	1.5	31	正文		路与圈的直径			indexed
+text-1.5-path	1.5	31	正文		路与圈的直径	当 n≥2 时，n 阶有向路的直径为 ∞，有向圈和无向路的直径均为 n−1，无向圈的直径为 ⌊n/2⌋。原书关于有向路的结论须排除直径为 0 的单点图。	Xu.DGraph.pathGraph Xu.DGraph.path_diameter Xu.UGraph.path_diameter Xu.DGraph.cycleGraph Xu.DGraph.cycle_distance Xu.DGraph.cycle_diameter Xu.UGraph.cycle_distance Xu.UGraph.cycle_diameter Xu.Chain.diameter_singleton	corrected
 eq-1.5.1	1.5	31	公式	1.5.1	有向图的 Moore 界	直径至多为 k、最大度为 Δ 的有向图，阶不超过 1+Δ+⋯+Δᵏ。以终点为基准反向分层，第 i 层至多有 Δⁱ 个顶点。	Xu.DGraph.moore_bound Xu.Chain.layer_pow Xu.directedMoore_one Xu.directedMoore_geometric	proved
 def-1.5-p32-1	1.5	32	术语		Moore界	(Δ,k) 图的阶的上界，有向图与无向图的上界分别见式 (1.5.1) 和式 (1.5.2)。	Xu.directedMoore Xu.undirectedMoore	defined
 def-1.5-p32-2	1.5	32	术语		Moore图	阶达到相应 Moore 界的 (Δ,k) 图。	Xu.DGraph.Moore Xu.UGraph.Moore	defined
 def-1.5-p32-3	1.5	32	术语		(Δ,k)图	最大度为 Δ 且直径至多为 k 的图。	Xu.DGraph.DegreeDiameter Xu.UGraph.DegreeDiameter	defined
 ex-1.5.2	1.5	32	例	1.5.2	连通无向图的直径下界	对 n 阶连通无向图，若最大度 Δ=2，则直径至少为 ⌊n/2⌋。若 Δ≥3，则直径至少为 ⌈log_(Δ−1)((n(Δ−2)+2)/Δ)⌉。用整数运算求使幂达到给定阈值的最小指数。	Xu.UGraph.diameter_degree_two Xu.UGraph.diameter_lower	proved
 text-1.5-petersen	1.5	32	正文		Petersen 图达到 Moore 界	Petersen 图有 10 个顶点，最大度为 3，任意两个顶点间的距离至多为 2，达到 (3,2) 无向图的 Moore 界。	Xu.petersen_moore	proved
-text-1.5-extreme	1.5	32	正文		有向圈、无向圈与完全图达到 Moore 界			indexed
+text-1.5-extreme	1.5	32	正文		有向圈、无向圈与完全图达到 Moore 界	有向圈 Cₖ₊₁ 和无向圈 C₂ₖ₊₁ 分别达到 (1,k) 和 (2,k) 的 Moore 界。Δ+1 阶完全有向图和完全无向图分别达到 (Δ,1) 的相应 Moore 界。	Xu.DGraph.cycle_regular Xu.DGraph.cycle_moore Xu.UGraph.cycle_regular Xu.UGraph.cycle_moore Xu.complete_directed_moore Xu.UGraph.complete_moore	proved
 eq-1.5.2	1.5	32	公式	1.5.2	无向图的 Moore 界	直径至多为 k、最大度为 Δ 的无向图，阶不超过 1+Δ∑ᵏ⁻¹ᵢ₌₀(Δ−1)ⁱ。每个非零层的顶点至少有一个邻点在前一层。	Xu.UGraph.moore_bound Xu.Chain.layer_nonreturn Xu.undirectedMoore_two Xu.undirectedMoore_geometric	proved
 ex-1.5.3	1.5	33	例	1.5.3	给定直径的边数上界	设 n 阶连通简单无向图的直径为 k，则边数至多为 k+(n−k+4)(n−k−1)/2。按到某一直径端点的距离分层，每层选一个代表。其余每个顶点至多与三个代表相邻。	Xu.UGraph.labels Xu.UGraph.ore_bound	proved
 ex-1.5.4	1.5	33	例	1.5.4	最小度与直径上界	n 阶连通简单无向图的最小度为 δ、直径为 k，则 (⌊k/3⌋+1)(δ+1) ≤ n，故 k ≤ 3n/(δ+1)。此为补上简单图条件的修正版。原题允许重边，两个顶点间连六条重边时，直径为 1，右端却只有 6/7。	Xu.UGraph.spaced_neighborhoods Xu.UGraph.diameter_minDegree Xu.sixParallel Xu.sixParallel_counterexample	corrected
@@ -217,37 +217,38 @@ thm-1.5.1	1.5	35	定理	1.5.1	有向图与线图的直径	设 D 是至少有一�
 eq-1.5.3	1.5	35	公式	1.5.3	二元 de Bruijn 有向图的递推式	B(2,1) 是 2 阶花完全有向图，连续取两次线图，依次得到 B(2,2) 和 B(2,3)。	Xu.binary_deBruijn	proved
 eq-1.5.4	1.5	35	公式	1.5.4	线有向图的直径下界	对强连通有向图 D，线图 L 的直径不小于 D 的直径。将 L 的每个顶点映到对应弧的起点，所得映射为满射，且不增加距离。	Xu.DGraph.line_lower Xu.Chain.map_diameter Xu.Chain.map_distance	proved
 eq-1.5.5	1.5	35	公式	1.5.5	线有向图的直径上界	对不同的弧 a=(z,x) 和 b=(y,u)，有 d_L(a,b)=d_D(x,y)+1，故 d(L) ≤ d(D)+1。	Xu.DGraph.line_upper Xu.DGraph.line_distance Xu.DGraph.line_distance_le	proved
-def-1.5-p36-1	1.5	36	术语		笛卡尔乘积			indexed
+def-1.5-p36-1	1.5	36	术语		笛卡尔乘积	顶点是两个因子图的顶点组成的有序对。每条边来自其中一个因子，另一坐标不变。两因子中各条边的编号分开保留，因而环和重边也可区分。	Xu.ProductEdges Xu.DGraph.cartesian Xu.DGraph.cartesian_arc Xu.UGraph.cartesian Xu.UGraph.cartesian_adj	defined
 cor-1.5.1	1.5	36	推论	1.5.1	de Bruijn 有向图与 Kautz 有向图的直径	对 d≥2、n≥1，de Bruijn 有向图 B(d,n) 与 Kautz 有向图 K(d,n) 的直径均为 n。	Xu.network_diameters Xu.StrongDigraph.regular_diameter	proved
 eq-1.5.6	1.5	36	公式	1.5.6	两类重线图的直径	两个初始图的直径均为 1，且均不是有向圈。每取一次线图，直径增加 1，取 n−1 次后直径为 n。	Xu.network_diameters Xu.StrongDigraph.iterate_diameter	proved
-ex-1.5.6	1.5	37	例	1.5.6	超立方体的笛卡尔乘积分解			indexed
-prop-1.5.1	1.5	37	命题	1.5.1	笛卡尔乘积中的距离			indexed
-def-1.5-p38-1	1.5	38	术语		竞赛图的王			indexed
-thm-1.5.2	1.5	38	定理	1.5.2	笛卡尔乘积的直径			indexed
-cor-1.5.2	1.5	38	推论	1.5.2	超立方体的直径			indexed
+ex-1.5.6	1.5	37	例	1.5.6	超立方体的笛卡尔乘积分解	将二进制向量拆成首位和其余各位，得到 Qₙ₊₁ 与 K₂ □ Qₙ 的同构。由 Q₁ ≅ K₂，归纳得到 Qₙ 同构于 n 个 K₂ 的笛卡尔乘积。	Xu.cubeProduct Xu.cube_one Xu.cube_product	proved
+prop-1.5.1	1.5	37	命题	1.5.1	笛卡尔乘积中的距离	笛卡尔乘积中两顶点的距离等于其对应坐标在相应因子图中距离之和。若在某一因子图中对应坐标不可达，则乘积中两顶点的距离为 ∞。	Xu.DGraph.cartesian_distance Xu.UGraph.cartesian_distance Xu.Chain.CartesianRelation Xu.Chain.product_distance	proved
+text-1.5-slices	1.5	37	正文		笛卡尔乘积中与因子图同构的子图	在 D₁ □ D₂ 中固定第二坐标并仅保留第一因子的弧，可得与 D₁ 同构的子图。固定第一坐标同理可得与 D₂ 同构的子图。若另一因子有环，则须明确指定所保留的弧。	Xu.DGraph.leftSlice Xu.DGraph.rightSlice Xu.DGraph.left_slice_iso Xu.DGraph.right_slice_iso	proved
+def-1.5-p38-1	1.5	38	术语		竞赛图的王	竞赛图中的顶点 x 称为王，若从 x 到每个顶点的有向距离都不超过 2。	Xu.DGraph.King Xu.DGraph.king_iff Xu.Chain.distance_two	defined
+thm-1.5.2	1.5	38	定理	1.5.2	笛卡尔乘积的直径	有限个图的笛卡尔乘积的直径等于各因子图的直径之和，其中至少有一个因子图，且各因子图的顶点集有限非空。该结论对有向图与无向图均适用。	Xu.GraphFactor Xu.GraphFactor.directed Xu.GraphFactor.undirected Xu.GraphFactor.directed_diameter Xu.GraphFactor.undirected_diameter Xu.DGraph.cartesian_diameter Xu.UGraph.cartesian_diameter Xu.Chain.product_diameter	proved
+cor-1.5.2	1.5	38	推论	1.5.2	超立方体的直径	超立方体 Qₙ 中两个顶点的距离等于对应二进制向量中取值不同的坐标数。全 0 向量和全 1 向量之间的距离为 n，故直径为 n。	Xu.bitDifferences Xu.cube_edist Xu.cube_diameter	proved
 problem-1.5.1	1.5	38	习题	1.5.1	有向距离的三角不等式	对任意顶点 x、y、z，均有 d(x,z) ≤ d(x,y)+d(y,z)。不可达时距离取 ∞，不必另设强连通条件。	Xu.Chain.triangle	proved
 problem-1.5.2	1.5	38	习题	1.5.2	相邻顶点到同一点的距离差	若无向图中的 x 与 y 相邻，则对任意顶点 z，均有 d(x,z) ≤ d(y,z)+1 和 d(y,z) ≤ d(x,z)+1。在连通图中，这等价于两距离之差的绝对值至多为 1。	Xu.UGraph.adjacent_distance	proved
-problem-1.5.3	1.5	38	习题	1.5.3	竞赛图中王的个数			indexed
+problem-1.5.3	1.5	38	习题	1.5.3	竞赛图中王的个数	在有限竞赛图中，出度最大的顶点都是王。若有两个不同的王，则必有第三个王。对任意正整数 n，只要 n≠2 且 n≠4，就存在每个顶点都是王的 n 阶竞赛图。从 1 阶或 6 阶的例子出发，每次增加两个顶点，即可构造出其余各阶的例子。	Xu.DGraph.king_of_max Xu.DGraph.Covers Xu.DGraph.cover_exists Xu.DGraph.king_covers Xu.DGraph.third_king Xu.Kings.six Xu.Kings.six_royal Xu.Kings.add_pair Xu.Kings.exists_royal Xu.Kings.all_kings	proved
 problem-1.5.4	1.5	38	习题	1.5.4	图与补图的连通性和直径			indexed
 def-1.5-p39-1	1.5	39	术语		线无向图			indexed
 problem-1.5.5	1.5	39	习题	1.5.5	Moore 有向图的正则性与路的唯一性			indexed
-problem-1.5.6	1.5	39	习题	1.5.6	给定直径的有向图的弧数上界			indexed
+problem-1.5.6	1.5	39	习题	1.5.6	给定直径的有向图的弧数上界	n 阶强连通简单有向图的直径为 k 时，弧数至多为 n(n−k+1)+(k²−k−4)/2。原题未排除重边。将有向三角形的每条弧复制一次，直径仍为 2，弧数为 6，超过题给上界 5。	Xu.DGraph.labels Xu.DGraph.diameter_size Xu.doubledCycle Xu.doubledCycle_diameter	corrected
 problem-1.5.7	1.5	39	习题	1.5.7	线有向图的度与连通性	已证线图的阶、环、出入度、弧数及与原图同构的判据。(c) 即使无环，若存在一对反向弧，导出子图中仍会有从出弧指向入弧的弧。若入弧集和出弧集均非空且不含反向弧对，则原结论成立。(e) 对至少有两条弧的连通有向图，线图强连通当且仅当原图强连通。单弧有向图 0→1 的线图强连通，而原图不强连通。	Xu.DGraph.line_order Xu.DGraph.line_loop Xu.DGraph.line_out Xu.DGraph.line_in Xu.DGraph.line_regular Xu.DGraph.line_incident Xu.DGraph.opposite_exception Xu.DGraph.line_size Xu.DGraph.line_strong Xu.DGraph.line_connected_iff Xu.DGraph.single_arc_exception Xu.DGraph.line_iso_iff	corrected
 problem-1.5.8	1.5	39	习题	1.5.8	重线图的阶、度和直径	设 D 是至少有一条弧的有限强连通有向图，n≥1。其 n 重线图仍强连通。若 D 是 d 正则有向图，则 n 重线图也是 d 正则有向图，阶为 dⁿ|V(D)|。n 重线图与 D 同构当且仅当 D 是有向圈。若 D 不是有向圈，则 n 重线图的直径比 D 的直径大 n。最后给出 B(d,n) 和 K(d,n) 的阶与正则性。	Xu.StrongDigraph.iterate_strong Xu.StrongDigraph.iterate_regular Xu.StrongDigraph.iterate_iso Xu.StrongDigraph.iterate_diameter Xu.DGraph.line_cycle Xu.deBruijn_parameters Xu.kautz_parameters	proved
 problem-1.5.9	1.5	39	习题	1.5.9	线无向图的度、边数和同构			indexed
 problem-1.5.10	1.5	39	习题	1.5.10	Petersen 图的补图与 K₅ 的线图			indexed
 problem-1.5.11	1.5	39	习题	1.5.11	线图中的禁用子图			indexed
 problem-1.5.12	1.5	39	习题	1.5.12	线图同构与 Whitney 同构定理			indexed
-def-1.5-p40-1	1.5	40	术语		离心率			indexed
-def-1.5-p40-2	1.5	40	术语		半径			indexed
-def-1.5-p40-3	1.5	40	术语		中心点			indexed
-def-1.5-p40-4	1.5	40	术语		中心			indexed
-def-1.5-p40-5	1.5	40	术语		平均距离			indexed
-problem-1.5.13	1.5	40	习题	1.5.13	有向图笛卡尔乘积的阶、弧数与度			indexed
-problem-1.5.14	1.5	40	习题	1.5.14	无向图笛卡尔乘积的阶、边数与度			indexed
-problem-1.5.15	1.5	40	习题	1.5.15	笛卡尔乘积的结合律与交换律			indexed
-problem-1.5.16	1.5	40	习题	1.5.16	离心率、半径和中心			indexed
-problem-1.5.17	1.5	40	习题	1.5.17	完全图、星与圈的平均距离			indexed
+def-1.5-p40-1	1.5	40	术语		离心率	顶点 x 到图中各顶点距离的最大值，记作 e_G(x)。	Xu.UGraph.eccentricity Xu.UGraph.distance_le_eccentricity	defined
+def-1.5-p40-2	1.5	40	术语		半径	图中各顶点离心率的最小值，记作 rad(G)。	Xu.UGraph.radius	defined
+def-1.5-p40-3	1.5	40	术语		中心点	离心率等于图的半径的顶点。至少存在一个中心点。	Xu.UGraph.Central Xu.UGraph.center_nonempty	defined
+def-1.5-p40-4	1.5	40	术语		中心	由图的全体中心点导出的子图。	Xu.UGraph.center Xu.Subgraph.induced	defined
+def-1.5-p40-5	1.5	40	术语		平均距离	设图的阶 n≥2 且任意两顶点间的距离均有限。将所有有序顶点对之间的距离之和除以 n(n−1)，即得平均距离，其中同一点到自身的距离为 0。	Xu.distanceSum Xu.HasMeanDistance Xu.mean_iff	defined
+problem-1.5.13	1.5	40	习题	1.5.13	有向图笛卡尔乘积的阶、弧数与度	设 D₁、D₂ 的阶分别为 n₁、n₂，弧数分别为 m₁、m₂，则乘积图的阶为 n₁n₂，弧数为 n₁m₂+n₂m₁，且每个顶点的出度与入度分别等于其两坐标在相应因子图中的出度之和与入度之和。	Xu.DGraph.cartesian_counts Xu.DGraph.cartesian_degrees	proved
+problem-1.5.14	1.5	40	习题	1.5.14	无向图笛卡尔乘积的阶、边数与度	设 G₁、G₂ 的阶分别为 n₁、n₂，边数分别为 m₁、m₂，则乘积图的阶为 n₁n₂，边数为 n₁m₂+n₂m₁，顶点 (x,y) 的度为 d₁(x)+d₂(y)，每个环对其所在顶点的度计为 2。	Xu.UGraph.cartesian_counts Xu.UGraph.cartesian_degree	proved
+problem-1.5.15	1.5	40	习题	1.5.15	笛卡尔乘积的结合律与交换律	在同构意义下，笛卡尔乘积满足交换律与结合律。交换坐标或改变结合次序时，顶点和边的对应关系均由显式双射给出。	Xu.swapEdges Xu.assocEdges Xu.DGraph.cartesianComm Xu.DGraph.cartesianAssoc Xu.DGraph.cartesian_comm Xu.DGraph.cartesian_assoc Xu.UGraph.cartesianComm Xu.UGraph.cartesianAssoc Xu.UGraph.cartesian_comm Xu.UGraph.cartesian_assoc	proved
+problem-1.5.16	1.5	40	习题	1.5.16	离心率、半径和中心	连通无向图的直径等于最大离心率，且 rad(G) ≤ d(G) ≤ 2rad(G)。相邻顶点的离心率之差的绝对值至多为 1。每个无向图都与某个连通图的中心同构。构造时增添两个与所有原顶点相邻的新顶点，再为这两个新顶点各连接一个悬挂顶点。	Xu.UGraph.diameter_eccentricity Xu.UGraph.radius_bounds Xu.UGraph.eccentricity_adjacent Xu.UGraph.centerExtension Xu.UGraph.extension_connected Xu.UGraph.extension_radius Xu.UGraph.extension_center Xu.UGraph.center_representation	proved
+problem-1.5.17	1.5	40	习题	1.5.17	完全图、星与圈的平均距离	n 阶完全无向图的平均距离为 1，星 K₁,ₙ₋₁ 的平均距离为 2(n−1)/n。有向圈 Cₙ 的平均距离为 n/2。无向圈 Cₙ 的平均距离当 n 为奇数时为 (n+1)/4，当 n 为偶数时为 n²/(4n−4)。	Xu.complete_mean Xu.UGraph.starGraph Xu.UGraph.star_distance Xu.UGraph.star_mean Xu.cyclic_sum Xu.circular_sum Xu.DGraph.cycle_mean Xu.UGraph.cycle_mean	proved
 def-1.6-p40-1	1.6	40	术语		奇圈与偶圈			indexed
 def-1.6-p40-2	1.6	40	术语		奇回与偶回			indexed
 def-1.6-p40-3	1.6	40	术语		最长圈与最短圈			indexed
