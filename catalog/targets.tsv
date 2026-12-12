@@ -496,39 +496,73 @@ problem-2.1.15	2.1	91	习题	2.1.15	树图的连通性	连通图的树图连通�
 problem-2.1.16	2.1	91	习题	2.1.16	支撑树之间的换边序列	从任一支撑树 T 出发，均可逐次换边得到指定的支撑树 H。每次删去一条属于当前树而不属于 H 的边，换入一条属于 H 而不属于当前树的边，且所得图仍是支撑树。	Xu.UGraph.Exchange Xu.UGraph.spanning_exchange Xu.UGraph.exchange_sequence	proved
 problem-2.1.17	2.1	91	习题	2.1.17	边不交支撑树与划分间的边数	若图中含有 k 棵边不交的支撑树，则对任意将顶点集分为 n 个非空部分的划分，连接不同部分的边数至少为 k(n−1)。每棵支撑树在各部分收缩为点后仍连通，因此至少有 n−1 条这样的边。	Xu.UGraph.acrossParts Xu.UGraph.collapseParts Xu.UGraph.collapse_connected Xu.UGraph.packing_bound	proved
 problem-2.1.18	2.1	91	习题	2.1.18	图的幂的直径与 Hamilton 连通性	设 G 是连通无向图，n 为正整数。在 Gⁿ 中，任意两点的距离等于它们在 G 中的距离除以 n 后向上取整。因此 G 中的直径端点在 Gⁿ 中仍是直径端点，且 d(Gⁿ)=⌈d(G)/n⌉。G³ 是 Hamilton 连通的，即任意两个不同的顶点之间都有 Hamilton 路。若 G 的阶至少为 3，则 G³ 含有 Hamilton 圈。	Xu.UGraph.powerGraph Xu.UGraph.power_adj Xu.UGraph.power_distance_le Xu.UGraph.power_distance Xu.UGraph.power_diameter Xu.UGraph.power_diameter_eq Xu.UGraph.joined_split_at Xu.UGraph.cube_partition Xu.UGraph.cube_path_on Xu.UGraph.cube_hamilton_connected Xu.UGraph.cube_hamiltonian	proved
-def-2.2-p91-1	2.2	91	术语		顶点空间			indexed
-def-2.2-p91-2	2.2	91	术语		边空间			indexed
-def-2.2-p92-1	2.2	92	术语		权函数			indexed
-def-2.2-p92-2	2.2	92	术语		加权图			indexed
-def-2.2-p92-3	2.2	92	术语		权值			indexed
-def-2.2-p92-4	2.2	92	术语		加权距离			indexed
-def-2.2-p92-5	2.2	92	术语		权矩阵			indexed
-def-2.2-p92-6	2.2	92	术语		费用矩阵			indexed
-def-2.2-p92-7	2.2	92	术语		距离矩阵			indexed
-def-2.2-p92-8	2.2	92	术语		圈向量			indexed
-thm-2.2.1	2.2	92	定理	2.2.1	非零圈向量与圈			indexed
-def-2.2-p93-1	2.2	93	术语		圈空间			indexed
-def-2.2-p93-2	2.2	93	术语		割向量			indexed
-thm-2.2.2	2.2	93	定理	2.2.2	非零割向量与键			indexed
-def-2.2-p94-1	2.2	94	术语		割空间			indexed
-thm-2.2.3	2.2	94	定理	2.2.3	割空间、圈空间与关联矩阵			indexed
-cor-2.2.3	2.2	95	推论	2.2.3	边空间的正交直和分解			indexed
-thm-2.2.4	2.2	95	定理	2.2.4	基矩阵的列无关性与圈、键			indexed
-cor-2.2.4	2.2	95	推论	2.2.4	割空间与圈空间的维数			indexed
-thm-2.2.5	2.2	96	定理	2.2.5	用关联矩阵构造割空间的基矩阵			indexed
-def-2.2-p97-1	2.2	97	术语		基矩阵			indexed
-def-2.2-p97-2	2.2	97	术语		基本键			indexed
-def-2.2-p98-1	2.2	98	术语		基本圈			indexed
-thm-2.2.6	2.2	100	定理	2.2.6	基本键与基本圈给出的基			indexed
-problem-2.2.1	2.2	100	习题	2.2.1				indexed
-problem-2.2.2	2.2	100	习题	2.2.2				indexed
-problem-2.2.3	2.2	101	习题	2.2.3				indexed
-problem-2.2.4	2.2	101	习题	2.2.4				indexed
-problem-2.2.5	2.2	101	习题	2.2.5				indexed
-problem-2.2.6	2.2	101	习题	2.2.6				indexed
-problem-2.2.7	2.2	101	习题	2.2.7				indexed
-problem-2.2.8	2.2	101	习题	2.2.8				indexed
-problem-2.2.9	2.2	101	习题	2.2.9				indexed
+def-2.2-p91-1	2.2	91	术语		顶点空间	顶点集 V 上的全体实值函数按逐点加法和数乘构成实向量空间。若 |V|=ν，则其维数为 ν。	Xu.DGraph.VertexSpace Xu.DGraph.vertexBasis Xu.DGraph.vertex_dimension	defined
+def-2.2-p91-2	2.2	91	术语		边空间	以边集 E 为定义域的全体实值函数构成实向量空间。若 |E|=ε，则其维数为 ε。重边对应不同的坐标。	Xu.DGraph.EdgeSpace Xu.DGraph.edgeBasis Xu.DGraph.edge_dimension	defined
+def-2.2-p92-1	2.2	92	术语		权函数	定义在边集上的实值函数 w。不同的边可以有相同的权，权也可以为负数。	Xu.DGraph.Weight	defined
+def-2.2-p92-2	2.2	92	术语		加权图	有向图 D 和边集上的权函数 w 组成加权有向图 (D,w)。	Xu.WeightedDigraph	defined
+def-2.2-p92-3	2.2	92	术语		边的权（权值）	边 a 的权是权函数在 a 处的值 w(a)。	Xu.WeightedDigraph.value	defined
+def-2.2-p92-4	2.2	92	术语		加权距离	边的权表示距离时，沿一条有向链所走的总距离等于各次经过的边的权之和。此处未取最短路。	Xu.WeightedDigraph.value Xu.WeightedDigraph.length	defined
+def-2.2-p92-5	2.2	92	术语		加权矩阵	无重边时，第 i 行第 j 列的元素是弧 xᵢ→xⱼ 的权。没有这条弧时取 0。有重边时把同向的各条弧的权相加。所有弧的权都为 1 时得到邻接矩阵。	Xu.DGraph.weightMatrix Xu.DGraph.weightMatrix_arc Xu.DGraph.weightMatrix_missing Xu.DGraph.weightMatrix_one	defined
+def-2.2-p92-6	2.2	92	术语		费用矩阵	当每条弧的权表示费用时，相应的加权矩阵称为费用矩阵。	Xu.WeightedDigraph.costMatrix	defined
+def-2.2-p92-7	2.2	92	术语		距离矩阵	当每条弧的权表示距离时，本节称相应的加权矩阵为距离矩阵。这里记录各条弧的权，未计算任意两顶点间的最短距离。	Xu.WeightedDigraph.distanceMatrix	defined
+def-2.2-p92-8	2.2	92	术语		圈向量	对每个顶点，出弧上的函数值之和等于入弧上的函数值之和。满足此条件的边向量 f 称为圈向量。	Xu.DGraph.CycleVector	defined
+def-2.2-p92-9	2.2	92	术语		边集的权	边集 B 的权 w(B) 等于 B 中各条边的权之和。空集的权为 0。	Xu.DGraph.setWeight	defined
+def-2.2-p92-10	2.2	92	术语		出割与入割的权	对顶点子集 S，w⁺(S) 是由 S 指向其补集的各条弧的权之和，w⁻(S) 是由补集指向 S 的各条弧的权之和。	Xu.DGraph.outWeight Xu.DGraph.inWeight	defined
+thm-2.2.1	2.2	92	定理	2.2.1	非零圈向量与圈	有向图 D 存在非零圈向量，当且仅当它的基图含圈。这里不要求这个圈是有向圈。更一般地，存在仅在边集 R 上可能非零的非零圈向量，当且仅当 R 包含一个圈的边集。	Xu.DGraph.cycle_vector_iff Xu.DGraph.cycle_support_iff Xu.DGraph.forest_support Xu.DGraph.signed_cycle	proved
+eq-2.2.1	2.2	92	公式	2.2.1	圈向量在每个顶点的平衡条件	对任一顶点 x，关联矩阵 M 的第 x 行与 f 的内积为 f⁺(x)−f⁻(x)，故各点的平衡条件等价于 Mfᵀ=0。	Xu.DGraph.CycleVector Xu.DGraph.incidence_flow Xu.DGraph.mem_cycleSpace	proved
+text-2.2-coordinates	2.2	92	正文		顶点空间和边空间的标准正交基	各单点集的示性函数构成一组标准正交基。向量在这组基下的各个坐标就是相应的函数值。	Xu.DGraph.coordinate_expansion Xu.DGraph.coordinate_orthogonal Xu.DGraph.vertexBasis Xu.DGraph.edgeBasis	proved
+text-2.2-figure28	2.2	92	正文		图 2.8 的加权矩阵	由图 2.8 的 12 条弧及其权逐项计算 6 阶加权矩阵 W。弧 x₃→x₅ 的权为 4，反向弧的权为 9。	Xu.Figure28.graph Xu.Figure28.weight Xu.Figure28.W Xu.Figure28.weighted	proved
+text-2.2-figure29	2.2	92	正文		图 2.9 的圈向量	图中各弧的取值依次为 (−2,2,1.5,0.5,1.5,0,0.5,−2,0)。逐点核验可知这是一个圈向量。	Xu.Figure214.graph Xu.Figure214.cycleOutput Xu.Figure214.cycle_vector	proved
+def-2.2-p93-1	2.2	93	术语		圈空间	全体圈向量构成边空间的子空间，即关联矩阵所定义的线性映射的核。	Xu.DGraph.cycleSpace Xu.DGraph.realIncidence Xu.DGraph.mem_cycleSpace	defined
+def-2.2-p93-2	2.2	93	术语		割向量	若存在顶点函数 p，使每条弧 (x,y) 上的函数值都是 p(x)−p(y)，则称此边向量为割向量。	Xu.DGraph.CutVector Xu.DGraph.potentialDiff	defined
+def-2.2-p93-3	2.2	93	术语		圈的圈向量	给圈指定绕行方向。与绕行方向一致的弧取 1，方向相反的弧取 −1，圈外弧取 0。反向绕行时向量变号。	Xu.DGraph.signedWalk Xu.SignedSupport Xu.DGraph.signed_cycle	defined
+thm-2.2.2	2.2	93	定理	2.2.2	非零割向量与键	有向图 D 存在非零割向量，当且仅当它的基图含键。更一般地，存在仅在边集 R 上可能非零的非零割向量，当且仅当 R 包含一个键。	Xu.DGraph.cut_vector_iff Xu.DGraph.cut_support_iff Xu.DGraph.signed_cut	proved
+eq-2.2.2	2.2	93	公式	2.2.2	按圈的绕行方向确定符号	沿圈按绕行方向给各边赋予正负号，所得向量满足各点的平衡条件。沿任意闭链把各次经过同一条边的带符号次数相加，也得到圈向量。	Xu.DGraph.signedWalk Xu.DGraph.signed_step Xu.DGraph.signed_on Xu.DGraph.signed_outside Xu.DGraph.path_evaluation Xu.DGraph.closed_vector	proved
+eq-2.2.3	2.2	93	公式	2.2.3	用顶点函数之差定义割向量	对弧 a=(x,y)，δₚ(a)=p(x)−p(y)。所有这些差组成的割向量可写成 pM。	Xu.DGraph.potentialDiff Xu.DGraph.incidence_difference Xu.DGraph.mem_cutSpace	proved
+text-2.2-support	2.2	93	正文		以非零边为边集的支撑子图中可能有孤立点	第 93 页证明中所取的支撑子图可能有孤立点。在有向三角形上接一条悬挂边，三角形各弧取 1，悬挂边取 0，即得非零圈向量。保留全部顶点和取值非零的边时，悬挂点成为孤立点。可证明每个非孤立点的度至少为 2。定理 2.2.1 的结论不受影响。	Xu.DGraph.support_degree Xu.SupportExample.graph Xu.SupportExample.vector Xu.SupportExample.isolated	corrected
+text-2.2-figure210	2.2	93	正文		图 2.10 中按逆时针方向绕行的圈	从最上方的顶点出发逆时针绕行，按图 2.13 的边序得到圈向量 (1,−1,−1,0,−1,0,0,1,0)。	Xu.Figure214.graph Xu.Figure214.circuit Xu.Figure214.around Xu.Figure214.traversal Xu.Figure214.signed_vector	proved
+text-2.2-figure211	2.2	93	正文		图 2.11 的顶点函数和割向量	图中六个顶点的函数值依次为 32、14、17、10、0、9。沿各弧取起点与终点的函数值之差，得到割向量 (18,15,7,8,10,1,9,14,4)。	Xu.Figure214.graph Xu.Figure214.potential Xu.Figure214.potential_values Xu.Figure214.voltage Xu.Figure214.cutOutput	proved
+def-2.2-p94-1	2.2	94	术语		割空间	全体割向量构成边空间的子空间，即关联矩阵的转置所定义的线性映射的像。	Xu.DGraph.cutSpace Xu.DGraph.mem_cutSpace	defined
+def-2.2-p94-2	2.2	94	术语		键的割向量	键 B 是由某个顶点子集 S 确定的割。由 S 指向其补集的弧取 1，由补集指向 S 的弧取 −1，其余弧取 0。	Xu.DGraph.cutSign Xu.DGraph.signed_cut	defined
+thm-2.2.3	2.2	94	定理	2.2.3	割空间、圈空间与关联矩阵	割空间是关联矩阵 M 的行空间，圈空间是割空间在边空间中的正交补。反过来，割空间也是圈空间的正交补。	Xu.DGraph.row_span Xu.DGraph.incidence_row_cut Xu.DGraph.orthogonal Xu.DGraph.cycle_orthogonal Xu.DGraph.cut_orthogonal	proved
+eq-2.2.4	2.2	94	公式	2.2.4	键的割向量在各条弧上的取值	割中各弧的取值按方向分别为 1 或 −1，割外的弧取 0。这一构造对任意割都成立。	Xu.DGraph.cutSign Xu.DGraph.cut_sign_cases Xu.DGraph.cutSign_vector	proved
+eq-2.2.5	2.2	94	公式	2.2.5	割的一侧的示性函数	顶点函数 p 在 S 上取 1，在其补集上取 0，则 δₚ 正好是由 S 确定的带符号割向量。	Xu.DGraph.sidePotential Xu.DGraph.cut_potential	proved
+text-2.2-figure212	2.2	94	正文		图 2.12 中由单点集确定的键	取左上方顶点组成的单点集，得到键 {a₁,a₈,a₉}。其中 a₁ 为入弧，a₈ 和 a₉ 为出弧，故相应的三个坐标依次为 −1、1、1。	Xu.Figure214.graph Xu.Figure214.bond Xu.Figure214.signedBond Xu.Figure214.bond_values Xu.Figure214.fundamental	proved
+def-2.2-p95-1	2.2	95	术语		限制列所得的子矩阵	对边集 R，A|R 表示保留矩阵 A 中与 R 的各条边对应的列所得的子矩阵。	Xu.columnsOn	defined
+def-2.2-p97-1	2.2	95	术语		基矩阵	以一个子空间的一组基为各行向量所构成的矩阵。要求各行线性无关且张成这个子空间。	Xu.BasisMatrix Xu.BasisMatrix.row_mem	defined
+cor-2.2.3	2.2	95	推论	2.2.3	边空间的正交直和分解	边空间是割空间与圈空间的正交直和。每个边向量都能唯一地写成一个割向量与一个圈向量之和。	Xu.DGraph.direct_sum Xu.DGraph.orthogonal Xu.DGraph.space_finranks	proved
+thm-2.2.4	2.2	95	定理	2.2.4	基矩阵的列线性无关性与圈、键	设 B、C 分别是割空间和圈空间的基矩阵，R 为任意边集。B|R 的各列线性无关当且仅当 R 不含圈，C|R 的各列线性无关当且仅当 R 不包含原图的键。	Xu.BasisMatrix.independent_iff Xu.BasisMatrix.vanishes Xu.DGraph.cut_columns Xu.DGraph.cycle_columns	proved
+cor-2.2.4	2.2	95	推论	2.2.4	割空间与圈空间的维数	设 ν、ε、ω 分别为顶点数、边数和连通分支数。割空间的维数为 ν−ω，圈空间的维数为 ε−ν+ω。	Xu.DGraph.cut_dimension Xu.DGraph.cycle_dimension	proved
+thm-2.2.5	2.2	96	定理	2.2.5	用关联矩阵构造割空间的基矩阵	从连通图的关联矩阵中任意删去一行，余下各行线性无关且张成割空间，因而所得矩阵是割空间的一个基矩阵。	Xu.DGraph.reducedIncidence Xu.DGraph.reduced_eq Xu.DGraph.reduced_basis Xu.DGraph.reduced_independent	proved
+eq-2.2.6	2.2	96	公式	2.2.6	关联矩阵的行向量之和	关联矩阵每一列的元素之和都为 0，故所有行向量之和为零向量。	Xu.DGraph.row_total	proved
+eq-2.2.7	2.2	96	公式	2.2.7	由行向量间的线性关系消去一行	设删去第 y 行后，第 x 行可表示成其余各行的线性组合，系数为 cᵥ。由所有行向量之和为零可知，第 y 行也能用这些行线性表示，相应系数为 −(1+cᵥ)。	Xu.DGraph.row_eliminate	proved
+text-2.2-rank	2.2	96	正文		割空间基矩阵的秩与支撑林	割空间基矩阵的秩等于无圈边集的最大边数。无圈边集达到这一边数上界，当且仅当它是支撑林的边集。	Xu.DGraph.spanning_rank Xu.DGraph.largest_columns Xu.DGraph.forest_rank_max	proved
+def-2.2-p97-2	2.2	97	术语		基本键	设 F 是支撑林。对 F 的每条边 e，余林中加入 e 后恰含原图的一个键，称为 e 对应的基本键。	Xu.DGraph.FundamentalBond Xu.UGraph.fundamental_bond	defined
+def-2.2-p97-3	2.2	97	术语		基本割向量	给基本键确定方向，使对应的树边 e 上的取值为 1，所得割向量称为基本割向量。	Xu.DGraph.BondRow Xu.DGraph.bond_row Xu.SignedSupport.normalize	defined
+eq-2.2.8	2.2	97	公式	2.2.8	与支撑林的边对应的基本割向量	依次取支撑林各条边对应的基本割向量，共 ν−ω 个。把它们按行排列即得 B_F。	Xu.DGraph.bondMatrix Xu.DGraph.bond_rows Xu.DGraph.bond_row	proved
+eq-2.2.9	2.2	97	公式	2.2.9	割空间基矩阵的分块	先列支撑林的边，再列余林的边。基本割向量在支撑林上的限制构成单位矩阵，因此 B_F=(I B₁)。	Xu.DGraph.bond_identity Xu.IdentityBlock.identity	proved
+eq-2.2.10	2.2	97	公式	2.2.10	将割向量表示为基本割向量的线性组合	任一割向量 g 都可写成 λB_F。取 λ 为 g 在支撑林各边上的取值所成的行向量即可。	Xu.DGraph.bond_expansion Xu.IdentityBlock.expand	proved
+eq-2.2.11	2.2	97	公式	2.2.11	割向量在基本割向量组下的坐标	若 g=λB_F，则支撑林中每条边 aᵢ 对应的系数 λᵢ 都等于 g(aᵢ)。	Xu.DGraph.bond_coefficients Xu.IdentityBlock.coefficients	proved
+text-2.2-figure213	2.2	97	正文		图 2.13 的支撑树和余树	图中 a₁ 至 a₅ 构成支撑树 F，a₆ 至 a₉ 构成余树。下方矩阵的各列始终按 a₁ 至 a₉ 的次序排列。	Xu.Figure214.graph Xu.Figure214.tree Xu.Figure214.extra Xu.Figure214.entries Xu.Figure214.spanning	proved
+def-2.2-p98-1	2.2	98	术语		基本圈	设 F 是支撑林。对余林的每条边 e，F 中加入 e 后形成唯一的圈，称为 e 对应的基本圈。	Xu.DGraph.FundamentalCycle Xu.UGraph.fundamental_cycle	defined
+def-2.2-p98-2	2.2	98	术语		基本圈向量	给基本圈指定绕行方向，使对应的余林边 e 上的取值为 1，所得圈向量称为基本圈向量。	Xu.DGraph.CycleRow Xu.DGraph.cycle_row	defined
+eq-2.2.12	2.2	98	公式	2.2.12	图 2.14 的割空间基矩阵与割向量的展开式	图 2.14 中，支撑树上给定的五个值为 (18,15,7,8,10)。乘以 5 行 9 列的基矩阵 B_F，在余树上依次得到 1、9、14、4。	Xu.Figure214.graph Xu.Figure214.tree Xu.Figure214.potentials Xu.Figure214.B Xu.Figure214.spanning Xu.Figure214.entries Xu.Figure214.bases Xu.Figure214.cutInput Xu.Figure214.cutOutput Xu.Figure214.cut_values Xu.Figure214.cut_expansion Xu.Figure214.cut_vector	proved
+eq-2.2.13	2.2	98	公式	2.2.13	与余林的边对应的基本圈向量	依次取余林各条边对应的基本圈向量，共 ε−ν+ω 个。把它们按行排列即得 C_F。	Xu.DGraph.cycleMatrix Xu.DGraph.cycle_rows Xu.DGraph.cycle_row	proved
+eq-2.2.14	2.2	98	公式	2.2.14	圈空间基矩阵的分块	先列支撑林的边，再列余林的边。基本圈向量在余林上的限制构成单位矩阵，因此 C_F=(C₁ I)。	Xu.DGraph.cycle_identity Xu.IdentityBlock.identity	proved
+eq-2.2.15	2.2	99	公式	2.2.15	将圈向量表示为基本圈向量的线性组合	任一圈向量 f 都可写成 λC_F。取 λ 为 f 在余林各边上的取值所成的行向量即可。	Xu.DGraph.cycle_expansion Xu.IdentityBlock.expand	proved
+eq-2.2.16	2.2	99	公式	2.2.16	圈向量在基本圈向量组下的坐标	若 f=λC_F，则余林中每条边 aᵢ 对应的系数 λᵢ 都等于 f(aᵢ)。	Xu.DGraph.cycle_coefficients Xu.IdentityBlock.coefficients	proved
+eq-2.2.17	2.2	99	公式	2.2.17	图 2.15 的圈空间基矩阵与圈向量的展开式	图 2.15 中，余树上给定的四个值为 (0,0.5,−2,0)。乘以 4 行 9 列的基矩阵 C_F，在支撑树上依次得到 −2、2、1.5、0.5、1.5。Lean 先将各数乘以 2 进行整数运算，再还原为实数等式。	Xu.Figure214.graph Xu.Figure214.extra Xu.Figure214.C Xu.Figure214.entries Xu.Figure214.bases Xu.Figure214.cycleInput Xu.Figure214.cycleOutput Xu.Figure214.cycle_values Xu.Figure214.cycle_expansion Xu.Figure214.cycle_vector	proved
+thm-2.2.6	2.2	100	定理	2.2.6	基本键与基本圈给出的基	对任一支撑林 F，基本割向量构成割空间的一组基，基本圈向量构成圈空间的一组基。把两组基合在一起，就得到边空间的一组基。	Xu.DGraph.bond_basis Xu.DGraph.cycle_basis Xu.DGraph.edge_basis Xu.DGraph.basis_blocks Xu.stack	proved
+text-2.2-figure216	2.2	100	正文		图 2.16 的边空间基矩阵	将 5 个基本割向量和 4 个基本圈向量依次排成 9 行，所得 9 阶矩阵是边空间的一个基矩阵。	Xu.Figure214.graph Xu.Figure214.B Xu.Figure214.C Xu.Figure214.bases Xu.BasisMatrix.stacked	proved
+problem-2.2.1	2.2	100	习题	2.2.1	圈空间基矩阵的列与键	圈空间基矩阵中与 R 对应的列线性相关，当且仅当存在仅在 R 上可能非零的非零割向量，也即 R 包含原图的某个键。	Xu.DGraph.cycle_columns Xu.DGraph.cut_support_iff Xu.BasisMatrix.multiply_restrict	proved
+problem-2.2.2	2.2	100	习题	2.2.2	圈向量与割向量分别构成子空间	圈 C 的带符号向量是圈向量，键 B 的带符号向量是割向量。全体圈向量与全体割向量分别构成边空间的子空间。	Xu.DGraph.signed_cycle Xu.DGraph.signed_cut Xu.DGraph.cycleSpace Xu.DGraph.cutSpace Xu.DGraph.mem_cycleSpace Xu.DGraph.mem_cutSpace	proved
+problem-2.2.3	2.2	101	习题	2.2.3	由支撑树和余树上的函数确定割向量与圈向量	依次按 a₁ 至 a₁₂ 排列各列。支撑树由后六条弧构成。(a) g=(4,2,−3,1,1,−2)B_T=(−1,2,−1,0,−1,2,4,2,−3,1,1,−2)。(b) f=(8,4,1,6,−5,4)C_T=(8,4,1,6,−5,4,4,−11,−7,−12,7,11)。	Xu.VectorExercise.graph Xu.VectorExercise.tree Xu.VectorExercise.extra Xu.VectorExercise.potentials Xu.VectorExercise.B Xu.VectorExercise.C Xu.VectorExercise.entries Xu.VectorExercise.spanning Xu.VectorExercise.bases Xu.VectorExercise.cutInput Xu.VectorExercise.cutOutput Xu.VectorExercise.cut_expansion Xu.VectorExercise.cut_vector Xu.VectorExercise.cycleInput Xu.VectorExercise.cycleOutput Xu.VectorExercise.cycle_expansion Xu.VectorExercise.cycle_vector	proved
+problem-2.2.4	2.2	101	习题	2.2.4	两个基矩阵的分块与列序	(a) C_F B_Fᵀ=0。(b)(c) 若始终先列支撑林的边，则 C_F=(−B₁ᵀ I)，B_F=(I −C₁ᵀ)。原题右端的分块须先列余林的边才成立。按 0→1、1→2、0→2 排列三条弧时，基本圈向量是 (−1,−1,1)，原式给出的 (1,−1,−1) 在顶点 1 不满足平衡条件。	Xu.DGraph.cycle_cut_product Xu.DGraph.opposite_blocks Xu.IdentityBlock.opposite Xu.BlockOrder.graph Xu.BlockOrder.B Xu.BlockOrder.C Xu.BlockOrder.bases Xu.BlockOrder.printedCycle Xu.BlockOrder.printedCut Xu.BlockOrder.fixed_columns Xu.BlockOrder.reordered Xu.BlockOrder.fail_spaces	corrected
+problem-2.2.5	2.2	101	习题	2.2.5	割向量和圈向量的唯一扩充	余林上任意给定的函数都能唯一地扩充为圈向量，支撑林上任意给定的函数都能唯一地扩充为割向量。将给定的行向量分别乘以 C_F 和 B_F 即可。	Xu.DGraph.cycle_expansion Xu.DGraph.cycle_determined Xu.DGraph.extend_cycle Xu.DGraph.bond_expansion Xu.DGraph.bond_determined Xu.DGraph.extend_cut	proved
+problem-2.2.6	2.2	101	习题	2.2.6	用基本圈、基本键的对称差表示圈和键	任一圈的边集等于该圈所含余林边对应的各基本圈边集的对称差。任一键等于该键所含支撑林边对应的各基本键的对称差。	Xu.UGraph.cycle_expansion Xu.UGraph.bond_expansion Xu.UGraph.combination_membership Xu.UGraph.cycleSum	proved
+problem-2.2.7	2.2	101	习题	2.2.7	沿圈求和、割的平衡与割边	边向量是割向量，当且仅当沿每个圈按绕行方向带符号求和都得到 0。边向量是圈向量，当且仅当任意顶点子集的出割与入割的权相等。圈向量在每条割边上的取值为 0。	Xu.DGraph.zero_on_cycles Xu.DGraph.cycle_iff_all_cuts Xu.DGraph.bridge_vanish	proved
+problem-2.2.8	2.2	101	习题	2.2.8	部分弧反向后的圈向量	任意选取一些弧，将它们反向，并把原圈向量在这些弧上的取值变号，其余各弧上的取值保持不变。所得向量是新图的圈向量。	Xu.DGraph.reverseEdges Xu.DGraph.reverseWeight Xu.DGraph.reverse_edges_cycle	proved
+problem-2.2.9	2.2	101	习题	2.2.9	整数圈向量与偶图	对任一整数圈向量，取值为奇数的边所成的子图是偶图。存在每条边上的取值均为 1 或 −1 的圈向量，当且仅当基图是无割边的偶图。偶图本身就不含割边。	Xu.DGraph.integral_balance Xu.DGraph.odd_support_even Xu.DGraph.unit_iff_even Xu.DGraph.reorientation Xu.DGraph.all_ones Xu.UGraph.even_no_bridge	proved
 def-2.3-p102-1	2.3	102	术语		幺模矩阵			indexed
 def-2.3-p102-2	2.3	102	术语		全幺模矩阵			indexed
 def-2.3-p102-3	2.3	102	术语		支撑树数			indexed

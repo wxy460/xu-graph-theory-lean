@@ -6,12 +6,51 @@ import Lean
 
 open Lean
 
-def exportOne (n : Name) : MetaM Json := do
+namespace Audit
+
+def uses (ci : ConstantInfo) : Array Name :=
+  let typeDeps := ci.type.getUsedConstants
+  match ci with
+  | .quotInfo _ => #[]
+  | .inductInfo ind => typeDeps ++ ind.ctors.toArray
+  | .opaqueInfo op => typeDeps ++ op.value.getUsedConstants
+  | .defnInfo d => typeDeps ++ d.value.getUsedConstants
+  | .thmInfo t => typeDeps ++ t.value.getUsedConstants
+  | _ => typeDeps
+
+abbrev ReverseEdges := Std.HashMap Name (Array Name)
+
+partial def propagate (users : ReverseEdges) (root : Name) (seen : Std.HashSet Name) :
+    Std.HashSet Name := Id.run do
+  if seen.contains root then return seen
+  let mut result := seen.insert root
+  for next in users.getD root #[] do
+    result := propagate users next result
+  return result
+
+def audit (env : Environment) (roots : Array Name) : MetaM (Name → Array Name) := do
+  let (_, result) := ((roots.forM CollectAxioms.collect).run env).run {}
+  let mut users : ReverseEdges := {}
+  let checked := env.checked.get
+  for c in result.visited do
+    let some ci := checked.find? c | throwError "unknown dependency {c}"
+    for d in uses ci do
+      users := users.alter d fun prev => some ((prev.getD #[]).push c)
+  let groups := result.axioms.map fun ax => (ax, propagate users ax {})
+  let deps (c : Name) := groups.filterMap fun (ax,seen) => if seen.contains c then some ax else none
+  let covered := roots.foldl (fun s c => (deps c).foldl (fun s n => s.insert n) s) ({} : NameSet)
+  for ax in result.axioms do
+    unless covered.contains ax do throwError "unassigned axiom {ax}"
+  return deps
+
+end Audit
+
+def exportOne (deps : Name → Array Name) (n : Name) : MetaM Json := do
   let env ← getEnv
   let some ci := env.find? n | throwError "unknown declaration {n}"
   let some mod := env.getModuleIdxFor? n | throwError "unknown module for {n}"
   let some spans ← findDeclarationRanges? n | throwError "no source range for {n}"
-  let ax ← collectAxioms n
+  let ax := deps n
   let sig := (← Meta.ppExpr ci.type).pretty 100
   let kind := match ci with
     | .thmInfo _ => "theorem"
@@ -163,11 +202,43 @@ def figure25 : Json :=
       ("marked",toJson (row (if e ∈ tree then cut e else circuit e)))]
   toJson lines
 
+def vectorValues {n : ℕ} (v : Fin n → ℤ) : Json :=
+  toJson ((List.finRange n).map v)
+
+def vectorExample {m n k l : ℕ} (D : Xu.DGraph (Fin m) (Fin n))
+    (tree : Fin k → Fin n) (extra : Fin l → Fin n)
+    (P : Matrix (Fin k) (Fin m) ℤ) (B : Matrix (Fin k) (Fin n) ℤ) (C : Matrix (Fin l) (Fin n) ℤ)
+    (g : Fin k → ℤ) (g' : Fin n → ℤ) (f : Fin l → ℤ) (f' : Fin n → ℤ) (scale : Nat) : Json :=
+  let es := (List.finRange n).map fun e => ((D.tail e).val,(D.head e).val)
+  Json.mkObj [("edges",toJson es), ("tree",toJson ((List.finRange k).map (Fin.val ∘ tree))),
+    ("extra",toJson ((List.finRange l).map (Fin.val ∘ extra))),
+    ("P",matrixRows P), ("B",matrixRows B), ("C",matrixRows C), ("cycleScale",toJson scale),
+    ("cut",vectorValues g), ("cutResult",vectorValues g'),
+    ("cycle",vectorValues f), ("cycleResult",vectorValues f')]
+
+open Xu.Figure214 in
+def vectorsBook : Json :=
+  vectorExample graph tree extra potentials B C cutInput cutOutput cycleInput cycleOutput 2
+
+open Xu.VectorExercise in
+def vectorsExercise : Json :=
+  vectorExample graph tree extra potentials B C cutInput cutOutput cycleInput cycleOutput 1
+
+def vectorData := Json.mkObj [("book",vectorsBook), ("exercise",vectorsExercise)]
+
 run_cmd Lean.Elab.Command.liftTermElabM do
   let path ← IO.getEnv "XUGRAPH_EXPORT"
   let some dir := path | throwError "XUGRAPH_EXPORT is unset"
   let names := (← IO.FS.readFile (dir ++ "/names")).trimAscii.toString.splitOn "\n"
-  let js ← names.toArray.mapM fun n => exportOne n.toName
+  let roots := names.toArray.map String.toName
+  let deps ← Audit.audit (← getEnv) roots
+  if (← IO.getEnv "XUGRAPH_CROSSCHECK") == some "1" then
+    for n in roots do
+      let expected ← collectAxioms n
+      let actual := deps n
+      unless actual.size == expected.size && expected.all actual.contains do
+        throwError "axiom audit mismatch for {n}"
+  let js ← roots.mapM fun n => exportOne deps n
   IO.FS.writeFile (dir ++ "/verified.json") (Json.arr js).compress
   IO.FS.writeFile (dir ++ "/drawings.json") diagrams.compress
   IO.FS.writeFile (dir ++ "/petersen.json") petersenViews.compress
@@ -179,3 +250,4 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/powers.json") powerExamples.compress
   IO.FS.writeFile (dir ++ "/figure25.json") figure25.compress
   IO.FS.writeFile (dir ++ "/alkanes.json") alkaneModels.compress
+  IO.FS.writeFile (dir ++ "/vectors.json") vectorData.compress

@@ -26,6 +26,42 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_vector_bases(self):
+        for key, vertices, tree, scale, g, f in [
+            ("book", 6, range(5), 2, [18,15,7,8,10,1,9,14,4], [-4,4,3,1,3,0,1,-4,0]),
+            ("exercise", 7, range(6,12), 1, [-1,2,-1,0,-1,2,4,2,-3,1,1,-2],
+             [8,4,1,6,-5,4,4,-11,-7,-12,7,11]),
+        ]:
+            data = self.db["vectors"][key]
+            edges = data["edges"]
+            self.assertEqual(data["tree"], list(tree))
+            self.assertEqual(data["extra"], sorted(set(range(len(g))) - set(tree)))
+            self.assertEqual(data["cycleScale"], scale)
+            self.assertEqual(len(edges), len(g))
+            self.assertEqual(len(data["P"]), vertices - 1)
+            self.assertEqual(len(data["B"]), vertices - 1)
+            self.assertEqual(len(data["C"]), len(edges) - vertices + 1)
+            for p, row in zip(data["P"], data["B"]):
+                self.assertEqual(len(p), vertices)
+                self.assertEqual(row, [p[x] - p[y] for x, y in edges])
+            for row in data["C"]:
+                self.assertEqual(len(row), len(edges))
+                balance = [0] * vertices
+                for (x, y), z in zip(edges, row):
+                    balance[x] += z
+                    balance[y] -= z
+                self.assertEqual(balance, [0] * vertices)
+                for b in data["B"]:
+                    self.assertEqual(sum(x*y for x, y in zip(row, b)), 0)
+            for table, pivots, kind, result in [("B", "tree", "cut", g), ("C", "extra", "cycle", f)]:
+                rows = data[table]
+                for i, row in enumerate(rows):
+                    self.assertEqual([row[j] for j in data[pivots]],
+                                     [int(i == k) for k in range(len(rows))])
+                self.assertEqual(data[kind], [result[j] for j in data[pivots]])
+                self.assertEqual(data[kind + "Result"], result)
+                self.assertEqual([sum(x*y for x, y in zip(data[kind], col)) for col in zip(*rows)], result)
+
     def test_molecules(self):
         rows = self.db["alkanes"]
         self.assertEqual(len(rows), 5)

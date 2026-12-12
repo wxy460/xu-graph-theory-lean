@@ -167,3 +167,39 @@
 #moleculeBody span{margin-top:10px}
 .molHint{padding-top:10px;border-top:1px solid var(--border)}
 #moleculeBody strong sub{font:600 .65em/0 system-ui,sans-serif;vertical-align:-.29em}
+
+#vectorPanel{margin:0 0 24px;border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:14px;min-width:0}
+#vectorPanel figcaption,#vectorPanel figcaption>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#vectorPanel figcaption{justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border)}
+#vectorPanel button{font-size:14px;border-radius:6px;border:1px solid var(--border);padding:6px 10px}
+#vectorPanel button[aria-pressed=true]{background:var(--tint);border-color:var(--accent);font-weight:600}
+#vectorReset{color:var(--minor)}
+.vectorWork{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,261px),1fr));gap:8px;align-items:center;padding:12px 0}
+#vectorPlot svg{display:block;width:100%;max-width:370px;max-height:310px;margin:auto}
+#vectorPlot circle{fill:var(--surface);stroke:var(--ink);stroke-width:2.4}
+#vectorPlot .zero{color:var(--minor)}
+#vectorPlot .pos{color:var(--accent)}
+#vectorPlot .neg{color:var(--warn)}
+#vectorPlot path{stroke:currentColor;stroke-width:2;fill:none}
+#vectorPlot .tree path{stroke-width:5}
+#vectorPlot .zero path,#vectorPlot .zero polygon{opacity:.45}
+#vectorPlot polygon{fill:currentColor}
+#vectorPlot rect{fill:var(--surface)}
+#vectorPlot text{font:600 16px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;fill:currentColor}
+.vectorSide{padding:2px 6px}
+#vectorLabel{font:700 19px/1.6 var(--title)}
+#vectorTuple{margin-top:4px;font:600 15px/1.6 var(--mono);color:var(--accent);overflow-wrap:anywhere}
+.vectorSide p,.vectorHelp{font-size:13px;color:var(--minor);margin:8px 0 0}
+#vectorGrid{overflow-x:auto;border:1px solid var(--border);border-radius:7px}
+#vectorGrid table{border-spacing:0;min-width:100%;text-align:center;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.4}
+#vectorGrid th,#vectorGrid td{padding:3px 5px;white-space:nowrap;min-width:32px}
+#vectorGrid thead th{background:var(--side);color:var(--minor);font-weight:500;padding-block:7px}
+#vectorGrid tr.active{background:var(--tint)}
+#vectorGrid tbody tr:hover{background:var(--code)}
+#vectorGrid input{border:1px solid var(--border);border-radius:5px;width:68px;background:var(--surface);padding:5px 1px;text-align:center}
+#vectorGrid input:invalid{border-color:var(--warn);background:var(--gold)}
+#vectorGrid tfoot>* >*{border-top:1px solid var(--border);font-weight:600;color:var(--accent)}
+#vectorGrid tbody button{min-width:48px;font:italic 17px Georgia,serif;padding:4px}
+#vectorGrid .zero{color:var(--minor);opacity:.65}
+#vectorGrid .pivot{background:var(--gold);color:var(--warn);font-weight:700}
+@media(max-width:480px){#vectorPanel{padding:9px}#vectorPanel figcaption button{font-size:13px;padding:6px}}

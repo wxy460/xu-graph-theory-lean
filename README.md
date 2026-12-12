@@ -45,7 +45,7 @@ python3 tests/check_site.py -v
 
 [工具链](lean-toolchain)固定为 Lean 4.29.0，[依赖清单](lake-manifest.json)记录 mathlib 等依赖的提交。只检查 Lean 库时运行 `lake build`。完整构建还会从 Lean 环境导出声明及其源码位置，核对条目标识、页码和证明状态，生成 `_site/targets.html` 和 `_site/catalog.json`。
 
-项目禁止用 `sorry` 或 `admit` 跳过证明。构建时对关联声明调用 `collectAxioms`，只允许依赖 `propext`、`Quot.sound` 和 `Classical.choice`。推送到 `main` 后，[GitHub Actions](.github/workflows/) 在核验成功后更新 `site` 分支。
+项目禁止用 `sorry` 或 `admit` 跳过证明。核验程序调用 Lean 的 `CollectAxioms.collect`，在内核环境中遍历关联声明的依赖，沿依赖关系反向求出每个声明使用的公理。只允许使用 `propext`、`Quot.sound` 和 `Classical.choice`。设置 `XUGRAPH_CROSSCHECK=1` 可再逐条调用 `collectAxioms` 核对结果。推送到 `main` 后，[GitHub Actions](.github/workflows/) 在核验成功后更新 `site` 分支。
 
 ## 怎样增加条目
 

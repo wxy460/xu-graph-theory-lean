@@ -122,6 +122,100 @@ function initMolecules(){
   $("carbonOnly").onchange=render;
   render();
 }
+const vectorModes = {
+  "text-2.2-figure29":"C", "text-2.2-figure210":"C", "text-2.2-figure211":"B",
+  "text-2.2-figure213":"B", "text-2.2-figure216":"BC", "thm-2.2.6":"BC",
+  "eq-2.2.8":"B", "eq-2.2.9":"B", "eq-2.2.10":"B", "eq-2.2.11":"B", "eq-2.2.12":"B",
+  "eq-2.2.13":"C", "eq-2.2.14":"C", "eq-2.2.15":"C", "eq-2.2.16":"C", "eq-2.2.17":"C",
+  "problem-2.2.3":"B", "problem-2.2.5":"B"
+};
+function vectorPanel(){
+  return '<figure id="vectorPanel"><figcaption><div>'+
+    '<button data-space="B">割空间</button><button data-space="C">圈空间</button>'+
+    '<button data-space="BC">边空间</button></div><button id="vectorReset">恢复原值</button></figcaption>'+
+    '<div class="vectorWork"><div id="vectorPlot"></div><div class="vectorSide"><strong id="vectorLabel"></strong>'+
+    '<div id="vectorTuple" aria-live="polite"></div><p>选一行，查看相应的基本键或基本圈。边旁标明弧的编号和这一行的取值。</p>'+
+    '<p>支撑树的边用粗线表示。箭头表示原图的弧向，正负号表示相应的向量分量。</p></div></div>'+
+    '<div id="vectorGrid" tabindex="0"></div><div class="vectorHelp">'+
+    '修改系数可重新计算线性组合。教材给出的系数和计算结果已经 Lean 核验，修改后的数值由浏览器计算。</div></figure>';
+}
+function initVectors(id){
+  const exercise=id==="problem-2.2.3", d=db.vectors[exercise?"exercise":"book"];
+  const vertices=exercise?[[196,18],[43,101],[349,101],[196,185],[43,269],[196,352],[349,269]]:
+    [[192,20],[39,128],[345,128],[192,184],[99,313],[285,313]];
+  const sub=n=>String(n).replace(/[0-9]/g,i=>"₀₁₂₃₄₅₆₇₈₉"[i]);
+  const label=i=>"a"+sub(i+1);
+  const value=x=>String(x).replace("-","−");
+  const records=[...d.B,...d.C].map((row,i)=>{
+    const cut=i<d.tree.length,j=cut?i:i-d.tree.length;
+    const e=cut?d.tree[j]:d.extra[j];
+    return {row,e,key:cut?"B":"C",name:(cut?"g":"f")+sub(e+1),
+      coefficient:cut?d.cut[j]:d.cycle[j]/d.cycleScale};
+  });
+  let mode=vectorModes[id], selected=id==="text-2.2-figure210"?7:-1;
+  let rows,coefficients;
+  function plot(vector){
+    const lines=d.edges.map(([u,v],i)=>{
+      const [x,y]=vertices[u],[a,b]=vertices[v],dx=a-x,dy=b-y;
+      const mx=x+dx*.78,my=y+dy*.78,angle=Math.atan2(dy,dx)*180/Math.PI;
+      const bit=vector[i],txt=label(i)+" "+(bit>0?"+":"")+value(bit),width=txt.length*10+4;
+      const style=(d.tree.includes(i)?"tree ":"")+(bit===0?"zero":bit>0?"pos":"neg");
+      return '<g class="'+style+'" data-arc="'+i+'" data-value="'+bit+'">'+
+        '<path d="M'+x+" "+y+"L"+a+" "+b+'"/>'+
+        '<polygon points="-8,-6 7,0 -8,6" transform="translate('+(mx)+" "+(my)+') rotate('+angle+')"/>'+
+        '<g transform="translate('+(x+dx*.43)+' '+(y+dy*.43)+')"><rect x="'+(-width/2)+'" y="-12" width="'+width+'" height="24" rx="5"/>'+
+        '<text>'+txt+'</text></g></g>';
+    }).join("");
+    const dots=vertices.map(([x,y])=>'<circle r="7" cx="'+x+'" cy="'+y+'"/>').join("");
+    $("vectorPlot").innerHTML='<svg viewBox="0 0 390 '+(exercise?372:340)+'" role="img" aria-labelledby="vectorLabel vectorTuple">'+lines+dots+'</svg>';
+  }
+  function update(){
+    const result=d.edges.map((_,i)=>rows.reduce((total,r,k)=>total+r.row[i]*coefficients[k],0));
+    const selectedRow=rows.find(r=>r.e===selected);
+    const vector=selectedRow?selectedRow.row:result;
+    $("vectorLabel").textContent=selectedRow?
+      (selectedRow.key==="B"?"基本割向量 ":"基本圈向量 ")+selectedRow.name:"线性组合"+(mode==="B"?" g":mode==="C"?" f":"");
+    $("vectorTuple").textContent="("+vector.map(value).join(", ")+")";
+    $("vectorGrid").querySelectorAll("[data-pivot]").forEach(b=>{
+      const active=+b.dataset.pivot===selected;
+      b.setAttribute("aria-pressed",active);
+      b.closest("tr").classList.toggle("active",active);
+    });
+    $("vectorGrid").querySelectorAll("tfoot td").forEach((cell,i)=>cell.textContent=value(result[i]));
+    plot(vector);
+  }
+  function build(){
+    rows=records.filter(r=>mode.includes(r.key));
+    coefficients=rows.map(r=>r.coefficient);
+    $("vectorPanel").querySelectorAll("[data-space]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.space===mode));
+    const cells=d.edges.map((_,i)=>'<th scope="col">'+label(i)+'</th>').join("");
+    const body=rows.map(({name,row,e,coefficient})=>
+      '<tr><th scope="row"><button data-pivot="'+e+'">'+name+'</button></th>'+
+      '<td><input type="number" min="-999" max="999" step="0.5" required aria-label="'+name+' 的系数" value="'+coefficient+'"></td>'+
+      row.map((x,i)=>'<td class="'+(i===e?"pivot":x===0?"zero":"")+'">'+value(x)+'</td>').join("")+'</tr>').join("");
+    $("vectorGrid").innerHTML='<table><thead><tr><th>基向量</th><th>系数</th>'+cells+'</tr></thead><tbody>'+body+
+      '</tbody><tfoot><tr><th colspan="2"><button data-pivot="-1">线性组合</button></th>'+
+      '<td></td>'.repeat(d.edges.length)+'</tr></tfoot></table>';
+    update();
+    $("vectorGrid").onclick=e=>{
+      const b=e.target.closest("[data-pivot]");
+      if(b){selected=+b.dataset.pivot;update();}
+    };
+    $("vectorGrid").querySelectorAll("input").forEach((el,k)=>{
+      el.oninput=()=>{
+        if(!el.validity.valid)return;
+        coefficients[k]=el.valueAsNumber;selected=-1;update();
+      };
+      el.onchange=()=>{if(!el.validity.valid)el.value=coefficients[k];};
+      el.onblur=el.onchange;
+    });
+  }
+  $("vectorPanel").querySelectorAll("[data-space]").forEach(b=>b.onclick=()=>{
+    if(mode!==b.dataset.space){mode=b.dataset.space;selected=-1;build();}
+  });
+  $("vectorReset").onclick=()=>{selected=-1;build();};
+  build();
+}
 const treeModes = {
   "text-2.1-figure25":1, "thm-2.1.6":1, "cor-2.1.6":1,
   "thm-2.1.7":0, "cor-2.1.7":0, "problem-2.1.14":1,
@@ -779,11 +873,13 @@ function renderDetail() {
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     (r.id==="problem-2.1.8"?moleculePanel():"")+
+    (vectorModes[r.id]?vectorPanel():"")+
     names(r).map(declaration).join("")+
     (r.state==="indexed"?'<p class="loc">条目标识　'+r.id+'　·　<a href="'+repo+'/blob/'+rev+'/catalog/targets.tsv" rel="noopener" target="_blank">查看清单 ↗</a></p>':'');
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
+  if($("vectorPanel"))initVectors(r.id);
   if($("treePanel"))initTree(treeModes[r.id]);
   if(powerModes[r.id])initPowers(powerModes[r.id]);
   else if(matrixModes[r.id])initMatrices(matrixModes[r.id]);
