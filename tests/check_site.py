@@ -24,6 +24,17 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_petersen_bijections(self):
+        reference = {frozenset((i, j)) for i in range(5)
+                     for i, j in [(i, (i+1)%5), (i+5, 5+(i+2)%5), (i, i+5)]}
+        self.assertEqual(len(self.db["views"]), 8)
+        for view in self.db["views"]:
+            nodes = view["nodes"]
+            self.assertCountEqual(nodes, range(10))
+            self.assertCountEqual([frozenset((nodes[x], nodes[y])) for x,y in view["edges"]],
+                                  reference)
+        self.assertEqual(self.db["views"][2]["nodes"], list(range(10)))
+
     def test_five_graphs(self):
         words = {"".join(t) for t in itertools.product("01", repeat=3)}
         kwords = {a+b+c for a,b,c in itertools.product("012", repeat=3) if a != b and b != c}

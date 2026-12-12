@@ -49,33 +49,38 @@ ex-1.2.1	1.2	8	例	1.2.1	补图与图同构	两个简单图同构当且仅当其
 text-1.2-iso	1.2	8	正文		例 1.1.1 和例 1.1.2 之间的同构	按下标对应顶点和边，两图的端点映射相容。这里直接构造同构。	Xu.exampleIso	defined
 def-1.2-p9-1	1.2	9	术语		完全图	任意两个不同顶点都相邻的简单无向图。	Xu.UGraph.Complete	defined
 def-1.2-p9-2	1.2	9	术语		完全有向图	不同顶点之间的两个方向各有一条弧，且有向图简单。	Xu.DGraph.Complete	defined
-def-1.2-p9-3	1.2	9	术语		三角形			indexed
+def-1.2-p9-3	1.2	9	术语		三角形	3 阶完全无向图。	Xu.UGraph.Triangle	defined
 def-1.2-p10-1	1.2	10	术语		竞赛图	基础图是完全图的有向图。	Xu.DGraph.Tournament	defined
 def-1.2-p10-2	1.2	10	术语		2部划分	将所有顶点分到两个非空部分，每条边的两端分属不同部分。	Xu.UGraph.Bipartition	defined
 def-1.2-p10-3	1.2	10	术语		2部图	存在 2 部划分的图。	Xu.UGraph.Bipartite	defined
-def-1.2-p10-4	1.2	10	术语		等2部图			indexed
-def-1.2-p10-5	1.2	10	术语		k正则等2部图			indexed
-def-1.2-p10-6	1.2	10	术语		完全2部图			indexed
-def-1.2-p10-7	1.2	10	术语		完全等k部图			indexed
-def-1.2-p10-8	1.2	10	术语		星			indexed
-def-1.2-p11-1	1.2	11	术语		Turán图			indexed
-ex-1.2.2	1.2	11	例	1.2.2	Turán 图的边数与极值			indexed
+def-1.2-p10-4	1.2	10	术语		等2部图	存在一个 2 部划分，使两部顶点集之间存在双射。	Xu.UGraph.EquallyBipartite	defined
+def-1.2-p10-5	1.2	10	术语		k正则等2部图	两部顶点数相等，且每个顶点的度都是 k。	Xu.UGraph.RegularBipartite	defined
+def-1.2-p10-6	1.2	10	术语		完全2部图	顶点集分为两个非空部分。两个顶点相邻当且仅当它们分属不同部分。	Xu.CompleteParts Xu.CompleteTwo	defined
+def-1.2-p10-7	1.2	10	术语		完全等k部图	简单图的顶点分为 k 个非空部分，每部都有 n 个顶点，且两点相邻当且仅当它们分属不同部分。	Xu.Partite Xu.CompleteParts Xu.partSize Xu.EqualParts	defined
+def-1.2-p10-8	1.2	10	术语		星	有一部只含一个顶点的完全 2 部图，记作 K₁,ₙ。	Xu.Star	defined
+def-1.2-p11-1	1.2	11	术语		Turán图	对正整数 k，按顶点编号除以 k 的余数分部，不同部间的顶点两两相邻。各部顶点数相差至多 1。	Xu.turan Xu.turan_eq	defined
+ex-1.2.2	1.2	11	例	1.2.2	Turán 图的边数与极值	设 m = ⌊n/k⌋。Tₙ,ₖ 的边数为 C(n−m, 2) + (k−1)C(m+1, 2)。它在 n 阶完全 k 部图中边数最大，且达到最大边数的图都与它同构。极值部分的证明适用于所有简单 k 部图。	Xu.turan_count Xu.part_extremal Xu.turan_extremal Xu.choose_sum	proved
 def-1.2-p12-1	1.2	12	术语		伴随2部图	把每个顶点复制为左右两份。每条弧连接左侧的起点和右侧的终点。	Xu.DGraph.associated	defined
 eq-1.2.1	1.2	12	公式	1.2.1	伴随 2 部图的阶和边数	伴随 2 部图的阶为原图的两倍，边数不变。	Xu.DGraph.associated_counts	proved
-def-1.2-p13-1	1.2	13	术语		超立方体			indexed
-ex-1.2.3	1.2	13	例	1.2.3	超立方体的正则性与 2 部划分			indexed
-def-1.2-p14-1	1.2	14	术语		对称差图			indexed
-ex-1.2.4	1.2	14	例	1.2.4	对称差图与超立方体			indexed
-def-1.2-p15-1	1.2	15	术语		等对称差图			indexed
-ex-1.2.5	1.2	15	例	1.2.5	等对称差图与 Johnson 图			indexed
-def-1.2-p16-1	1.2	16	术语		自补图			indexed
-problem-1.2.1	1.2	16	习题	1.2.1	同构与图的不变量			indexed
-problem-1.2.2	1.2	16	习题	1.2.2	简单图同构的判别			indexed
-problem-1.2.3	1.2	16	习题	1.2.3	Petersen 图的多种表示			indexed
-problem-1.2.4	1.2	16	习题	1.2.4	简单 2 部图的边数			indexed
-problem-1.2.5	1.2	16	习题	1.2.5	k 部图的边数			indexed
-problem-1.2.6	1.2	16	习题	1.2.6	自补图			indexed
-problem-1.2.7	1.2	16	习题	1.2.7	对称差图的性质			indexed
+def-1.2-p13-1	1.2	13	术语		超立方体	n 维超立方体以长度为 n 的二进制串为顶点。两个串恰有一位不同时相邻。顶点总数为 2ⁿ。	Xu.cube Xu.cube_order	defined
+ex-1.2.3	1.2	13	例	1.2.3	超立方体的正则性与 2 部划分	对 n ≥ 1，Qₙ 的每个顶点都有 n 个邻点。按二进制串中 1 的个数的奇偶性划分，两部各有 2ⁿ⁻¹ 个顶点，边数为 n·2ⁿ⁻¹。	Xu.cube_regular Xu.cube_bipartite Xu.cube_parts Xu.weight Xu.evenWords Xu.oddWords Xu.diff_degree	proved
+eq-1.2.2	1.2	13	公式	1.2.2	超立方体的邻接条件	两个二进制串 x、y 的对应坐标之差的绝对值之和为 1，当且仅当它们恰有一个坐标不同。	Xu.cube Xu.cube_distance	proved
+def-1.2-p14-1	1.2	14	术语		对称差图	以 n 元集的所有子集为顶点。不同的两个顶点相邻当且仅当其对称差有 i 个元素。特别地，H(n,0) 没有边。	Xu.diffGraph Xu.diff_zero	defined
+ex-1.2.4	1.2	14	例	1.2.4	对称差图与超立方体	将每个子集映到其特征向量。对称差恰有一个元素等价于两个向量恰有一个坐标不同，故 H(n,1) 与 Qₙ 同构。	Xu.cube_iso Xu.cubeIso Xu.bits Xu.diff_distance	proved
+eq-1.2.3	1.2	14	公式	1.2.3	H(n,1) 与 Qₙ 同构	H(n,1) 的顶点为 n 元集的子集。取特征向量得到 H(n,1) 到 Qₙ 的同构。	Xu.cube_iso Xu.cubeIso Xu.bits	proved
+def-1.2-p15-1	1.2	15	术语		等对称差图	将对称差图的顶点集限制为所有 k 元子集，保留这些顶点之间的边。	Xu.uniformDiff Xu.diffGraph Xu.KSets	defined
+ex-1.2.5	1.2	15	例	1.2.5	等对称差图与 Johnson 图	两个 k 元集对称差的元素个数等于 2k 减去交集元素个数的两倍。因此 H(n,k,2k−2i) 和 J(n,k,i) 在同一顶点集上具有相同的邻接关系。	Xu.uniform_johnson Xu.diff_card Xu.johnson	proved
+eq-1.2.4	1.2	15	公式	1.2.4	等对称差图与 Johnson 图同构	H(n,k,2k−2i) 和 J(n,k,i) 在同一顶点集上具有相同的邻接关系，恒等映射给出同构。	Xu.uniform_johnson Xu.diff_card	proved
+def-1.2-p16-1	1.2	16	术语		自补图	与其补图同构的简单图称为自补图。有向图的同构须保持每条弧的方向。	Xu.LooplessRel.SelfComplementary Xu.DGraph.asRelation Xu.simpleRelation	defined
+def-1.2-p16-2	1.2	16	术语		k部图	顶点分为 k 个非空部分，任意一条边的两个端点分属不同部分。	Xu.Partite	defined
+def-1.2-p16-3	1.2	16	术语		完全k部图	顶点分为 k 个非空部分。两个顶点相邻当且仅当它们分属不同部分。	Xu.CompleteParts	defined
+problem-1.2.1	1.2	16	习题	1.2.1	同构与图的不变量	同构的有限图有相同的阶和边数。逆命题不成立，例如两个顶点上仅有一个环的图与仅有一条非环边的图。另给出交换两个顶点得到的有向图同构与无向图同构。	Xu.DGraph.iso_counts Xu.UGraph.iso_counts Xu.singleArc Xu.counts_not_sufficient Xu.swapArc Xu.swapEdge	proved
+problem-1.2.2	1.2	16	习题	1.2.2	简单图同构的判别	两个无平行边的图同构，当且仅当存在保持邻接与非邻接关系的顶点双射。有向图须保持方向。不排除平行边时，含一条弧的图与含两条同向平行弧的图邻接关系相同，但两图不同构。	Xu.DGraph.iso_iff Xu.UGraph.iso_iff Xu.lift_edges Xu.DGraph.Iso.arc Xu.UGraph.Iso.adj Xu.parallel_arcs	proved
+problem-1.2.3	1.2	16	习题	1.2.3	Petersen 图的多种表示	按图 1.2、图 1.3 和本题附图的顺序录入八组端点。对每组分别验证顶点双射、边双射和端点对应关系。两幅图中相同的标号表示互相对应的顶点。线段交点处没有顶点标记时不算顶点。	Xu.Petersen.eight_views Xu.Petersen.View Xu.Petersen.View.graph Xu.Petersen.View.Valid Xu.Petersen.view_isomorphic Xu.Petersen.check_views Xu.Petersen.views Xu.petersen	proved
+problem-1.2.4	1.2	16	习题	1.2.4	简单 2 部图的边数	n 阶简单 2 部图的边数至多为 ⌊n²/4⌋。两部分别有 m 和 n 个顶点的完全 2 部图恰有 mn 条边。	Xu.two_part_bound Xu.complete_two_count Xu.two_parts_formula	proved
+problem-1.2.5	1.2	16	习题	1.2.5	k 部图的边数	设第 i 部有 nᵢ 个顶点，全图共有 N 个顶点。边数的两倍至多为 ∑ᵢ nᵢ(N−nᵢ)。对完全等 k 部图，若每部有 n 个顶点，边数为 k(k−1)n²/2。	Xu.Partite Xu.CompleteParts Xu.EqualParts Xu.part_bound Xu.complete_parts_count Xu.equal_parts_count	proved
+problem-1.2.6	1.2	16	习题	1.2.6	自补图	n 阶自补简单有向图有 n(n−1)/2 条弧。n 阶自补简单无向图有 n(n−1)/4 条边，因而 n 除以 4 的余数为 0 或 1。	Xu.DGraph.self_count Xu.self_complementary Xu.LooplessRel.self_count Xu.undirected_arcs Xu.four_divides_order	proved
+problem-1.2.7	1.2	16	习题	1.2.7	对称差图的性质	对 H(n,i) 的任意一对相邻顶点 X 和 Y，|X| 与 |Y| 同奇偶当且仅当 i 为偶数。若 n 为偶数且 i 为奇数，保持偶数元子集不变，将奇数元子集映到其补集，即得从 H(n,i) 到 H(n,n−i) 的同构。	Xu.diff_parity Xu.diff_flip_iso Xu.flipOdd Xu.flip_twice Xu.flip_adj	proved
 def-1.3-p17-1	1.3	17	术语		顶点度	度是各条边在该点的端点重数之和。一个环对所在顶点的度贡献 2。	Xu.UGraph.multiplicity Xu.UGraph.degree Xu.UGraph.loop_multiplicity	defined
 def-1.3-p17-2	1.3	17	术语		d度点			indexed
 def-1.3-p17-3	1.3	17	术语		孤立点	度为 0 的顶点。	Xu.UGraph.Isolated	defined

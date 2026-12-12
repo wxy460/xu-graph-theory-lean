@@ -74,6 +74,52 @@ function drawExercise({name, vertices, directed, edges}) {
     '<defs><marker id="'+arrow+'" orient="auto" markerWidth="8" markerHeight="7" refX="6" refY="3.5"><polygon points="0 0,7 3.5,0 7,1.6 3.5" fill="var(--accent)"/></marker></defs>'+
     paths+nodes+'</svg><figcaption>'+caption+'</figcaption></figure>';
 }
+const viewNames = ["图 1.2（a）","图 1.2（b）","图 1.2（c）","图 1.3（左）","图 1.3（右）","习题附图（一）","习题附图（二）","习题附图（三）"];
+function comparison() {
+  return '<select id="viewChoice" aria-label="选择图形表示">'+viewNames.map((name,i)=>
+    '<option value="'+i+'">'+name+'</option>').join("")+'</select><div class="figures" id="compare"></div>';
+}
+function showView(i) {
+  const circle = (n,r) => Array.from({length:n}, (_,j) => {
+    const a=(2*j/n-.5)*Math.PI;
+    return [r*Math.cos(a),r*Math.sin(a)];
+  });
+  const pentagons=[...circle(5,129),...circle(5,62)];
+  const nonagon=[...circle(9,128),[0,0]];
+  const layouts=[
+    [[-63,-85],[63,-85],[-127,-54],[127,-54],[-28,0],[28,0],[-127,54],[127,54],[-63,85],[63,85]],
+    nonagon,pentagons,pentagons,nonagon,
+    [[0,-123],[-84,-35],[0,-35],[84,-35],[-32,42],[32,42],[-127,75],[127,75],[-55,108],[55,108]],
+    [[0,-120],[0,-46],[-63,-8],[63,-8],[0,30],[-64,68],[64,68],[-127,110],[0,110],[127,110]],
+    circle(10,133)
+  ];
+  const label=v=>(v<5?"x":"y")+(v%5+1);
+  const one = ({nodes,edges}, points, name, view) => {
+    const bends=view===6?{"1,8":"Q-50 40","2,6":"Q36 -4","3,5":"Q36 72"}:{};
+    const arcs=edges.map(([u,v])=>{
+      const command=bends[[u,v]] || "L";
+      return '<path data-pair="'+nodes[u]+' '+nodes[v]+'" d="M'+points[u]+' '+command+' '+points[v]+'"/>';
+    }).join("");
+    const marks=nodes.map((v,j)=>
+      '<g data-node="'+v+'" tabindex="0" role="button" aria-label="'+label(v)+'" transform="translate('+points[j]+')">'+
+      '<circle r="15"/><text y="4">'+label(v)+'</text></g>').join("");
+    return '<figure><svg viewBox="-155 -155 310 310" aria-label="'+name+'">'+arcs+marks+'</svg><figcaption>'+name+'</figcaption></figure>';
+  };
+  const panel=$("compare");
+  const standard=db.views[2];
+  panel.innerHTML=one(db.views[i],layouts[i],viewNames[i],i)+one(standard,pentagons,"Petersen 图",2);
+  function highlight(e){
+    const el=e.target.closest("[data-node]");
+    if(!el)return;
+    const vertex=el.dataset.node;
+    for(const node of panel.querySelectorAll("g"))
+      node.classList.toggle("chosen",node.dataset.node===vertex);
+    for(const edge of panel.querySelectorAll("path"))
+      edge.classList.toggle("chosen",edge.dataset.pair.split(" ").includes(vertex));
+  }
+  panel.onpointerover=panel.onclick=panel.onfocusin=highlight;
+  panel.onkeydown=e=>{ if(["Enter"," "].includes(e.key)){e.preventDefault();highlight(e)} };
+}
 $("logo").innerHTML=graph(false);
 for(const s of db.sections) {
   const level=s.section.split(".").length;
@@ -151,8 +197,13 @@ function renderDetail() {
     (formula[r.id]?'<div class="formula">'+formula[r.id]+'</div>':'')+
     (r.id==="ex-1.1.3"?'<figure class="diagram">'+graph(true)+'<figcaption>Petersen 图 · 10 个顶点，15 条边</figcaption></figure>':'')+
     (r.id==="problem-1.1.1"?'<div class="figures">'+db.drawings.map(drawExercise).join("")+'</div>':'')+
+    (r.id==="problem-1.2.3"?comparison():"")+
     names(r).map(declaration).join("")+
     (r.state==="indexed"?'<p class="loc">条目标识　'+r.id+'　·　<a href="'+repo+'/blob/'+rev+'/catalog/targets.tsv" rel="noopener" target="_blank">查看清单 ↗</a></p>':'');
+  if($("viewChoice")){
+    $("viewChoice").onchange=e=>showView(+e.target.value);
+    showView(0);
+  }
   $("readPage").onclick=()=>pdfURL?openPdf():$("pdf").click();
   $("main").scrollTop=0;
   if(pdfURL)pdfLocation();

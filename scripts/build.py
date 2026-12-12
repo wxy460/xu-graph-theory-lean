@@ -75,6 +75,7 @@ def export(names):
                        check=True, env={**os.environ, "XUGRAPH_EXPORT": d})
         entries = json.loads((Path(d) / "verified.json").read_text())
         drawings = json.loads((Path(d) / "drawings.json").read_text())
+        views = json.loads((Path(d) / "petersen.json").read_text())
     result = {}
     for entry in entries:
         name = entry["name"]
@@ -88,7 +89,7 @@ def export(names):
         require(name.rsplit(".", 1)[-1] in source, f"{name} stale source")
         result[name] = dict(entry, path=path, source=source)
     require(set(result) == set(names), "declaration list mismatch")
-    return result, drawings
+    return result, drawings, views
 
 
 def validate_evidence(targets, decls):
@@ -110,13 +111,13 @@ def build():
     check_catalog(sections, targets)
     check_sources()
     subprocess.run(["lake", "build"], check=True, cwd=ROOT)
-    decls, drawings = export({d for t in targets for d in t["declarations"].split()})
+    decls, drawings, views = export({d for t in targets for d in t["declarations"].split()})
     validate_evidence(targets, decls)
     rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "XuGraph", "XuGraph.lean"], cwd=ROOT).returncode:
         rev = "local"
     data = dict(repo=REPO, rev=rev, toolchain=(ROOT / "lean-toolchain").read_text().strip(),
-                pdfOffset=17, drawings=drawings, sections=sections, targets=targets, declarations=decls)
+                pdfOffset=17, drawings=drawings, views=views, sections=sections, targets=targets, declarations=decls)
     raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     src = ROOT / "web"
     out = ROOT / "_site"
