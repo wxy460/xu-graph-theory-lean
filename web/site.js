@@ -1,0 +1,216 @@
+"use strict";
+const $ = id => document.getElementById(id);
+const db = JSON.parse($("data").textContent);
+const repo = "https://github.com/" + db.repo;
+const sections = Object.fromEntries(db.sections.map(s => [s.section, s.title]));
+const states = {proved:"已证明", defined:"已定义或构造", partial:"部分完成", stated:"仅陈述", indexed:"仅索引"};
+const all = db.targets, index = new Map(all.map(r => [r.id, r]));
+const chapter = r => r.section.split(".")[0];
+const escapeHTML = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const norm = s => s.normalize("NFKC").toLowerCase().replace(/\s+/g,"");
+const heading = r => r.kind + (r.number ? " " + r.number : "");
+const names = r => r.declarations.split(" ").filter(Boolean);
+const rev = db.rev === "local" ? "main" : db.rev;
+let selected = index.get(location.hash.slice(1)) || index.get("thm-1.3.2") || all[0];
+let filtered = all, pdfURL = "", timer;
+const mobile = () => matchMedia("(max-width:680px)").matches;
+const corpus = new Map(all.map(r => [r, norm([heading(r), r.title, r.note, r.section,
+  sections[r.section], sections[chapter(r)], r.id, r.declarations,
+  ...names(r).map(n => db.declarations[n].signature)].join(" "))]));
+function graph(large) {
+  const points = [];
+  for (const radius of [43,21]) for (let i=0; i<5; i++) {
+    const a = (2*i/5-.5)*Math.PI;
+    points.push([50+radius*Math.cos(a),52+radius*Math.sin(a)]);
+  }
+  let content = "";
+  for (let i=0; i<5; i++) for (const [x,y] of [[i,(i+1)%5],[i,i+5],[i+5,5+(i+2)%5]]) {
+    content += '<line x1="'+points[x][0]+'" y1="'+points[x][1]+'" x2="'+points[y][0]+'" y2="'+points[y][1]+'"/>';
+  }
+  points.forEach(([x,y],i) => {
+    const label = (i<5?"x":"y")+(i%5+1);
+    content += '<g><title>'+label+'</title><circle fill="var(--surface)" r="'+(large?3.7:5)+'" cx="'+x+'" cy="'+y+'"/>';
+    if (large) content += '<text stroke="none" fill="currentColor" x="'+x+'" y="'+(y+1.15)+'" font-size="3.5" text-anchor="middle">'+label+'</text>';
+    content += '</g>';
+  });
+  return '<svg role="img" aria-label="Petersen 图" viewBox="0 0 100 100" stroke="currentColor" stroke-width="'+(large?.65:2.8)+'">'+content+'</svg>';
+}
+$("logo").innerHTML=graph(false);
+for(const s of db.sections) {
+  const level=s.section.split(".").length;
+  if(level<=2) $("sec").add(new Option(level===1 ? "第 "+s.section+" 章　"+s.title : "　"+s.section+"　"+s.title,s.section));
+}
+for(const k of ["定理","推论","术语","例","习题","命题","引理","公式","算法","猜想","正文"]) $("kind").add(new Option(k,k));
+for(const [k,v] of Object.entries(states)) if(all.some(r => r.state===k)) $("state").add(new Option(v,k));
+function renderList() {
+  let s="", last="";
+  for(const r of filtered) {
+    if(last!==r.section) {
+      last=r.section;
+      s+='<h3>'+last+'　'+escapeHTML(sections[last])+'</h3>';
+    }
+    const active=r===selected;
+    s+='<a href="#'+r.id+'" class="item'+(active?' active':'')+'"'+(active?' aria-current="true"':'')+
+      '><div class="between"><span>'+escapeHTML(heading(r))+' · 第 '+r.page+' 页</span><small class="'+r.state+'">'+states[r.state]+'</small></div>'+
+      (r.title?'<strong>'+escapeHTML(r.title)+'</strong>':'')+'</a>';
+  }
+  $("results").innerHTML=s||'<p style="padding:16px">没有匹配的条目。可清除筛选或缩短关键词。</p>';
+  $("count").textContent=filtered.length.toLocaleString()+" 条 · "+filtered.filter(r=>r.declarations).length+" 条有代码";
+}
+function centerItem() {
+  const list=$("results"), a=list.querySelector(".active");
+  if(!a)return;
+  const top=a.getBoundingClientRect().top-list.getBoundingClientRect().top;
+  if(top<45 || top+a.offsetHeight>list.clientHeight) list.scrollTop+=top-list.clientHeight*.32;
+}
+function syntax(s) {
+  return escapeHTML(s).replace(/\b(?:namespace|theorem|lemma|def|abbrev|noncomputable|structure|where|by|if|then|else|fun|intro|apply|have|exact|rw|simp|using|obtain|refine|cases|rintro|constructor|induction|rcases|with|show|let|calc|simpa|omega|decide)\b/g,"<em>$&</em>").replace(/\b\d+\b/g,"<i>$&</i>");
+}
+function declaration(n) {
+  const d=db.declarations[n], link=repo+"/blob/"+rev+"/"+d.path+"#L"+d.start+"-L"+d.end;
+  return '<section class="codebox"><div class="codehead"><b>'+escapeHTML(n)+'</b><div><button data-code="'+escapeHTML(n)+'">复制代码</button>'+
+    '<a rel="noopener" target="_blank" href="'+link+'">源码 ↗</a></div></div>'+
+    '<pre><code>'+syntax(d.source)+'</code></pre><details><summary>完整类型与公理依赖</summary><pre>'+escapeHTML(d.signature)+'</pre>'+
+    '<span>'+escapeHTML(d.axioms.join(" · ")||"无公理依赖")+'</span></details></section>';
+}
+const formula = {
+  "thm-1.3.2":'<math display="block"><mrow><munder><mo>∑</mo><mrow><mi>x</mi><mo>∈</mo><mi>V</mi></mrow></munder><msub><mi>d</mi><mi>G</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mo stretchy="false">∣</mo><mi>E</mi><mo stretchy="false">∣</mo></mrow></math>',
+  "thm-1.3.1":"∑<sub>x ∈ V</sub> d⁺(x) = ∑<sub>x ∈ V</sub> d⁻(x) = |E|",
+  "thm-6.1.2":"χ(G) ≤ Δ(G) + 1",
+  "thm-5.1.1":"|S| ≤ |N(S)|　(∀ S ⊆ X)",
+  "thm-7.3.3":"g = yx⁻¹　⇒　gx = y"
+};
+function pdfLocation() {
+  const p=Number(selected.page)+db.pdfOffset;
+  $("pageName").textContent="PDF 第 "+p+" 页";
+  $("tab").href=pdfURL+"#page="+p;
+  if(!$("viewer").hidden) {
+    const frame=$("reader").cloneNode(false);
+    frame.src=$("tab").href+"&navpanes=0&view=FitH";
+    $("reader").replaceWith(frame);
+  }
+}
+function renderDetail() {
+  const r=selected, i=filtered.indexOf(r);
+  $("prev").disabled=i<=0;
+  $("next").disabled=i<0||i===filtered.length-1;
+  if(!r || i<0){
+    $("detail").innerHTML="<p>没有匹配的条目。</p>";
+    $("share").disabled=true;
+    return;
+  }
+  $("share").disabled=false;
+  document.title=(r.title||heading(r))+" · 图论及其应用 · Lean 4";
+  const sec=r.section, ch=chapter(r);
+  const sub=sec==="7.4" ? db.sections.filter(s=>s.section.startsWith("7.4.")&&+s.page<=+r.page).pop() : null;
+  const label=sub?sub.section+" "+sub.title:sec+" "+sections[sec];
+  $("detail").innerHTML='<div class="loc">第 '+ch+' 章　'+escapeHTML(sections[ch])+'<b>／</b>'+escapeHTML(label)+'</div>'+
+    '<h2><span>'+escapeHTML(heading(r))+'</span>'+(r.title?' '+escapeHTML(r.title):'')+'</h2>'+
+    '<div class="meta"><span class="pill '+r.state+'">'+states[r.state]+'</span><span>纸书第 '+r.page+' 页</span>'+
+    '<button id="readPage" title="选择本地 PDF 对照阅读">PDF 第 '+(Number(r.page)+db.pdfOffset)+' 页 ↗</button></div>'+
+    '<p class="note">'+escapeHTML(r.note || "已收录本条的编号或术语及起始页。暂无对应的 Lean 声明。")+'</p>'+
+    (formula[r.id]?'<div class="formula">'+formula[r.id]+'</div>':'')+
+    (r.id==="ex-1.1.3"?'<figure class="diagram">'+graph(true)+'<figcaption>Petersen 图 · 10 个顶点，15 条边</figcaption></figure>':'')+
+    names(r).map(declaration).join("")+
+    (r.state==="indexed"?'<p class="loc">条目标识　'+r.id+'　·　<a href="'+repo+'/blob/'+rev+'/catalog/targets.tsv" rel="noopener" target="_blank">查看清单 ↗</a></p>':'');
+  $("readPage").onclick=()=>pdfURL?openPdf():$("pdf").click();
+  $("main").scrollTop=0;
+  if(pdfURL)pdfLocation();
+}
+function setHash(r,replace){
+  if(!r)return;
+  try{history[replace?"replaceState":"pushState"](null,"","#"+r.id)}catch{location.hash=r.id}
+}
+function select(r,replace=false,write=true){
+  if(!r)return;
+  selected=r;
+  if(write)setHash(r,replace);
+  $("layout").classList.remove("browse");
+  const old=$("results").querySelector(".active");
+  if(old){old.classList.remove("active");old.removeAttribute("aria-current")}
+  const a=$("results").querySelector('a[href="#'+r.id+'"]');
+  if(a){a.classList.add("active");a.setAttribute("aria-current","true")}
+  centerItem();renderDetail();
+}
+function resetFilters() {
+  for(const id of ["q","sec","kind","state"])$(id).value="";
+}
+function filter() {
+  const terms=$("q").value.trim().split(/\s+/).map(norm), kind=$("kind").value, s=$("sec").value, st=$("state").value;
+  filtered=all.filter(r=>(!s||chapter(r)===s||r.section===s)&&(!kind||r.kind===kind)&&
+    (!st||(st==="code"?r.declarations:r.state===st))&&terms.every(t=>corpus.get(r).includes(t)));
+  if(!filtered.includes(selected) && filtered.length){selected=filtered[0];setHash(selected,true)}
+  renderList();$("results").scrollTop=0;centerItem();renderDetail();
+}
+function move(dir) {
+  const i=filtered.indexOf(selected);
+  if(i>=0) select(filtered[i+dir]);
+}
+function navigate() {
+  const r=index.get(location.hash.slice(1))||index.get("thm-1.3.2");
+  if(!filtered.includes(r)){resetFilters();filtered=all;renderList()}
+  select(r,false,false);
+}
+function message(s){
+  clearTimeout(timer);$("toast").textContent=s;$("toast").hidden=false;
+  timer=setTimeout(()=>$("toast").hidden=true,2400);
+}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);message("已复制")}
+  catch{window.prompt("复制以下内容",text)}
+}
+function openPdf(){
+  $("layout").classList.remove("browse");$("layout").classList.add("pdf");
+  $("finder").hidden=true;$("viewer").hidden=false;pdfLocation();
+}
+function closePdf(){
+  $("viewer").hidden=true;$("finder").hidden=false;$("layout").classList.remove("pdf");centerItem();
+}
+$("pdf").onchange=ev=>{
+  const f=ev.target.files[0];if(!f)return;
+  if(pdfURL)URL.revokeObjectURL(pdfURL);
+  pdfURL=URL.createObjectURL(f);openPdf();ev.target.value="";
+};
+$("pick").onclick=()=>$("pdf").click();
+$("closePdf").onclick=closePdf;
+$("results").onclick=e=>{
+  const a=e.target.closest(".item");
+  if(a&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+    e.preventDefault();select(index.get(a.hash.slice(1)));
+  }
+};
+$("logo").onclick=e=>{e.preventDefault();setHash(index.get("ex-1.1.3"));navigate()};
+$("detail").onclick=e=>{if(e.target.dataset.code)copy(db.declarations[e.target.dataset.code].source)};
+$("prev").onclick=()=>move(-1);
+$("next").onclick=()=>move(1);
+$("share").onclick=()=>copy(location.href.split("#")[0]+"#"+selected.id);
+$("clear").onclick=()=>{resetFilters();filter()};
+$("q").oninput=filter;
+$("q").onkeydown=e=>{if(e.key==="Enter"&&filtered.length)select(filtered[0])};
+for(const id of ["sec","kind","state"])$(id).onchange=filter;
+$("mobileIndex").onclick=()=>{$("layout").classList.add("browse");centerItem()};
+$("progress").onclick=()=>$("info").showModal();
+$("dismiss").onclick=()=>$("info").close();
+$("download").href=URL.createObjectURL(new Blob([$("data").textContent],{type:"application/json"}));
+$("numbers").innerHTML='<div class="between">全书目录<b>'+all.length+' 条</b></div>'+
+  Object.entries(states).map(([k,label])=>{
+    const n=all.filter(r=>r.state===k).length;
+    return n?'<div class="between">'+label+'<b>'+n+'</b></div>':"";
+  }).join("")+'<div class="between">关联的 Lean 声明（去重）<b>'+Object.keys(db.declarations).length+'</b></div>';
+$("foot").textContent=db.toolchain.split(":")[1].replace("v","Lean ")+" · "+Object.keys(db.declarations).length+" 个关联声明";
+$("version").textContent=db.rev==="local"?"本地构建":"提交 "+db.rev.slice(0,8)+" ↗";
+$("version").href=repo+"/tree/"+rev;
+window.addEventListener("hashchange",navigate);
+window.addEventListener("popstate",navigate);
+window.addEventListener("keydown",e=>{
+  if($("info").open)return;
+  if(e.key==="Escape" && $("layout").classList.contains("browse")) {
+    if(!filtered.length){resetFilters();filter()}
+    $("layout").classList.remove("browse");
+  }
+  if(e.target.matches("input,select")||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==="/"){e.preventDefault();closePdf();if(mobile())$("mobileIndex").click();$("q").focus()}
+  if(e.key==="ArrowRight")move(1);
+  if(e.key==="ArrowLeft")move(-1);
+});
+renderList();renderDetail();centerItem();

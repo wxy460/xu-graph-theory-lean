@@ -1,0 +1,1109 @@
+id	section	page	kind	number	title	note	declarations	state
+def-1.1-p1-1	1.1	1	术语		数学结构			indexed
+def-1.1-p2-1	1.1	2	术语		图	顶点集 V 非空。边集 E 的每个元素有一对端点，端点可以相同，不同的边也可有相同的一对端点。	Xu.DGraph Xu.UGraph	defined
+def-1.1-p2-2	1.1	2	术语		有向图	有向边的端点是有序对。若 ψ(a) = (x, y)，则 a 从 x 指向 y。	Xu.DGraph	defined
+def-1.1-p2-3	1.1	2	术语		无向图	用 Sym2 V 表示无序端点对。交换两个端点不改变这条边的关联关系。	Xu.UGraph	defined
+def-1.1-p2-4	1.1	2	术语		图形表示			indexed
+def-1.1-p2-5	1.1	2	术语		标号图			indexed
+ex-1.1.1	1.1	2	例	1.1.1	有向图 D	五点九弧。Lean 用从 0 开始的下标表示书中从 1 开始的标号。	Xu.exampleD	defined
+ex-1.1.2	1.1	2	例	1.1.2	有向图 H	另取顶点类型和边类型，按相同的下标指定端点。	Xu.exampleH	defined
+ex-1.1.3	1.1	2	例	1.1.3	Petersen 图	以两组各 5 个顶点构造 Petersen 图。三类边分别连接外圈相邻点、内层相隔两步的点和内外对应点。	Xu.petersen Xu.petersen_counts	defined
+def-1.1-p3-1	1.1	3	术语		顶点与顶点集	V 的元素是顶点。两个结构均要求 V 非空。	Xu.DGraph Xu.UGraph	defined
+def-1.1-p3-2	1.1	3	术语		边与边集	E 的元素是边，允许 E 为空。以边本身区分重边。	Xu.DGraph Xu.UGraph	defined
+def-1.1-p3-3	1.1	3	术语		关联函数	ends 对应教材的 ψ，给出每条边的端点。	Xu.DGraph Xu.UGraph	defined
+def-1.1-p3-4	1.1	3	术语		起点与终点	有向边端点对的第一项为起点，第二项为终点。	Xu.DGraph.tail Xu.DGraph.head	defined
+def-1.1-p3-5	1.1	3	术语		边的端点	有向边有起点和终点，无向边的端点不分先后。	Xu.DGraph.tail Xu.DGraph.head Xu.UGraph.Inc	defined
+def-1.1-p3-6	1.1	3	术语		点与边关联	顶点是边的一个端点时，称它们关联。	Xu.DGraph.Inc Xu.UGraph.Inc	defined
+def-1.1-p3-7	1.1	3	术语		点相邻	关联于同一条边的两个点相邻。Arc 另记从 x 到 y 的有向关系。	Xu.DGraph.Arc Xu.DGraph.Adj Xu.UGraph.Adj	defined
+def-1.1-p3-8	1.1	3	术语		边相邻	不同的两条边有公共端点时相邻。	Xu.DGraph.EdgeAdj Xu.UGraph.EdgeAdj	defined
+def-1.1-p3-9	1.1	3	术语		环	两个端点相同的边称为环。	Xu.DGraph.Loop Xu.UGraph.Loop	defined
+def-1.1-p3-10	1.1	3	术语		平行边（重边）	两条不同的边有相同的端点对。有向边还要求方向相同。	Xu.DGraph.Parallel Xu.UGraph.Parallel	defined
+def-1.1-p3-11	1.1	3	术语		对称边	一条有向边的起点和终点分别是另一条边的终点和起点，且两条边不同。	Xu.DGraph.Opposite	defined
+text-1.1-loop	1.1	3	正文		例 1.1.1 中的环、平行边和对称边	按第 2 页的端点表，a₃ 是环，a₅ 和 a₆ 平行，a₇ 和 a₈ 互为对称边。	Xu.exampleD_features	proved
+def-1.1-p4-1	1.1	4	术语		重图	图中至少有一对平行边。	Xu.DGraph.Multigraph Xu.UGraph.Multigraph	defined
+def-1.1-p4-2	1.1	4	术语		简单图	简单图无环且无重边。对简单无向图，可用 mathlib 的 SimpleGraph 表示相邻关系。	Xu.DGraph.Simple Xu.UGraph.Simple Xu.UGraph.toSimpleGraph Xu.UGraph.toSimpleGraph_adj	defined
+ex-1.1.4	1.1	4	例	1.1.4	Johnson 图与 Kneser 图	在 n 元集的 k 元子集之间，恰在两集合不同且交集有 i 个元素时连边。取 i = 0 得 Kneser 图。显式要求两集合不同，以符合简单图的约定。	Xu.KSets Xu.johnson Xu.kneser Xu.johnson_order	defined
+def-1.1-p5-1	1.1	5	术语		对称有向图	每条无向边产生两条方向相反的有向边。若原边为环，也保留两个不同的边标识。	Xu.UGraph.symmetric Xu.UGraph.symmetric_ends	defined
+def-1.1-p5-2	1.1	5	术语		基础图	忽略方向，保留边集。原来的对称边在基础图中成为平行边。	Xu.DGraph.underlying	defined
+def-1.1-p5-3	1.1	5	术语		定向图	为每条边选定一个方向。去掉方向后应得到原图。	Xu.UGraph.IsOrientation Xu.UGraph.orient Xu.UGraph.orient_valid	defined
+def-1.1-p5-4	1.1	5	术语		阶	有限图的阶是顶点集的基数。	Xu.DGraph.order Xu.UGraph.order	defined
+def-1.1-p5-5	1.1	5	术语		边数	每条边计一次，包括环和平行边。	Xu.DGraph.size Xu.UGraph.size	defined
+def-1.1-p5-6	1.1	5	术语		平凡图	只有一个顶点的简单图称为平凡图。	Xu.DGraph.Trivial Xu.UGraph.Trivial	defined
+def-1.1-p5-7	1.1	5	术语		无边图（空图）	边集为空，顶点集仍非空。	Xu.DGraph.Edgeless Xu.UGraph.Edgeless	defined
+def-1.1-p5-8	1.1	5	术语		有限图	顶点集和边集均有限。计数时用 Fintype 提供有限枚举。	Xu.DGraph.FiniteGraph Xu.UGraph.FiniteGraph	defined
+ex-1.1.5	1.1	6	例	1.1.5	六人中的相识关系	在六个人中，若相识关系对称，则存在三个不同的人，他们两两相识或两两不相识。用两种布尔值表示这两种关系。	Xu.monochrome Xu.six_people	proved
+problem-1.1.1	1.1	6	习题	1.1.1	五个图的顶点与边			indexed
+problem-1.1.2	1.1	7	习题	1.1.2	简单图的边数上界	对有限简单图，若阶为 n，则有向图至多有 n(n−1) 条边，无向图至多有 n(n−1)/2 条边。	Xu.DGraph.size_bound Xu.UGraph.size_bound	proved
+problem-1.1.3	1.1	7	习题	1.1.3	给定顶点集上的简单图计数	固定带标号的顶点集。简单图由可用端点对的子集唯一指定。两类图的数目分别是 2 的 n(n−1) 次幂和 2 的 n(n−1)/2 次幂。	Xu.ArcSlot Xu.EdgeSlot Xu.arc_slots Xu.edge_slots Xu.labelled_counts	proved
+problem-1.1.4	1.1	7	习题	1.1.4	无向图的定向数	按端点函数区分定向图。若无环，m 条边有 2ᵐ 个定向。原题未排除环，单点单环图只有一个定向，反转环不改变端点函数。	Xu.UGraph.orient_injective Xu.UGraph.orientations Xu.oneLoop Xu.oneLoop_orientations	partial
+problem-1.1.5	1.1	7	习题	1.1.5	给定阶和边数的简单图计数	固定 n 个带标号的顶点，从全部可用的有序或无序端点对中恰选 m 对。	Xu.ArcSlot Xu.EdgeSlot Xu.labelled_fixed_counts	proved
+problem-1.1.6	1.1	7	习题	1.1.6	平面点集的单位圆覆盖			indexed
+problem-1.1.7	1.1	7	习题	1.1.7	九位数学家的语言			indexed
+problem-1.1.8	1.1	7	习题	1.1.8	共同熟人数与会议人数			indexed
+def-1.2-p7-1	1.2	7	术语		恒等的图			indexed
+def-1.2-p7-2	1.2	7	术语		图的同构	两图同构，是指存在一对保持端点关系的顶点双射和边双射。	Xu.DGraph.Isomorphic Xu.UGraph.Isomorphic	defined
+def-1.2-p8-1	1.2	8	术语		同构映射	两个双射与关联函数相容。有向图还须保持端点次序。	Xu.DGraph.Iso Xu.UGraph.Iso	defined
+def-1.2-p8-2	1.2	8	术语		简单图的同构	没有重边时，可用保持邻接与非邻接关系的顶点双射来描述同构。	Xu.LooplessRel Xu.LooplessRel.IsIso Xu.LooplessRel.Isomorphic	defined
+def-1.2-p8-3	1.2	8	术语		补图	在不同顶点间取邻接关系的否定。排除环，若原关系对称，补关系也对称。	Xu.LooplessRel.complement	defined
+ex-1.2.1	1.2	8	例	1.2.1	补图与图同构	两个简单图同构当且仅当其补图同构。同一双射同时保持两个图及其补图的邻接关系。	Xu.LooplessRel.complement_map Xu.LooplessRel.complement_iso	proved
+text-1.2-iso	1.2	8	正文		例 1.1.1 和例 1.1.2 之间的同构	按下标对应顶点和边，两图的端点映射相容。这里直接构造同构。	Xu.exampleIso	defined
+def-1.2-p9-1	1.2	9	术语		完全图	任意两个不同顶点都相邻的简单无向图。	Xu.UGraph.Complete	defined
+def-1.2-p9-2	1.2	9	术语		完全有向图	不同顶点之间的两个方向各有一条弧，且有向图简单。	Xu.DGraph.Complete	defined
+def-1.2-p9-3	1.2	9	术语		三角形			indexed
+def-1.2-p10-1	1.2	10	术语		竞赛图	基础图是完全图的有向图。	Xu.DGraph.Tournament	defined
+def-1.2-p10-2	1.2	10	术语		2部划分	将所有顶点分到两个非空部分，每条边的两端分属不同部分。	Xu.UGraph.Bipartition	defined
+def-1.2-p10-3	1.2	10	术语		2部图	存在 2 部划分的图。	Xu.UGraph.Bipartite	defined
+def-1.2-p10-4	1.2	10	术语		等2部图			indexed
+def-1.2-p10-5	1.2	10	术语		k正则等2部图			indexed
+def-1.2-p10-6	1.2	10	术语		完全2部图			indexed
+def-1.2-p10-7	1.2	10	术语		完全等k部图			indexed
+def-1.2-p10-8	1.2	10	术语		星			indexed
+def-1.2-p11-1	1.2	11	术语		Turán图			indexed
+ex-1.2.2	1.2	11	例	1.2.2	Turán 图的边数与极值			indexed
+def-1.2-p12-1	1.2	12	术语		伴随2部图	把每个顶点复制为左右两份。每条弧连接左侧的起点和右侧的终点。	Xu.DGraph.associated	defined
+eq-1.2.1	1.2	12	公式	1.2.1	伴随 2 部图的阶和边数	伴随 2 部图的阶为原图的两倍，边数不变。	Xu.DGraph.associated_counts	proved
+def-1.2-p13-1	1.2	13	术语		超立方体			indexed
+ex-1.2.3	1.2	13	例	1.2.3	超立方体的正则性与 2 部划分			indexed
+def-1.2-p14-1	1.2	14	术语		对称差图			indexed
+ex-1.2.4	1.2	14	例	1.2.4	对称差图与超立方体			indexed
+def-1.2-p15-1	1.2	15	术语		等对称差图			indexed
+ex-1.2.5	1.2	15	例	1.2.5	等对称差图与 Johnson 图			indexed
+def-1.2-p16-1	1.2	16	术语		自补图			indexed
+problem-1.2.1	1.2	16	习题	1.2.1	同构与图的不变量			indexed
+problem-1.2.2	1.2	16	习题	1.2.2	简单图同构的判别			indexed
+problem-1.2.3	1.2	16	习题	1.2.3	Petersen 图的多种表示			indexed
+problem-1.2.4	1.2	16	习题	1.2.4	简单 2 部图的边数			indexed
+problem-1.2.5	1.2	16	习题	1.2.5	k 部图的边数			indexed
+problem-1.2.6	1.2	16	习题	1.2.6	自补图			indexed
+problem-1.2.7	1.2	16	习题	1.2.7	对称差图的性质			indexed
+def-1.3-p17-1	1.3	17	术语		顶点度	度是各条边在该点的端点重数之和。一个环对所在顶点的度贡献 2。	Xu.UGraph.multiplicity Xu.UGraph.degree Xu.UGraph.loop_multiplicity	defined
+def-1.3-p17-2	1.3	17	术语		d度点			indexed
+def-1.3-p17-3	1.3	17	术语		孤立点	度为 0 的顶点。	Xu.UGraph.Isolated	defined
+def-1.3-p17-4	1.3	17	术语		偶图	所有顶点的度均为偶数。	Xu.UGraph.EvenGraph	defined
+def-1.3-p17-5	1.3	17	术语		最大度与最小度			indexed
+def-1.3-p17-6	1.3	17	术语		k正则图	每个顶点的度均为 k。	Xu.UGraph.Regular	defined
+def-1.3-p17-7	1.3	17	术语		立方图	3 正则图。	Xu.UGraph.Cubic	defined
+def-1.3-p17-8	1.3	17	术语		边度	端点为 x、y 的边，其边度为 d(x) + d(y) − 2。	Xu.UGraph.edgeDegree	defined
+def-1.3-p17-9	1.3	17	术语		最小边度			indexed
+def-1.3-p17-10	1.3	17	术语		边正则图	所有边的边度相同。	Xu.UGraph.EdgeRegular	defined
+def-1.3-p17-11	1.3	17	术语		出度	以该顶点为起点的弧数。	Xu.DGraph.outDegree	defined
+def-1.3-p17-12	1.3	17	术语		入度	以该顶点为终点的弧数。	Xu.DGraph.inDegree	defined
+def-1.3-p17-13	1.3	17	术语		有向图的顶点度	一个顶点的度为其出度与入度之和，等于它在基础图中的度。	Xu.DGraph.degree Xu.DGraph.underlying_degree	defined
+text-1.3-regular	1.3	17	正文		正则图的边正则性	k 正则图的每条边都有相同的边度。	Xu.UGraph.Regular.edgeRegular	proved
+def-1.3-p18-1	1.3	18	术语		平衡点	出度与入度相等的顶点。	Xu.DGraph.BalancedAt	defined
+def-1.3-p18-2	1.3	18	术语		平衡有向图	每个顶点都是平衡点的有向图。	Xu.DGraph.Balanced	defined
+def-1.3-p18-3	1.3	18	术语		最大与最小出入度			indexed
+def-1.3-p18-4	1.3	18	术语		k正则有向图	每个顶点的出度和入度都等于 k。	Xu.DGraph.Regular	defined
+thm-1.3.1	1.3	18	定理	1.3.1	有向图第一定理	任意有限有向图的出度之和与入度之和都等于边数。把两式相加，顶点度之和等于边数的两倍。	Xu.DGraph.degree_sums Xu.DGraph.sum_degree	proved
+eq-1.3.1	1.3	18	公式	1.3.1	2 部图的度数和			indexed
+def-1.3-p19-1	1.3	19	术语		连接两个点集的边			indexed
+def-1.3-p19-2	1.3	19	术语		出割与入割	对顶点集 S，分别收集从 S 指向补集的弧和从补集指向 S 的弧。	Xu.DGraph.Leaves Xu.DGraph.Enters Xu.DGraph.outCut Xu.DGraph.inCut	defined
+thm-1.3.2	1.3	19	定理	1.3.2	无向图第一定理（握手定理）	对任意有限无向图 G，所有顶点的度之和为 2|E(G)|。交换求和次序后，每条边的两个端点各贡献 1，包括两个端点重合的情形。	Xu.UGraph.handshaking Xu.UGraph.multiplicity_sum Xu.oneLoop_degree Xu.twoParallel_degrees	proved
+cor-1.3.2	1.3	19	推论	1.3.2	奇度点的个数	奇度点的个数是偶数。特别地，若每个点的度都等于同一个奇数，图的阶必为偶数。	Xu.UGraph.even_odd_degree_count Xu.UGraph.odd_regular_even_order	proved
+def-1.3-p20-1	1.3	20	术语		邻集			indexed
+def-1.3-p20-2	1.3	20	术语		内邻集与外邻集			indexed
+def-1.3-p20-3	1.3	20	术语		子图与母图			indexed
+def-1.3-p20-4	1.3	20	术语		真子图			indexed
+def-1.3-p20-5	1.3	20	术语		支撑子图			indexed
+def-1.3-p20-6	1.3	20	术语		顶点导出子图			indexed
+def-1.3-p20-7	1.3	20	术语		边导出子图			indexed
+def-1.3-p20-8	1.3	20	术语		删点与删边			indexed
+def-1.3-p20-9	1.3	20	术语		点不交与边不交			indexed
+def-1.3-p20-10	1.3	20	术语		图的交与并			indexed
+def-1.3-p20-11	1.3	20	术语		边收缩			indexed
+ex-1.3.1	1.3	21	例	1.3.1	无三角形简单图的边数			indexed
+ex-1.3.2	1.3	22	例	1.3.2	自补图中特定度数的顶点			indexed
+ex-1.3.3	1.3	22	例	1.3.3	用割刻画平衡有向图			indexed
+ex-1.3.4	1.3	22	例	1.3.4	保留各点至少一半关联边的 2 部支撑子图			indexed
+problem-1.3.1	1.3	23	习题	1.3.1	平均度的上下界			indexed
+problem-1.3.2	1.3	23	习题	1.3.2	是否总有两个顶点度相同	原题未排除平凡图。单点无边图是简单图，却没有两个不同的顶点。阶至少为 2 的情形另需证明。	Xu.singletonGraph Xu.singleton_no_pair	partial
+problem-1.3.3	1.3	23	习题	1.3.3	正则图和顶点度			indexed
+problem-1.3.4	1.3	23	习题	1.3.4	竞赛图的出入度			indexed
+problem-1.3.5	1.3	23	习题	1.3.5	无三角形图及其补图			indexed
+def-1.3-p24-1	1.3	24	术语		图的联			indexed
+def-1.3-p24-2	1.3	24	术语		Ramsey数			indexed
+problem-1.3.6	1.3	24	习题	1.3.6	割的次模性			indexed
+problem-1.3.7	1.3	24	习题	1.3.7	邻集与最小度			indexed
+problem-1.3.8	1.3	24	习题	1.3.8	k 部支撑子图			indexed
+problem-1.3.9	1.3	24	习题	1.3.9	等边数的导出子图			indexed
+problem-1.3.10	1.3	24	习题	1.3.10	图的联			indexed
+problem-1.3.11	1.3	24	习题	1.3.11	Ramsey 数			indexed
+problem-1.3.12	1.3	24	习题	1.3.12	无完全子图的度序列			indexed
+problem-1.3.13	1.3	24	习题	1.3.13	Turán 极值定理	对正整数 k，不含 k+1 阶完全子图的有限简单无向图，边数至多为同阶 Turán 图的边数。等号成立当且仅当两图同构。	Xu.turan_extremal	proved
+def-1.4-p25-1	1.4	25	术语		链			indexed
+def-1.4-p25-2	1.4	25	术语		链的端点与内部点			indexed
+def-1.4-p25-3	1.4	25	术语		链长			indexed
+def-1.4-p25-4	1.4	25	术语		迹			indexed
+def-1.4-p25-5	1.4	25	术语		路			indexed
+def-1.4-p25-6	1.4	25	术语		闭链			indexed
+def-1.4-p25-7	1.4	25	术语		闭迹与回			indexed
+def-1.4-p25-8	1.4	25	术语		闭路与圈			indexed
+def-1.4-p25-9	1.4	25	术语		有向链			indexed
+def-1.4-p25-10	1.4	25	术语		有向迹			indexed
+def-1.4-p25-11	1.4	25	术语		有向路			indexed
+def-1.4-p25-12	1.4	25	术语		最长路			indexed
+def-1.4-p25-13	1.4	25	术语		Hamilton路			indexed
+ex-1.4.1	1.4	25	例	1.4.1	最长路与最小度			indexed
+def-1.4-p26-1	1.4	26	术语		连通	任意两点可以由不计方向的相邻关系逐步连接。	Xu.DGraph.Connected Xu.UGraph.Connected	defined
+def-1.4-p26-2	1.4	26	术语		连通分支			indexed
+def-1.4-p26-3	1.4	26	术语		连通分支数			indexed
+def-1.4-p26-4	1.4	26	术语		连通图			indexed
+def-1.4-p26-5	1.4	26	术语		非连通图			indexed
+thm-1.4.1	1.4	26	定理	1.4.1	有向路存在的割条件	从 x 可达 y 当且仅当每个含 x 而不含 y 的点集都至少有一条出弧。现用可达关系，尚未给出删去重复顶点得到教材所定义的路的证明。	Xu.DGraph.reach_iff_cut	partial
+thm-1.4.2	1.4	26	定理	1.4.2	Rédei 定理			indexed
+def-1.4-p27-1	1.4	27	术语		强连通	从任一点出发，沿有向边可以到达任意一点。可达关系用弧关系的自反传递闭包表示。	Xu.DGraph.Reaches Xu.DGraph.Strong	defined
+def-1.4-p27-2	1.4	27	术语		强连通分支			indexed
+def-1.4-p27-3	1.4	27	术语		强连通图			indexed
+thm-1.4.3	1.4	27	定理	1.4.3	连通与强连通的割条件	已证明有向图强连通的出割判据。其余表述待补。	Xu.DGraph.strong_iff_cut	partial
+thm-1.4.4	1.4	27	定理	1.4.4	平衡有向图的连通性			indexed
+ex-1.4.2	1.4	27	例	1.4.2	度序列与连通性			indexed
+ex-1.4.3	1.4	27	例	1.4.3	边数与强连通性			indexed
+ex-1.4.4	1.4	28	例	1.4.4	连通图中长路的存在性			indexed
+def-1.4-p29-1	1.4	29	术语		单向连通			indexed
+def-1.4-p29-2	1.4	29	术语		割边（桥）			indexed
+def-1.4-p29-3	1.4	29	术语		连通边			indexed
+def-1.4-p29-4	1.4	29	术语		割点			indexed
+def-1.4-p29-5	1.4	29	术语		连通点			indexed
+def-1.4-p29-6	1.4	29	术语		块			indexed
+def-1.4-p29-7	1.4	29	术语		块图			indexed
+ex-1.4.5	1.4	29	例	1.4.5	单向连通图			indexed
+ex-1.4.6	1.4	29	例	1.4.6	非平凡连通图中的连通点			indexed
+problem-1.4.1	1.4	30	习题	1.4.1				indexed
+problem-1.4.2	1.4	30	习题	1.4.2				indexed
+problem-1.4.3	1.4	30	习题	1.4.3				indexed
+problem-1.4.4	1.4	30	习题	1.4.4				indexed
+problem-1.4.5	1.4	30	习题	1.4.5				indexed
+problem-1.4.6	1.4	30	习题	1.4.6				indexed
+problem-1.4.7	1.4	30	习题	1.4.7				indexed
+problem-1.4.8	1.4	30	习题	1.4.8				indexed
+problem-1.4.9	1.4	30	习题	1.4.9				indexed
+problem-1.4.10	1.4	30	习题	1.4.10				indexed
+def-1.5-p31-1	1.5	31	术语		距离			indexed
+def-1.5-p31-2	1.5	31	术语		最短路			indexed
+def-1.5-p31-3	1.5	31	术语		直径			indexed
+ex-1.5.1	1.5	31	例	1.5.1	强连通有向图的直径下界			indexed
+def-1.5-p32-1	1.5	32	术语		Moore界			indexed
+def-1.5-p32-2	1.5	32	术语		Moore图			indexed
+ex-1.5.2	1.5	32	例	1.5.2	连通无向图的直径下界			indexed
+ex-1.5.3	1.5	33	例	1.5.3	给定直径的边数上界			indexed
+ex-1.5.4	1.5	33	例	1.5.4	最小度与直径上界			indexed
+def-1.5-p34-1	1.5	34	术语		de Bruijn有向图			indexed
+def-1.5-p34-2	1.5	34	术语		Kautz有向图			indexed
+def-1.5-p34-3	1.5	34	术语		线有向图	以原图的弧为顶点。前一条弧的终点与后一条弧的起点相同时连一条有向边。要求原图至少有一条弧。	Xu.DGraph.line	defined
+def-1.5-p34-4	1.5	34	术语		重线图			indexed
+def-1.5-p34-5	1.5	34	术语		花完全有向图			indexed
+ex-1.5.5	1.5	34	例	1.5.5	de Bruijn 有向图与 Kautz 有向图			indexed
+thm-1.5.1	1.5	35	定理	1.5.1	有向图与线图的直径			indexed
+def-1.5-p36-1	1.5	36	术语		笛卡尔乘积			indexed
+cor-1.5.1	1.5	36	推论	1.5.1	de Bruijn 有向图与 Kautz 有向图的直径			indexed
+ex-1.5.6	1.5	37	例	1.5.6	超立方体的笛卡尔乘积分解			indexed
+prop-1.5.1	1.5	37	命题	1.5.1	笛卡尔乘积中的距离			indexed
+def-1.5-p38-1	1.5	38	术语		竞赛图的王			indexed
+thm-1.5.2	1.5	38	定理	1.5.2	笛卡尔乘积的直径			indexed
+cor-1.5.2	1.5	38	推论	1.5.2	超立方体的直径			indexed
+problem-1.5.1	1.5	38	习题	1.5.1				indexed
+problem-1.5.2	1.5	38	习题	1.5.2				indexed
+problem-1.5.3	1.5	38	习题	1.5.3				indexed
+problem-1.5.4	1.5	38	习题	1.5.4				indexed
+def-1.5-p39-1	1.5	39	术语		线无向图			indexed
+problem-1.5.5	1.5	39	习题	1.5.5				indexed
+problem-1.5.6	1.5	39	习题	1.5.6				indexed
+problem-1.5.7	1.5	39	习题	1.5.7				indexed
+problem-1.5.8	1.5	39	习题	1.5.8				indexed
+problem-1.5.9	1.5	39	习题	1.5.9				indexed
+problem-1.5.10	1.5	39	习题	1.5.10				indexed
+problem-1.5.11	1.5	39	习题	1.5.11				indexed
+problem-1.5.12	1.5	39	习题	1.5.12				indexed
+def-1.5-p40-1	1.5	40	术语		离心率			indexed
+def-1.5-p40-2	1.5	40	术语		半径			indexed
+def-1.5-p40-3	1.5	40	术语		中心点			indexed
+def-1.5-p40-4	1.5	40	术语		中心			indexed
+problem-1.5.13	1.5	40	习题	1.5.13				indexed
+problem-1.5.14	1.5	40	习题	1.5.14				indexed
+problem-1.5.15	1.5	40	习题	1.5.15				indexed
+problem-1.5.16	1.5	40	习题	1.5.16				indexed
+problem-1.5.17	1.5	40	习题	1.5.17				indexed
+def-1.6-p40-1	1.6	40	术语		奇圈与偶圈			indexed
+def-1.6-p40-2	1.6	40	术语		奇回与偶回			indexed
+def-1.6-p40-3	1.6	40	术语		最长圈与最短圈			indexed
+def-1.6-p40-4	1.6	40	术语		围长			indexed
+def-1.6-p40-5	1.6	40	术语		周长			indexed
+ex-1.6.1	1.6	41	例	1.6.1	最小度与长圈			indexed
+ex-1.6.2	1.6	41	例	1.6.2	有向圈的长度			indexed
+ex-1.6.3	1.6	41	例	1.6.3	偶图与平衡定向			indexed
+def-1.6-p42-1	1.6	42	术语		泛圈			indexed
+def-1.6-p42-2	1.6	42	术语		点泛圈			indexed
+thm-1.6.1	1.6	42	定理	1.6.1	Moon 定理			indexed
+ex-1.6.4	1.6	42	例	1.6.4	强连通竞赛图中指定两点间的有向路			indexed
+thm-1.6.2	1.6	43	定理	1.6.2	2 部图判定定理			indexed
+cor-1.6.2.1	1.6	44	推论	1.6.2.1	强连通有向图与奇有向圈			indexed
+cor-1.6.2.2	1.6	44	推论	1.6.2.2	无向图的 2 部性与奇圈			indexed
+cor-1.6.2.3	1.6	44	推论	1.6.2.3	有向图的 2 部性与奇圈			indexed
+ex-1.6.5	1.6	44	例	1.6.5	强连通有向图中的奇回			indexed
+def-1.6-p45-1	1.6	45	术语		点偶泛圈			indexed
+ex-1.6.6	1.6	45	例	1.6.6	非 2 部图中的三角形			indexed
+thm-1.6.3	1.6	45	定理	1.6.3	超立方体的点偶泛圈性			indexed
+def-1.6-p46-1	1.6	46	术语		逆图	保留所有边的标识，逐条交换起点和终点。	Xu.DGraph.reverse	defined
+problem-1.6.1	1.6	46	习题	1.6.1				indexed
+problem-1.6.2	1.6	46	习题	1.6.2				indexed
+problem-1.6.3	1.6	46	习题	1.6.3				indexed
+problem-1.6.4	1.6	46	习题	1.6.4				indexed
+problem-1.6.5	1.6	46	习题	1.6.5				indexed
+problem-1.6.6	1.6	46	习题	1.6.6				indexed
+def-1.6-p47-1	1.6	47	术语		传递图			indexed
+def-1.6-p47-2	1.6	47	术语		凝聚图			indexed
+problem-1.6.7	1.6	47	习题	1.6.7				indexed
+problem-1.6.8	1.6	47	习题	1.6.8				indexed
+problem-1.6.9	1.6	47	习题	1.6.9				indexed
+def-1.7-p47-1	1.7	47	术语		Euler迹			indexed
+def-1.7-p47-2	1.7	47	术语		Euler回			indexed
+def-1.7-p47-3	1.7	47	术语		Euler图			indexed
+thm-1.7.1	1.7	48	定理	1.7.1	Euler 有向图判定定理			indexed
+cor-1.7.1	1.7	48	推论	1.7.1	指定端点的 Euler 有向迹			indexed
+thm-1.7.2	1.7	49	定理	1.7.2	Euler 无向图判定定理			indexed
+ex-1.7.1	1.7	49	例	1.7.1	Königsberg 七桥问题			indexed
+cor-1.7.2	1.7	49	推论	1.7.2	Euler 迹与奇度点			indexed
+ex-1.7.2	1.7	50	例	1.7.2	de Bruijn 有向图与 Kautz 有向图的 Euler 回			indexed
+problem-1.7.1	1.7	51	习题	1.7.1				indexed
+problem-1.7.2	1.7	51	习题	1.7.2				indexed
+problem-1.7.3	1.7	51	习题	1.7.3				indexed
+problem-1.7.4	1.7	51	习题	1.7.4				indexed
+problem-1.7.5	1.7	51	习题	1.7.5				indexed
+problem-1.7.6	1.7	51	习题	1.7.6				indexed
+problem-1.7.7	1.7	51	习题	1.7.7				indexed
+problem-1.7.8	1.7	52	习题	1.7.8				indexed
+problem-1.7.9	1.7	52	习题	1.7.9				indexed
+problem-1.7.10	1.7	52	习题	1.7.10				indexed
+problem-1.7.11	1.7	52	习题	1.7.11				indexed
+def-1.8-p52-1	1.8	52	术语		Hamilton圈			indexed
+def-1.8-p52-2	1.8	52	术语		Hamilton图			indexed
+def-1.8-p52-3	1.8	52	术语		非Hamilton图			indexed
+ex-1.8	1.8	53	例	1.8	Petersen 图的非 Hamilton 性			indexed
+thm-1.8.1	1.8	53	定理	1.8.1	删点后的连通分支数			indexed
+cor-1.8.1.1	1.8	53	推论	1.8.1.1	Hamilton 图无割点			indexed
+cor-1.8.1.2	1.8	53	推论	1.8.1.2	奇阶 2 部图的非 Hamilton 性			indexed
+def-1.8-p54-1	1.8	54	术语		极大非Hamilton图			indexed
+lem-1.8	1.8	54	引理	1.8	极大非 Hamilton 图的度序列			indexed
+thm-1.8.2	1.8	55	定理	1.8.2	Dirac 定理			indexed
+thm-1.8.3	1.8	55	定理	1.8.3	简单图的 Hamilton 性与顶点度			indexed
+thm-1.8.4	1.8	56	定理	1.8.4	简单无向图的 Hamilton 性判据			indexed
+thm-1.8.5	1.8	57	定理	1.8.5	强连通简单有向图中的有向圈			indexed
+cor-1.8.5.1	1.8	58	推论	1.8.5.1	Meyniel 条件			indexed
+cor-1.8.5.2	1.8	58	推论	1.8.5.2	Ghouila-Houri 条件			indexed
+cor-1.8.5.3	1.8	59	推论	1.8.5.3	Nash-Williams 条件			indexed
+cor-1.8.5.4	1.8	59	推论	1.8.5.4	强连通竞赛图的 Hamilton 性			indexed
+cor-1.8.5.5	1.8	59	推论	1.8.5.5	Woodall 条件			indexed
+cor-1.8.5.6	1.8	59	推论	1.8.5.6	竞赛图的 Hamilton 路			indexed
+thm-1.8.6	1.8	59	定理	1.8.6	线有向图的 Hamilton 性			indexed
+problem-1.8.1	1.8	59	习题	1.8.1				indexed
+problem-1.8.2	1.8	59	习题	1.8.2				indexed
+def-1.8-p60-1	1.8	60	术语		闭包			indexed
+def-1.8-p60-2	1.8	60	术语		Hamilton连通			indexed
+problem-1.8.3	1.8	60	习题	1.8.3				indexed
+problem-1.8.4	1.8	60	习题	1.8.4				indexed
+problem-1.8.5	1.8	60	习题	1.8.5				indexed
+problem-1.8.6	1.8	60	习题	1.8.6				indexed
+problem-1.8.7	1.8	60	习题	1.8.7				indexed
+problem-1.8.8	1.8	60	习题	1.8.8				indexed
+problem-1.8.9	1.8	60	习题	1.8.9				indexed
+problem-1.8.10	1.8	60	习题	1.8.10				indexed
+problem-1.8.11	1.8	60	习题	1.8.11				indexed
+problem-1.8.12	1.8	60	习题	1.8.12				indexed
+problem-1.8.13	1.8	60	习题	1.8.13				indexed
+problem-1.8.14	1.8	60	习题	1.8.14				indexed
+def-1.9-p61-1	1.9	61	术语		邻接矩阵	每个矩阵元记录相应的边数。无向图的环计两次，有向图的环计一次。	Xu.DGraph.adjMatrix Xu.UGraph.adjMatrix Xu.UGraph.adjMatrix_symm	defined
+def-1.9-p61-2	1.9	61	术语		矩阵表示			indexed
+def-1.9-p62-1	1.9	62	术语		关联矩阵	无环有向图中，起点记 1、终点记 −1，其他位置记 0。无向图使用 0 或 1 表示关联。还证明了有向图中每列之和为 0。	Xu.DGraph.incidence Xu.UGraph.incidence Xu.DGraph.incidence_sum	defined
+def-1.9-p63-1	1.9	63	术语		置换方阵			indexed
+def-1.9-p63-2	1.9	63	术语		Laplace矩阵（Kirchhoff矩阵）			indexed
+thm-1.9.1	1.9	63	定理	1.9.1	关联矩阵与删行子矩阵			indexed
+thm-1.9.2	1.9	64	定理	1.9.2	邻接矩阵的幂与有向链计数			indexed
+cor-1.9.2	1.9	64	推论	1.9.2	强连通竞赛图的邻接矩阵			indexed
+ex-1.9.1	1.9	64	例	1.9.1	邻接矩阵与全 1 矩阵			indexed
+ex-1.9.2	1.9	65	例	1.9.2	Moore 有向图的不存在性			indexed
+ex-1.9.3	1.9	66	例	1.9.3	直径为 2 的 Moore 无向图			indexed
+def-1.9-p67-1	1.9	67	术语		极大(Δ,k)图			indexed
+problem-1.9.1	1.9	68	习题	1.9.1				indexed
+problem-1.9.2	1.9	68	习题	1.9.2				indexed
+problem-1.9.3	1.9	68	习题	1.9.3				indexed
+def-1.9-p69-1	1.9	69	术语		特征多项式			indexed
+def-1.9-p69-2	1.9	69	术语		特征根			indexed
+problem-1.9.4	1.9	69	习题	1.9.4				indexed
+problem-1.9.5	1.9	69	习题	1.9.5				indexed
+problem-1.9.6	1.9	69	习题	1.9.6				indexed
+problem-1.9.7	1.9	69	习题	1.9.7				indexed
+problem-1.9.8	1.9	69	习题	1.9.8				indexed
+def-1.9-p70-1	1.9	70	术语		图的谱			indexed
+def-1.9-p70-2	1.9	70	术语		最大特征根			indexed
+problem-1.9.9	1.9	70	习题	1.9.9				indexed
+problem-1.9.10	1.9	70	习题	1.9.10				indexed
+def-1.10-p70-1	1.10	70	术语		非负矩阵			indexed
+def-1.10-p71-1	1.10	71	术语		本原矩阵			indexed
+def-1.10-p71-2	1.10	71	术语		矩阵的本原指数			indexed
+def-1.10-p71-3	1.10	71	术语		伴随有向图			indexed
+def-1.10-p72-1	1.10	72	术语		本原有向图			indexed
+def-1.10-p72-2	1.10	72	术语		图的本原指数			indexed
+def-1.10-p72-3	1.10	72	术语		Frobenius集			indexed
+prop-1.10.1	1.10	72	命题	1.10.1	Schur 引理			indexed
+def-1.10-p73-1	1.10	73	术语		Frobenius数			indexed
+prop-1.10.2	1.10	73	命题	1.10.2	两个互素正整数的 Frobenius 数			indexed
+thm-1.10.1	1.10	74	定理	1.10.1	本原性与有向圈长的最大公因数			indexed
+cor-1.10.1.1	1.10	75	推论	1.10.1.1	本原有向图中的短圈			indexed
+cor-1.10.1.2	1.10	75	推论	1.10.1.2	竞赛图的本原性与本原指数			indexed
+thm-1.10.2	1.10	75	定理	1.10.2	有向圈长与本原指数的上界			indexed
+thm-1.10.3	1.10	76	定理	1.10.3	Wielandt 定理			indexed
+ex-1.10.1	1.10	76	例	1.10.1	本原指数的计算			indexed
+ex-1.10.2	1.10	77	例	1.10.2	本原指数的估计			indexed
+def-1.10-p79-1	1.10	79	术语		可约与不可约矩阵			indexed
+problem-1.10.1	1.10	79	习题	1.10.1				indexed
+problem-1.10.2	1.10	79	习题	1.10.2				indexed
+problem-1.10.3	1.10	79	习题	1.10.3				indexed
+problem-1.10.4	1.10	79	习题	1.10.4				indexed
+problem-1.10.5	1.10	79	习题	1.10.5				indexed
+def-2.1-p84-1	2.1	84	术语		林（无圈图）	林没有圈。先排除环和平行边，再在对应的简单图上使用无圈谓词。	Xu.UGraph.Forest	defined
+def-2.1-p84-2	2.1	84	术语		树	连通的无圈图。先要求图简单，再使用 mathlib 的树谓词。	Xu.UGraph.Tree	defined
+def-2.1-p84-3	2.1	84	术语		有向树			indexed
+thm-2.1.1	2.1	84	定理	2.1.1	树与路的唯一性	简单无向图是树当且仅当顶点集非空且任意两点之间恰有一条路。一般图中的环和重边还需单独处理。	Xu.Simple.unique_path	partial
+thm-2.1.2	2.1	84	定理	2.1.2	树的删边判据			indexed
+thm-2.1.3	2.1	85	定理	2.1.3	树的连通性与边数	有限简单无向图是树，当且仅当它连通且边数加一等于顶点数。	Xu.Simple.tree_count	partial
+cor-2.1.3	2.1	85	推论	2.1.3	林的边数与连通分支数			indexed
+ex-2.1.1	2.1	85	例	2.1.1	无孤立点的林中 1 度点的个数			indexed
+ex-2.1.2	2.1	85	例	2.1.2	从集合族中删去同一个元素			indexed
+def-2.1-p86-1	2.1	86	术语		支撑树	在固定的顶点类型上取一棵边集包含于原图的树。这里处理简单无向图。	Xu.Simple.SpanningTree	partial
+def-2.1-p86-2	2.1	86	术语		支撑林			indexed
+thm-2.1.4	2.1	86	定理	2.1.4	支撑树、连通性与割	已证明简单无向图存在支撑树当且仅当它连通。割条件尚待补全。	Xu.Simple.spanning_iff_connected	partial
+cor-2.1.4	2.1	86	推论	2.1.4	支撑林与图的边数下界			indexed
+ex-2.1.3	2.1	86	例	2.1.3	保持两点距离的支撑树			indexed
+def-2.1-p87-1	2.1	87	术语		根			indexed
+def-2.1-p87-2	2.1	87	术语		有根树			indexed
+def-2.1-p87-3	2.1	87	术语		内向树			indexed
+def-2.1-p87-4	2.1	87	术语		外向树			indexed
+def-2.1-p87-5	2.1	87	术语		树形图			indexed
+thm-2.1.5	2.1	87	定理	2.1.5	支撑外向树与内向树的存在性			indexed
+def-2.1-p88-1	2.1	88	术语		余图			indexed
+def-2.1-p88-2	2.1	88	术语		余树			indexed
+def-2.1-p88-3	2.1	88	术语		余林			indexed
+def-2.1-p88-4	2.1	88	术语		圈秩（Betti数）			indexed
+def-2.1-p88-5	2.1	88	术语		键（极小割）			indexed
+thm-2.1.6	2.1	88	定理	2.1.6	在支撑林上加边所得的唯一圈			indexed
+cor-2.1.6	2.1	88	推论	2.1.6	圈数下界			indexed
+thm-2.1.7	2.1	89	定理	2.1.7	支撑林与键			indexed
+cor-2.1.7	2.1	89	推论	2.1.7	键数下界			indexed
+problem-2.1.1	2.1	89	习题	2.1.1				indexed
+problem-2.1.2	2.1	89	习题	2.1.2				indexed
+problem-2.1.3	2.1	89	习题	2.1.3				indexed
+problem-2.1.4	2.1	90	习题	2.1.4				indexed
+problem-2.1.5	2.1	90	习题	2.1.5				indexed
+problem-2.1.6	2.1	90	习题	2.1.6				indexed
+problem-2.1.7	2.1	90	习题	2.1.7				indexed
+problem-2.1.8	2.1	90	习题	2.1.8				indexed
+problem-2.1.9	2.1	90	习题	2.1.9				indexed
+problem-2.1.10	2.1	90	习题	2.1.10				indexed
+problem-2.1.11	2.1	90	习题	2.1.11				indexed
+problem-2.1.12	2.1	90	习题	2.1.12				indexed
+problem-2.1.13	2.1	90	习题	2.1.13				indexed
+def-2.1-p91-1	2.1	91	术语		树图			indexed
+def-2.1-p91-2	2.1	91	术语		图的n次幂			indexed
+problem-2.1.14	2.1	91	习题	2.1.14				indexed
+problem-2.1.15	2.1	91	习题	2.1.15				indexed
+problem-2.1.16	2.1	91	习题	2.1.16				indexed
+problem-2.1.17	2.1	91	习题	2.1.17				indexed
+problem-2.1.18	2.1	91	习题	2.1.18				indexed
+def-2.2-p91-1	2.2	91	术语		顶点空间			indexed
+def-2.2-p91-2	2.2	91	术语		边空间			indexed
+def-2.2-p92-1	2.2	92	术语		权函数			indexed
+def-2.2-p92-2	2.2	92	术语		加权图			indexed
+def-2.2-p92-3	2.2	92	术语		权值			indexed
+def-2.2-p92-4	2.2	92	术语		加权距离			indexed
+def-2.2-p92-5	2.2	92	术语		权矩阵			indexed
+def-2.2-p92-6	2.2	92	术语		费用矩阵			indexed
+def-2.2-p92-7	2.2	92	术语		距离矩阵			indexed
+def-2.2-p92-8	2.2	92	术语		圈向量			indexed
+thm-2.2.1	2.2	92	定理	2.2.1	非零圈向量与圈			indexed
+def-2.2-p93-1	2.2	93	术语		圈空间			indexed
+def-2.2-p93-2	2.2	93	术语		割向量			indexed
+thm-2.2.2	2.2	93	定理	2.2.2	非零割向量与键			indexed
+def-2.2-p94-1	2.2	94	术语		割空间			indexed
+thm-2.2.3	2.2	94	定理	2.2.3	割空间、圈空间与关联矩阵			indexed
+cor-2.2.3	2.2	95	推论	2.2.3	边空间的正交直和分解			indexed
+thm-2.2.4	2.2	95	定理	2.2.4	基矩阵的列无关性与圈、键			indexed
+cor-2.2.4	2.2	95	推论	2.2.4	割空间与圈空间的维数			indexed
+thm-2.2.5	2.2	96	定理	2.2.5	用关联矩阵构造割空间的基矩阵			indexed
+def-2.2-p97-1	2.2	97	术语		基矩阵			indexed
+def-2.2-p97-2	2.2	97	术语		基本键			indexed
+def-2.2-p98-1	2.2	98	术语		基本圈			indexed
+thm-2.2.6	2.2	100	定理	2.2.6	基本键与基本圈给出的基			indexed
+problem-2.2.1	2.2	100	习题	2.2.1				indexed
+problem-2.2.2	2.2	100	习题	2.2.2				indexed
+problem-2.2.3	2.2	101	习题	2.2.3				indexed
+problem-2.2.4	2.2	101	习题	2.2.4				indexed
+problem-2.2.5	2.2	101	习题	2.2.5				indexed
+problem-2.2.6	2.2	101	习题	2.2.6				indexed
+problem-2.2.7	2.2	101	习题	2.2.7				indexed
+problem-2.2.8	2.2	101	习题	2.2.8				indexed
+problem-2.2.9	2.2	101	习题	2.2.9				indexed
+def-2.3-p102-1	2.3	102	术语		幺模矩阵			indexed
+def-2.3-p102-2	2.3	102	术语		全幺模矩阵			indexed
+def-2.3-p102-3	2.3	102	术语		支撑树数			indexed
+prop-2.3.1	2.3	102	命题	2.3.1	支撑林与幺模基矩阵			indexed
+prop-2.3.2	2.3	102	命题	2.3.2	关联矩阵删行后的幺模性			indexed
+thm-2.3.1	2.3	103	定理	2.3.1	用基矩阵计算支撑树数			indexed
+cor-2.3.1.1	2.3	103	推论	2.3.1.1	幺模基矩阵与支撑树数			indexed
+cor-2.3.1.2	2.3	104	推论	2.3.1.2	固定支撑树后的行列式公式			indexed
+ex-2.3	2.3	104	例	2.3	图 2.17 的支撑树数			indexed
+cor-2.3.1.3	2.3	105	推论	2.3.1.3	竞赛图的支撑树数			indexed
+thm-2.3.2	2.3	106	定理	2.3.2	矩阵–树定理			indexed
+thm-2.3.3	2.3	107	定理	2.3.3	Laplace 特征值与支撑树数			indexed
+cor-2.3.3	2.3	107	推论	2.3.3	Cayley 公式			indexed
+problem-2.3.1	2.3	107	习题	2.3.1				indexed
+problem-2.3.2	2.3	107	习题	2.3.2				indexed
+problem-2.3.3	2.3	107	习题	2.3.3				indexed
+problem-2.3.4	2.3	108	习题	2.3.4				indexed
+problem-2.3.5	2.3	108	习题	2.3.5				indexed
+problem-2.3.6	2.3	108	习题	2.3.6				indexed
+problem-2.3.7	2.3	108	习题	2.3.7				indexed
+problem-2.3.8	2.3	108	习题	2.3.8				indexed
+problem-2.3.9	2.3	108	习题	2.3.9				indexed
+def-2.4-p109-1	2.4	109	术语		最小连接问题			indexed
+def-2.4-p109-2	2.4	109	术语		最小树			indexed
+def-2.4-p110-1	2.4	110	算法		Prim算法			indexed
+ex-2.4	2.4	110	例	2.4	Prim 算法示例			indexed
+thm-2.4	2.4	112	定理	2.4	Prim 算法的正确性			indexed
+def-2.4-p113-1	2.4	113	算法		Kruskal算法			indexed
+def-2.4-p113-2	2.4	113	术语		计算复杂度			indexed
+def-2.4-p113-3	2.4	113	术语		多项式算法			indexed
+def-2.4-p113-4	2.4	113	术语		P问题			indexed
+def-2.4-p113-5	2.4	113	术语		NP问题			indexed
+def-2.4-p113-6	2.4	113	术语		NP难问题			indexed
+def-2.4-p113-7	2.4	113	术语		NP完备问题			indexed
+problem-2.4.1	2.4	113	习题	2.4.1				indexed
+problem-2.4.2	2.4	113	习题	2.4.2				indexed
+problem-2.4.3	2.4	113	习题	2.4.3				indexed
+problem-2.4.4	2.4	114	习题	2.4.4				indexed
+problem-2.4.5	2.4	114	习题	2.4.5				indexed
+def-2.5-p114-1	2.5	114	术语		最短路问题			indexed
+def-2.5-p115-1	2.5	115	算法		Moore–Dijkstra算法			indexed
+ex-2.5.1	2.5	115	例	2.5.1	Moore–Dijkstra 算法示例			indexed
+thm-2.5	2.5	117	定理	2.5	最短路树算法的正确性			indexed
+ex-2.5.2	2.5	119	例	2.5.2	用有向图求解分水问题			indexed
+problem-2.5.1	2.5	121	习题	2.5.1				indexed
+problem-2.5.2	2.5	121	习题	2.5.2				indexed
+problem-2.5.3	2.5	121	习题	2.5.3				indexed
+problem-2.5.4	2.5	121	习题	2.5.4				indexed
+problem-2.5.5	2.5	121	习题	2.5.5				indexed
+problem-2.5.6	2.5	121	习题	2.5.6				indexed
+def-2.6-p122-1	2.6	122	术语		电网络方程			indexed
+def-2.6-p122-2	2.6	122	术语		Kirchhoff电流定律			indexed
+def-2.6-p122-3	2.6	122	术语		Kirchhoff电压定律			indexed
+problem-2.6.1	2.6	124	习题	2.6.1				indexed
+problem-2.6.2	2.6	124	习题	2.6.2				indexed
+def-2.6-p125-1	2.6	125	术语		Steiner树问题			indexed
+def-3.1-p128-1	3.1	128	术语		曲面嵌入			indexed
+def-3.1-p128-2	3.1	128	术语		曲面表示			indexed
+thm-3.1.1	3.1	128	定理	3.1.1	球面嵌入与平面嵌入			indexed
+def-3.1-p129-1	3.1	129	术语		平面图			indexed
+def-3.1-p129-2	3.1	129	术语		非平面图			indexed
+def-3.1-p129-3	3.1	129	术语		平图			indexed
+def-3.1-p129-4	3.1	129	术语		地图			indexed
+def-3.1-p129-5	3.1	129	术语		面			indexed
+def-3.1-p129-6	3.1	129	术语		面的边界			indexed
+def-3.1-p129-7	3.1	129	术语		内部面与外部面			indexed
+def-3.1-p130-1	3.1	130	术语		面的度	用一条边的两个侧面与面之间的对应记录面度。同一条边的两侧可以属于同一个面。尚未对平面嵌入建模。	Xu.FaceAssignment Xu.FaceAssignment.degree	partial
+thm-3.1.2	3.1	130	定理	3.1.2	平图的面度和	若已指定每条边两侧所属的面，且边集和面集均有限，面度和等于边数的两倍。尚需从平面嵌入构造这些数据。	Xu.FaceAssignment.degree_sum	partial
+thm-3.1.3	3.1	130	定理	3.1.3	连通平图的 Euler 公式			indexed
+def-3.1-p131-1	3.1	131	术语		极大平面图			indexed
+def-3.1-p131-2	3.1	131	术语		三角剖分平图			indexed
+cor-3.1.3.1	3.1	131	推论	3.1.3.1	一般平图的 Euler 公式			indexed
+cor-3.1.3.2	3.1	131	推论	3.1.3.2	面数与平面表示无关			indexed
+cor-3.1.3.3	3.1	131	推论	3.1.3.3	简单 2 部连通平面图的边数上界	在 Euler 等式及每个面的度至少为 4 的假设下推出边数上界。尚未由平面性和 2 部性证明这些假设。	Xu.FaceAssignment.bipartite_bound	partial
+cor-3.1.3.4	3.1	131	推论	3.1.3.4	K₃,₃ 的非平面性			indexed
+thm-3.1.4	3.1	132	定理	3.1.4	极大简单平面图的边数			indexed
+cor-3.1.4.1	3.1	132	推论	3.1.4.1	简单平面图的边数上界	在 Euler 等式及每个面的度至少为 3 的假设下证明 |E| + 6 ≤ 3|V|。尚未证明平面图满足这些假设。	Xu.FaceAssignment.edge_bound	partial
+cor-3.1.4.2	3.1	132	推论	3.1.4.2	简单平面图的最小度上界			indexed
+cor-3.1.4.3	3.1	132	推论	3.1.4.3	K₅ 的非平面性			indexed
+thm-3.1.5	3.1	133	定理	3.1.5	平面图的直线段表示			indexed
+thm-3.1.6	3.1	134	定理	3.1.6	Grinberg 定理			indexed
+def-3.1-p135-1	3.1	135	术语		Grinberg图			indexed
+def-3.1-p135-2	3.1	135	术语		Tutte图			indexed
+def-3.1-p135-3	3.1	135	术语		Tutte子图			indexed
+ex-3.1.1	3.1	135	例	3.1.1	Grinberg 图的非 Hamilton 性			indexed
+ex-3.1.2	3.1	135	例	3.1.2	Tutte 子图的 Hamilton 路			indexed
+ex-3.1.3	3.1	136	例	3.1.3	Tutte 图的非 Hamilton 性			indexed
+problem-3.1.1	3.1	138	习题	3.1.1				indexed
+problem-3.1.2	3.1	138	习题	3.1.2				indexed
+problem-3.1.3	3.1	138	习题	3.1.3				indexed
+problem-3.1.4	3.1	138	习题	3.1.4				indexed
+problem-3.1.5	3.1	138	习题	3.1.5				indexed
+problem-3.1.6	3.1	138	习题	3.1.6				indexed
+problem-3.1.7	3.1	138	习题	3.1.7				indexed
+problem-3.1.8	3.1	138	习题	3.1.8				indexed
+problem-3.1.9	3.1	138	习题	3.1.9				indexed
+problem-3.1.10	3.1	138	习题	3.1.10				indexed
+problem-3.1.11	3.1	138	习题	3.1.11				indexed
+def-3.1-p139-1	3.1	139	术语		交叉数			indexed
+def-3.1-p139-2	3.1	139	术语		厚度			indexed
+problem-3.1.12	3.1	139	习题	3.1.12				indexed
+problem-3.1.13	3.1	139	习题	3.1.13				indexed
+problem-3.1.14	3.1	139	习题	3.1.14				indexed
+problem-3.1.15	3.1	139	习题	3.1.15				indexed
+problem-3.1.16	3.1	139	习题	3.1.16				indexed
+problem-3.1.17	3.1	139	习题	3.1.17				indexed
+problem-3.1.18	3.1	139	习题	3.1.18				indexed
+def-3.2-p140-1	3.2	140	术语		边的细分			indexed
+def-3.2-p140-2	3.2	140	术语		细分图			indexed
+thm-3.2.1	3.2	141	定理	3.2.1	Kuratowski 定理			indexed
+def-3.2-p143-1	3.2	143	术语		小图			indexed
+thm-3.2.2	3.2	143	定理	3.2.2	MacLane 定理			indexed
+thm-3.2.3	3.2	143	定理	3.2.3	Wagner 定理			indexed
+def-3.2-p144-1	3.2	144	术语		外平面图			indexed
+def-3.2-p144-2	3.2	144	术语		非外平面图			indexed
+thm-3.2.4	3.2	144	定理	3.2.4	Chartrand–Harary 定理			indexed
+problem-3.2.1	3.2	145	习题	3.2.1				indexed
+problem-3.2.2	3.2	145	习题	3.2.2				indexed
+problem-3.2.3	3.2	145	习题	3.2.3				indexed
+problem-3.2.4	3.2	145	习题	3.2.4				indexed
+problem-3.2.5	3.2	145	习题	3.2.5				indexed
+problem-3.2.6	3.2	145	习题	3.2.6				indexed
+def-3.2-p146-1	3.2	146	术语		极大外平面图			indexed
+def-3.2-p146-2	3.2	146	术语		置换图			indexed
+problem-3.2.7	3.2	146	习题	3.2.7				indexed
+problem-3.2.8	3.2	146	习题	3.2.8				indexed
+problem-3.2.9	3.2	146	习题	3.2.9				indexed
+problem-3.2.10	3.2	146	习题	3.2.10				indexed
+def-3.3-p146-1	3.3	146	术语		几何对偶图			indexed
+thm-3.3.1	3.3	147	定理	3.3.1	几何对偶中的圈与键			indexed
+def-3.3-p148-1	3.3	148	术语		组合对偶图			indexed
+cor-3.3.1.1	3.3	148	推论	3.3.1.1	支撑树与对偶支撑树			indexed
+cor-3.3.1.2	3.3	148	推论	3.3.1.2	对偶图与支撑树数			indexed
+thm-3.3.2	3.3	149	定理	3.3.2	几何对偶与组合对偶			indexed
+thm-3.3.3	3.3	149	定理	3.3.3	Whitney 对偶定理			indexed
+problem-3.3.1	3.3	149	习题	3.3.1				indexed
+def-3.3-p150-1	3.3	150	术语		自对偶平图			indexed
+def-3.3-p150-2	3.3	150	术语		轮			indexed
+problem-3.3.2	3.3	150	习题	3.3.2				indexed
+problem-3.3.3	3.3	150	习题	3.3.3				indexed
+problem-3.3.4	3.3	150	习题	3.3.4				indexed
+problem-3.3.5	3.3	150	习题	3.3.5				indexed
+problem-3.3.6	3.3	150	习题	3.3.6				indexed
+problem-3.3.7	3.3	150	习题	3.3.7				indexed
+problem-3.3.8	3.3	150	习题	3.3.8				indexed
+def-3.4-p151-1	3.4	151	术语		Plato图			indexed
+thm-3.4.1	3.4	151	定理	3.4.1	正多面体的顶点度与面度			indexed
+thm-3.4.2	3.4	151	定理	3.4.2	正多面体的分类			indexed
+problem-3.4.1	3.4	153	习题	3.4.1				indexed
+problem-3.4.2	3.4	153	习题	3.4.2				indexed
+problem-3.4.3	3.4	153	习题	3.4.3				indexed
+problem-3.4.4	3.4	153	习题	3.4.4				indexed
+problem-3.4.5	3.4	153	习题	3.4.5				indexed
+def-3.5-p153-1	3.5	153	术语		印刷电路板的设计			indexed
+def-3.5-p154-1	3.5	154	算法		DMP平面性算法			indexed
+thm-3.5.1	3.5	154	定理	3.5.1	平面表示的扩张			indexed
+ex-3.5.1	3.5	155	例	3.5.1	平面表示的构造			indexed
+thm-3.5.2	3.5	157	定理	3.5.2	DMP 平面性算法的正确性			indexed
+ex-3.5.2	3.5	158	例	3.5.2	用 DMP 算法检验平面性			indexed
+problem-3.5.1	3.5	159	习题	3.5.1				indexed
+problem-3.5.2	3.5	159	习题	3.5.2				indexed
+problem-3.5.3	3.5	159	习题	3.5.3				indexed
+def-4.1-p163-1	4.1	163	术语		网络	指定两个不同顶点作为发点和收点的加权连通有向图。	Xu.Network	defined
+def-4.1-p163-2	4.1	163	术语		发点与收点	网络中标记为 source 与 sink 的两个不同顶点。	Xu.Network	defined
+def-4.1-p163-3	4.1	163	术语		容量网络	边上的实权均非负，称为容量。	Xu.CapacityNetwork	defined
+def-4.1-p163-4	4.1	163	术语		容量函数	给每条有向边指定一个非负实数。	Xu.CapacityNetwork Xu.Network	defined
+def-4.1-p163-5	4.1	163	术语		整容量网络	每条边的容量都是非负整数。	Xu.CapacityNetwork.Integral	defined
+def-4.1-p163-6	4.1	163	术语		流	各弧流量介于 0 和容量之间。除发点、收点外，每一点流入量与流出量相等。	Xu.CapacityNetwork.net Xu.CapacityNetwork.Flow	defined
+def-4.1-p163-7	4.1	163	术语		流量	流量为发点的流出量减流入量。	Xu.CapacityNetwork.value	defined
+def-4.1-p163-8	4.1	163	术语		最大流	可行流中流量最大的流。	Xu.CapacityNetwork.Maximum	defined
+eq-4.1.3	4.1	163	公式	4.1.3	发点净流出量与收点净流入量	发点的净流出量等于收点的净流入量。	Xu.CapacityNetwork.balance	proved
+def-4.1-p164-1	4.1	164	术语		有向割	选取含发点而不含收点的顶点集，由该集合指向补集的弧构成割。	Xu.CapacityNetwork.Cut Xu.DGraph.outCut	defined
+def-4.1-p164-2	4.1	164	术语		割的容量	割中各弧的容量之和。	Xu.CapacityNetwork.capacity	defined
+def-4.1-p164-3	4.1	164	术语		最小割	容量不超过其他任何割的割。	Xu.CapacityNetwork.Minimum	defined
+thm-4.1.1	4.1	164	定理	4.1.1	最大流最小割定理	已写出完整命题。已证任意流的流量不超过任意割的容量，且一对流与割若取等号则均最优。仍需证明这样的流与割存在。	Xu.CapacityNetwork.MaxFlowMinCut Xu.CapacityNetwork.weak_duality Xu.CapacityNetwork.optimal_of_equal	partial
+thm-4.1.2	4.1	165	定理	4.1.2	整数最大流最小割定理			indexed
+problem-4.1.1	4.1	166	习题	4.1.1				indexed
+problem-4.1.2	4.1	166	习题	4.1.2				indexed
+problem-4.1.3	4.1	166	习题	4.1.3				indexed
+problem-4.1.4	4.1	166	习题	4.1.4				indexed
+problem-4.1.5	4.1	166	习题	4.1.5				indexed
+def-4.2-p166-1	4.2	166	术语		内点不交的路			indexed
+def-4.2-p167-1	4.2	167	术语		边不交的路			indexed
+def-4.2-p167-2	4.2	167	术语		局部边连通度			indexed
+thm-4.2.1	4.2	167	定理	4.2.1	边形式 Menger 定理			indexed
+cor-4.2.1.1	4.2	168	推论	4.2.1.1	有向图中边不交路与割			indexed
+cor-4.2.1.2	4.2	168	推论	4.2.1.2	无向图中的边形式 Menger 定理			indexed
+ex-4.2.1	4.2	168	例	4.2.1	正则 2 部图中的边不交路			indexed
+cor-4.2.1.3	4.2	169	推论	4.2.1.3	用边不交路数刻画 Euler 有向图			indexed
+def-4.2-p171-1	4.2	171	术语		分离集			indexed
+def-4.2-p171-2	4.2	171	术语		最小分离集			indexed
+def-4.2-p171-3	4.2	171	术语		局部点连通度			indexed
+def-4.2-p171-4	4.2	171	术语		顶点分裂			indexed
+thm-4.2.2	4.2	172	定理	4.2.2	点形式 Menger 定理			indexed
+cor-4.2.2	4.2	172	推论	4.2.2	无向图中的点形式 Menger 定理			indexed
+ex-4.2.2	4.2	172	例	4.2.2	de Bruijn 图中的内点不交路			indexed
+lem-p175	4.2	175	引理		删去最短路后的局部边连通度			indexed
+problem-4.2.1	4.2	177	习题	4.2.1				indexed
+problem-4.2.2	4.2	177	习题	4.2.2				indexed
+problem-4.2.3	4.2	177	习题	4.2.3				indexed
+problem-4.2.4	4.2	177	习题	4.2.4				indexed
+problem-4.2.5	4.2	177	习题	4.2.5				indexed
+problem-4.2.6	4.2	177	习题	4.2.6				indexed
+problem-4.2.7	4.2	177	习题	4.2.7				indexed
+problem-4.2.8	4.2	177	习题	4.2.8				indexed
+def-4.3-p178-1	4.3	178	术语		点连通度			indexed
+def-4.3-p178-2	4.3	178	术语		边连通度			indexed
+def-4.3-p178-3	4.3	178	术语		k连通图			indexed
+def-4.3-p178-4	4.3	178	术语		k边连通图			indexed
+thm-4.3.1	4.3	179	定理	4.3.1	Whitney 不等式			indexed
+cor-4.3.1.1	4.3	180	推论	4.3.1.1	无向图的连通度不等式			indexed
+cor-4.3.1.2	4.3	180	推论	4.3.1.2	简单平面图的连通度上界			indexed
+ex-4.3.1	4.3	180	例	4.3.1	小直径有向图的边连通度			indexed
+ex-4.3.2	4.3	181	例	4.3.2	度序列与边连通度			indexed
+thm-4.3.2	4.3	181	定理	4.3.2	k 连通判定准则			indexed
+cor-4.3.2	4.3	182	推论	4.3.2	强连通有向图的连通度			indexed
+ex-4.3.3	4.3	182	例	4.3.3	de Bruijn 图与 Kautz 图的连通度			indexed
+def-4.3-p183-1	4.3	183	术语		扇			indexed
+def-4.3-p183-2	4.3	183	术语		扇的端点			indexed
+def-4.3-p183-3	4.3	183	术语		扇的宽度			indexed
+thm-4.3.3	4.3	183	定理	4.3.3	扇引理			indexed
+ex-4.3.4	4.3	183	例	4.3.4	k 连通图中经过指定顶点的圈			indexed
+ex-4.3.5	4.3	184	例	4.3.5	k 连通图中的长圈			indexed
+problem-4.3.1	4.3	184	习题	4.3.1				indexed
+problem-4.3.2	4.3	184	习题	4.3.2				indexed
+problem-4.3.3	4.3	184	习题	4.3.3				indexed
+problem-4.3.4	4.3	184	习题	4.3.4				indexed
+problem-4.3.5	4.3	184	习题	4.3.5				indexed
+problem-4.3.6	4.3	184	习题	4.3.6				indexed
+problem-4.3.7	4.3	184	习题	4.3.7				indexed
+problem-4.3.8	4.3	185	习题	4.3.8				indexed
+problem-4.3.9	4.3	185	习题	4.3.9				indexed
+problem-4.3.10	4.3	185	习题	4.3.10				indexed
+problem-4.3.11	4.3	185	习题	4.3.11				indexed
+problem-4.3.12	4.3	185	习题	4.3.12				indexed
+problem-4.3.13	4.3	185	习题	4.3.13				indexed
+problem-4.3.14	4.3	185	习题	4.3.14				indexed
+def-4.4-p185-1	4.4	185	术语		运输方案			indexed
+def-4.4-p186-1	4.4	186	术语		饱和路与非饱和路			indexed
+def-4.4-p186-2	4.4	186	术语		增广路			indexed
+def-4.4-p186-3	4.4	186	术语		增广路修正流			indexed
+ex-4.4.1	4.4	186	例	4.4.1	网络中的增广路			indexed
+def-4.4-p187-1	4.4	187	术语		标号法			indexed
+thm-4.4.1	4.4	187	定理	4.4.1	最大流与增广路			indexed
+ex-4.4.2	4.4	188	例	4.4.2	标号法示例			indexed
+thm-4.4.2	4.4	190	定理	4.4.2	标号法与最大流最小割			indexed
+problem-4.4.1	4.4	191	习题	4.4.1				indexed
+problem-4.4.2	4.4	191	习题	4.4.2				indexed
+problem-4.4.3	4.4	191	习题	4.4.3				indexed
+problem-4.4.4	4.4	191	习题	4.4.4				indexed
+problem-4.4.5	4.4	191	习题	4.4.5				indexed
+def-4.5-p192-1	4.5	192	术语		费用函数			indexed
+def-4.5-p192-2	4.5	192	术语		费用容量网络			indexed
+def-4.5-p192-3	4.5	192	术语		费用			indexed
+def-4.5-p192-4	4.5	192	术语		保值修正流			indexed
+def-4.5-p192-5	4.5	192	术语		最小费用流			indexed
+def-4.5-p192-6	4.5	192	术语		最小费用最大流			indexed
+def-4.5-p192-7	4.5	192	术语		增广圈			indexed
+def-4.5-p192-8	4.5	192	术语		增广圈修正流			indexed
+ex-4.5.1	4.5	193	例	4.5.1	在增广圈上修正流			indexed
+thm-4.5.1	4.5	194	定理	4.5.1	最小费用流与增广圈			indexed
+def-4.5-p196-1	4.5	196	术语		负圈			indexed
+def-4.5-p196-2	4.5	196	算法		Klein算法			indexed
+thm-4.5.2	4.5	196	定理	4.5.2	增广圈与辅助图中的负圈			indexed
+thm-4.5.3	4.5	196	定理	4.5.3	最小费用流的负圈判据			indexed
+ex-4.5.2	4.5	197	例	4.5.2	最小费用流的计算			indexed
+problem-4.5.1	4.5	197	习题	4.5.1				indexed
+problem-4.5.2	4.5	197	习题	4.5.2				indexed
+problem-4.5.3	4.5	197	习题	4.5.3				indexed
+def-4.6-p198-1	4.6	198	术语		中国投递员问题			indexed
+def-4.6-p198-2	4.6	198	术语		邮路			indexed
+def-4.6-p198-3	4.6	198	术语		最优邮路			indexed
+def-4.6-p198-4	4.6	198	算法		Edmonds–Johnson算法			indexed
+thm-4.6.1	4.6	198	定理	4.6.1	构造 Euler 有向回			indexed
+ex-4.6.1	4.6	199	例	4.6.1	利用支撑树构造 Euler 回			indexed
+thm-4.6.2	4.6	199	定理	4.6.2	邮路与强连通性			indexed
+def-4.6-p202-1	4.6	202	算法		Fleury算法			indexed
+ex-4.6.2	4.6	202	例	4.6.2	最优邮路的计算			indexed
+problem-4.6.1	4.6	202	习题	4.6.1				indexed
+problem-4.6.2	4.6	203	习题	4.6.2				indexed
+problem-4.6.3	4.6	203	习题	4.6.3				indexed
+problem-4.6.4	4.6	203	习题	4.6.4				indexed
+problem-4.6.5	4.6	203	习题	4.6.5				indexed
+def-4.7-p204-1	4.7	204	术语		方化矩形			indexed
+def-4.7-p204-2	4.7	204	术语		方化矩形的阶			indexed
+def-4.7-p204-3	4.7	204	术语		复合与简单方化矩形			indexed
+def-4.7-p204-4	4.7	204	术语		完美方化矩形			indexed
+thm-4.7.1	4.7	206	定理	4.7.1	方化矩形与 3 连通平面图			indexed
+ex-4.7	4.7	207	例	4.7	利用水平图构造方化矩形			indexed
+def-4.7-p209-1	4.7	209	术语		完美等边三角形			indexed
+def-4.7-p209-2	4.7	209	术语		完美立方体			indexed
+problem-4.7.1	4.7	209	习题	4.7.1				indexed
+problem-4.7.2	4.7	209	习题	4.7.2				indexed
+problem-4.7.3	4.7	209	习题	4.7.3				indexed
+problem-4.7.4	4.7	209	习题	4.7.4				indexed
+problem-4.7.5	4.7	209	习题	4.7.5				indexed
+problem-4.7.6	4.7	209	习题	4.7.6				indexed
+problem-4.7.7	4.7	209	习题	4.7.7				indexed
+def-5.1-p213-1	5.1	213	术语		匹配	在无环图中取非空边集，要求其中任意两条不同边都没有公共端点。保留教材对非空性的要求。	Xu.UGraph.Loopless Xu.UGraph.Matching	defined
+def-5.1-p213-2	5.1	213	术语		饱和点	与匹配中的某条边关联的顶点。	Xu.UGraph.Saturated	defined
+def-5.1-p213-3	5.1	213	术语		非饱和点			indexed
+def-5.1-p213-4	5.1	213	术语		饱和点集	S 的每个点都与匹配中的某条边关联。	Xu.UGraph.Saturates	defined
+def-5.1-p213-5	5.1	213	术语		完备匹配	饱和全部顶点的匹配。	Xu.UGraph.PerfectMatching	defined
+def-5.1-p213-6	5.1	213	术语		最大匹配	边数不少于任何其他匹配的匹配。	Xu.UGraph.MaximumMatching	defined
+thm-5.1.1	5.1	213	定理	5.1.1	Hall 定理	以 X 为左部，N(x) 为右部邻点集。存在给 X 中每个点分配互不相同的邻点的方案，当且仅当任意 S ⊆ X 的邻集大小至少为 |S|。此处以单射表示饱和 X 的匹配。	Xu.hall	proved
+cor-5.1.1.1	5.1	215	推论	5.1.1.1	婚姻定理	两部大小相同时，Hall 条件等价于存在按邻接关系配对的双射。	Xu.marriage	proved
+cor-5.1.1.2	5.1	215	推论	5.1.1.2	正则 2 部图的完备匹配			indexed
+cor-5.1.1.3	5.1	215	推论	5.1.1.3	最小度与完备匹配			indexed
+cor-5.1.1.4	5.1	216	推论	5.1.1.4	简单 2 部图的匹配判据			indexed
+thm-5.1.2	5.1	216	定理	5.1.2	Tutte 定理	对有限简单无向图，存在完备匹配当且仅当删去任意顶点集 S 后的奇分支数不超过 |S|。一般无环图与简单图之间的转换待补。	Xu.tutte_simple	partial
+cor-5.1.2.1	5.1	218	推论	5.1.2.1	偶阶正则图的完备匹配			indexed
+cor-5.1.2.2	5.1	218	推论	5.1.2.2	Petersen 完备匹配定理			indexed
+cor-5.1.2.3	5.1	219	推论	5.1.2.3	偶阶完全图的完备匹配分解			indexed
+def-5.1-p220-1	5.1	220	术语		点覆盖	在无环且有边的图中，取一个非空顶点集，使每条边至少有一个端点属于它。	Xu.UGraph.VertexCover	defined
+def-5.1-p220-2	5.1	220	术语		极小点覆盖	按包含关系极小的点覆盖。	Xu.UGraph.MinimalCover	defined
+def-5.1-p220-3	5.1	220	术语		最小点覆盖	顶点数最少的点覆盖。	Xu.UGraph.MinimumCover	defined
+def-5.1-p220-4	5.1	220	术语		点覆盖数			indexed
+def-5.1-p220-5	5.1	220	术语		匹配数			indexed
+thm-5.1.3	5.1	221	定理	5.1.3	König 定理			indexed
+cor-5.1.3	5.1	222	推论	5.1.3	边数与匹配数			indexed
+ex-5.1.1	5.1	222	例	5.1.1	方格覆盖问题			indexed
+def-5.1-p223-1	5.1	223	术语		双随机矩阵			indexed
+ex-5.1.2	5.1	223	例	5.1.2	左右陪集的公共代表系			indexed
+ex-5.1.3	5.1	223	例	5.1.3	双随机矩阵的分解			indexed
+def-5.1-p225-1	5.1	225	术语		矩阵的积和式			indexed
+def-5.1-p225-2	5.1	225	术语		k因子图			indexed
+def-5.1-p225-3	5.1	225	术语		k因子可分解			indexed
+problem-5.1.1	5.1	225	习题	5.1.1				indexed
+problem-5.1.2	5.1	225	习题	5.1.2				indexed
+problem-5.1.3	5.1	225	习题	5.1.3				indexed
+problem-5.1.4	5.1	225	习题	5.1.4				indexed
+problem-5.1.5	5.1	225	习题	5.1.5				indexed
+problem-5.1.6	5.1	225	习题	5.1.6				indexed
+problem-5.1.7	5.1	225	习题	5.1.7				indexed
+problem-5.1.8	5.1	225	习题	5.1.8				indexed
+problem-5.1.9	5.1	225	习题	5.1.9				indexed
+problem-5.1.10	5.1	225	习题	5.1.10				indexed
+problem-5.1.11	5.1	225	习题	5.1.11				indexed
+problem-5.1.12	5.1	226	习题	5.1.12				indexed
+def-5.2-p226-1	5.2	226	术语		独立集	无环图中任意两点均不相邻的非空顶点集。	Xu.UGraph.Independent	defined
+def-5.2-p226-2	5.2	226	术语		极大独立集	按包含关系极大的独立集。	Xu.UGraph.MaximalIndependent	defined
+def-5.2-p226-3	5.2	226	术语		最大独立集	顶点数最多的独立集。	Xu.UGraph.MaximumIndependent	defined
+def-5.2-p226-4	5.2	226	术语		独立数			indexed
+thm-5.2.1	5.2	226	定理	5.2.1	独立集与点覆盖的互补关系	图中有边且 S 非空时，S 是独立集当且仅当其补集是点覆盖。此处把第 220、226 页定义要求的非空条件写成显式假设。	Xu.UGraph.independent_iff_cover	proved
+def-5.2-p227-1	5.2	227	术语		边覆盖			indexed
+def-5.2-p227-2	5.2	227	术语		边覆盖数			indexed
+cor-5.2.1.1	5.2	227	推论	5.2.1.1	极大独立集与极小点覆盖			indexed
+cor-5.2.1.2	5.2	227	推论	5.2.1.2	独立数与点覆盖数之和			indexed
+thm-5.2.2	5.2	227	定理	5.2.2	匹配数与边覆盖数之和			indexed
+thm-5.2.3	5.2	228	定理	5.2.3	2 部图的独立数与边覆盖数			indexed
+thm-5.2.4	5.2	228	定理	5.2.4	独立数与最大度			indexed
+cor-5.2.4	5.2	229	推论	5.2.4	最小度条件下的独立数上界			indexed
+thm-5.2.5	5.2	229	定理	5.2.5	Chvátal–Erdős 定理			indexed
+def-5.2-p230-1	5.2	230	术语		控制集			indexed
+def-5.2-p230-2	5.2	230	术语		控制数			indexed
+problem-5.2.1	5.2	230	习题	5.2.1				indexed
+problem-5.2.2	5.2	230	习题	5.2.2				indexed
+problem-5.2.3	5.2	230	习题	5.2.3				indexed
+problem-5.2.4	5.2	230	习题	5.2.4				indexed
+problem-5.2.5	5.2	230	习题	5.2.5				indexed
+problem-5.2.6	5.2	230	习题	5.2.6				indexed
+problem-5.2.7	5.2	230	习题	5.2.7				indexed
+problem-5.2.8	5.2	230	习题	5.2.8				indexed
+problem-5.2.9	5.2	230	习题	5.2.9				indexed
+problem-5.2.10	5.2	230	习题	5.2.10				indexed
+problem-5.2.11	5.2	230	习题	5.2.11				indexed
+def-5.3-p231-1	5.3	231	术语		交错路			indexed
+def-5.3-p231-2	5.3	231	术语		匹配的增广路			indexed
+def-5.3-p231-3	5.3	231	术语		人员安排问题			indexed
+lem-5.3	5.3	231	引理	5.3	两个匹配的对称差			indexed
+thm-5.3.1	5.3	232	定理	5.3.1	Berge 增广路定理			indexed
+thm-5.3.2	5.3	232	定理	5.3.2	2 部图中交错路的可达顶点集			indexed
+thm-5.3.3	5.3	233	定理	5.3.3	饱和所有最大度点的最大匹配			indexed
+def-5.3-p234-1	5.3	234	算法		匈牙利算法			indexed
+cor-5.3.4	5.3	234	推论	5.3.4	2 部图的边集分解			indexed
+ex-5.3.1	5.3	234	例	5.3.1	匈牙利算法判定无完备匹配			indexed
+ex-5.3.2	5.3	235	例	5.3.2	匈牙利算法构造完备匹配			indexed
+problem-5.3.1	5.3	236	习题	5.3.1				indexed
+problem-5.3.2	5.3	236	习题	5.3.2				indexed
+def-5.3-p237-1	5.3	237	术语		拉丁方			indexed
+def-5.3-p237-2	5.3	237	术语		拉丁矩形			indexed
+problem-5.3.3	5.3	237	习题	5.3.3				indexed
+problem-5.3.4	5.3	237	习题	5.3.4				indexed
+problem-5.3.5	5.3	237	习题	5.3.5				indexed
+problem-5.3.6	5.3	237	习题	5.3.6				indexed
+def-5.4-p237-1	5.4	237	术语		最大权完备匹配			indexed
+def-5.4-p237-2	5.4	237	术语		最优安排问题			indexed
+def-5.4-p238-1	5.4	238	术语		可行标号			indexed
+def-5.4-p238-2	5.4	238	术语		平凡标号			indexed
+def-5.4-p238-3	5.4	238	术语		等子图			indexed
+ex-5.4.1	5.4	238	例	5.4.1	求加权完全 2 部图的等子图			indexed
+thm-5.4.1	5.4	238	定理	5.4.1	等子图上的完备匹配与最优性			indexed
+def-5.4-p239-1	5.4	239	算法		Kuhn–Munkres算法			indexed
+def-5.4-p240-1	5.4	240	术语		最小权完备匹配			indexed
+ex-5.4.2	5.4	240	例	5.4.2	Kuhn–Munkres 算法示例			indexed
+thm-5.4.2	5.4	240	定理	5.4.2	最小权与最大权匹配的转换			indexed
+def-5.4-p241-1	5.4	241	术语		工作排序问题			indexed
+ex-5.4.3	5.4	241	例	5.4.3	最小权完备匹配的计算			indexed
+ex-5.4.4	5.4	241	例	5.4.4	机床的工作排序			indexed
+problem-5.4.1	5.4	245	习题	5.4.1				indexed
+problem-5.4.2	5.4	245	习题	5.4.2				indexed
+problem-5.4.3	5.4	245	习题	5.4.3				indexed
+problem-5.4.4	5.4	245	习题	5.4.4				indexed
+problem-5.4.5	5.4	245	习题	5.4.5				indexed
+problem-5.4.6	5.4	245	习题	5.4.6				indexed
+def-5.5-p246-1	5.5	246	术语		货郎担问题			indexed
+def-5.5-p246-2	5.5	246	术语		货郎链			indexed
+def-5.5-p246-3	5.5	246	术语		最优链			indexed
+def-5.5-p246-4	5.5	246	术语		最优圈			indexed
+lem-5.5	5.5	247	引理	5.5	加权完全图与最短路距离			indexed
+thm-5.5.1	5.5	247	定理	5.5.1	最优链与最优圈			indexed
+def-5.5-p248-1	5.5	248	算法		近似算法			indexed
+def-5.5-p248-2	5.5	248	术语		性能比			indexed
+def-5.5-p248-3	5.5	248	算法		Christofides近似算法			indexed
+ex-5.5	5.5	249	例	5.5	Christofides 算法示例			indexed
+thm-5.5.2	5.5	249	定理	5.5.2	Christofides 算法的性能比			indexed
+problem-5.5.1	5.5	251	习题	5.5.1				indexed
+problem-5.5.2	5.5	251	习题	5.5.2				indexed
+problem-5.5.3	5.5	251	习题	5.5.3				indexed
+problem-5.5.4	5.5	251	习题	5.5.4				indexed
+def-6.1-p255-1	6.1	255	术语		点染色	用 k 种颜色给顶点着色，使相邻顶点的颜色不同。颜色从 0 开始编号。	Xu.UGraph.Proper	defined
+def-6.1-p255-2	6.1	255	术语		点k色可染	存在一种满足相邻顶点颜色不同的 k 染色。	Xu.UGraph.Colorable	defined
+def-6.1-p255-3	6.1	255	术语		点色数	k 为点色数，当且仅当它是能给图的顶点正常染色的最小颜色数。	Xu.UGraph.HasChromaticNumber	defined
+def-6.1-p256-1	6.1	256	术语		k色图			indexed
+def-6.1-p256-2	6.1	256	术语		临界k色图			indexed
+def-6.1-p256-3	6.1	256	术语		Chvátal图			indexed
+def-6.1-p256-4	6.1	256	术语		Grötzsch图			indexed
+thm-6.1.1	6.1	256	定理	6.1.1	临界色图的边连通度			indexed
+cor-6.1.1	6.1	257	推论	6.1.1	临界色图的最小度			indexed
+thm-6.1.2	6.1	257	定理	6.1.2	点色数的最大度上界	有限简单无向图的点色数至多为最大度加一。在已着色的顶点集上增加一个顶点时，邻点最多占用 Δ 种颜色，故总能选到一种可用颜色。	Xu.Simple.greedy Xu.Simple.chromatic_bound	proved
+thm-6.1.3	6.1	258	定理	6.1.3	Brooks 定理			indexed
+ex-6.1.1	6.1	259	例	6.1.1	Petersen 图的点色数			indexed
+thm-6.1.4	6.1	259	定理	6.1.4	平面图五色定理			indexed
+ex-6.1.2	6.1	260	例	6.1.2	有向路与点色数			indexed
+ex-6.1.3	6.1	260	例	6.1.3	顶点赋值与有向路			indexed
+ex-6.1.4	6.1	261	例	6.1.4	Erdős–Szekeres 单调子序列定理			indexed
+problem-6.1.1	6.1	261	习题	6.1.1				indexed
+problem-6.1.2	6.1	261	习题	6.1.2				indexed
+problem-6.1.3	6.1	261	习题	6.1.3				indexed
+def-6.1-p262-1	6.1	262	术语		色多项式			indexed
+problem-6.1.4	6.1	262	习题	6.1.4				indexed
+problem-6.1.5	6.1	262	习题	6.1.5				indexed
+problem-6.1.6	6.1	262	习题	6.1.6				indexed
+problem-6.1.7	6.1	262	习题	6.1.7				indexed
+problem-6.1.8	6.1	262	习题	6.1.8				indexed
+problem-6.1.9	6.1	262	习题	6.1.9				indexed
+problem-6.1.10	6.1	262	习题	6.1.10				indexed
+problem-6.1.11	6.1	262	习题	6.1.11				indexed
+def-6.2-p262-1	6.2	262	术语		边染色	相邻的两条边必须异色。	Xu.UGraph.EdgeColoring	defined
+def-6.2-p263-1	6.2	263	术语		边k色可染	存在满足相邻边异色的 k 染色。	Xu.UGraph.EdgeColorable	defined
+def-6.2-p263-2	6.2	263	术语		边色数	能给边正常染色的最小颜色数。	Xu.UGraph.HasChromaticIndex	defined
+thm-6.2.1	6.2	264	定理	6.2.1	2 部图的边色数			indexed
+ex-6.2	6.2	264	例	6.2	特殊图的边色数			indexed
+thm-6.2.2	6.2	264	定理	6.2.2	Vizing 定理			indexed
+def-6.2-p266-1	6.2	266	术语		第一类图与第二类图			indexed
+def-6.2-p267-1	6.2	267	术语		边唯一k色可染			indexed
+def-6.2-p267-2	6.2	267	术语		全染色			indexed
+def-6.2-p267-3	6.2	267	术语		全色数			indexed
+problem-6.2.1	6.2	267	习题	6.2.1				indexed
+problem-6.2.2	6.2	267	习题	6.2.2				indexed
+problem-6.2.3	6.2	267	习题	6.2.3				indexed
+problem-6.2.4	6.2	267	习题	6.2.4				indexed
+problem-6.2.5	6.2	267	习题	6.2.5				indexed
+problem-6.2.6	6.2	267	习题	6.2.6				indexed
+problem-6.2.7	6.2	267	习题	6.2.7				indexed
+problem-6.2.8	6.2	267	习题	6.2.8				indexed
+problem-6.2.9	6.2	267	习题	6.2.9				indexed
+problem-6.2.10	6.2	267	习题	6.2.10				indexed
+def-6.2-p268-1	6.2	268	术语		列表点染色			indexed
+def-6.2-p268-2	6.2	268	术语		列表边染色			indexed
+def-6.2-p268-3	6.2	268	术语		列表点色数			indexed
+def-6.2-p268-4	6.2	268	术语		列表边色数			indexed
+problem-6.2.11	6.2	268	习题	6.2.11				indexed
+def-6.3-p268-1	6.3	268	术语		面染色			indexed
+def-6.3-p268-2	6.3	268	术语		面k色可染			indexed
+def-6.3-p269-1	6.3	269	术语		面色数			indexed
+def-6.3-p269-2	6.3	269	术语		四色问题			indexed
+thm-6.3	6.3	269	定理	6.3	Tait 定理			indexed
+def-6.3-p271-1	6.3	271	术语		构形			indexed
+def-6.3-p271-2	6.3	271	术语		不可免完备集			indexed
+def-6.3-p273-1	6.3	273	术语		可约构形			indexed
+def-6.3-p273-2	6.3	273	术语		Fritsch图			indexed
+def-6.3-p273-3	6.3	273	术语		Soifer图			indexed
+problem-6.3.1	6.3	274	习题	6.3.1				indexed
+problem-6.3.2	6.3	274	习题	6.3.2				indexed
+problem-6.3.3	6.3	274	习题	6.3.3				indexed
+problem-6.3.4	6.3	274	习题	6.3.4				indexed
+problem-6.3.5	6.3	275	习题	6.3.5				indexed
+problem-6.3.6	6.3	275	习题	6.3.6				indexed
+problem-6.3.7	6.3	275	习题	6.3.7				indexed
+problem-6.3.8	6.3	275	习题	6.3.8				indexed
+problem-6.3.9	6.3	275	习题	6.3.9				indexed
+def-6.4-p275-1	6.4	275	术语		整数流			indexed
+def-6.4-p275-2	6.4	275	术语		k流			indexed
+thm-6.4.1	6.4	275	定理	6.4.1	含圈有向图的整数流			indexed
+def-6.4-p276-1	6.4	276	术语		修正图			indexed
+def-6.4-p276-2	6.4	276	术语		修正流			indexed
+def-6.4-p276-3	6.4	276	术语		无向图的整数流			indexed
+def-6.4-p276-4	6.4	276	术语		全非零流			indexed
+def-6.4-p276-5	6.4	276	术语		正流			indexed
+prop-6.4.1	6.4	276	命题	6.4.1	改变定向与整数流			indexed
+prop-6.4.2	6.4	276	命题	6.4.2	全非零流与正流			indexed
+thm-6.4.2	6.4	277	定理	6.4.2	2 流定理			indexed
+prop-6.4.3	6.4	277	命题	6.4.3	整数流的奇偶性			indexed
+def-6.4-p278-1	6.4	278	术语		模k流			indexed
+def-6.4-p278-2	6.4	278	术语		修正模k流			indexed
+prop-6.4.4	6.4	278	命题	6.4.4	改变定向与模流			indexed
+prop-6.4.5	6.4	278	命题	6.4.5	从模流构造正整数流			indexed
+prop-6.4.6	6.4	279	命题	6.4.6	全非零模流与整数流			indexed
+thm-6.4.3	6.4	279	定理	6.4.3	全非零流与全非零模流的等价性			indexed
+prop-6.4.7	6.4	279	命题	6.4.7	全非零 3 流与定向			indexed
+thm-6.4.4	6.4	280	定理	6.4.4	3 流定理			indexed
+thm-6.4.5	6.4	280	定理	6.4.5	平图的面染色与全非零流			indexed
+cor-6.4.5	6.4	282	推论	6.4.5	面的 4 色染色与全非零 4 流			indexed
+prop-6.4.8	6.4	282	命题	6.4.8	两个偶子图与全非零 4 流			indexed
+thm-6.4.6	6.4	283	定理	6.4.6	3 正则图的流与染色			indexed
+conj-6.4.1	6.4	284	猜想	6.4.1	5 流猜想			indexed
+conj-6.4.2	6.4	284	猜想	6.4.2	4 流猜想			indexed
+thm-6.4.7	6.4	284	定理	6.4.7	4 边连通图的全非零 4 流			indexed
+conj-6.4.3	6.4	284	猜想	6.4.3	3 流猜想			indexed
+problem-6.4.1	6.4	284	习题	6.4.1				indexed
+problem-6.4.2	6.4	284	习题	6.4.2				indexed
+problem-6.4.3	6.4	284	习题	6.4.3				indexed
+problem-6.4.4	6.4	284	习题	6.4.4				indexed
+problem-6.4.5	6.4	284	习题	6.4.5				indexed
+problem-6.4.6	6.4	284	习题	6.3.6	8 流定理	原书在习题 6.4 末尾沿用了上一节的题号。此处保留印刷编号。		indexed
+problem-6.4.7	6.4	284	习题	6.3.7	6 流定理	原书在习题 6.4 末尾沿用了上一节的题号。此处保留印刷编号。		indexed
+def-7.1-p288-1	7.1	288	术语		边同构映射			indexed
+def-7.1-p288-2	7.1	288	术语		导出的边同构			indexed
+lem-7.1	7.1	288	引理	7.1	点同构诱导边同构			indexed
+thm-7.1.1	7.1	289	定理	7.1.1	点同构和边同构			indexed
+def-7.1-p290-1	7.1	290	术语		自同构	简单图上保持邻接与非邻接关系的顶点置换。	Xu.LooplessRel.IsIso	defined
+def-7.1-p290-2	7.1	290	术语		自同构群	已给出全部自同构组成的置换集，封闭性与群结构待补。	Xu.LooplessRel.automorphisms	partial
+def-7.1-p290-3	7.1	290	术语		点群			indexed
+ex-7.1.1	7.1	290	例	7.1.1	无向圈的自同构群			indexed
+def-7.1-p291-1	7.1	291	术语		边自同构			indexed
+def-7.1-p291-2	7.1	291	术语		边自同构群			indexed
+thm-7.1.2	7.1	291	定理	7.1.2	补图的自同构群	对简单图，保持原图结构的顶点置换恰好也保持补图结构，故两者在同一置换群内有相同的自同构。	Xu.LooplessRel.complement_aut	proved
+ex-7.1.2	7.1	291	例	7.1.2	Petersen 图的自同构群			indexed
+thm-7.1.3	7.1	292	定理	7.1.3	点自同构群与边自同构群			indexed
+problem-7.1.1	7.1	293	习题	7.1.1				indexed
+problem-7.1.2	7.1	293	习题	7.1.2				indexed
+problem-7.1.3	7.1	293	习题	7.1.3				indexed
+problem-7.1.4	7.1	293	习题	7.1.4				indexed
+problem-7.1.5	7.1	293	习题	7.1.5				indexed
+problem-7.1.6	7.1	293	习题	7.1.6				indexed
+problem-7.1.7	7.1	293	习题	7.1.7				indexed
+problem-7.1.8	7.1	293	习题	7.1.8				indexed
+problem-7.1.9	7.1	293	习题	7.1.9				indexed
+def-7.2-p294-1	7.2	294	术语		点相似			indexed
+def-7.2-p294-2	7.2	294	术语		点可迁图	任取两个顶点，都存在自同构把前者映到后者。	Xu.LooplessRel.VertexTransitive	defined
+def-7.2-p294-3	7.2	294	术语		双可迁图			indexed
+def-7.2-p294-4	7.2	294	术语		循环有向图			indexed
+def-7.2-p294-5	7.2	294	术语		循环无向图			indexed
+ex-7.2.1	7.2	294	例	7.2.1	Petersen 图的点可迁性			indexed
+ex-7.2.2	7.2	294	例	7.2.2	循环图的点可迁性			indexed
+thm-7.2.1	7.2	295	定理	7.2.1	点可迁有向图的性质			indexed
+def-7.2-p296-1	7.2	296	术语		边相似			indexed
+def-7.2-p296-2	7.2	296	术语		边可迁有向图			indexed
+thm-7.2.2	7.2	296	定理	7.2.2	边可迁有向图的结构			indexed
+def-7.2-p297-1	7.2	297	术语		边可迁无向图			indexed
+thm-7.2.3	7.2	297	定理	7.2.3	边可迁无向图的结构			indexed
+cor-7.2.3	7.2	297	推论	7.2.3	边可迁无向图的正则性与 2 部性			indexed
+def-7.2-p298-1	7.2	298	术语		对称无向图			indexed
+def-7.2-p298-2	7.2	298	术语		半对称无向图			indexed
+def-7.2-p298-3	7.2	298	术语		Folkman图			indexed
+def-7.2-p298-4	7.2	298	术语		Gray图			indexed
+def-7.2-p298-5	7.2	298	术语		分片			indexed
+def-7.2-p298-6	7.2	298	术语		κ原子			indexed
+def-7.2-p298-7	7.2	298	术语		κ原子数			indexed
+thm-7.2.4	7.2	299	定理	7.2.4	自同构与正原子			indexed
+thm-7.2.5	7.2	299	定理	7.2.5	正原子与正分片			indexed
+cor-7.2.5	7.2	300	推论	7.2.5	连通无向图的原子			indexed
+thm-7.2.6	7.2	300	定理	7.2.6	不同原子的互不相交性			indexed
+ex-7.2.3	7.2	300	例	7.2.3	正原子内部的局部连通度			indexed
+thm-7.2.7	7.2	300	定理	7.2.7	点可迁图的原子分解			indexed
+cor-7.2.7	7.2	301	推论	7.2.7	素阶点可迁图的连通度			indexed
+thm-7.2.8	7.2	301	定理	7.2.8	强连通边可迁图的连通度			indexed
+thm-7.2.9	7.2	301	定理	7.2.9	强连通点可迁图的边连通度			indexed
+thm-7.2.10	7.2	302	定理	7.2.10	连通度与原子数			indexed
+cor-7.2.10.1	7.2	302	推论	7.2.10.1	点可迁有向图的连通度下界			indexed
+cor-7.2.10.2	7.2	303	推论	7.2.10.2	点可迁无向图的连通度下界			indexed
+problem-7.2.1	7.2	303	习题	7.2.1				indexed
+problem-7.2.2	7.2	303	习题	7.2.2				indexed
+problem-7.2.3	7.2	303	习题	7.2.3				indexed
+problem-7.2.4	7.2	303	习题	7.2.4				indexed
+problem-7.2.5	7.2	303	习题	7.2.5				indexed
+problem-7.2.6	7.2	303	习题	7.2.6				indexed
+problem-7.2.7	7.2	303	习题	7.2.7				indexed
+def-7.2-p304-1	7.2	304	术语		λ原子			indexed
+problem-7.2.8	7.2	304	习题	7.2.8				indexed
+problem-7.2.9	7.2	304	习题	7.2.9				indexed
+def-7.3-p304-1	7.3	304	术语		Cayley图	取不含单位元的非空子集 S。群元素 x 到 y 有弧当且仅当 x⁻¹y ∈ S。此处不要求 S 生成整个群。	Xu.Generators Xu.cayley	defined
+text-7.3-symmetric	7.3	304	正文		逆封闭的生成集与对称有向图	若 S 对取逆封闭，则每一条弧都有反向弧。	Xu.cayley_symmetric	proved
+ex-7.3.1	7.3	305	例	7.3.1	循环图的 Cayley 表示			indexed
+ex-7.3.2	7.3	305	例	7.3.2	对称差图与超立方体的 Cayley 表示			indexed
+ex-7.3.3	7.3	305	例	7.3.3	对称群的 Cayley 图			indexed
+lem-7.3	7.3	305	引理	7.3	有向链与生成元的乘积			indexed
+def-7.3-p306-1	7.3	306	术语		Cayley色图			indexed
+thm-7.3.1	7.3	306	定理	7.3.1	Cayley 图的强连通性			indexed
+def-7.3-p307-1	7.3	307	术语		保色自同构			indexed
+def-7.3-p307-2	7.3	307	术语		保色自同构群			indexed
+thm-7.3.2	7.3	307	定理	7.3.2	Cayley 色图的保色自同构群			indexed
+thm-7.3.3	7.3	308	定理	7.3.3	Cayley 图的点可迁性	Cayley 图是点可迁的。给定 x 和 y，左乘 yx⁻¹ 可把 x 映到 y，且对任意两顶点 u、v 都保持 u⁻¹v 不变。证明对无限群也成立。	Xu.cayley_left Xu.cayley_transitive	proved
+def-7.3-p309-1	7.3	309	术语		Frucht图			indexed
+thm-7.3.4	7.3	309	定理	7.3.4	Frucht 定理			indexed
+problem-7.3.1	7.3	310	习题	7.3.1				indexed
+problem-7.3.2	7.3	310	习题	7.3.2				indexed
+problem-7.3.3	7.3	310	习题	7.3.3				indexed
+problem-7.3.4	7.3	310	习题	7.3.4				indexed
+problem-7.3.5	7.3	310	习题	7.3.5				indexed
+problem-7.3.6	7.3	310	习题	7.3.6				indexed
+problem-7.3.7	7.3	310	习题	7.3.7				indexed
+problem-7.3.8	7.3	310	习题	7.3.8				indexed
+problem-7.3.9	7.3	310	习题	7.3.9				indexed
+problem-7.3.10	7.3	310	习题	7.3.10				indexed
+thm-7.4.1	7.4	313	定理	7.4.1	笛卡尔乘积与 Hamilton 性			indexed
+prop-7.4.1	7.4	314	命题	7.4.1	有向图笛卡尔乘积的分离集			indexed
+thm-7.4.2	7.4	315	定理	7.4.2	笛卡尔乘积的点连通度			indexed
+cor-7.4.2	7.4	316	推论	7.4.2	无向图笛卡尔乘积的点连通度			indexed
+thm-7.4.3	7.4	316	定理	7.4.3	笛卡尔乘积的边连通度			indexed
+cor-7.4.3	7.4	316	推论	7.4.3	无向图笛卡尔乘积的边连通度			indexed
+thm-7.4.4	7.4	316	定理	7.4.4	多因子笛卡尔乘积的连通度			indexed
+cor-7.4.4	7.4	316	推论	7.4.4	超立方体的连通度			indexed
+thm-7.4.5	7.4	317	定理	7.4.5	Cayley 图的笛卡尔乘积			indexed
+ex-7.4.1	7.4	318	例	7.4.1	超立方体的群直积表示			indexed
+ex-7.4.2	7.4	318	例	7.4.2	循环群直积上的 Cayley 图			indexed
+def-7.4-p320-1	7.4	320	术语		对换图			indexed
+def-7.4-p320-2	7.4	320	术语		对换Cayley图			indexed
+def-7.4-p320-3	7.4	320	术语		交错群图			indexed
+def-7.4-p320-4	7.4	320	术语		交错群网络			indexed
+ex-7.4.3	7.4	320	例	7.4.3	交错群网络			indexed
+ex-7.4.4	7.4	320	例	7.4.4	交错群图			indexed
+thm-7.4.6	7.4	320	定理	7.4.6	对换生成集与连通性			indexed
+def-7.4-p321-1	7.4	321	术语		星图			indexed
+def-7.4-p321-2	7.4	321	术语		泡泡图			indexed
+cor-7.4.6.1	7.4	321	推论	7.4.6.1	极小对换生成集与树			indexed
+cor-7.4.6.2	7.4	321	推论	7.4.6.2	对换 Cayley 图的连通性			indexed
+ex-7.4.5	7.4	321	例	7.4.5	特殊的对换 Cayley 图			indexed
+def-7.4-p322-1	7.4	322	术语		广义星图			indexed
+def-7.4-p322-2	7.4	322	术语		泡泡圈图			indexed
+def-7.4-p322-3	7.4	322	术语		完全对换图			indexed
+def-7.4-p323-1	7.4	323	术语		替代乘积			indexed
+def-7.4-p323-2	7.4	323	术语		群作用			indexed
+def-7.4-p323-3	7.4	323	术语		轨道			indexed
+prop-7.4.2	7.4	323	命题	7.4.2	半直积的群运算			indexed
+def-7.4-p324-1	7.4	324	术语		半直积			indexed
+ex-7.4.6	7.4	324	例	7.4.6	循环群对二元向量空间的作用			indexed
+thm-7.4.7	7.4	325	定理	7.4.7	替代乘积的 Cayley 表示			indexed
+ex-7.4.7	7.4	326	例	7.4.7	利用群作用构造替代乘积			indexed
+def-7.4-p327-1	7.4	327	术语		分层超立方体			indexed
+def-7.4-p327-2	7.4	327	术语		立方连通圈			indexed
+ex-7.4.8	7.4	327	例	7.4.8	替代乘积网络			indexed
+ex-7.4.9	7.4	327	例	7.4.9	分层超立方体			indexed
+def-7.4-p328-1	7.4	328	术语		字典乘积图			indexed
+problem-7.4.1	7.4	328	习题	7.4.1				indexed
+problem-7.4.2	7.4	328	习题	7.4.2				indexed
+problem-7.4.3	7.4	328	习题	7.4.3				indexed
+problem-7.4.4	7.4	328	习题	7.4.4				indexed
+problem-7.4.5	7.4	328	习题	7.4.5				indexed
+problem-7.4.6	7.4	328	习题	7.4.6				indexed
+problem-7.4.7	7.4	328	习题	7.4.7				indexed
+problem-7.4.8	7.4	328	习题	7.4.8				indexed
+def-7.4-p329-1	7.4	329	术语		距离可迁图			indexed
+def-7.4-p329-2	7.4	329	术语		距离正则图			indexed

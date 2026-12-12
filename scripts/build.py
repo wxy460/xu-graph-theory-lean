@@ -1,0 +1,135 @@
+import collections
+import csv
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = "wxy460/xu-graph-theory-lean"
+AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
+STATES = {"indexed", "defined", "stated", "partial", "proved"}
+KINDS = {"术语", "引理", "正文", "定理", "推论", "命题", "猜想", "例", "习题", "公式", "算法"}
+
+
+def require(value, msg):
+    if not value:
+        raise ValueError(msg)
+
+
+def read_table(name):
+    with (ROOT / "catalog" / (name + ".tsv")).open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
+def check_catalog(sections, targets):
+    starts = {s["section"]: int(s["page"]) for s in sections}
+    require(len(starts) == len(sections), "duplicate section")
+    major = [p for sec, p in starts.items() if sec.count(".") < 2]
+    ids = set()
+    for r in targets:
+        i = r["id"]
+        require(re.fullmatch("[a-z][a-z0-9.-]+", i) and i not in ids, f"invalid or duplicate id {i}")
+        ids.add(i)
+        sec = r["section"]
+        require(sec in starts and sec.count(".") == 1, f"{i} unknown section {sec}")
+        p = int(r["page"])
+        end = min([q for q in major if q > starts[sec]] + [330])
+        require(starts[sec] <= p <= end, f"{i} page {p} outside {sec}")
+        require(r["kind"] in KINDS and r["state"] in STATES, f"{i} unknown kind or state")
+        require(r["title"] or r["number"], f"{i} missing number or title")
+        ds = r["declarations"].split()
+        require(len(ds) == len(set(ds)), f"{i} duplicate declaration")
+        require(all(re.fullmatch(r"Xu(\.[A-Za-z_][A-Za-z_0-9']*)+", d) for d in ds), f"{i} bad name")
+        require((r["state"] == "indexed") == (not ds), f"{i} inconsistent state")
+        require(not ds or (r["note"] and r["title"]), f"{i} missing explanation")
+        require(r["kind"] != "猜想" or r["state"] != "proved", f"{i} conjecture")
+        require(r["kind"] not in {"定理", "引理", "推论", "命题", "公式", "习题"} or
+                r["state"] != "defined", f"{i} not a definition")
+    require({s for s in starts if s.count(".") == 1} == {t["section"] for t in targets},
+            "section without targets")
+
+
+def check_sources():
+    paths = {p.relative_to(ROOT).as_posix(): p for p in (ROOT / "XuGraph").rglob("*.lean")}
+    paths["XuGraph.lean"] = ROOT / "XuGraph.lean"
+    reachable = set()
+    def visit(path):
+        if path in reachable:
+            return
+        reachable.add(path)
+        content = paths[path].read_text()
+        require(not re.search(r"\b(sorry|admit|axiom|native_decide|unsafe)\b", content), f"{path} forbidden token")
+        for mod in re.findall(r"^import (XuGraph\.[\w.]+)", content, re.MULTILINE):
+            visit(mod.replace(".", "/") + ".lean")
+    visit("XuGraph.lean")
+    require(set(paths) == reachable, f"unimported modules {set(paths) - reachable}")
+
+
+def export(names):
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "names").write_text("\n".join(sorted(names)) + "\n")
+        subprocess.run(["lake", "env", "lean", "scripts/Export.lean"], cwd=ROOT,
+                       check=True, env={**os.environ, "XUGRAPH_EXPORT": d})
+        entries = json.loads((Path(d) / "verified.json").read_text())
+    result = {}
+    for entry in entries:
+        name = entry["name"]
+        require(entry["module"].startswith("XuGraph."), f"{name} not in project")
+        require(set(entry["axioms"]) <= AXIOMS, f"{name} unapproved axioms {entry['axioms']}")
+        path = entry["module"].replace(".", "/") + ".lean"
+        lines = (ROOT / path).read_text().splitlines()
+        a, b = entry["start"], entry["end"]
+        require(1 <= a <= b <= len(lines), f"{name} bad source range")
+        source = "\n".join(lines[a - 1:b])
+        require(name.rsplit(".", 1)[-1] in source, f"{name} stale source")
+        result[name] = dict(entry, path=path, source=source)
+    require(set(result) == set(names), "declaration list mismatch")
+    return result
+
+
+def validate_evidence(targets, decls):
+    for row in targets:
+        names = row["declarations"].split()
+        kinds = {decls[n]["kind"] for n in names}
+        state = row["state"]
+        if state == "proved":
+            require("theorem" in kinds, f"{row['id']} no theorem")
+        if state in {"defined", "stated"}:
+            require(kinds & {"def", "structure"}, f"{row['id']} missing definition")
+        if state == "stated":
+            require(any(decls[n]["signature"].endswith("Prop") for n in names),
+                    f"{row['id']} no proposition")
+
+
+def build():
+    sections, targets = read_table("sections"), read_table("targets")
+    check_catalog(sections, targets)
+    check_sources()
+    subprocess.run(["lake", "build"], check=True, cwd=ROOT)
+    decls = export({d for t in targets for d in t["declarations"].split()})
+    validate_evidence(targets, decls)
+    rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "XuGraph", "XuGraph.lean"], cwd=ROOT).returncode:
+        rev = "local"
+    data = dict(repo=REPO, rev=rev, toolchain=(ROOT / "lean-toolchain").read_text().strip(),
+                pdfOffset=17, sections=sections, targets=targets, declarations=decls)
+    raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    src = ROOT / "web"
+    out = ROOT / "_site"
+    out.mkdir(exist_ok=True)
+    template = (src / "index.html").read_text()
+    html = template.replace("/*CSS*/", (src / "site.css").read_text())
+    html = html.replace("/*APP*/", (src / "site.js").read_text())
+    html = html.replace("/*DATA*/", raw.replace("<", "\\u003c"))
+    for name in ["index.html", "targets.html"]:
+        (out / name).write_text(html, encoding="utf-8")
+    (out / "catalog.json").write_text(raw + "\n", encoding="utf-8")
+    print(rev, len(targets), "items", len(decls), "declarations",
+          dict(collections.Counter(t["state"] for t in targets)))
+
+
+if __name__ == "__main__":
+    build()

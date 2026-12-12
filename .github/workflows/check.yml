@@ -1,4 +1,4 @@
-name: Lean and Pages
+name: Lean and website
 
 on:
   push:
@@ -29,5 +29,60 @@ jobs:
         run: |
           lake --version
           lake exe cache get $(git grep -h '^import Mathlib\.' -- 'XuGraph/*.lean' | awk '{print $2}' | sort -u)
-      - name: Check Lean declarations
-        run: lake build
+      - name: Check the catalog and build Lean and HTML
+        run: |
+          python3 -m unittest discover -s tests -v
+          python3 scripts/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: website
+          path: _site/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@v4
+        if: vars.ENABLE_PAGES == 'true' && github.event_name != 'pull_request'
+        with:
+          path: _site
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v5
+        with:
+          name: website
+          path: _site
+      - name: Publish checked files on the site branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gitdir="$(git rev-parse --absolute-git-dir)"
+          parents=()
+          if git ls-remote --exit-code origin refs/heads/site >/dev/null; then
+            git fetch --depth=1 origin refs/heads/site
+            parents=(-p "$(git rev-parse FETCH_HEAD)")
+          fi
+          cd _site
+          export GIT_DIR="$gitdir" GIT_WORK_TREE="$PWD" GIT_INDEX_FILE="$RUNNER_TEMP/site-index"
+          git read-tree --empty
+          git add index.html targets.html catalog.json
+          commit=$(git commit-tree "$(git write-tree)" "${parents[@]}" -m "Build site from $GITHUB_SHA")
+          git push origin "$commit:refs/heads/site"
+
+  pages:
+    if: vars.ENABLE_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
