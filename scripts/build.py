@@ -75,6 +75,7 @@ def export(names):
                        check=True, env={**os.environ, "XUGRAPH_EXPORT": d})
         entries = json.loads((Path(d) / "verified.json").read_text())
         drawings = json.loads((Path(d) / "drawings.json").read_text())
+        subdivision = json.loads((Path(d) / "subdivision.json").read_text())
         views = json.loads((Path(d) / "petersen.json").read_text())
         ramsey = json.loads((Path(d) / "ramsey.json").read_text())
         powers = json.loads((Path(d) / "powers.json").read_text())
@@ -105,7 +106,7 @@ def export(names):
         require(name.rsplit(".", 1)[-1] in source, f"{name} stale source")
         result[name] = dict(entry, path=path, source=source)
     require(set(result) == set(names), "declaration list mismatch")
-    return result, dict(drawings=drawings, views=views, ramsey=ramsey, figure126=figure126,
+    return result, dict(drawings=drawings, views=views, subdivision=subdivision, ramsey=ramsey, figure126=figure126,
                         networks=networks, tours=tours, matrices=matrices, powers=powers,
                         figure25=figure25, alkanes=alkanes, vectors=vectors, counts=counts, mst=mst,
                         paths=paths, puzzles=puzzles, circuit=circuit, faces=faces, grids=grids)

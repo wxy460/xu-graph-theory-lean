@@ -422,3 +422,20 @@
 #gridPanel:has(.rims) #gridStat{display:grid;overflow-wrap:anywhere;gap:2px}
 #gridPanel:has(.rims) #gridPicks button:disabled{opacity:.5;cursor:default}
 #gridTabs [hidden]{display:none}
+#splitPlots{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 16px;text-align:center;font-size:14px}
+#splitPlots svg{display:block;width:100%;max-width:370px;margin:auto}
+#splitPlots path{stroke:var(--minor);stroke-width:2.5;fill:none}
+#splitPlots [data-route]{cursor:pointer;outline:none}
+#splitPlots [data-route].faint path{stroke-opacity:.5}
+#splitPlots [data-route][aria-pressed=true] path{stroke:var(--accent);stroke-width:5}
+#splitPlots [data-route]:is(:focus-visible,:hover) path{stroke:var(--warn);stroke-opacity:1;stroke-width:5}
+#splitPlots [data-route] path.target{stroke:transparent;stroke-width:18;pointer-events:stroke}
+#splitPlots .splitNode{pointer-events:none}
+#splitPlots circle{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+#splitPlots text{font:600 19px system-ui;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+#splitPlots .mark circle{fill:var(--accent);stroke:var(--accent)}
+#splitPlots .mark text{fill:var(--surface)}
+#splitPlots [data-extra]{stroke:var(--warn);stroke-dasharray:7 5}
+#splitStat{padding:10px;border-radius:7px;background:var(--tint);text-align:center;font-size:14px;font-weight:600}
+#splitRemoved{width:auto;accent-color:var(--accent)}
+@container(max-width:490px){#splitPlots{grid-template-columns:1fr}}

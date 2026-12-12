@@ -86,6 +86,12 @@ def petersenViews : Json :=
       (x.val, y.val)
     Json.mkObj [("nodes", toJson nodes), ("edges", toJson edges)])
 
+open Xu.UGraph.Fig315 in
+def subdivisionRoutes : Json :=
+  let idV := fun v : Bool × Fin 5 => (if v.1 then 5 else 0) + v.2.val
+  let is := List.finRange 3
+  toJson (is.flatMap fun i => is.map fun j => (route (i,j)).map idV)
+
 open Xu.Ramsey in
 def ramseyDiagram {k l : ℕ} (w : Witness k l) : Json :=
   let vs := List.finRange w.order
@@ -389,6 +395,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   let js ← roots.mapM fun n => exportOne deps n
   IO.FS.writeFile (dir ++ "/verified.json") (Json.arr js).compress
   IO.FS.writeFile (dir ++ "/drawings.json") diagrams.compress
+  IO.FS.writeFile (dir ++ "/subdivision.json") subdivisionRoutes.compress
   IO.FS.writeFile (dir ++ "/petersen.json") petersenViews.compress
   IO.FS.writeFile (dir ++ "/ramsey.json") ramseyDiagrams.compress
   IO.FS.writeFile (dir ++ "/figure126.json") figure126.compress

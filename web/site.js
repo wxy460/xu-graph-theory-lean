@@ -278,6 +278,55 @@ function initRims(modes,id){
   }
   draw();
 }
+const splitViews=new Set(["text-3.2-figure315","def-3.2-p140-2","thm-3.2.1","problem-3.2.1"]);
+function splitPanel(){
+  return '<figure id="splitPanel" class="viz"><div class="vizBar">'+
+    '<label>选择一条边 <select id="splitWay"></select></label>'+
+    '<label><input id="splitRemoved" type="checkbox" checked> 显示删去的两条边</label></div>'+
+    '<div id="splitPlots"></div><div id="splitStat" aria-live="polite"></div>'+
+    '<figcaption>图 3.15　选择 K₃,₃ 的一条边，在两幅图中查看对应的路。虚线表示从 Petersen 图中删去的边。</figcaption></figure>';
+}
+function initSplit(){
+  const routes=db.subdivision, names=["x₁","y₃","z₄","z₃","y₂","y₁","z₂","x₃","x₂","z₁"];
+  const view=db.views[2], key=(a,b)=>Math.min(a,b)*10+Math.max(a,b);
+  const used=new Set(routes.flatMap(p=>p.slice(1).map((b,i)=>key(p[i],b))));
+  const extra=view.edges.map(([a,b])=>[view.nodes[a],view.nodes[b]]).filter(([a,b])=>!used.has(key(a,b)));
+  const outer=i=>{const theta=(-.5+i%5*.4)*Math.PI,r=i<5?156:74;
+    return [180+r*Math.cos(theta),182+r*Math.sin(theta)];};
+  const left=[[33,44],[327,302],[180,302],[266,173],[327,173],[327,44],[246,266],[33,302],[33,173],[114,266]];
+  const right=names.map((_,i)=>outer(i));
+  const label=p=>names[p[0]]+"−"+names[p.at(-1)], option=$("splitWay");
+  option.innerHTML='<option value="-1">全部九条路</option>'+routes.map((p,i)=>'<option value="'+i+'">'+label(p)+'</option>').join('');
+  const poly=(pts,p)=>"M"+p.map(i=>pts[i].join(",")).join("L");
+  function draw(pts,title,withExtra){
+    return '<div><svg viewBox="0 0 360 340" role="group" aria-label="'+title+'">'+
+      (withExtra?extra.map(p=>'<path data-extra="" d="'+poly(pts,p)+'"/>').join(""):"")+
+      routes.map((p,i)=>'<g data-route="'+i+'" role="button" tabindex="0" aria-pressed="false" aria-label="'+label(p)+'">'+
+      '<path d="'+poly(pts,p)+'"/><path class="target" d="'+poly(pts,p)+'"/></g>').join("")+
+      pts.map(([x,y],v)=>'<g class="splitNode" data-v="'+v+'" transform="translate('+x+' '+y+')"><circle r="17"/>'+
+        '<text y="1">'+names[v]+'</text></g>').join("")+'</svg><b>'+title+'</b></div>';
+  }
+  const panel=$("splitPlots");
+  panel.innerHTML=draw(left,"K₃,₃ 的细分图",false)+draw(right,"Petersen 图",true);
+  const removed=$("splitRemoved");
+  function show(){
+    const i=+option.value, p=routes[i];
+    panel.querySelectorAll("[data-route]").forEach(e=>{
+      e.setAttribute("aria-pressed",+e.dataset.route===i?"true":"false");
+      e.classList.toggle("faint",i!==-1&&+e.dataset.route!==i);
+    });
+    panel.querySelectorAll("[data-v]").forEach(e=>e.classList.toggle("mark",!!p?.includes(+e.dataset.v)));
+    panel.querySelectorAll("[data-extra]").forEach(e=>e.style.display=removed.checked?"":"none");
+    $("splitStat").textContent=p?label(p)+"　↔　"+p.map(v=>names[v]).join("−")+"　　路长 "+(p.length-1):
+      "9 条路　·　13 条边　·　4 个内部顶点";
+  }
+  panel.querySelectorAll("[data-route]").forEach(e=>{
+    e.onclick=()=>{option.value=option.value===e.dataset.route?"-1":e.dataset.route;show();};
+    e.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();e.onclick();}};
+  });
+  option.onchange=removed.onchange=show;
+  show();
+}
 const gridViews={
   "def-3.1-p135-1":["grinberg"],"ex-3.1.1":["grinberg"],"eq-3.1.9":["grinberg"],
   "text-3.1-peripheral":["grinberg","augmented"],"def-3.1-p135-4":taitModes,
@@ -1553,6 +1602,7 @@ function renderDetail() {
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     (r.id==="problem-2.1.8"?moleculePanel():"")+
+    (splitViews.has(r.id)?splitPanel():"")+
     (gridViews[r.id]?gridPanel():"")+
     (faceViews.has(r.id)?facePanel():"")+
     (r.section==="2.6"&&+r.page<=124?circuitPanel():"")+
@@ -1566,6 +1616,7 @@ function renderDetail() {
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
+  if($("splitPanel"))initSplit();
   if($("gridPanel"))initGrid(gridViews[r.id],r.id);
   if($("facePanel"))initFaces();
   if($("circuitPanel"))initCircuit(r.id);

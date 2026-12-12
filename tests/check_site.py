@@ -26,6 +26,17 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_subdivision_routes(self):
+        r = self.db["subdivision"]
+        self.assertEqual(len(r), 9)
+        self.assertEqual(sorted(map(len, r)), [2]*5+[3]*4)
+        self.assertEqual([(p[0], p[-1]) for p in r], list(itertools.product((0, 8, 7), (5, 4, 1))))
+        self.assertEqual(sorted(v for p in r for v in p[1:-1]), [2, 3, 6, 9])
+        edges = [sorted(pair) for p in r for pair in zip(p, p[1:])]
+        for view in self.db["views"]:
+            actual = [sorted([view["nodes"][i], view["nodes"][j]]) for i, j in view["edges"]]
+            self.assertEqual(sorted(edges+[[2, 3], [6, 9]]), sorted(actual))
+
     def test_straight_drawings(self):
         data = self.db["grids"]
         self.assertEqual((len(data["left"]["edges"]), len(data["right"]["edges"])), (15, 21))

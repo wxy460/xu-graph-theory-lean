@@ -726,7 +726,7 @@ text-3.1-figure312	3.1	137	正文		由 K₄ 构造 Tutte 图	将 K₄ 的三个�
 text-3.1-figure313	3.1	137	正文		由五棱柱构造的 38 阶反例	将图 3.13 所示五棱柱 C₅ □ K₂ 中的两个黑色顶点各换成一个 Tutte 子图，得到 38 阶 3 正则、3 连通的平面图。若有 Hamilton 圈，两个子图各自在 z 处引出的边都必须在圈上。再利用 Hamilton 圈与每个非空割都恰有正偶数条公共边，得到矛盾。	Xu.Grid.prismE Xu.Grid.prismP Xu.Grid.prismPiece Xu.Grid.prism_pieces Xu.Grid.shrinkPrism Xu.Grid.prism_skeleton Xu.Grid.prism_spokes Xu.UGraph.cycle_cut_parity Xu.Grid.cut_three Xu.Grid.prism_nonhamiltonian Xu.Grid.prism_counter Xu.Grid.prismFaces	proved
 text-3.1-order38	3.1	137	正文		Tait 假设反例的最小阶数	原书称 38 是 3 正则、3 连通的非 Hamilton 简单平面图的最小阶数。已证明 38 阶例子符合要求。阶数下界仅有形式化陈述。	Xu.TaitCounterexample Xu.TaitLowerBound Xu.Grid.prism_counter	stated
 text-3.1-contact	3.1	138	补充		距离恰为 1 的点对构成的图	若平面点集中任意两个不同点的距离至少为 1，则用直线段连接距离恰为 1 的点对可得平图。单位线段内部任一点到其他顶点的距离都严格大于它到该线段任一端点的距离。因此两条线段的内部不相交。	Xu.UnitDistances.contacts Xu.UnitDistances.Apart Xu.UnitDistances.interpolation Xu.UnitDistances.ends Xu.UnitDistances.farther Xu.UnitDistances.straight	proved
-problem-3.1.1	3.1	138	习题	3.1.1	连通分支、块与平面性			indexed
+problem-3.1.1	3.1	138	习题	3.1.1	连通分支、块与平面性	图是平面图，当且仅当它的每个连通分支都是平面图，也当且仅当它的每个块都是平面图。若图有 ω 个连通分支，则任一平面表示都满足 ν+φ=ε+ω+1。沿割点拼接时，可使两幅图分别位于两个半平面内，仅在割点处相交。	Xu.UGraph.planar_iff_components Xu.UGraph.Representation.euler_components Xu.UGraph.planar_iff_blocks Xu.UGraph.planarOn_of_robust Xu.UGraph.PlanarOn.join Xu.UGraph.Representation.right_half Xu.UGraph.Representation.accessible Xu.Clear.openAt	proved
 problem-3.1.2	3.1	138	习题	3.1.2	指定外部面和圈的内外	(a) 对平图中任一顶点或边，可另取平面表示，使它位于外部面的边界上。先选取边界上有该顶点或边的面，再以面内一点为中心作反演。(b) 任意一个圈都将各面分成非空的两组，分别在圈内和圈外。一条边的两侧属于不同组当且仅当它是圈上的边。	Xu.turnOver Xu.turnOver_unbounded Xu.UGraph.Representation.complement_dense Xu.UGraph.Representation.faces_cover Xu.UGraph.Representation.turned Xu.UGraph.Representation.turned_outside Xu.UGraph.Representation.turned_boundary Xu.UGraph.Representation.exterior_vertex Xu.UGraph.Representation.exterior_edge Xu.UGraph.Representation.projection Xu.UGraph.Representation.cycle_regions Xu.UGraph.Representation.inside_outside Xu.UGraph.Representation.projection_diff	proved
 problem-3.1.3	3.1	138	习题	3.1.3	平面图与三角剖分图的支撑子图	简单平面图是某个阶至少为 3 的三角剖分图的支撑子图，当且仅当原图的阶至少为 3。支撑子图保留所有顶点，故单点图是原题的反例。这里保留原图的边及其端点，允许重新选取平面表示。	Xu.UGraph.Triangulates Xu.UGraph.Spans Xu.UGraph.triangulates_iff Xu.UGraph.triangulates_aux Xu.UGraph.singleton_not_triangulated Xu.UGraph.Spans.planar	corrected
 problem-3.1.4	3.1	138	习题	3.1.4	顶点度数分布、2 度点与面数	设平图 G 的阶 ν≥4，νᵢ 为 i 度点数。(a) 若 G 是三角剖分图，则最小度至少为 3，且 ∑ᵢ(6−i)νᵢ=12。(b) 若 G 是树，则 ν₁=2+∑ᵢ≥₃(i−2)νᵢ。(c) 若 G 连通，围长至少为 3，任意两个不同的 2 度点之间的距离至少为 3，则 3φ+ν₂≤2ε。删去所有 2 度点后至少还剩 3 个顶点，对所得子图应用平面图的边数界即可。	Xu.UGraph.MaximalPlanar.vertex_balance Xu.UGraph.MaximalPlanar.degree_three Xu.UGraph.tree_balance Xu.UGraph.leaf_formula Xu.UGraph.DistantTwos Xu.UGraph.simple_of_girth Xu.UGraph.size_le_removed Xu.UGraph.DistantTwos.remaining Xu.UGraph.Representation.two_bound	proved
@@ -740,38 +740,44 @@ problem-3.1.11	3.1	138	习题	3.1.11	两个图的直线段表示	左图有 8 个
 def-3.1-p139-1	3.1	139	术语		交叉数	在所有平面画法中，各对不同边内部相交次数之和的最小值。这里按无序边对和交点计数。两条边有多个交点时分别计数，多条边交于一点时按边对分别计数。边的内部不得自交或经过顶点。	Xu.UGraph.Trace Xu.UGraph.Trace.meets Xu.UGraph.Trace.Covered Xu.UGraph.CrossingsAtMost Xu.UGraph.crossing_exists Xu.UGraph.crossingNumber Xu.UGraph.crossing_minimum	defined
 def-3.1-p139-2	3.1	139	术语		厚度	将图的边集划分为 k 份，使每一份的边所成的支撑子图都是平面图。满足条件的最小正整数 k 称为图的厚度。允许某一份为空集，无边图的厚度为 1。	Xu.UGraph.layer Xu.UGraph.PlanarLayers Xu.UGraph.layers_exist Xu.UGraph.thickness Xu.UGraph.layers_minimum Xu.UGraph.PlanarLayers.le	defined
 def-3.1-p139-3	3.1	139	术语		三维空间中的嵌入	用 ℝ³ 中互不相同的点表示顶点，用连续曲线表示边，曲线的内部不经过顶点。每条边的内部不自交，不同边只能在公共端点相交。	Xu.Space Xu.UGraph.Embeds Xu.DGraph.Embeds Xu.UGraph.Representation Xu.UGraph.Representation.Straight	defined
-def-3.1-p139-4	3.1	139	术语		极小非平面图			indexed
+def-3.1-p139-4	3.1	139	术语		极小非平面图	非平面图 G 的每个真子图都是平面图时，称 G 为极小非平面图。取真子图时可删去顶点或边。	Xu.UGraph.MinimalNonplanar Xu.Subgraph.Proper	defined
 text-3.1-triple	3.1	139	补充		三个不同顶点的度数和	在 ν 阶简单平面图中，任意三个不同顶点的度数和至多为 2ν+2。这三个顶点与其余顶点之间的边构成平面 2 部图，边数至多为 2ν−4。这三个顶点之间至多有三条边，每条边计入度数和两次。	Xu.UGraph.Planar.cut_bound Xu.UGraph.Planar.internal_bound Xu.UGraph.Planar.three_degrees Xu.UGraph.cut_degree_sum	proved
 text-3.1-number	3.1	139	正文		交叉数为零的图	图的交叉数为 0 当且仅当它是平面图。给定一幅有 k 次交叉的画法，在每次交叉所涉及的两条边中任选一条删去，至多删去 k 条边就可得到平面图。	Xu.UGraph.crossing_zero Xu.UGraph.Trace.uncrossed Xu.UGraph.Trace.standard Xu.UGraph.Trace.lifted_finite Xu.UGraph.Trace.poly_ne Xu.UGraph.crossing_removal	proved
 text-3.1-sheet	3.1	139	正文		厚度为 1 的图	图的厚度为 1，当且仅当它是平面图。每条边单独成一份总能得到平面图，环也可以这样处理。	Xu.UGraph.thickness_one Xu.UGraph.Planar.one_layer Xu.UGraph.Spans.planar Xu.Space.planar_single	proved
 problem-3.1.12	3.1	139	习题	3.1.12	顶点度的平方和	设 G 为 ν 阶简单平面图。(a) 若 ν≥4，则 ∑ₓ d(x)²≤2(ν+3)²−62。(b) 若最小度至少为 4，则上式中的不等号可以改为严格不等号。这里证明了更强的上界 2(ν+3)²−64。证明先将 G 扩充为同阶极大平面图，再选出度最大的两个顶点，用三个不同顶点的度数和估计其余各点的度。	Xu.UGraph.Planar.squares Xu.UGraph.Planar.squares_strict Xu.UGraph.Planar.squares_gap Xu.UGraph.MaximalPlanar.squares Xu.UGraph.two_largest_bound Xu.UGraph.Planar.three_degrees	proved
 problem-3.1.13	3.1	139	习题	3.1.13	由围长估计最小度	平面图的围长至少为 4 时，最小度至多为 3。围长至少为 6 时，最小度至多为 2。这里将林的围长记为 ∞。	Xu.UGraph.Planar.degree_three Xu.UGraph.Planar.degree_two Xu.UGraph.Planar.min_girth	proved
-problem-3.1.14	3.1	139	习题	3.1.14	极小非平面图与割点			indexed
+problem-3.1.14	3.1	139	习题	3.1.14	极小非平面图与割点	K₅ 和 K₃,₃ 都是极小非平面图。任意真子图都至少缺少原图的一条边。删去这条边后，两图分别可以按图 3.4 和图 3.2 画出。每个极小非平面图都是块，因而没有割点。	Xu.UGraph.minimal_complete_five Xu.UGraph.minimal_biclique_three Xu.UGraph.biclique_deleted Xu.UGraph.minimal_of_edge_deletion Xu.UGraph.MinimalNonplanar.block Xu.UGraph.MinimalNonplanar.no_cut_vertex	proved
 problem-3.1.15	3.1	139	习题	3.1.15	三维空间中的嵌入	(a) 任意有限图都可以嵌入 ℝ³，允许环和重边。构造中每条边内部各点的第三坐标与第二坐标之比等于该边的编号。(b) 简单无向图可用直线段嵌入 ℝ³。把顶点放在曲线 (t,t²,t³) 上，从一条线段的任一内点就能唯一确定两个端点组成的无序对。	Xu.Space.embedding Xu.Space.high Xu.Space.arc Xu.Space.along_inj Xu.Space.embeds Xu.Space.directed Xu.Space.moment Xu.Space.variance_pos Xu.Space.moments Xu.Space.pair_unique Xu.Space.straight	proved
 problem-3.1.16	3.1	139	习题	3.1.16	每条边的端点与邻面的度数倒数和	设 G 是至少有一条边的连通平图，将每条边 e 的两个端点的度与两侧的面度各自的倒数之和减去 1 记为 D_G(e)。割边两侧取同一个面，环的两个端点取同一个顶点。对所有边求和得 ν+φ−ε=2。原题未排除单点无边图，此时左端空和为 0。	Xu.UGraph.Representation.edgeCurvature Xu.UGraph.Representation.curvature_sum Xu.UGraph.Representation.reciprocal_vertices Xu.UGraph.Representation.reciprocal_faces Xu.reciprocal_sum Xu.singletonMap Xu.empty_curvature	corrected
 problem-3.1.17	3.1	139	习题	3.1.17	图的厚度与完全图的分解	(a) 对 ν≥3 的简单图，有 t(G)≥⌈ε/(3ν−6)⌉。对完全图 Kₙ，n≥3 时，⌈n(n−1)/(6n−12)⌉=⌊(n+7)/6⌋。(b) 将 K₈ 分解为两个平面支撑子图，在前两图中补入孤立点，把其余的边放入第三图，即得 K₉ 和 K₁₀ 的分解。(c) 3≤n≤8 时，Kₙ 的厚度恰好等于上述下界。这里没有证明括注中关于其余阶数的厚度结论。	Xu.UGraph.thickness_bound Xu.UGraph.complete_thickness Xu.UGraph.complete_rounding Xu.UGraph.complete_thickness_floor Xu.Grid.Partition Xu.Grid.sheets8 Xu.Grid.sheets10 Xu.Grid.eight Xu.Grid.ten Xu.Grid.layers_of_partition Xu.Grid.nine_ten Xu.Grid.small_complete	proved
 problem-3.1.18	3.1	139	习题	3.1.18	交叉数与最小度	(a) K₅、K₆、K₃,₃、K₄,₄、K₂,₂,₃ 的交叉数依次为 1、3、1、4、2。下图给出了达到这些交叉数的画法。对 K₂,₂,₃，合并两个大小为 2 的部并删去部内边，即得 K₄,₃，用平面 2 部图的边数界可得下界 2。(b) 若简单图的交叉数至多为 5，则最小度至多为 5。原题未排除重边，两个顶点间连六条重边，交叉数为 0，最小度为 6。	Xu.Grid.k5_number Xu.Grid.k6_number Xu.Grid.k33_number Xu.Grid.k44_number Xu.Grid.k223_number Xu.Grid.hitTest Xu.Grid.one_hit Xu.Grid.hits Xu.Grid.upper Xu.Grid.k5_complete Xu.Grid.k6_complete Xu.Grid.k33_adj Xu.Grid.k44_adj Xu.Grid.k223_adj Xu.UGraph.crossing_bound Xu.UGraph.crossing_parts Xu.UGraph.crossing_five Xu.UGraph.parallel_crossing	corrected
-def-3.2-p140-1	3.2	140	术语		边的细分			indexed
-def-3.2-p140-2	3.2	140	术语		细分图			indexed
-thm-3.2.1	3.2	141	定理	3.2.1	Kuratowski 定理			indexed
+def-3.2-p140-1	3.2	140	术语		边的细分	在一条边的内部插入一个新顶点，把这条边换成两条边。细分环时，所得两条边是一对重边。	Xu.UGraph.splitEdge Xu.UGraph.subdivide Xu.UGraph.Pieces Xu.UGraph.partStart Xu.UGraph.partFinish Xu.UGraph.splitEdge_subdivision Xu.UGraph.planar_splitEdge	defined
+def-3.2-p140-2	3.2	140	术语		细分图	对图的边作有限次细分所得的图。允许不作细分，也允许更换顶点与边的标号。每一轮可在有限条不同的边上各插入一个新顶点。	Xu.UGraph.Subdivision Xu.UGraph.ContainsSubdivision Xu.UGraph.subdivide_simple Xu.UGraph.Subdivision.embeds_iff	defined
+text-3.2-figure314	3.2	140	正文		图 3.14 中 K₅ 的一条边的细分	在 K₅ 的一条边上插入一个新顶点，所得图仍是非平面图。	Xu.Grid.k5E Xu.Grid.k5_complete Xu.UGraph.fig314	proved
+text-3.2-figure315	3.2	140	正文		Petersen 图中的 K₃,₃ 细分图	从 Petersen 图中删去 z₁z₂ 和 z₃z₄，得到 K₃,₃ 的一个细分图。两部各有三个顶点，每条边对应一条路。这九条路中有四条长为 2，其余五条长为 1。由此也可证明 Petersen 图是非平面图。	Xu.UGraph.Fig315.marked Xu.UGraph.Fig315.base Xu.UGraph.Fig315.added Xu.UGraph.Fig315.route Xu.UGraph.Fig315.label_injective Xu.UGraph.Fig315.coverage Xu.UGraph.Fig315.disjoint_routes Xu.UGraph.Fig315.omitted Xu.UGraph.Fig315.subdivision Xu.UGraph.Fig315.nonplanar	proved
+def-3.2-p141-1	3.2	141	术语		H 分支			indexed
+def-3.2-p141-2	3.2	141	术语		接触点集			indexed
+thm-3.2.1	3.2	141	定理	3.2.1	Kuratowski 定理	图是平面图，当且仅当它不含 K₅ 或 K₃,₃ 的细分图。已证明必要性，以及阶不超过 5 时的充分性。一般情形的充分性已归结为阶至少为 6 的连通简单图。	Xu.UGraph.Kuratowski Xu.UGraph.NoKuratowski Xu.UGraph.Planar.no_kuratowski Xu.UGraph.kuratowski_five Xu.UGraph.kuratowski_reduction Xu.UGraph.NoKuratowski.restrict	partial
+text-3.2-simple	3.2	141	正文		将平面性判定归结为简单图的情形	图是平面图，当且仅当它的每个简单支撑子图都是平面图。可先删去环，每组重边只保留一条。作出平面表示后，逐一补回删去的边。	Xu.UGraph.planar_iff_simple_parts Xu.UGraph.Nonplanar.simple_part Xu.UGraph.Planar.add_loop Xu.UGraph.Planar.add_parallel Xu.UGraph.Representation.insertPath	proved
 def-3.2-p143-1	3.2	143	术语		小图			indexed
 thm-3.2.2	3.2	143	定理	3.2.2	MacLane 定理			indexed
 thm-3.2.3	3.2	143	定理	3.2.3	Wagner 定理			indexed
+text-3.2-trees	3.2	143	正文		树与林的平面性	每棵树都是平面图。更一般地，林的每个块至多有两个顶点，故林也是平面图。	Xu.UGraph.tree_planar Xu.UGraph.forest_planar Xu.UGraph.Block.forest_order Xu.UGraph.Block.two_of_essential	proved
 def-3.2-p144-1	3.2	144	术语		外平面图			indexed
 def-3.2-p144-2	3.2	144	术语		非外平面图			indexed
 thm-3.2.4	3.2	144	定理	3.2.4	Chartrand–Harary 定理			indexed
-problem-3.2.1	3.2	145	习题	3.2.1				indexed
-problem-3.2.2	3.2	145	习题	3.2.2				indexed
-problem-3.2.3	3.2	145	习题	3.2.3				indexed
-problem-3.2.4	3.2	145	习题	3.2.4				indexed
-problem-3.2.5	3.2	145	习题	3.2.5				indexed
-problem-3.2.6	3.2	145	习题	3.2.6				indexed
+problem-3.2.1	3.2	145	习题	3.2.1	细分图、子图与小规模图的平面性	非平面图的每个细分图都是非平面图。平面图的每个子图都是平面图，因而平面图中不含 K₅ 或 K₃,₃ 的细分图。若 ε<9 或 ν<5，则图一定是平面图。这些结论均允许环和重边。	Xu.UGraph.Subdivision.nonplanar Xu.UGraph.Planar.restrict Xu.UGraph.Planar.no_kuratowski Xu.UGraph.planar_small Xu.UGraph.planar_small_size Xu.UGraph.planar_small_order Xu.UGraph.low_degree_of_size Xu.UGraph.planar_of_smooth Xu.UGraph.Representation.divided Xu.UGraph.Representation.folded	proved
+problem-3.2.2	3.2	145	习题	3.2.2	Wagner 定理的证明			indexed
+problem-3.2.3	3.2	145	习题	3.2.3	三个顶点的度数和	简单平面图中任意三个不同顶点的度数和至多为 2ν+2。三点之间至多有 3 条边，三点与其余顶点之间至多有 2ν−4 条边。	Xu.UGraph.Planar.three_degrees Xu.UGraph.Planar.cut_bound Xu.UGraph.Planar.internal_bound	proved
+problem-3.2.4	3.2	145	习题	3.2.4	极大平面图的基本圈集与二重覆盖			indexed
+problem-3.2.5	3.2	145	习题	3.2.5	奇阶 Hamilton 平图的奇度面			indexed
+problem-3.2.6	3.2	145	习题	3.2.6	有全邻接顶点的平面图			indexed
 def-3.2-p146-1	3.2	146	术语		极大外平面图			indexed
 def-3.2-p146-2	3.2	146	术语		置换图			indexed
-problem-3.2.7	3.2	146	习题	3.2.7				indexed
-problem-3.2.8	3.2	146	习题	3.2.8				indexed
-problem-3.2.9	3.2	146	习题	3.2.9				indexed
-problem-3.2.10	3.2	146	习题	3.2.10				indexed
+problem-3.2.7	3.2	146	习题	3.2.7	外平面图的块与 Hamilton 圈			indexed
+problem-3.2.8	3.2	146	习题	3.2.8	外平面图及其补图			indexed
+problem-3.2.9	3.2	146	习题	3.2.9	极大外平面图的面、边、度与点泛圈性			indexed
+problem-3.2.10	3.2	146	习题	3.2.10	置换图与外平面性			indexed
 def-3.3-p146-1	3.3	146	术语		几何对偶图			indexed
 thm-3.3.1	3.3	147	定理	3.3.1	几何对偶中的圈与键			indexed
 def-3.3-p148-1	3.3	148	术语		组合对偶图			indexed
