@@ -169,7 +169,9 @@ thm-1.4.3	1.4	27	定理	1.4.3	连通与强连通的割条件	图连通当且仅�
 thm-1.4.4	1.4	27	定理	1.4.4	平衡有向图的连通性	平衡有向图强连通当且仅当它连通。每个割的出弧数等于入弧数，因而只要割中有弧，就同时有出弧和入弧。	Xu.DGraph.balanced_strong Xu.DGraph.balanced_iff Xu.DGraph.out_pos Xu.DGraph.in_pos	proved
 ex-1.4.2	1.4	27	例	1.4.2	度序列与连通性	设 n 阶简单无向图的顶点按度不减的顺序排列为 x₁,…,xₙ。若对每个满足 1 ≤ k ≤ n−d(xₙ)−1 的 k 均有 d(xₖ) ≥ k，则该图连通。	Xu.UGraph.degree_sequence_connected Xu.UGraph.no_cross Xu.UGraph.degree_in_side	proved
 ex-1.4.3	1.4	27	例	1.4.3	边数与强连通性	n 阶简单有向图若弧数大于 (n−1)²，则一定强连通。若顶点集的某个非空真子集 S 没有出弧，则至少缺少 |S|·(n−|S|) 条弧。	Xu.DGraph.strong_of_dense Xu.DGraph.strong_of_size Xu.DGraph.missing_rectangle Xu.DGraph.no_out	proved
-ex-1.4.4	1.4	28	例	1.4.4	连通图中长路的存在性			indexed
+ex-1.4.4	1.4	28	例	1.4.4	连通图中长路的存在性	若简单无向连通图的阶大于 2δ，则图中存在一条长至少为 2δ 的路，其中 δ 为图的最小度。证明采用式 (1.4.1) 修正后的下标范围。	Xu.UGraph.double_min_path Xu.UGraph.simple_rotation Xu.UGraph.endpoint_sets Xu.UGraph.endpoint_union Xu.Chain.predecessors_split Xu.Chain.splice_vertices Xu.Chain.reverse_vertices Xu.Chain.rotate Xu.Chain.split_before	proved
+eq-1.4.1	1.4	28	公式	1.4.1	最长路两端邻点的计数	设 P=(x₀,…,xℓ) 是一条各顶点互不相同的最长路，S 为路上与 x₀ 相邻各顶点的前驱构成的集合，T 为 xℓ 的邻集。原书将 S 的下标范围印为 1 ≤ i ≤ ℓ−1，遗漏了 x₀。若 ℓ > 0，按原范围有 |S|+1=d(x₀)。改从 i=0 起计，则有 |S|=d(x₀) 且 |T|=d(xℓ)。	Xu.UGraph.endpoint_sets Xu.UGraph.omitted_initial_index Xu.UGraph.firstSet Xu.UGraph.lastSet Xu.UGraph.lastSet_card Xu.Chain.predecessors_count Xu.Chain.predecessors	corrected
+eq-1.4.2	1.4	28	公式	1.4.2	前驱集合与终点邻集的并	前驱集合 S 与终点的邻集 T 均不含终点，故 |S∪T| ≤ ℓ。若再假设 ℓ < 2δ，则有 |S∪T| < 2δ。	Xu.UGraph.endpoint_union Xu.UGraph.lastSet_sub Xu.Chain.last_not_predecessor Xu.Chain.predecessors_sub	proved
 def-1.4-p29-1	1.4	29	术语		单向连通	任意两顶点 x、y 之间，从 x 到 y 或从 y 到 x 至少有一个方向可达。	Xu.DGraph.Unilateral	defined
 def-1.4-p29-2	1.4	29	术语		割边（桥）	删去后使连通分支数增加的边称为割边，也称为桥。	Xu.UGraph.Bridge Xu.UGraph.deletedEdge	defined
 def-1.4-p29-3	1.4	29	术语		连通边	删去后连通分支数不增加的边。	Xu.UGraph.ConnectedEdge	defined
@@ -179,16 +181,16 @@ def-1.4-p29-6	1.4	29	术语		块	不含割点的连通图称为块。图 G 的�
 def-1.4-p29-7	1.4	29	术语		块图	由原图的割点和块构成的 2 部图，一部的顶点对应原图的割点，另一部的顶点对应原图的块。割点 x 与块 B 之间连边，当且仅当 x 属于 B。	Xu.UGraph.blockGraph Xu.UGraph.BlockNode Xu.UGraph.blockAdj Xu.UGraph.blockGraph_bipartite	defined
 ex-1.4.5	1.4	29	例	1.4.5	单向连通图	有限有向图单向连通，当且仅当它含有一条经过所有顶点的有向链。链上可以重复经过顶点。	Xu.DGraph.unilateral_iff Xu.DGraph.expand_reaches Xu.Chain.span Xu.Chain.ordered Xu.Chain.append	proved
 ex-1.4.6	1.4	29	例	1.4.6	非平凡连通图中的连通点	至少有两个顶点的有限连通图至少有两个连通点。取一条各顶点互不相同的最长路，删去其任一端点后，所得图仍连通。	Xu.UGraph.two_connected_vertices Xu.UGraph.two_endpoints Xu.UGraph.after_endpoint Xu.UGraph.same_after Xu.UGraph.neighbor_without Xu.UGraph.without_of_chain Xu.Chain.reverse Xu.Chain.reverse_max Xu.Chain.simple_endpoints	proved
-problem-1.4.1	1.4	30	习题	1.4.1	链、迹和闭路的分解			indexed
+problem-1.4.1	1.4	30	习题	1.4.1	链、迹和闭路的分解	(a) 对任意链，均可从中取出与所给链具有相同起点和终点的迹和路。(b) 若按弧的编号要求边不交，则有向闭链 0→1→0→1→2→0 是反例。将重复的弧 0→1 仅计一次时，顶点 0 有一条出弧、两条入弧，故无法分解。若每次经过弧都计一次，则任意有向闭链均可分解为有向圈。(c) 无向闭迹可分解为边不交的圈，有向闭迹可分解为弧不交的有向圈。	Xu.Chain.contains_path Xu.Chain.erase_repetitions Xu.Chain.LoopPart Xu.Chain.LoopPart.Reduced Xu.Chain.circuit_cycles Xu.Chain.extract_loops Xu.Chain.decompose Xu.Chain.split_at Xu.DGraph.closed_walk_cycles Xu.DGraph.head_sequence Xu.SharedArc.no_disjoint_cover Xu.SharedArc.D Xu.SharedArc.walk Xu.DGraph.loop_sum Xu.DGraph.telescoping	corrected
 problem-1.4.2	1.4	30	习题	1.4.2	经过所有顶点的有向链	有向图强连通，当且仅当对每一对指定的起点 x 和终点 y，都有一条从 x 到 y 且经过所有顶点的有向链。	Xu.DGraph.strong_cover Xu.DGraph.unilateral_iff Xu.Chain.append Xu.Chain.mem_append	proved
 problem-1.4.3	1.4	30	习题	1.4.3	最小出度、最小入度与有向路长	简单有向图中有一条有向路，其长度至少为最小出度和最小入度中的较大者。	Xu.DGraph.long_path Xu.Chain.maximum Xu.Chain.prev_mem Xu.Chain.next_mem Xu.DGraph.out_neighbors_bound Xu.DGraph.in_neighbors_bound	proved
-problem-1.4.4	1.4	30	习题	1.4.4	割条件与最长路的公共顶点			indexed
+problem-1.4.4	1.4	30	习题	1.4.4	割条件与最长路的公共顶点	(a) 给出定理 1.4.1 与定理 1.4.3 的割判据证明。(b) 无向连通图中任意两条最长路必有公共顶点。若两路不相交，取连接两路的最短路，再从原两条路中各取长至少为一半的一段，即可拼出一条更长的路。	Xu.DGraph.path_iff_cut Xu.DGraph.connected_iff_cut Xu.UGraph.connected_iff_cut Xu.DGraph.strong_iff_cuts Xu.UGraph.longest_intersect Xu.UGraph.short_bridge Xu.Chain.half Xu.Chain.split_interior Xu.Chain.split_drop Xu.Chain.Arm Xu.Chain.assemble Xu.Chain.interior_append Xu.Chain.edges_disjoint_at Xu.Chain.edges_disjoint Xu.Chain.endpoints_of_edge	proved
 problem-1.4.5	1.4	30	习题	1.4.5	平衡有向图的强连通性	有限平衡有向图的连通性与强连通性等价。	Xu.DGraph.balanced_strong Xu.DGraph.connected_iff_cut Xu.DGraph.strong_iff_cuts	proved
 problem-1.4.6	1.4	30	习题	1.4.6	删去顶点与图的连通性	阶大于 2 的无向图 G 连通，当且仅当存在两个不同的顶点 x 和 y，使得分别删去 x 与 y 后所得的图均连通。	Xu.UGraph.connected_iff_deletions Xu.UGraph.two_endpoints Xu.UGraph.lift_without	proved
-problem-1.4.7	1.4	30	习题	1.4.7	连通分支数与边数			indexed
-problem-1.4.8	1.4	30	习题	1.4.8	强连通分支数与弧数			indexed
+problem-1.4.7	1.4	30	习题	1.4.7	连通分支数与边数	若 n 阶简单无向图有 ω 个连通分支，则 2|E| ≤ (n−ω)(n−ω+1)。同一分支内有序顶点对的计数方法同样适用于强连通分支。由此可证，若 n 阶简单有向图有多于 (n−1)² 条弧，则必强连通。	Xu.UGraph.component_bound Xu.UGraph.symmetric_simple Xu.internalPairs Xu.internal_count Xu.DGraph.strong_component_bound Xu.DGraph.strong_of_components	proved
+problem-1.4.8	1.4	30	习题	1.4.8	强连通分支数与弧数	设 n 阶简单有向图有 ω 个强连通分支，则 2|E| ≤ n(n−1)+(n−ω)(n−ω+1)。将右端展开即得原题上界的两倍。特别地，若 |E| > (n−1)²，则该图强连通。	Xu.DGraph.strong_component_bound Xu.DGraph.strong_of_components Xu.internal_count Xu.internalPairs	proved
 problem-1.4.9	1.4	30	习题	1.4.9	强连通的充分条件	n 阶简单有向图中，若每一对不存在弧 x→y 的顶点 x、y 都满足 d⁺(x)+d⁻(y) ≥ n−1，则该图强连通。另一充分条件是最小度至少为 k，且弧数大于 n(n−1)−(k+1)(n−k−1)。	Xu.DGraph.strong_of_missing_degrees Xu.DGraph.strong_of_size Xu.DGraph.no_out Xu.DGraph.no_out_arc Xu.DGraph.no_out_bound Xu.DGraph.no_in_bound Xu.DGraph.missing_rectangle	proved
-problem-1.4.10	1.4	30	习题	1.4.10	割边与块的计数			indexed
+problem-1.4.10	1.4	30	习题	1.4.10	割边与块的计数	(a) 各顶点度均为偶数的无向图不含割边。(b) 若 k ≥ 2，则 k 正则 2 部图不含割边。(c) 设 b(G) 为块数，b(x) 为含顶点 x 的块数，ω(G) 为连通分支数，则 b(G) = ω(G) + ∑ₓ(b(x) − 1)。沿割点可将连通分支分为仅在该割点相交的两部分。孤立点本身构成一个块。	Xu.UGraph.even_no_bridge Xu.UGraph.regular_bipartite_no_bridge Xu.UGraph.block_identity Xu.UGraph.bridge_cut Xu.UGraph.no_bridge_weight Xu.UGraph.weighted_pair Xu.UGraph.blockCount Xu.UGraph.blocksAt Xu.UGraph.blockSets Xu.UGraph.block_vertex_bijection Xu.UGraph.isBlock_iff Xu.UGraph.MaximalIn Xu.UGraph.Robust Xu.UGraph.Joined Xu.UGraph.StableOn Xu.UGraph.count_incidence Xu.UGraph.at_least_one Xu.UGraph.block_sum Xu.UGraph.major_sum Xu.UGraph.joined_block_sum Xu.UGraph.major_split Xu.UGraph.split_joined Xu.UGraph.majorBlocks	proved
 def-1.5-p31-1	1.5	31	术语		距离			indexed
 def-1.5-p31-2	1.5	31	术语		最短路			indexed
 def-1.5-p31-3	1.5	31	术语		直径			indexed
