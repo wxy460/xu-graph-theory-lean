@@ -82,14 +82,14 @@ problem-1.2.5	1.2	16	习题	1.2.5	k 部图的边数	设第 i 部有 nᵢ 个顶�
 problem-1.2.6	1.2	16	习题	1.2.6	自补图	n 阶自补简单有向图有 n(n−1)/2 条弧。n 阶自补简单无向图有 n(n−1)/4 条边，因而 n 除以 4 的余数为 0 或 1。	Xu.DGraph.self_count Xu.self_complementary Xu.LooplessRel.self_count Xu.undirected_arcs Xu.four_divides_order	proved
 problem-1.2.7	1.2	16	习题	1.2.7	对称差图的性质	对 H(n,i) 的任意一对相邻顶点 X 和 Y，|X| 与 |Y| 同奇偶当且仅当 i 为偶数。若 n 为偶数且 i 为奇数，保持偶数元子集不变，将奇数元子集映到其补集，即得从 H(n,i) 到 H(n,n−i) 的同构。	Xu.diff_parity Xu.diff_flip_iso Xu.flipOdd Xu.flip_twice Xu.flip_adj	proved
 def-1.3-p17-1	1.3	17	术语		顶点度	度是各条边在该点的端点重数之和。一个环对所在顶点的度贡献 2。	Xu.UGraph.multiplicity Xu.UGraph.degree Xu.UGraph.loop_multiplicity	defined
-def-1.3-p17-2	1.3	17	术语		d度点			indexed
+def-1.3-p17-2	1.3	17	术语		d度点	度恰为 d 的顶点称为 d 度点。	Xu.UGraph.HasDegree	defined
 def-1.3-p17-3	1.3	17	术语		孤立点	度为 0 的顶点。	Xu.UGraph.Isolated	defined
 def-1.3-p17-4	1.3	17	术语		偶图	所有顶点的度均为偶数。	Xu.UGraph.EvenGraph	defined
-def-1.3-p17-5	1.3	17	术语		最大度与最小度			indexed
+def-1.3-p17-5	1.3	17	术语		最大度与最小度	在非空有限顶点集上，各顶点度的最大值和最小值分别为 Δ(G) 和 δ(G)。	Xu.UGraph.maxDegree Xu.UGraph.minDegree Xu.maxValue Xu.minValue	defined
 def-1.3-p17-6	1.3	17	术语		k正则图	每个顶点的度均为 k。	Xu.UGraph.Regular	defined
 def-1.3-p17-7	1.3	17	术语		立方图	3 正则图。	Xu.UGraph.Cubic	defined
 def-1.3-p17-8	1.3	17	术语		边度	端点为 x、y 的边，其边度为 d(x) + d(y) − 2。	Xu.UGraph.edgeDegree	defined
-def-1.3-p17-9	1.3	17	术语		最小边度			indexed
+def-1.3-p17-9	1.3	17	术语		最小边度	在所有边的边度中取最小值。此处明确要求边集非空。	Xu.UGraph.minEdgeDegree	defined
 def-1.3-p17-10	1.3	17	术语		边正则图	所有边的边度相同。	Xu.UGraph.EdgeRegular	defined
 def-1.3-p17-11	1.3	17	术语		出度	以该顶点为起点的弧数。	Xu.DGraph.outDegree	defined
 def-1.3-p17-12	1.3	17	术语		入度	以该顶点为终点的弧数。	Xu.DGraph.inDegree	defined
@@ -97,41 +97,41 @@ def-1.3-p17-13	1.3	17	术语		有向图的顶点度	一个顶点的度为其出�
 text-1.3-regular	1.3	17	正文		正则图的边正则性	k 正则图的每条边都有相同的边度。	Xu.UGraph.Regular.edgeRegular	proved
 def-1.3-p18-1	1.3	18	术语		平衡点	出度与入度相等的顶点。	Xu.DGraph.BalancedAt	defined
 def-1.3-p18-2	1.3	18	术语		平衡有向图	每个顶点都是平衡点的有向图。	Xu.DGraph.Balanced	defined
-def-1.3-p18-3	1.3	18	术语		最大与最小出入度			indexed
+def-1.3-p18-3	1.3	18	术语		最大与最小出入度	最大出度与最大入度中较大者为 Δ(D)，最小出度与最小入度中较小者为 δ(D)。这里对出度和入度分别取极值。	Xu.DGraph.maxOut Xu.DGraph.minOut Xu.DGraph.maxIn Xu.DGraph.minIn Xu.DGraph.maxDegree Xu.DGraph.minDegree	defined
 def-1.3-p18-4	1.3	18	术语		k正则有向图	每个顶点的出度和入度都等于 k。	Xu.DGraph.Regular	defined
 thm-1.3.1	1.3	18	定理	1.3.1	有向图第一定理	任意有限有向图的出度之和与入度之和都等于边数。把两式相加，顶点度之和等于边数的两倍。	Xu.DGraph.degree_sums Xu.DGraph.sum_degree	proved
-eq-1.3.1	1.3	18	公式	1.3.1	2 部图的度数和			indexed
-def-1.3-p19-1	1.3	19	术语		连接两个点集的边			indexed
-def-1.3-p19-2	1.3	19	术语		出割与入割	对顶点集 S，分别收集从 S 指向补集的弧和从补集指向 S 的弧。	Xu.DGraph.Leaves Xu.DGraph.Enters Xu.DGraph.outCut Xu.DGraph.inCut	defined
+eq-1.3.1	1.3	18	公式	1.3.1	2 部图的度数和	有限无向 2 部图（允许平行边）中，任意一部的顶点度之和都等于全图边数。将两部的顶点度之和相加，即得所有顶点的度之和等于边数的两倍。	Xu.UGraph.part_degree Xu.UGraph.handshaking	proved
+def-1.3-p19-1	1.3	19	术语		连接两个点集的边	教材取不相交的非空点集 S、T。E(S,T) 包含从 S 指向 T 的弧，E[S,T] 包含两个方向的弧。对无向图，只要求边的两个端点分别属于 S 和 T。	Xu.DGraph.between Xu.DGraph.across Xu.UGraph.between Xu.UGraph.cut	defined
+def-1.3-p19-2	1.3	19	术语		出割与入割	出割由从 S 指向其补集的弧组成，入割由从补集指向 S 的弧组成。d⁺(S) 和 d⁻(S) 分别是这两个割中的弧数。	Xu.DGraph.Leaves Xu.DGraph.Enters Xu.DGraph.outCut Xu.DGraph.inCut Xu.DGraph.outSize Xu.DGraph.inSize	defined
 thm-1.3.2	1.3	19	定理	1.3.2	无向图第一定理（握手定理）	对任意有限无向图 G，所有顶点的度之和为 2|E(G)|。交换求和次序后，每条边的两个端点各贡献 1，包括两个端点重合的情形。	Xu.UGraph.handshaking Xu.UGraph.multiplicity_sum Xu.oneLoop_degree Xu.twoParallel_degrees	proved
 cor-1.3.2	1.3	19	推论	1.3.2	奇度点的个数	奇度点的个数是偶数。特别地，若每个点的度都等于同一个奇数，图的阶必为偶数。	Xu.UGraph.even_odd_degree_count Xu.UGraph.odd_regular_even_order	proved
-def-1.3-p20-1	1.3	20	术语		邻集			indexed
-def-1.3-p20-2	1.3	20	术语		内邻集与外邻集			indexed
-def-1.3-p20-3	1.3	20	术语		子图与母图			indexed
-def-1.3-p20-4	1.3	20	术语		真子图			indexed
-def-1.3-p20-5	1.3	20	术语		支撑子图			indexed
-def-1.3-p20-6	1.3	20	术语		顶点导出子图			indexed
-def-1.3-p20-7	1.3	20	术语		边导出子图			indexed
-def-1.3-p20-8	1.3	20	术语		删点与删边			indexed
-def-1.3-p20-9	1.3	20	术语		点不交与边不交			indexed
-def-1.3-p20-10	1.3	20	术语		图的交与并			indexed
-def-1.3-p20-11	1.3	20	术语		边收缩			indexed
-ex-1.3.1	1.3	21	例	1.3.1	无三角形简单图的边数			indexed
-ex-1.3.2	1.3	22	例	1.3.2	自补图中特定度数的顶点			indexed
-ex-1.3.3	1.3	22	例	1.3.3	用割刻画平衡有向图			indexed
-ex-1.3.4	1.3	22	例	1.3.4	保留各点至少一半关联边的 2 部支撑子图			indexed
-problem-1.3.1	1.3	23	习题	1.3.1	平均度的上下界			indexed
-problem-1.3.2	1.3	23	习题	1.3.2	是否总有两个顶点度相同	原题未排除平凡图。单点无边图是简单图，却没有两个不同的顶点。阶至少为 2 的情形另需证明。	Xu.singletonGraph Xu.singleton_no_pair	partial
-problem-1.3.3	1.3	23	习题	1.3.3	正则图和顶点度			indexed
-problem-1.3.4	1.3	23	习题	1.3.4	竞赛图的出入度			indexed
-problem-1.3.5	1.3	23	习题	1.3.5	无三角形图及其补图			indexed
-def-1.3-p24-1	1.3	24	术语		图的联			indexed
+def-1.3-p20-1	1.3	20	术语		邻集	与点集 S 中某点相邻且在 S 之外的所有顶点组成 S 的邻集。	Xu.UGraph.neighbors	defined
+def-1.3-p20-2	1.3	20	术语		内邻集与外邻集	内邻集是入割中各弧的起点集，外邻集是出割中各弧的终点集。	Xu.DGraph.inNeighbors Xu.DGraph.outNeighbors	defined
+def-1.3-p20-3	1.3	20	术语		子图与母图	从母图中选取一个非空顶点集和一个边集，使所选顶点集包含每条入选边的所有端点。子图的关联函数是母图关联函数在所选边集上的限制。	Xu.Subgraph Xu.DGraph.restrict Xu.UGraph.restrict Xu.DGraph.restrict_ends Xu.UGraph.restrict_ends	defined
+def-1.3-p20-4	1.3	20	术语		真子图	真子图比母图至少少一个顶点或一条边。	Xu.Subgraph.Proper	defined
+def-1.3-p20-5	1.3	20	术语		支撑子图	支撑子图保留母图的全部顶点。	Xu.Subgraph.Spanning	defined
+def-1.3-p20-6	1.3	20	术语		顶点导出子图	给定非空顶点集 S，保留 S 中所有顶点及两个端点都在 S 中的所有边。Lean 也允许 S 为整个顶点集。	Xu.Subgraph.induced	defined
+def-1.3-p20-7	1.3	20	术语		边导出子图	给定非空边集 B，保留 B 中的边和这些边的所有端点。	Xu.Subgraph.edgeInduced	defined
+def-1.3-p20-8	1.3	20	术语		删点与删边	删除顶点时同时删去所有与之关联的边。删除边时保留所有顶点。删点后须至少剩余一个顶点。	Xu.Subgraph.deleteVertices Xu.Subgraph.deleteEdges	defined
+def-1.3-p20-9	1.3	20	术语		点不交与边不交	两个子图的顶点集不相交时称为点不交，边集不相交时称为边不交。	Xu.Subgraph.VertexDisjoint Xu.Subgraph.EdgeDisjoint	defined
+def-1.3-p20-10	1.3	20	术语		图的交与并	对同一母图的两个子图，分别对顶点集和边集取交或并。取交时要求至少有一个公共顶点。	Xu.Subgraph.inter Xu.Subgraph.union	defined
+def-1.3-p20-11	1.3	20	术语		边收缩	收缩一条非环边时，把它的两个端点合并为一个顶点，去掉环并合并重边。无向图用 SimpleGraph 表示，有向图用有序的邻接关系表示。	Xu.merge Xu.contract Xu.contract_adj Xu.LooplessRel.contract	defined
+ex-1.3.1	1.3	21	例	1.3.1	无三角形简单图的边数	n 阶无三角形简单无向图至多有 n²/4 条边。等号成立当且仅当 n 是偶数且图同构于两部各有 n/2 个顶点的完全 2 部图。	Xu.mantel_equality Xu.mantel Xu.two_part_turan	proved
+ex-1.3.2	1.3	22	例	1.3.2	自补图中特定度数的顶点	若简单无向图与其补图同构，且阶 n 除以 4 余 1，则度为 (n−1)/2 的顶点有奇数个。该同构在度小于 (n−1)/2 的顶点集与度大于 (n−1)/2 的顶点集之间建立双射。	Xu.middle_degree Xu.LooplessRel.SelfComplementary	proved
+ex-1.3.3	1.3	22	例	1.3.3	用割刻画平衡有向图	有限有向图的每个顶点入度等于出度，当且仅当对每个非空顶点集 S，出割与入割中的弧数相等。	Xu.DGraph.balanced_iff Xu.DGraph.cut_balance	proved
+ex-1.3.4	1.3	22	例	1.3.4	保留各点至少一半关联边的 2 部支撑子图	至少有两个顶点的无环图存在 2 部支撑子图，其中每个顶点的度都至少为原来的一半，边数也至少为原图的一半。按教材定义，两部均须非空，因此需排除单点图。	Xu.UGraph.bipartite_spanning Xu.UGraph.spanning_parts Xu.UGraph.part_limit Xu.UGraph.crossGraph Xu.UGraph.local_bound	corrected
+problem-1.3.1	1.3	23	习题	1.3.1	平均度的上下界	有限无向图的平均度 2|E|/|V| 介于最小度和最大度之间。Lean 中将不等式各项乘以正整数 |V|，避免自然数除法取整。	Xu.UGraph.average_bounds Xu.UGraph.handshaking	proved
+problem-1.3.2	1.3	23	习题	1.3.2	是否总有两个顶点度相同	原题未排除平凡图，单点无边图即为反例。若简单无向图的阶至少为 2，则必有两个不同顶点的度相同。	Xu.repeated_degree Xu.UGraph.simple_degree Xu.singletonGraph Xu.singleton_no_pair	corrected
+problem-1.3.3	1.3	23	习题	1.3.3	正则图和顶点度	阶至少为 2 时，可用单弧图得到两个出度与入度均不同的顶点。单弧图的奇出度点与奇入度点各有一个。对 0 ≤ k < n，令各点向循环次序中接下来的 k 个点连弧，得到 k 正则简单有向图。最后证明度为正的正则 2 部图的两部大小相等。	Xu.oneArc Xu.unequal_degrees Xu.odd_degrees_directed Xu.circulant Xu.circulant_simple Xu.circulant_regular Xu.UGraph.regular_parts	proved
+problem-1.3.4	1.3	23	习题	1.3.4	竞赛图的出入度	n 阶竞赛图的出度平方和等于入度平方和，也等于 ∑ₓ(n−d⁺(x))²−n²。若竞赛图为 k 正则图，则 n = 2k+1。	Xu.DGraph.tournament_degree Xu.DGraph.tournament_size Xu.DGraph.tournament_squares Xu.DGraph.regular_tournament	proved
+problem-1.3.5	1.3	23	习题	1.3.5	无三角形图及其补图	无三角形的 n 阶简单无向图至多有 ⌊n²/4⌋ 条边，取等号时恰为两部大小相差至多 1 的完全 2 部图。若任意三个顶点之间至少有一条边，则边数在 n=2k 时至少为 k²−k，在 n=2k+1 时至少为 k²。取上述完全 2 部图的补图即可达到下界。	Xu.mantel Xu.sparse_lower Xu.sparse_sharp Xu.every_three Xu.sparseBound Xu.complement_count	proved
+def-1.3-p24-1	1.3	24	术语		图的联	用不交并区分两图的顶点，保留各图原有的边，并在分别来自两图的任意两个顶点之间加一条边。	Xu.UGraph.join	defined
 def-1.3-p24-2	1.3	24	术语		Ramsey数			indexed
-problem-1.3.6	1.3	24	习题	1.3.6	割的次模性			indexed
-problem-1.3.7	1.3	24	习题	1.3.7	邻集与最小度			indexed
-problem-1.3.8	1.3	24	习题	1.3.8	k 部支撑子图			indexed
+problem-1.3.6	1.3	24	习题	1.3.6	割的次模性	出割和入割的大小都是次模函数。对任意点集 S、T，均有 f(S∩T)+f(S∪T) ≤ f(S)+f(T)。	Xu.DGraph.submodular_out Xu.DGraph.submodular_in	proved
+problem-1.3.7	1.3	24	习题	1.3.7	邻集与最小度	简单有向图中，对非空点集 S，有 |S∪N⁺(S)| ≥ δ⁺+1，入度情形同理。若按原题允许平行弧，将有向三角形的每条弧复制一次，任取单点集 S，两个并集都只有 2 个点，但所要求的下界为 3。	Xu.DGraph.out_neighbors_bound Xu.DGraph.in_neighbors_bound Xu.doubledCycle Xu.doubledCycle_degrees Xu.doubledCycle_neighbors	corrected
+problem-1.3.8	1.3	24	习题	1.3.8	k 部支撑子图	设 G 为无环图。要求每一部非空时，须有 1 ≤ k ≤ |V|。此时存在 k 部支撑子图 H，使每个顶点 x 都满足 k·d_H(x) ≥ (k−1)·d_G(x)，且 k·|E(H)| ≥ (k−1)·|E(G)|。证明选取部内边总数最少的划分，逐点比较顶点改换所属部分前后的部内边数。	Xu.UGraph.spanning_parts Xu.UGraph.part_limit Xu.UGraph.crossGraph Xu.UGraph.cross_adj Xu.UGraph.loss_minimizer Xu.UGraph.local_bound Xu.UGraph.sum_local_loss Xu.UGraph.update_loss Xu.UGraph.cross_degree Xu.UGraph.localLoss Xu.UGraph.loss Xu.UGraph.mono	corrected
 problem-1.3.9	1.3	24	习题	1.3.9	等边数的导出子图			indexed
-problem-1.3.10	1.3	24	习题	1.3.10	图的联			indexed
+problem-1.3.10	1.3	24	习题	1.3.10	图的联	两个无边图的联同构于相应的完全 2 部图。一般地，联的阶等于两图阶之和，边数等于两图边数之和再加上两图阶的乘积。	Xu.UGraph.join Xu.UGraph.join_counts Xu.UGraph.emptyGraph Xu.UGraph.completeBipartite Xu.UGraph.joinEmptyIso	proved
 problem-1.3.11	1.3	24	习题	1.3.11	Ramsey 数			indexed
 problem-1.3.12	1.3	24	习题	1.3.12	无完全子图的度序列			indexed
 problem-1.3.13	1.3	24	习题	1.3.13	Turán 极值定理	对正整数 k，不含 k+1 阶完全子图的有限简单无向图，边数至多为同阶 Turán 图的边数。等号成立当且仅当两图同构。	Xu.turan_extremal	proved
