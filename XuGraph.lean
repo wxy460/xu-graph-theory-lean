@@ -61,11 +61,17 @@ import XuGraph.Chapter01.GirthBranches
 import XuGraph.Chapter01.GirthFive
 import XuGraph.Chapter01.GirthFour
 import XuGraph.Chapter01.Hamilton
+import XuGraph.Chapter01.HamiltonBipartite
+import XuGraph.Chapter01.HamiltonConverses
 import XuGraph.Chapter01.HamiltonDelete
+import XuGraph.Chapter01.HamiltonDensity
 import XuGraph.Chapter01.HamiltonEdge
+import XuGraph.Chapter01.HamiltonFigures
 import XuGraph.Chapter01.HamiltonLine
+import XuGraph.Chapter01.HamiltonLongPath
 import XuGraph.Chapter01.HamiltonOre
 import XuGraph.Chapter01.HamiltonParts
+import XuGraph.Chapter01.HamiltonPolygons
 import XuGraph.Chapter01.HamiltonSearch
 import XuGraph.Chapter01.HamiltonWitness
 import XuGraph.Chapter01.Induced
@@ -79,6 +85,7 @@ import XuGraph.Chapter01.LineDiameter
 import XuGraph.Chapter01.LineDistance
 import XuGraph.Chapter01.LineGraph
 import XuGraph.Chapter01.LineObstructions
+import XuGraph.Chapter01.LinearForest
 import XuGraph.Chapter01.LongPaths
 import XuGraph.Chapter01.Longest
 import XuGraph.Chapter01.Mantel
@@ -105,6 +112,7 @@ import XuGraph.Chapter01.PetersenDelete
 import XuGraph.Chapter01.PetersenHamilton
 import XuGraph.Chapter01.PetersenLine
 import XuGraph.Chapter01.Posa
+import XuGraph.Chapter01.PrescribedEdges
 import XuGraph.Chapter01.ProductDistance
 import XuGraph.Chapter01.ProductSlices
 import XuGraph.Chapter01.Ramsey
