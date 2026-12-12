@@ -242,6 +242,28 @@ def countData : Json :=
       (List.finRange 4).map (Fin.val ∘ Figure218.rename i)))]
   Json.mkObj [("six",six),("four",four)]
 
+def labelValue (x : WithTop ℕ) : Option ℕ := x
+
+def mstRuns {n m : ℕ} (D : Xu.DGraph (Fin n) (Fin m)) (cost : Fin m → ℕ) : Json :=
+  let edges := List.finRange m
+  let vertices := List.finRange n
+  let run (es : List (Fin m)) :=
+    let prim (r : Fin n) :=
+      let steps := (List.range (n-1)).filterMap fun k =>
+        D.primPick cost es (D.primRun cost es r k).seen
+      let labels := (List.range n).map fun k =>
+        vertices.map fun v => labelValue (D.primNumbers cost es r k v)
+      Json.mkObj [("steps",toJson (steps.map Fin.val)),("labels",toJson labels)]
+    let kruskal := (List.range (n-1)).filterMap fun k =>
+      D.lightEdge cost es (D.kruskalRun cost es k).tag
+    Json.mkObj [("prim",toJson (vertices.map prim)),("kruskal",toJson (kruskal.map Fin.val))]
+  Json.mkObj [("edges",treeArcs D),("cost",toJson (edges.map cost)),
+    ("runs",toJson [run edges,run edges.reverse])]
+
+open Xu Xu.MinimumExercises in
+def mstData := Json.mkObj [("book",mstRuns Figure219.graph Figure219.cost),
+  ("left",mstRuns Left.graph Left.cost),("right",mstRuns Right.graph Right.cost)]
+
 run_cmd Lean.Elab.Command.liftTermElabM do
   let path ← IO.getEnv "XUGRAPH_EXPORT"
   let some dir := path | throwError "XUGRAPH_EXPORT is unset"
@@ -268,3 +290,4 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/alkanes.json") alkaneModels.compress
   IO.FS.writeFile (dir ++ "/vectors.json") vectorData.compress
   IO.FS.writeFile (dir ++ "/counts.json") countData.compress
+  IO.FS.writeFile (dir ++ "/mst.json") mstData.compress

@@ -594,23 +594,31 @@ problem-2.3.6	2.3	108	习题	2.3.6	圈、缺一条边的完全图与完全 2 部
 problem-2.3.7	2.3	108	习题	2.3.7	支撑树数的删边与收缩公式	收缩非环弧 a 时保留其他各弧的编号，则 τ(D)=τ(D·a)+τ(D−a)。若按第 20 页的定义合并重边，等式可能不成立。传递竞赛图 T₃ 有 3 棵支撑树，删去弧 0→1 后只有 1 棵。收缩该弧时保留两条同向重弧得到 2 棵，合并这两条重弧后只剩 1 棵。	Xu.DGraph.deleteArc Xu.DGraph.identify Xu.DGraph.contractArc Xu.DGraph.tree_criterion Xu.DGraph.tree_delete_iff Xu.DGraph.tree_contract_iff Xu.DGraph.delete_tree_count Xu.DGraph.contract_tree_count Xu.DGraph.deletion_contraction Xu.ContractionExample.triangle Xu.ContractionExample.admissible Xu.ContractionExample.contracted Xu.ContractionExample.simplified Xu.ContractionExample.after_merging Xu.ContractionExample.deletion_count Xu.ContractionExample.contraction_count Xu.ContractionExample.simplified_count Xu.ContractionExample.count_fails	corrected
 problem-2.3.8	2.3	108	习题	2.3.8	将每条边换成 k 条重边后的支撑树数	将 ν 阶简单无向图 G 中的每条边替换为 k 条端点相同的边，所得图 H 满足 τ(H)=k^(ν−1)τ(G)。这一公式对不连通图也成立。	Xu.UGraph.parallelCopies Xu.UGraph.copies_laplace Xu.UGraph.copies_minor Xu.UGraph.parallel_trees	proved
 problem-2.3.9	2.3	108	习题	2.3.9	无有向圈的有向图中支撑外向树的数目	设有向图 D 不含有向圈。以 x 为根的支撑外向树的数目为 ∏_{y≠x}d⁻(y)。对每个异于 x 的顶点独立选一条入弧，所得弧集恰好构成一棵这样的树。	Xu.DGraph.outTreeCount Xu.DGraph.Choices Xu.DGraph.chosenArcs Xu.DGraph.one_incoming Xu.DGraph.chosen_tree Xu.DGraph.choose_tree Xu.DGraph.chosen_injective Xu.DGraph.arborescence_product	proved
-def-2.4-p109-1	2.4	109	术语		最小连接问题			indexed
-def-2.4-p109-2	2.4	109	术语		最小树			indexed
-def-2.4-p110-1	2.4	110	算法		Prim算法			indexed
-ex-2.4	2.4	110	例	2.4	Prim 算法示例			indexed
-thm-2.4	2.4	112	定理	2.4	Prim 算法的正确性			indexed
-def-2.4-p113-1	2.4	113	算法		Kruskal算法			indexed
-def-2.4-p113-2	2.4	113	术语		计算复杂度			indexed
-def-2.4-p113-3	2.4	113	术语		多项式算法			indexed
-def-2.4-p113-4	2.4	113	术语		P问题			indexed
-def-2.4-p113-5	2.4	113	术语		NP问题			indexed
-def-2.4-p113-6	2.4	113	术语		NP难问题			indexed
-def-2.4-p113-7	2.4	113	术语		NP完备问题			indexed
-problem-2.4.1	2.4	113	习题	2.4.1				indexed
-problem-2.4.2	2.4	113	习题	2.4.2				indexed
-problem-2.4.3	2.4	113	习题	2.4.3				indexed
-problem-2.4.4	2.4	114	习题	2.4.4				indexed
-problem-2.4.5	2.4	114	习题	2.4.5				indexed
+def-2.4-p109-1	2.4	109	术语		最小连接问题	在有限加权无向图中，求一棵权和最小的支撑树。这样的树存在当且仅当图连通。	Xu.UGraph.MinimumConnection Xu.UGraph.minimum_iff	defined
+def-2.4-p109-2	2.4	109	术语		最小树	在图的所有支撑树中，边的权和最小的支撑树称为最小树。权和按边集求和。	Xu.UGraph.MinimumTree Xu.UGraph.Extendible Xu.UGraph.Light Xu.UGraph.SafeStep	defined
+text-2.4-enumerate	2.4	109	正文		枚举支撑树求最小树	对 ν 阶简单无向图，支撑树的数目至多为 νᵛ⁻²（ν=1 时另计为 1）。连通时可枚举所有支撑树，比较权和求出最小树。	Xu.UGraph.tree_count_bound Xu.UGraph.spanningTrees Xu.UGraph.minimum_iff	proved
+text-2.4-unit	2.4	109	正文		边权均为 1 时递推构造支撑树	当各边的权均为 1 时，每一棵支撑树都是最小树。从任一顶点出发，每次选一条恰有一个端点已在树中的边。经过 ν−1 轮后，选到全部顶点当且仅当原图连通。	Xu.UGraph.unit_minimum Xu.DGraph.prim_partial Xu.DGraph.prim_cover Xu.DGraph.prim_spanning	proved
+def-2.4-p110-1	2.4	110	算法		Prim算法	从根开始，每次在已选点集与其补集之间选一条权最小的边。根的初始标号为 0，其余为 ∞。每轮先用上次加入的顶点更新树外顶点的标号，第一轮用根更新。Lean 程序直接选边，并证明了它与按最小标号选点的关系。	Xu.PrimState Xu.DGraph.sideOf Xu.DGraph.lightEdge Xu.DGraph.primPick Xu.DGraph.primAdd Xu.DGraph.primRun Xu.DGraph.prim Xu.DGraph.primLinks Xu.DGraph.primLabel Xu.DGraph.primNumbers Xu.DGraph.label_relax Xu.DGraph.prim_next Xu.DGraph.prim_update Xu.DGraph.label_minimum Xu.DGraph.label_failure	defined
+ex-2.4	2.4	110	例	2.4	Prim 算法示例	从 x₀ 出发依次选入 x₁、x₂、x₃、x₄、x₅、x₆，所选边的权依次为 1、2、3、4、5、6。最小树唯一，权和为 21。图 2.19 至图 2.22 的逐轮标号均已核验。	Xu.Figure219.graph Xu.Figure219.cost Xu.Figure219.connected Xu.Figure219.simple Xu.Figure219.step_order Xu.Figure219.label_table Xu.Figure219.prim_result Xu.Figure219.minimum Xu.Figure219.unique	proved
+thm-2.4	2.4	112	定理	2.4	Prim 算法的正确性	Prim 算法在有限加权连通无向图中求得一棵最小树。每步选边后，已选边集都包含在某棵最小树的边集中。证明允许相等的边权。	Xu.DGraph.prim_light Xu.DGraph.prim_progress Xu.DGraph.prim_good Xu.DGraph.prim_full Xu.UGraph.exchange_cut Xu.UGraph.minimum_exchange Xu.UGraph.extend_light Xu.UGraph.Greedy.extend Xu.UGraph.Greedy.optimal Xu.DGraph.prim_correct Xu.UGraph.prim_correct	proved
+eq-2.4.1	2.4	112	公式	2.4.1	换边前后两棵支撑树的权和	将支撑树 T* 中的边 e′ 换成原来不在树中的边 e，得到 T′，则 w(T′)+w(e′)=w(T*)+w(e)。移项后即为原式。	Xu.UGraph.exchange_weight Xu.UGraph.minimum_exchange	proved
+eq-2.4.2	2.4	112	公式	2.4.2	新选的边和换出的边的权	若 Prim 算法选取的边 e 不在支撑树 T* 中，则能在 T* 中找到横跨同一个割的边 e′，使换边后仍是支撑树，且 w(e)≤w(e′)。	Xu.DGraph.prim_exchange Xu.DGraph.prim_light	proved
+text-2.4-labels	2.4	112	正文		最小树的权和与顶点标号之和	每一轮新选边的权等于新加入顶点的标号，终止时各顶点的标号之和等于最小树的权和。	Xu.DGraph.prim_label_sum Xu.Figure219.label_table Xu.Figure219.minimum	proved
+def-2.4-p113-1	2.4	113	算法		Kruskal算法	每次在加入后不产生圈的未选边中选取一条权最小的边，直到选足 ν−1 条边。用连通分支的标号判断一条边能否加入。	Xu.KruskalState Xu.DGraph.kruskalAdd Xu.DGraph.kruskalRun Xu.DGraph.kruskal Xu.DGraph.kruskal_eligible Xu.DGraph.kruskal_light	defined
+def-2.4-p113-2	2.4	113	术语		计算复杂度	按教材的计数约定，用顶点数 ν 与边数 ε 的函数给出算法所需操作次数的上界。	Xu.Complexity.CostBound Xu.Complexity.primStage Xu.Complexity.primLoop Xu.Complexity.primTotal	defined
+def-2.4-p113-3	2.4	113	术语		多项式算法	若操作次数不超过 ν 与 ε 的某个多项式，则称为多项式算法。这里采用等价的上界 c(ν+ε+1)ᵏ，其中 c、k 为非负整数。	Xu.Complexity.PolynomialAlgorithm Xu.Complexity.prim_polynomial	defined
+def-2.4-p113-4	2.4	113	术语		P问题	用确定性多项式时间算法能判定的问题。这里把输入编码为二进制串，允许对多项式时间的有限字母表图灵机作有限次复合。教材按图的顶点数和边数计次，此处按输入串长度计时。	Xu.Complexity.PolyTime Xu.Complexity.P	defined
+def-2.4-p113-5	2.4	113	术语		NP问题	存在多项式时间验证算法，使一个实例的答案为“是”当且仅当存在一个能通过验证的多项式长度证书。这里约定证书补齐到由输入长度确定的长度，并接在输入串后。	Xu.Complexity.NP	defined
+def-2.4-p113-6	2.4	113	术语		NP难问题	每个 NP 问题都可在多项式时间内多对一归约到该问题。教材此处用“尚未找到多项式算法”描述困难程度，这一事实本身不足以推出 NP 难性。	Xu.Complexity.Reduces Xu.Complexity.NPHard Xu.Complexity.Reduces.trans	defined
+def-2.4-p113-7	2.4	113	术语		NP完备问题	同时属于 NP 且为 NP 难的判定问题。	Xu.Complexity.NPComplete	defined
+text-2.4-cost	2.4	113	正文		Prim 算法的操作次数与二次上界	按第 113 页列出的各项求和，第 2 步共计 (3ν²−ν−2)/2 次，加上第 1 步和第 3 步得到上界 (3ν²+3ν+2)/2。印刷结果均多计 2ν。复杂度仍为 O(ν²)。这里核验的是教材的计数公式，未计量 Lean 程序实际运行时间。	Xu.Complexity.prim_loop Xu.Complexity.prim_total Xu.Complexity.printed_count Xu.Complexity.small_count Xu.Complexity.quadratic Xu.Complexity.prim_polynomial	corrected
+text-2.4-pnp	2.4	113	正文		P 与 NP 的包含关系及 NP 完备问题的性质	P 包含于 NP。给定任一 NP 完备问题，它属于 P 当且仅当 P=NP。	Xu.Complexity.p_subset_np Xu.Complexity.Reduces.in_p Xu.Complexity.np_complete_iff	proved
+text-2.4-hamilton	2.4	113	正文		Hamilton 问题的 NP 完备性	判定给定简单无向图是否有 Hamilton 圈是 NP 完备问题。这里将邻接矩阵按行展开以编码输入，仅形式化了这一陈述，尚未证明其 NP 完备性。	Xu.Complexity.encodeGraph Xu.Complexity.hamiltonLanguage Xu.Complexity.HamiltonNPComplete	stated
+problem-2.4.1	2.4	113	习题	2.4.1	用 Prim 算法求最小树	从两图最左侧的顶点出发，Prim 算法求得的最小树权和分别为 18 和 10。左图的最小树不唯一。可以改变同权边的选取次序查看另一棵最小树。	Xu.MinimumExercises.Left.graph Xu.MinimumExercises.Left.cost Xu.MinimumExercises.Left.prim Xu.MinimumExercises.Left.minimum Xu.MinimumExercises.Left.not_unique Xu.MinimumExercises.Right.graph Xu.MinimumExercises.Right.cost Xu.MinimumExercises.Right.prim Xu.MinimumExercises.Right.minimum	proved
+problem-2.4.2	2.4	113	习题	2.4.2	边权互不相同时最小树的唯一性	若有限加权连通无向图中各边的权两两不同，则最小树唯一。此时每一步选中的边都属于每一棵最小树。	Xu.UGraph.Greedy.forced Xu.UGraph.Greedy.unique Xu.DGraph.prim_unique Xu.UGraph.distinct_unique	proved
+problem-2.4.3	2.4	113	习题	2.4.3	Kruskal 算法的正确性与两个算例	Kruskal 算法在有限加权连通无向图中求得一棵最小树。两幅习题图中所得树的权和分别为 18 和 10。	Xu.DGraph.kruskal_eligible Xu.DGraph.kruskal_progress Xu.DGraph.kruskal_good Xu.DGraph.kruskal_correct Xu.UGraph.kruskal_correct Xu.MinimumExercises.Left.kruskal Xu.MinimumExercises.Left.minimum Xu.MinimumExercises.Right.kruskal Xu.MinimumExercises.Right.minimum	proved
+problem-2.4.4	2.4	114	习题	2.4.4	用 Prim 和 Kruskal 算法求最大权支撑树	将边权的大小次序反过来，即可用 Prim 算法或 Kruskal 算法求最大权支撑树。两种算法都在符合各自条件的边中选权最大者。	Xu.UGraph.MaximumTree Xu.UGraph.maximum_dual Xu.UGraph.prim_maximum Xu.UGraph.kruskal_maximum	proved
+problem-2.4.5	2.4	114	习题	2.4.5	指定根的最小支撑外向树	从指定的根出发，每步对所有从已选点集指向其补集的弧分别继续搜索，最后按权和取最小值。根不能到达所有顶点时算法报告无解。这个算法可能需要枚举很多棵树。若只选权最小的出弧，三条弧 0→1、0→2、2→1 的权分别为 2、3、1 时，从 0 出发会得到权和 5，最小值却是 4。	Xu.DGraph.MinimumOutTree Xu.DGraph.available Xu.DGraph.grow Xu.DGraph.branches Xu.DGraph.branch_valid Xu.DGraph.branch_complete Xu.DGraph.rootedChoices Xu.DGraph.rooted_choices_iff Xu.DGraph.minimumBranch Xu.DGraph.minimum_branch_correct Xu.DGraph.minimum_branch_failure Xu.DGraph.outwardGreedy Xu.DirectedGrowthExample.graph Xu.DirectedGrowthExample.cost Xu.DirectedGrowthExample.oriented Xu.DirectedGrowthExample.not_minimum	proved
 def-2.5-p114-1	2.5	114	术语		最短路问题			indexed
 def-2.5-p115-1	2.5	115	算法		Moore–Dijkstra算法			indexed
 ex-2.5.1	2.5	115	例	2.5.1	Moore–Dijkstra 算法示例			indexed

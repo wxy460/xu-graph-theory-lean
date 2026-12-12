@@ -26,6 +26,58 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_minimum_tree_algorithms(self):
+        for key, n, minimum in [("book", 7, 21), ("left", 7, 18), ("right", 6, 10)]:
+            d = self.db["mst"][key]
+            edges, costs = d["edges"], d["cost"]
+            indices = range(len(edges))
+            self.assertEqual(len(costs), len(edges))
+            self.assertEqual(len(d["runs"]), 2)
+
+            def components(es):
+                group = list(range(n))
+                for i in es:
+                    a, b = (group[v] for v in edges[i])
+                    group = [b if c == a else c for c in group]
+                return group
+
+            trees = [t for t in itertools.combinations(indices, n-1)
+                     if len(set(components(t))) == 1]
+            totals = {t: sum(costs[i] for i in t) for t in trees}
+            self.assertEqual(min(totals.values()), minimum)
+            if key == "book":
+                self.assertEqual(list(totals.values()).count(minimum), 1)
+            if key == "left":
+                self.assertNotEqual(*[sorted(run["prim"][0]["steps"]) for run in d["runs"]])
+            for order, run in enumerate(d["runs"]):
+                ids = sorted(indices, reverse=bool(order))
+                ids.sort(key=costs.__getitem__)
+                kruskal = []
+                for i in ids:
+                    u, v = edges[i]
+                    group = components(kruskal)
+                    if group[u] != group[v]:
+                        kruskal.append(i)
+                self.assertEqual(kruskal, run["kruskal"])
+                self.assertEqual(totals[tuple(sorted(kruskal))], minimum)
+                self.assertEqual(len(run["prim"]), n)
+                for root, trace in enumerate(run["prim"]):
+                    seen, steps, labels = {root}, [], [None]*n
+                    labels[root] = 0
+                    self.assertEqual(len(trace["labels"]), n)
+                    self.assertEqual(trace["labels"][0], labels)
+                    for k in range(1, n):
+                        crossing = [i for i in ids if len(seen.intersection(edges[i])) == 1]
+                        for i in reversed(crossing):
+                            v, = set(edges[i]) - seen
+                            labels[v] = costs[i]
+                        self.assertEqual(trace["labels"][k], labels)
+                        steps.append(crossing[0])
+                        seen.update(edges[steps[-1]])
+                    self.assertEqual(steps, trace["steps"])
+                    self.assertEqual(totals[tuple(sorted(steps))], minimum)
+                    self.assertEqual(sum(labels), minimum)
+
     def test_spanning_tree_enumeration(self):
         for key, n, count in [("six", 6, 66), ("four", 4, 16)]:
             d = self.db["counts"][key]

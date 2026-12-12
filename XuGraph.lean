@@ -217,6 +217,7 @@ import XuGraph.Chapter02.CauchyBinet
 import XuGraph.Chapter02.Cayley
 import XuGraph.Chapter02.CharDerivative
 import XuGraph.Chapter02.CircleTrees
+import XuGraph.Chapter02.Complexity
 import XuGraph.Chapter02.ContractionException
 import XuGraph.Chapter02.CubePartition
 import XuGraph.Chapter02.CutCycleSpaces
@@ -227,6 +228,7 @@ import XuGraph.Chapter02.CutSize
 import XuGraph.Chapter02.DepthCycles
 import XuGraph.Chapter02.DepthOrientation
 import XuGraph.Chapter02.DepthTree
+import XuGraph.Chapter02.DirectedGrowth
 import XuGraph.Chapter02.Embedding
 import XuGraph.Chapter02.Figure214
 import XuGraph.Chapter02.Figure217
@@ -246,9 +248,13 @@ import XuGraph.Chapter02.GraphWeights
 import XuGraph.Chapter02.HamiltonCube
 import XuGraph.Chapter02.IncidenceMinors
 import XuGraph.Chapter02.IntegralCycles
+import XuGraph.Chapter02.Kruskal
 import XuGraph.Chapter02.LeafPaths
 import XuGraph.Chapter02.MarkedDeletion
 import XuGraph.Chapter02.MatrixTree
+import XuGraph.Chapter02.MaximumTrees
+import XuGraph.Chapter02.MinimumExercises
+import XuGraph.Chapter02.MinimumTrees
 import XuGraph.Chapter02.MissingEdgeTrees
 import XuGraph.Chapter02.OddMinor
 import XuGraph.Chapter02.OutTreeDegrees
@@ -256,6 +262,11 @@ import XuGraph.Chapter02.ParallelTrees
 import XuGraph.Chapter02.PivotMinors
 import XuGraph.Chapter02.PivotRows
 import XuGraph.Chapter02.PowerMetric
+import XuGraph.Chapter02.Prim
+import XuGraph.Chapter02.PrimCost
+import XuGraph.Chapter02.PrimCover
+import XuGraph.Chapter02.PrimLabels
+import XuGraph.Chapter02.PrimTrace
 import XuGraph.Chapter02.RankOneDet
 import XuGraph.Chapter02.ReducedIncidence
 import XuGraph.Chapter02.RegularTrees
@@ -269,9 +280,11 @@ import XuGraph.Chapter02.TreeCounts
 import XuGraph.Chapter02.TreeDegrees
 import XuGraph.Chapter02.TreeDistances
 import XuGraph.Chapter02.TreeExchange
+import XuGraph.Chapter02.TreeGreedy
 import XuGraph.Chapter02.TreeListing
 import XuGraph.Chapter02.TreeMedian
 import XuGraph.Chapter02.TreePacking
+import XuGraph.Chapter02.TreeRuns
 import XuGraph.Chapter02.TreeSpectrum
 import XuGraph.Chapter02.TreeTypes
 import XuGraph.Chapter02.Trees

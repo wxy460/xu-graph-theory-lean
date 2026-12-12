@@ -245,3 +245,35 @@
 #countPanel figcaption{margin-top:10px}
 @container (max-width:530px){.countWork{grid-template-columns:minmax(0,1fr);gap:10px}.countOptions{grid-template-columns:1fr 1fr;align-items:center}.countOptions>:nth-child(-n+3){grid-column:1/-1}.countOptions>span:nth-of-type(2){display:none}.countFilters{margin:0}#countPanel .countGroup button{flex-direction:row;justify-content:center;gap:9px;min-height:34px}}
 @container (max-width:336px){.countOptions{grid-template-columns:1fr}#countSet{padding:0}.countBar{gap:4px}#countPanel button,#countPanel select{padding-inline:5px;font-size:13px}#countPanel select{min-width:83px}#countInfo span{margin-inline:1px}#countPlot>div{font-size:12px}}
+#mstPanel{margin:0 0 24px;padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);container-type:inline-size;min-width:0}
+.mstControls,.mstSteps,#mstSteps{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+#mstPanel select,#mstPanel button{background:var(--surface);width:auto;font-size:14px;border:1px solid var(--border);border-radius:6px;padding:4px 9px;line-height:1.6}
+#mstPanel select{min-width:0}
+.mstWork{display:grid;grid-template-columns:minmax(0,1fr) minmax(185px,32%);gap:16px;align-items:center;margin:14px 0}
+#mstPlot svg{width:100%;max-height:308px;display:block;margin:auto}
+#mstPlot .unused{color:var(--minor)}
+#mstPlot .chosen{color:var(--accent)}
+#mstPlot .latest{color:var(--warn)}
+#mstPlot path{stroke:currentColor;stroke-width:2.2;fill:none}
+#mstPlot path.unused{opacity:.55}
+#mstPlot path.chosen{stroke-width:5}
+#mstPlot rect{fill:var(--surface)}
+#mstPlot .chosen rect{fill:var(--tint)}
+#mstPlot .latest rect{fill:var(--gold)}
+#mstPlot text{fill:currentColor;text-anchor:middle;dominant-baseline:central;font:600 18px system-ui}
+#mstPlot circle{stroke:var(--minor);stroke-width:2;fill:var(--surface)}
+#mstPlot .inTree circle{fill:var(--accent);stroke:var(--accent)}
+#mstPlot .inTree text{fill:var(--surface)}
+#mstInfo{background:var(--code);border-radius:8px;text-align:center;padding:12px;min-width:0;font-variant-numeric:tabular-nums}
+#mstInfo small,#mstPanel figcaption{font-size:13px;color:var(--minor)}
+#mstSum{color:var(--accent);font-size:31px;line-height:1.3;display:block}
+.mstNew{font-size:14px;color:var(--warn);margin:5px 0 9px;padding-bottom:9px;border-bottom:1px solid var(--border)}
+#mstValues{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;justify-content:center}
+#mstValues span{background:var(--surface);font-size:14px;border-radius:4px;padding:3px 7px}
+#mstValues.labels span{min-width:31%}
+#mstValues .fixed{color:var(--accent);background:var(--tint)}
+#mstSteps button{padding:4px 0;width:31px}
+#mstPanel button[aria-pressed=true]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+#mstPanel figcaption{margin-top:10px}
+@container(max-width:510px){.mstWork{grid-template-columns:1fr;gap:9px}.mstControls{display:grid;grid-template-columns:1fr 1fr}#mstPanel select{padding-inline:5px;width:100%}#mstInfo{padding:8px}#mstSum{display:inline;font-size:20px;margin-left:8px}.mstNew{display:inline-block;border:0;margin:0 5px;padding:0}#mstInfo small:last-of-type{display:block;margin-top:3px}#mstValues.labels span{min-width:21%}.mstSteps{display:grid;grid-template-columns:1fr 1fr;gap:5px}#mstSteps{grid-area:1/1/2/3;gap:4px}#mstSteps button{flex:1;max-width:44px}}
+@container(max-width:330px){#mstPanel select{font-size:13px;padding-inline:2px}#mstInfo{padding:7px 2px}#mstValues span{padding:3px 4px;font-size:13px}.mstNew{display:block}}

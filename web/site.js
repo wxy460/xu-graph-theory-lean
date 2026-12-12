@@ -122,6 +122,83 @@ function initMolecules(){
   $("carbonOnly").onchange=render;
   render();
 }
+const mstModes = {"ex-2.4":["book","prim"],"problem-2.4.1":["left","prim"],
+  "problem-2.4.3":["left","kruskal"],"thm-2.4":["book","prim"],
+  "def-2.4-p110-1":["book","prim"],"def-2.4-p113-1":["book","kruskal"]};
+const mstPlots={
+  book:[[25,153],[155,28],[155,278],[238,153],[365,153],[365,28],[365,278]],
+  left:[[25,153],[111,28],[111,278],[195,153],[279,28],[365,153],[279,278]],
+  right:[[25,153],[155,28],[155,278],[365,28],[365,153],[365,278]]
+};
+const mstVertex=i=>"x"+"₀₁₂₃₄₅₆"[i];
+function mstPanel(){
+  return '<figure id="mstPanel"><div class="mstControls">'+
+    '<select id="mstGraph" aria-label="选图"><option value="book">例 2.4</option>'+
+    '<option value="left">习题左图</option><option value="right">习题右图</option></select>'+
+    '<select id="mstMethod" aria-label="算法"><option value="prim">Prim</option><option value="kruskal">Kruskal</option></select>'+
+    '<select id="mstRoot" aria-label="起点"></select>'+
+    '<select id="mstOrder" aria-label="同权边次序"><option value="0">同权边正序</option><option value="1">同权边逆序</option></select></div>'+
+    '<div class="mstWork"><div id="mstPlot"></div><div id="mstInfo" aria-live="polite"></div></div>'+
+    '<div class="mstSteps"><button id="mstPrev">上一步</button><div id="mstSteps"></div><button id="mstNext">下一步</button></div>'+
+    '<figcaption>粗线表示已选边，棕色标出本步新选的边。切换算法或起点可比较选边顺序。两种次序只改变同权边的先后。</figcaption></figure>';
+}
+function initMst(mode){
+  const graph=$("mstGraph"),method=$("mstMethod"),root=$("mstRoot"),order=$("mstOrder");
+  [graph.value,method.value]=mode;
+  let step=1;
+  function draw(){
+    const key=graph.value,d=db.mst[key],pts=mstPlots[key],n=pts.length;
+    const r=+root.value,run=d.runs[+order.value],prim=method.value==="prim";
+    root.hidden=!prim;
+    order.hidden=key==="book";
+    const steps=prim?run.prim[r].steps:run.kruskal;
+    const active=steps.slice(0,step),last=active.at(-1),reached=new Set(prim?[r]:[]);
+    let comp=pts.map((_,i)=>i);
+    for(const i of active){
+      const [u,v]=d.edges[i],a=comp[u],b=comp[v];
+      comp=comp.map(c=>c===a?b:c);
+      reached.add(u);reached.add(v);
+    }
+    const edgeName=i=>d.edges[i].map(mstVertex).join("−");
+    const paths=[],weights=[];
+    for(const i of [...d.edges.keys()].sort((a,b)=>active.indexOf(a)-active.indexOf(b))){
+      const [u,v]=d.edges[i],[x,y]=pts[u],[a,b]=pts[v];
+      const offset=key==="book"?({2:.68,8:.68,10:.78,11:.78}[i]??.5):.5;
+      const cls=i===last?"chosen latest":active.includes(i)?"chosen":"unused";
+      const title=edgeName(i)+"　边权 "+d.cost[i];
+      paths.push('<path data-mst-edge="'+i+'" class="'+cls+'" d="M'+x+' '+y+'L'+a+' '+b+'"><title>'+title+'</title></path>');
+      weights.push('<g class="'+cls+'" transform="translate('+(x+(a-x)*offset)+' '+(y+(b-y)*offset)+')">'+
+        '<rect x="-15" y="-13" width="30" height="26" rx="5"/><text>'+d.cost[i]+'</text></g>');
+    }
+    const nodes=pts.map(([x,y],i)=>'<g class="vertex '+(reached.has(i)?"inTree":"")+
+      '" transform="translate('+x+' '+y+')"><circle r="19"/><text>'+mstVertex(i)+'</text></g>');
+    $("mstPlot").innerHTML='<svg viewBox="0 0 390 306" role="img" aria-label="'+method.selectedOptions[0].text+
+      ' · 第 '+step+' 步">'+[...paths,...weights,...nodes].join("")+'</svg>';
+    const values=prim?run.prim[r].labels[step].map((v,i)=>
+      '<span class="'+(reached.has(i)?"fixed":"")+'">'+mstVertex(i)+' <b>'+(v??"∞")+'</b></span>'):
+      [...new Set(comp)].map(k=>'<span>{'+pts.map((_,i)=>i).filter(i=>comp[i]===k).map(mstVertex).join(", ")+'}</span>');
+    $("mstInfo").innerHTML='<small>'+(step===n-1?"最小树的权和":"已选边的权和")+'</small><strong id="mstSum">'+
+      active.reduce((s,i)=>s+d.cost[i],0)+'</strong><div class="mstNew">'+
+      (step?'新选边　<b>'+edgeName(last)+'</b>　+'+d.cost[last]:'初始')+'</div><small>'+
+      (prim?'顶点标号':'连通分支')+'</small><div id="mstValues" class="'+(prim?'labels':'components')+'">'+values.join("")+'</div>';
+    $("mstPrev").disabled=step===0;
+    $("mstNext").disabled=step===n-1;
+    $("mstSteps").innerHTML=pts.map((_,i)=>'<button data-mst-step="'+i+'" aria-pressed="'+(i===step)+
+      '" aria-label="'+(i?'第 '+i+' 步':'初始')+'">'+i+'</button>').join("");
+    $("mstSteps").querySelectorAll("button").forEach(b=>b.onclick=()=>{step=+b.dataset.mstStep;draw();
+      $("mstSteps").children[step].focus({preventScroll:true});});
+  }
+  function choose(){
+    root.innerHTML=mstPlots[graph.value].map((_,i)=>'<option value="'+i+'">起点 '+mstVertex(i)+'</option>').join("");
+    step=Math.min(step,mstPlots[graph.value].length-1);
+    draw();
+  }
+  $("mstPrev").onclick=()=>{step--;draw();};
+  $("mstNext").onclick=()=>{step++;draw();};
+  graph.onchange=choose;
+  method.onchange=root.onchange=order.onchange=draw;
+  choose();
+}
 const countModes = {"ex-2.3":"six","text-2.3-figure218":"four"};
 function countPanel(mode){
   const table=mode==="four",d=db.counts[mode];
@@ -957,6 +1034,7 @@ function renderDetail() {
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     (r.id==="problem-2.1.8"?moleculePanel():"")+
+    (mstModes[r.id]?mstPanel():"")+
     (countModes[r.id]?countPanel(countModes[r.id]):"")+
     (vectorModes[r.id]?vectorPanel():"")+
     names(r).map(declaration).join("")+
@@ -964,6 +1042,7 @@ function renderDetail() {
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
+  if($("mstPanel"))initMst(mstModes[r.id]);
   if($("countPanel"))initCounts(countModes[r.id]);
   if($("vectorPanel"))initVectors(r.id);
   if($("treePanel"))initTree(treeModes[r.id]);
