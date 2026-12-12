@@ -67,6 +67,38 @@ class SiteTests(unittest.TestCase):
                 if group[x] != group[y]])
             self.assertEqual(len(data[key]["hits"]), count)
 
+    def test_peripheral_cycles(self):
+        drawings = self.db["grids"]
+        for key, counts in [("grinberg", {5: 21, 8: 3, 9: 1}), ("tutte", {4: 6, 5: 15, 9: 1, 10: 3}),
+                            ("fragment", {4: 2, 5: 5, 9: 1}), ("augmented", {3: 1, 4: 2, 5: 5, 8: 1}),
+                            ("prism", {4: 5, 5: 11, 7: 2, 8: 2, 9: 1})]:
+            grid = drawings[key]
+            edges, pts, rims = grid["edges"], grid["points"], grid["rims"]
+            self.assertEqual(len(pts) + len(rims), 2 + len(edges))
+            self.assertEqual(sorted(map(len, rims)), sorted(d for d in counts for _ in range(counts[d])))
+            uses = [0] * len(edges)
+            areas = []
+            for route in rims:
+                self.assertEqual(len(route), len({v for _, v in route}))
+                prev = route[-1][1]
+                area = 0
+                for e, v in route:
+                    self.assertEqual(sorted(edges[e]), sorted([prev, v]))
+                    uses[e] += 1
+                    x, y = pts[prev]
+                    a, b = pts[v]
+                    area += x * b - y * a
+                    prev = v
+                self.assertNotEqual(area, 0)
+                areas.append(abs(area))
+            self.assertTrue(all(k == 2 for k in uses))
+            self.assertEqual(2 * max(areas), sum(areas))
+            self.assertEqual(areas.count(max(areas)), 1)
+        self.assertEqual(drawings["fragment"]["edges"] + [[4, 6]], drawings["augmented"]["edges"])
+        for key, k in [("prism", 2), ("tutte", 3)]:
+            self.assertEqual(drawings[key]["edges"][:21*k],
+                             [[a+15*i, b+15*i] for i in range(k) for a, b in drawings["fragment"]["edges"]])
+
     def test_face_walks(self):
         data = self.db["faces"]
         self.assertEqual(len(data["ends"]), 12)

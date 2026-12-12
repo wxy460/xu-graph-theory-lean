@@ -200,7 +200,92 @@ function initMst(mode){
   choose();
 }
 const crossingModes=["k5","k6","k33","k44","k223"],sheetModes=["first10","second10","fan"];
+const fragmentModes=["fragment","augmented","tutte"],taitModes=["tutte","grinberg","prism"];
+function initRims(modes,id){
+  const tabs=$("gridTabs"),plot=$("gridPlot"),picks=$("gridPicks"),stat=$("gridStat");
+  const names={grinberg:"Grinberg 图",tutte:"Tutte 图",fragment:"Tutte 子图",augmented:"H = G + xy",prism:"38 阶图"};
+  let mode=modes[0];
+  tabs.innerHTML=modes.map(k=>'<button data-mode="'+k+'">'+names[k]+'</button>').join("");
+  tabs.querySelectorAll("button").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;draw();});
+  function draw(){
+    tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(mode===b.dataset.mode)));
+    const {points,edges,rims}=db.grids[mode],n=points.length,small=n<30;
+    const label=v=>{
+      if(small)return ({0:"z",4:"y",6:"x",8:"z₁",1:"z₂"})[v]||String(v+1);
+      if(mode==="tutte"&&v===45)return "u";
+      if(mode!=="grinberg"&&v<(mode==="prism"?30:45)&&[0,4,6].includes(v%15))
+        return ({0:"z",4:"y",6:"x"})[v%15]+"₁₂₃"[Math.floor(v/15)];
+      return String(v+1);
+    };
+    const lists=rims.map(r=>r.map(([e,v])=>v));
+    const areas=lists.map(vs=>Math.abs(vs.reduce((a,v,i)=>{
+      const [x,y]=points[v],[s,t]=points[vs[(i+1)%vs.length]];
+      return a+x*t-y*s;
+    },0)));
+    const ext=areas.indexOf(Math.max(...areas));
+    const scale=i=>{
+      const a=points.map(p=>p[i]),m=Math.min(...a);
+      return x=>22+476*(x-m)/(Math.max(...a)-m);
+    };
+    const sx=scale(0),sy=scale(1),xy=points.map(([x,y])=>[sx(x),520-sy(y)]);
+    const path=vs=>"M"+vs.map(v=>xy[v]).join("L")+"Z";
+    const box="M3 3H517V517H3Z";
+    plot.innerHTML='<svg viewBox="0 0 520 520" role="group" aria-label="选择面或顶点" class="rims">'+
+      lists.map((vs,j)=>'<path data-face="'+j+'" fill-rule="evenodd" d="'+(j===ext?box:"")+path(vs)+'"/>').join("")+
+      edges.map(([a,b],i)=>'<path data-edge="'+i+'" d="M'+xy[a]+"L"+xy[b]+'"/>').join("")+
+      xy.map(([x,y],v)=>'<g data-v="'+v+'" tabindex="0" role="button" aria-label="顶点 '+label(v)+
+        '" transform="translate('+x+' '+y+')"><circle r="'+(small?14:5)+'"/>'+
+        (small?'<text>'+label(v)+'</text>':'<title>'+label(v)+'</title>')+'</g>').join("")+'</svg>';
+    const degrees=[...new Set(lists.map(vs=>vs.length))];
+    picks.innerHTML='<label>面度 <select id="rimDegree">'+degrees.map(d=>'<option value="'+d+'">'+d+
+      "　("+lists.filter(vs=>vs.length===d).length+')</option>').join("")+'</select></label>'+
+      '<button id="rimPrev">上一个面</button><button id="rimNext">下一个面</button>'+
+      '<select id="rimVertex" aria-label="选择顶点"><option value="">顶点</option>'+
+      xy.map((_,v)=>'<option value="'+v+'">'+label(v)+'</option>').join("")+'</select>';
+    const degree=$("rimDegree"),vertex=$("rimVertex"),prev=$("rimPrev"),next=$("rimNext");
+    let selected=mode==="augmented"?0:ext;
+    function select(j,v=null){
+      selected=j;const vs=lists[j],d=vs.length;
+      const group=lists.map((_,i)=>i).filter(i=>lists[i].length===d),count=group.length,k=group.indexOf(j);
+      degree.value=String(d);vertex.value=v===null?"":String(v);
+      prev.disabled=next.disabled=count===1;
+      prev.onclick=()=>select(group[(k+count-1)%count]);next.onclick=()=>select(group[(k+1)%count]);
+      const neighbors=edges.filter(e=>e.includes(v)).map(([a,b])=>a===v?b:a).sort((a,b)=>a-b);
+      plot.querySelectorAll("[data-face]").forEach(e=>e.classList.toggle("active",+e.dataset.face===j));
+      const mark=new Set(rims[j].map(([a])=>a));
+      plot.querySelectorAll("[data-edge]").forEach(e=>e.classList.toggle("on",
+        v===null?mark.has(+e.dataset.edge):edges[+e.dataset.edge].includes(v)));
+      plot.querySelectorAll("[data-v]").forEach(e=>{
+        const i=+e.dataset.v;
+        e.classList.toggle("neighbor",v===null?vs.includes(i):neighbors.includes(i));
+        e.setAttribute("aria-pressed",String(i===v));
+      });
+      stat.innerHTML='<div><strong>'+d+' 度面</strong>　'+(j===ext?"外部面　":"")+'第 '+(k+1)+' 个，共 '+count+
+        ' 个</div><div>边界　'+[...vs,vs[0]].map(label).join("−")+'</div>'+
+        (v===null?"":'<div>顶点 <strong>'+label(v)+'</strong>　邻点　'+neighbors.map(label).join("、")+'</div>');
+    }
+    plot.querySelectorAll("[data-face]").forEach(e=>e.onclick=()=>select(+e.dataset.face));
+    plot.querySelectorAll("[data-v]").forEach(e=>{
+      e.onclick=()=>select(selected,+e.dataset.v);
+      e.onkeydown=k=>{if(k.key==="Enter"||k.key===" "){k.preventDefault();e.onclick();}};
+    });
+    degree.onchange=()=>select(lists.findIndex(vs=>vs.length===+degree.value));
+    vertex.onchange=()=>select(selected,vertex.value===""?null:+vertex.value);
+    $("gridNote").textContent=n+" 个顶点，"+edges.length+" 条边，"+rims.length+" 个面。选择面度，再逐个查看这一类面。选中顶点可查看其邻点。"+
+      (mode==="fragment"?"切换到 H，查看添加边 xy 后的各个面。":"");
+    if(id==="eq-3.1.13"&&mode==="augmented")selected=1;
+    select(selected);
+  }
+  draw();
+}
 const gridViews={
+  "def-3.1-p135-1":["grinberg"],"ex-3.1.1":["grinberg"],"eq-3.1.9":["grinberg"],
+  "text-3.1-peripheral":["grinberg","augmented"],"def-3.1-p135-4":taitModes,
+  "def-3.1-p135-2":taitModes,"ex-3.1.3":["tutte","fragment"],"def-3.1-p135-3":fragmentModes,
+  "text-3.1-tait":taitModes,"ex-3.1.2":fragmentModes,"text-3.1-figure312":["tutte","fragment"],
+  "text-3.1-figure313":["prism","fragment"],"text-3.1-order38":["prism"],
+  "eq-3.1.10":["augmented","fragment"],"eq-3.1.11":["augmented","fragment"],
+  "eq-3.1.12":["augmented","fragment"],"eq-3.1.13":["augmented","fragment"],
   "def-3.1-p139-1":crossingModes,"problem-3.1.18":crossingModes,
   "def-3.1-p139-2":sheetModes,"problem-3.1.17":sheetModes,"problem-3.1.9":["octahedron"],
   "text-3.1-figure32":["fig32"],"text-3.1-figure34":["fig34"],"text-3.1-figure35":["fig35"],
@@ -212,7 +297,8 @@ function gridPanel(){
   return '<figure class="viz" id="gridPanel"><div class="vizBar" id="gridTabs"></div>'+
     '<div id="gridPlot"></div><div id="gridPicks" class="vizBar"></div><div id="gridStat" aria-live="polite"></div><figcaption id="gridNote"></figcaption></figure>';
 }
-function initGrid(modes){
+function initGrid(modes,id){
+  if(db.grids[modes[0]].rims)return initRims(modes,id);
   const tab=$("gridTabs"), plot=$("gridPlot"), stat=$("gridStat");
   const labels={fig32:["x","y","z","w","v","u"],fig34:["z₁","z₂","z₃","x","y"]};
   const titles={left:"左图",right:"右图",primal:"原图",otherLayer:"补图",
@@ -1480,7 +1566,7 @@ function renderDetail() {
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
-  if($("gridPanel"))initGrid(gridViews[r.id]);
+  if($("gridPanel"))initGrid(gridViews[r.id],r.id);
   if($("facePanel"))initFaces();
   if($("circuitPanel"))initCircuit(r.id);
   if($("routePanel"))initRoute(routeModes[r.id],r.id);

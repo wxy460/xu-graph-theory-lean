@@ -239,6 +239,11 @@ def crossed {n m k : ℕ} (E : Fin m → Fin n × Fin n) (P : Fin n → Xu.Grid.
     (C : Fin k → Fin m × Fin m) : Json :=
   (gridData E P).setObjVal! "hits" (toJson ((List.finRange k).map fun i => ((C i).1.val,(C i).2.val)))
 
+def rimData {n m k : ℕ} (E : Fin m → Fin n × Fin n) (P : Fin n → Xu.Grid.Point)
+    (R : Fin k → Xu.Rim (Fin n) (Fin m)) : Json :=
+  (gridData E P).setObjVal! "rims" (toJson ((List.finRange k).map fun i =>
+    (R i).route.map fun z => (z.1.val,z.2.val)))
+
 open Xu.Grid in
 def grids : Json :=
   Json.mkObj [("isolate",gridData isolateE isolateP),
@@ -248,6 +253,11 @@ def grids : Json :=
     ("left",gridData leftE leftP (some leftSource)),
     ("right",gridData rightE rightP (some rightSource)),
     ("herschel",gridData herschelE herschelP),
+    ("grinberg",rimData grinbergE grinbergP grinbergRims),
+    ("tutte",rimData tutteE tutteP tutteRims),
+    ("prism",rimData prismE prismP prismRims),
+    ("fragment",rimData fragmentE fragmentP fragmentRims),
+    ("augmented",rimData augmentedE augmentedP augmentedRims),
     ("primal",gridData primalE primalP),
     ("otherLayer",gridData otherLayerE otherLayerP),
     ("octahedron",gridData octahedronE octahedronP),
