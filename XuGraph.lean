@@ -1,3 +1,8 @@
+import XuGraph.Chapter01.FiveGraphs
+import XuGraph.Chapter01.Orientations
+import XuGraph.Chapter01.Drawings
+import XuGraph.Chapter01.Conference
+import XuGraph.Chapter01.Exercises
 import XuGraph.Chapter01.Boundary
 import XuGraph.Chapter01.Examples
 import XuGraph.Chapter02.Trees

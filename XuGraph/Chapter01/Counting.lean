@@ -53,43 +53,6 @@ noncomputable def UGraph.orient (G : UGraph V E) (b : E → Bool) : DGraph V E :
 theorem UGraph.orient_valid (G : UGraph V E) (b : E → Bool) : G.IsOrientation (G.orient b) := by
   exact UGraph.ext (funext fun e => G.symmetric_ends e (b e))
 
-theorem UGraph.orient_injective (G : UGraph V E) (hl : ∀ e, ¬G.Loop e) :
-    Function.Injective G.orient := by
-  intro b c h
-  funext e
-  have ne : (G.ends e).out.1 ≠ (G.ends e).out.2 := by
-    intro eq
-    apply hl e
-    unfold Loop
-    conv => arg 1; rw [← (G.ends e).out_eq]
-    exact eq
-  have same := congrArg (fun D : DGraph V E => D.ends e) h
-  change (if b e then (G.ends e).out.swap else (G.ends e).out) =
-    (if c e then (G.ends e).out.swap else (G.ends e).out) at same
-  cases hb : b e <;> cases hc : c e <;> simp [hb, hc, Prod.ext_iff, ne] at same ⊢
-
-theorem UGraph.orientations [Fintype E] (G : UGraph V E) (hl : ∀ e, ¬G.Loop e) :
-    Nat.card {D // G.IsOrientation D} = 2 ^ G.size := by
-  let f : (E → Bool) → {D // G.IsOrientation D} := fun b => ⟨G.orient b, G.orient_valid b⟩
-  have inj : Function.Injective f :=
-    fun _ _ h => G.orient_injective hl (congrArg Subtype.val h)
-  have surj : Function.Surjective f := by
-    rintro ⟨D, hD⟩
-    have opt (e : E) : ∃ b, G.symmetric.ends (e, b) = D.ends e := by
-      have eq : s((G.ends e).out.1, (G.ends e).out.2) = s((D.ends e).1, (D.ends e).2) :=
-        (G.ends e).out_eq.trans (congrArg (fun H : UGraph V E => H.ends e) hD.symm)
-      rcases Sym2.eq_iff.mp eq with h | h
-      · exact ⟨false, Prod.ext h.1 h.2⟩
-      · exact ⟨true, Prod.ext h.2 h.1⟩
-    choose b hb using opt
-    refine ⟨b, Subtype.ext ?_⟩
-    change G.orient b = D
-    exact DGraph.ext (funext hb)
-  classical
-  rw [← Nat.card_congr (Equiv.ofBijective f ⟨inj, surj⟩), Nat.card_eq_fintype_card,
-    Fintype.card_fun, Fintype.card_bool]
-  rfl
-
 end
 
 open SimpleGraph

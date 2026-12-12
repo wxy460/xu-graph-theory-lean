@@ -10,7 +10,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "wxy460/xu-graph-theory-lean"
 AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
-STATES = {"indexed", "defined", "stated", "partial", "proved"}
+STATES = {"indexed", "defined", "stated", "corrected", "partial", "proved"}
 KINDS = {"术语", "引理", "正文", "定理", "推论", "命题", "猜想", "例", "习题", "公式", "算法"}
 
 
@@ -45,7 +45,7 @@ def check_catalog(sections, targets):
         require(all(re.fullmatch(r"Xu(\.[A-Za-z_][A-Za-z_0-9']*)+", d) for d in ds), f"{i} bad name")
         require((r["state"] == "indexed") == (not ds), f"{i} inconsistent state")
         require(not ds or (r["note"] and r["title"]), f"{i} missing explanation")
-        require(r["kind"] != "猜想" or r["state"] != "proved", f"{i} conjecture")
+        require(r["kind"] != "猜想" or r["state"] not in {"proved", "corrected"}, f"{i} conjecture")
         require(r["kind"] not in {"定理", "引理", "推论", "命题", "公式", "习题"} or
                 r["state"] != "defined", f"{i} not a definition")
     require({s for s in starts if s.count(".") == 1} == {t["section"] for t in targets},
@@ -74,6 +74,7 @@ def export(names):
         subprocess.run(["lake", "env", "lean", "scripts/Export.lean"], cwd=ROOT,
                        check=True, env={**os.environ, "XUGRAPH_EXPORT": d})
         entries = json.loads((Path(d) / "verified.json").read_text())
+        drawings = json.loads((Path(d) / "drawings.json").read_text())
     result = {}
     for entry in entries:
         name = entry["name"]
@@ -87,7 +88,7 @@ def export(names):
         require(name.rsplit(".", 1)[-1] in source, f"{name} stale source")
         result[name] = dict(entry, path=path, source=source)
     require(set(result) == set(names), "declaration list mismatch")
-    return result
+    return result, drawings
 
 
 def validate_evidence(targets, decls):
@@ -95,7 +96,7 @@ def validate_evidence(targets, decls):
         names = row["declarations"].split()
         kinds = {decls[n]["kind"] for n in names}
         state = row["state"]
-        if state == "proved":
+        if state in {"proved", "corrected"}:
             require("theorem" in kinds, f"{row['id']} no theorem")
         if state in {"defined", "stated"}:
             require(kinds & {"def", "structure"}, f"{row['id']} missing definition")
@@ -109,13 +110,13 @@ def build():
     check_catalog(sections, targets)
     check_sources()
     subprocess.run(["lake", "build"], check=True, cwd=ROOT)
-    decls = export({d for t in targets for d in t["declarations"].split()})
+    decls, drawings = export({d for t in targets for d in t["declarations"].split()})
     validate_evidence(targets, decls)
     rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "XuGraph", "XuGraph.lean"], cwd=ROOT).returncode:
         rev = "local"
     data = dict(repo=REPO, rev=rev, toolchain=(ROOT / "lean-toolchain").read_text().strip(),
-                pdfOffset=17, sections=sections, targets=targets, declarations=decls)
+                pdfOffset=17, drawings=drawings, sections=sections, targets=targets, declarations=decls)
     raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     src = ROOT / "web"
     out = ROOT / "_site"

@@ -33,6 +33,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tests -v
           python3 scripts/build.py
+          python3 tests/check_site.py -v
       - uses: actions/upload-artifact@v4
         with:
           name: website

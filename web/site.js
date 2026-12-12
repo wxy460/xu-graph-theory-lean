@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const db = JSON.parse($("data").textContent);
 const repo = "https://github.com/" + db.repo;
 const sections = Object.fromEntries(db.sections.map(s => [s.section, s.title]));
-const states = {proved:"已证明", defined:"已定义或构造", partial:"部分完成", stated:"仅陈述", indexed:"仅索引"};
+const states = {proved:"已证明", defined:"已定义或构造", corrected:"已证修正版", partial:"部分完成", stated:"仅陈述", indexed:"仅索引"};
 const all = db.targets, index = new Map(all.map(r => [r.id, r]));
 const chapter = r => r.section.split(".")[0];
 const escapeHTML = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -34,6 +34,45 @@ function graph(large) {
     content += '</g>';
   });
   return '<svg role="img" aria-label="Petersen 图" viewBox="0 0 100 100" stroke="currentColor" stroke-width="'+(large?.65:2.8)+'">'+content+'</svg>';
+}
+function drawExercise({name, vertices, directed, edges}) {
+  const order = {
+    B: "000 001 011 101 111 110 100 010",
+    K: "010 101 012 120 121 212 210 021 102 020 202 201",
+  }[name]?.split(" ") || vertices;
+  const locations = new Map(order.map((v,i) => {
+    if(name==="Q") {
+      const r=v[0]==="1"?46:112;
+      return [v,[v[1]==="1"?r:-r,v[2]==="1"?r:-r]];
+    }
+    const angle=(2*i/order.length-.5)*Math.PI, r=name==="B"?96:119;
+    return [v, [r*Math.cos(angle), r*Math.sin(angle)]];
+  }));
+  const shown = edges.filter(([u,v])=>directed || u<=v);
+  const arrow="arrow"+name;
+  const paths = shown.map(([u,v])=>{
+    const [x,y]=locations.get(u), [a,b]=locations.get(v);
+    let path;
+    if(u===v) {
+      const d=Math.sign(y);
+      path='M-12 '+(y+13*d)+' C-47 '+(y+64*d)+' 47 '+(y+64*d)+' 14 '+(y+16*d);
+    } else {
+      const dx=a-x,dy=b-y;
+      const bend=directed && edges.some(([p,q])=>p===v && q===u) ? 17/Math.hypot(dx,dy) : 0;
+      const cx=(x+a)/2-bend*dy, cy=(y+b)/2+bend*dx;
+      const s=(directed?21:18)/Math.hypot(cx-a,cy-b);
+      path='M'+x+' '+y+' Q'+cx+' '+cy+' '+(a+s*(cx-a))+' '+(b+s*(cy-b));
+    }
+    return '<path data-u="'+u+'" data-v="'+v+'" d="'+path+'"'+(directed?' marker-end="url(#'+arrow+')"':'')+'><title>'+u+(directed?' → ':' — ')+v+'</title></path>';
+  }).join("");
+  const nodes=vertices.map(v=>{
+    const [x,y]=locations.get(v);
+    return '<g transform="translate('+x+','+y+')"><circle r="18"/><text y="4">'+v+'</text></g>';
+  }).join("");
+  const caption=name+' · '+vertices.length+' 个顶点，'+shown.length+' 条'+(directed?'弧':'边');
+  return '<figure><svg role="img" aria-label="'+caption+'" viewBox="-154 -154 308 308">'+
+    '<defs><marker id="'+arrow+'" orient="auto" markerWidth="8" markerHeight="7" refX="6" refY="3.5"><polygon points="0 0,7 3.5,0 7,1.6 3.5" fill="var(--accent)"/></marker></defs>'+
+    paths+nodes+'</svg><figcaption>'+caption+'</figcaption></figure>';
 }
 $("logo").innerHTML=graph(false);
 for(const s of db.sections) {
@@ -111,6 +150,7 @@ function renderDetail() {
     '<p class="note">'+escapeHTML(r.note || "已收录本条的编号或术语及起始页。暂无对应的 Lean 声明。")+'</p>'+
     (formula[r.id]?'<div class="formula">'+formula[r.id]+'</div>':'')+
     (r.id==="ex-1.1.3"?'<figure class="diagram">'+graph(true)+'<figcaption>Petersen 图 · 10 个顶点，15 条边</figcaption></figure>':'')+
+    (r.id==="problem-1.1.1"?'<div class="figures">'+db.drawings.map(drawExercise).join("")+'</div>':'')+
     names(r).map(declaration).join("")+
     (r.state==="indexed"?'<p class="loc">条目标识　'+r.id+'　·　<a href="'+repo+'/blob/'+rev+'/catalog/targets.tsv" rel="noopener" target="_blank">查看清单 ↗</a></p>':'');
   $("readPage").onclick=()=>pdfURL?openPdf():$("pdf").click();

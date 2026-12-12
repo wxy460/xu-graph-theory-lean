@@ -1,10 +1,10 @@
 id	section	page	kind	number	title	note	declarations	state
-def-1.1-p1-1	1.1	1	术语		数学结构			indexed
+def-1.1-p1-1	1.1	1	术语		数学结构	非空集 V 及其上的二元关系 E ⊆ V × V 构成一个数学结构。取有向图端点函数的值域，所得关系不再区分平行边。	Xu.RelationalStructure Xu.DGraph.relation	defined
 def-1.1-p2-1	1.1	2	术语		图	顶点集 V 非空。边集 E 的每个元素有一对端点，端点可以相同，不同的边也可有相同的一对端点。	Xu.DGraph Xu.UGraph	defined
 def-1.1-p2-2	1.1	2	术语		有向图	有向边的端点是有序对。若 ψ(a) = (x, y)，则 a 从 x 指向 y。	Xu.DGraph	defined
 def-1.1-p2-3	1.1	2	术语		无向图	用 Sym2 V 表示无序端点对。交换两个端点不改变这条边的关联关系。	Xu.UGraph	defined
-def-1.1-p2-4	1.1	2	术语		图形表示			indexed
-def-1.1-p2-5	1.1	2	术语		标号图			indexed
+def-1.1-p2-4	1.1	2	术语		图形表示	用平面上的不同点表示不同顶点，用连续曲线连接每条边的两个端点。有向边的参数方向由起点指向终点。允许不同边相交。	Xu.Plane Xu.DGraph.Drawing Xu.UGraph.Drawing	defined
+def-1.1-p2-5	1.1	2	术语		标号图	在图形表示中，为所有顶点、所有边或两者分别赋予互不相同的标号。	Xu.Labels Xu.DGraph.Labelled Xu.UGraph.Labelled	defined
 ex-1.1.1	1.1	2	例	1.1.1	有向图 D	五点九弧。Lean 用从 0 开始的下标表示书中从 1 开始的标号。	Xu.exampleD	defined
 ex-1.1.2	1.1	2	例	1.1.2	有向图 H	另取顶点类型和边类型，按相同的下标指定端点。	Xu.exampleH	defined
 ex-1.1.3	1.1	2	例	1.1.3	Petersen 图	以两组各 5 个顶点构造 Petersen 图。三类边分别连接外圈相邻点、内层相隔两步的点和内外对应点。	Xu.petersen Xu.petersen_counts	defined
@@ -32,15 +32,15 @@ def-1.1-p5-6	1.1	5	术语		平凡图	只有一个顶点的简单图称为平凡�
 def-1.1-p5-7	1.1	5	术语		无边图（空图）	边集为空，顶点集仍非空。	Xu.DGraph.Edgeless Xu.UGraph.Edgeless	defined
 def-1.1-p5-8	1.1	5	术语		有限图	顶点集和边集均有限。计数时用 Fintype 提供有限枚举。	Xu.DGraph.FiniteGraph Xu.UGraph.FiniteGraph	defined
 ex-1.1.5	1.1	6	例	1.1.5	六人中的相识关系	在六个人中，若相识关系对称，则存在三个不同的人，他们两两相识或两两不相识。用两种布尔值表示这两种关系。	Xu.monochrome Xu.six_people	proved
-problem-1.1.1	1.1	6	习题	1.1.1	五个图的顶点与边			indexed
+problem-1.1.1	1.1	6	习题	1.1.1	五个图的顶点与边	B、K、D 是有向图，Q、G 是无向图。下图按 Lean 计算得到的端点表绘制。无向边在表中按两个方向各记一次。按题面 (e) 的绝对值条件，|7−0| = 7，故 G 中 0 与 7 不相邻。	Xu.Five.Word Xu.Five.words Xu.Five.edges Xu.Five.mem_edges Xu.Five.shift Xu.Five.B Xu.Five.B_iff Xu.Five.alphabetK Xu.Five.K Xu.Five.K_iff Xu.Five.bitDelta Xu.Five.Q Xu.Five.D Xu.Five.G Xu.Five.lengths	proved
 problem-1.1.2	1.1	7	习题	1.1.2	简单图的边数上界	对有限简单图，若阶为 n，则有向图至多有 n(n−1) 条边，无向图至多有 n(n−1)/2 条边。	Xu.DGraph.size_bound Xu.UGraph.size_bound	proved
 problem-1.1.3	1.1	7	习题	1.1.3	给定顶点集上的简单图计数	固定带标号的顶点集。简单图由可用端点对的子集唯一指定。两类图的数目分别是 2 的 n(n−1) 次幂和 2 的 n(n−1)/2 次幂。	Xu.ArcSlot Xu.EdgeSlot Xu.arc_slots Xu.edge_slots Xu.labelled_counts	proved
-problem-1.1.4	1.1	7	习题	1.1.4	无向图的定向数	按端点函数区分定向图。若无环，m 条边有 2ᵐ 个定向。原题未排除环，单点单环图只有一个定向，反转环不改变端点函数。	Xu.UGraph.orient_injective Xu.UGraph.orientations Xu.oneLoop Xu.oneLoop_orientations	partial
+problem-1.1.4	1.1	7	习题	1.1.4	无向图的定向数	按端点函数区分定向图。若有 m 条边，其中 ℓ 条是环，则定向数为 2^(m−ℓ)。原题给出的 2ᵐ 在无环时成立。单点单环图只有一个定向，因为反转环不改变端点函数。	Xu.UGraph.orientations_general Xu.UGraph.orient_eq Xu.UGraph.orient_injective Xu.UGraph.orientations Xu.oneLoop Xu.oneLoop_orientations	corrected
 problem-1.1.5	1.1	7	习题	1.1.5	给定阶和边数的简单图计数	固定 n 个带标号的顶点，从全部可用的有序或无序端点对中恰选 m 对。	Xu.ArcSlot Xu.EdgeSlot Xu.labelled_fixed_counts	proved
-problem-1.1.6	1.1	7	习题	1.1.6	平面点集的单位圆覆盖			indexed
-problem-1.1.7	1.1	7	习题	1.1.7	九位数学家的语言			indexed
-problem-1.1.8	1.1	7	习题	1.1.8	共同熟人数与会议人数			indexed
-def-1.2-p7-1	1.2	7	术语		恒等的图			indexed
+problem-1.1.6	1.1	7	习题	1.1.6	平面点集的单位圆覆盖	平面上有 2n+1 个点，任意三点中至少有两点的距离小于 1。可从这些点中选出一点为圆心，使该开单位圆盘至少包含其中 n+1 个点。	Xu.near Xu.unit_disk Xu.large_neighborhood	proved
+problem-1.1.7	1.1	7	习题	1.1.7	九位数学家的语言	九位数学家每人至多会三种语言。若任意三人中至少有两人会同一种语言，则至少有三人会同一种语言。	Xu.languages Xu.large_neighborhood	proved
+problem-1.1.8	1.1	7	习题	1.1.8	共同熟人数与会议人数	若任意两位相识的人没有共同熟人，任意两位不相识的人恰有两位共同熟人，则每人的熟人数相同。若每人有 k 位熟人，则参会人数为 (k²+k+2)/2。Lean 证明也适用于只有一位参会者的情形。	Xu.Meeting Xu.Meeting.regular Xu.Meeting.order Xu.Meeting.two Xu.Meeting.degree_le	proved
+def-1.2-p7-1	1.2	7	术语		恒等的图	固定顶点集和边集后，两个图相等当且仅当它们的关联函数相等。	Xu.DGraph.identical Xu.UGraph.identical	proved
 def-1.2-p7-2	1.2	7	术语		图的同构	两图同构，是指存在一对保持端点关系的顶点双射和边双射。	Xu.DGraph.Isomorphic Xu.UGraph.Isomorphic	defined
 def-1.2-p8-1	1.2	8	术语		同构映射	两个双射与关联函数相容。有向图还须保持端点次序。	Xu.DGraph.Iso Xu.UGraph.Iso	defined
 def-1.2-p8-2	1.2	8	术语		简单图的同构	没有重边时，可用保持邻接与非邻接关系的顶点双射来描述同构。	Xu.LooplessRel Xu.LooplessRel.IsIso Xu.LooplessRel.Isomorphic	defined

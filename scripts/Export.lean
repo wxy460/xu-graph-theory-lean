@@ -21,9 +21,22 @@ def exportOne (n : Name) : MetaM Json := do
     ("start", toJson spans.range.pos.line), ("end", toJson spans.range.endPos.line),
     ("signature", toJson sig), ("axioms", toJson (ax.map Name.toString))]
 
+open Xu.Five in
+def diagrams : Json :=
+  let word {n : ℕ} (x : Word n) := s!"{x.1.val}{x.2.1.val}{x.2.2.val}"
+  let digit (i : Fin 8) := toString i.val
+  let draw {V : Type} (name : String) (directed : Bool) (labels : V → String)
+      (vs : List V) (es : List (V × V)) :=
+    Json.mkObj [("name", toJson name), ("directed", toJson directed),
+      ("vertices", toJson (vs.map labels)), ("edges", toJson (es.map (Prod.map labels labels)))]
+  toJson [draw "B" true word (words 2) B, draw "K" true word alphabetK K,
+    draw "Q" false word (words 2) Q, draw "D" true digit (List.finRange 8) D,
+    draw "G" false digit (List.finRange 8) G]
+
 run_cmd Lean.Elab.Command.liftTermElabM do
   let path ← IO.getEnv "XUGRAPH_EXPORT"
   let some dir := path | throwError "XUGRAPH_EXPORT is unset"
   let names := (← IO.FS.readFile (dir ++ "/names")).trimAscii.toString.splitOn "\n"
   let js ← names.toArray.mapM fun n => exportOne n.toName
   IO.FS.writeFile (dir ++ "/verified.json") (Json.arr js).compress
+  IO.FS.writeFile (dir ++ "/drawings.json") diagrams.compress
