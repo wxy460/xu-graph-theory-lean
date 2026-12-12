@@ -35,6 +35,26 @@ class SiteTests(unittest.TestCase):
                                   reference)
         self.assertEqual(self.db["views"][2]["nodes"], list(range(10)))
 
+    def test_line_digraphs(self):
+        graphs = self.db["networks"]
+        self.assertCountEqual([(g["family"], g["n"]) for g in graphs],
+                              itertools.product("BK", range(1, 4)))
+        for g in graphs:
+            n, family = g["n"], g["family"]
+            alphabet = "01" if family == "B" else "012"
+            words = ["".join(w) for w in itertools.product(alphabet, repeat=n)
+                     if family == "B" or all(i != j for i, j in zip(w, w[1:]))]
+            self.assertCountEqual(g["vertices"], words)
+            expected = [[u, v] for u in words for v in words
+                        if u[1:] == v[:-1] and (family == "B" or u[-1] != v[-1])]
+            self.assertCountEqual(g["edges"], expected)
+            self.assertEqual(len(g["edges"]), 2 * len(words))
+            dist = {(x, y): (0 if x == y else 1 if [x, y] in g["edges"] else len(words))
+                    for x in words for y in words}
+            for z, x, y in itertools.product(words, repeat=3):
+                dist[x, y] = min(dist[x, y], dist[x, z] + dist[z, y])
+            self.assertEqual(max(dist.values()), n)
+
     def test_figure_126(self):
         data = self.db["figure126"]
         self.assertEqual(self.db["declarations"]["Xu.Chain"]["kind"], "inductive")

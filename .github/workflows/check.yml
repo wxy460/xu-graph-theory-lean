@@ -28,7 +28,7 @@ jobs:
       - name: Download mathlib dependencies
         run: |
           lake --version
-          lake exe cache get $(git grep -h '^import Mathlib\.' -- 'XuGraph/*.lean' | awk '{print $2}' | sort -u)
+          lake exe cache get $(git grep -h '^import Mathlib\.' -- 'XuGraph/*.lean' 'scripts/Export.lean' | awk '{print $2}' | sort -u)
       - name: Check the catalog and build Lean and HTML
         run: |
           python3 -m unittest discover -s tests -v

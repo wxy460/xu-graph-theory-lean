@@ -191,51 +191,63 @@ problem-1.4.7	1.4	30	习题	1.4.7	连通分支数与边数	若 n 阶简单无向
 problem-1.4.8	1.4	30	习题	1.4.8	强连通分支数与弧数	设 n 阶简单有向图有 ω 个强连通分支，则 2|E| ≤ n(n−1)+(n−ω)(n−ω+1)。将右端展开即得原题上界的两倍。特别地，若 |E| > (n−1)²，则该图强连通。	Xu.DGraph.strong_component_bound Xu.DGraph.strong_of_components Xu.internal_count Xu.internalPairs	proved
 problem-1.4.9	1.4	30	习题	1.4.9	强连通的充分条件	n 阶简单有向图中，若每一对不存在弧 x→y 的顶点 x、y 都满足 d⁺(x)+d⁻(y) ≥ n−1，则该图强连通。另一充分条件是最小度至少为 k，且弧数大于 n(n−1)−(k+1)(n−k−1)。	Xu.DGraph.strong_of_missing_degrees Xu.DGraph.strong_of_size Xu.DGraph.no_out Xu.DGraph.no_out_arc Xu.DGraph.no_out_bound Xu.DGraph.no_in_bound Xu.DGraph.missing_rectangle	proved
 problem-1.4.10	1.4	30	习题	1.4.10	割边与块的计数	(a) 各顶点度均为偶数的无向图不含割边。(b) 若 k ≥ 2，则 k 正则 2 部图不含割边。(c) 设 b(G) 为块数，b(x) 为含顶点 x 的块数，ω(G) 为连通分支数，则 b(G) = ω(G) + ∑ₓ(b(x) − 1)。沿割点可将连通分支分为仅在该割点相交的两部分。孤立点本身构成一个块。	Xu.UGraph.even_no_bridge Xu.UGraph.regular_bipartite_no_bridge Xu.UGraph.block_identity Xu.UGraph.bridge_cut Xu.UGraph.no_bridge_weight Xu.UGraph.weighted_pair Xu.UGraph.blockCount Xu.UGraph.blocksAt Xu.UGraph.blockSets Xu.UGraph.block_vertex_bijection Xu.UGraph.isBlock_iff Xu.UGraph.MaximalIn Xu.UGraph.Robust Xu.UGraph.Joined Xu.UGraph.StableOn Xu.UGraph.count_incidence Xu.UGraph.at_least_one Xu.UGraph.block_sum Xu.UGraph.major_sum Xu.UGraph.joined_block_sum Xu.UGraph.major_split Xu.UGraph.split_joined Xu.UGraph.majorBlocks	proved
-def-1.5-p31-1	1.5	31	术语		距离			indexed
-def-1.5-p31-2	1.5	31	术语		最短路			indexed
-def-1.5-p31-3	1.5	31	术语		直径			indexed
-ex-1.5.1	1.5	31	例	1.5.1	强连通有向图的直径下界			indexed
-def-1.5-p32-1	1.5	32	术语		Moore界			indexed
-def-1.5-p32-2	1.5	32	术语		Moore图			indexed
-ex-1.5.2	1.5	32	例	1.5.2	连通无向图的直径下界			indexed
-ex-1.5.3	1.5	33	例	1.5.3	给定直径的边数上界			indexed
-ex-1.5.4	1.5	33	例	1.5.4	最小度与直径上界			indexed
-def-1.5-p34-1	1.5	34	术语		de Bruijn有向图			indexed
-def-1.5-p34-2	1.5	34	术语		Kautz有向图			indexed
+def-1.5-p31-1	1.5	31	术语		距离	从 x 到 y 的距离是从 x 到 y 的最短路的长度。不存在这样的路时取 ∞。无向距离对称，有向距离一般不对称。	Xu.Chain.distance Xu.DGraph.distance Xu.UGraph.distance Xu.Chain.distance_zero Xu.Chain.distance_finite Xu.UGraph.distance_symm Xu.DGraph.distance_finite	defined
+def-1.5-p31-2	1.5	31	术语		最短路	路的长度等于两端点之间的距离时称为最短路。两点间只要有链，就有最短路，且最短路的各顶点互不相同。	Xu.Chain.Shortest Xu.Chain.realized Xu.Chain.shortest_simple Xu.Chain.shortest_exists	defined
+def-1.5-p31-3	1.5	31	术语		直径	有限图中所有有序顶点对之间距离的最大值。无向图的直径有限当且仅当它连通，有向图的直径有限当且仅当它强连通。	Xu.Chain.diameter Xu.UGraph.diameter Xu.DGraph.diameter Xu.Chain.diametral Xu.UGraph.diameter_finite Xu.DGraph.diameter_finite Xu.Chain.diameter_bound	defined
+ex-1.5.1	1.5	31	例	1.5.1	强连通有向图的直径下界	对 n 阶强连通有向图，若最大度 Δ=1，则直径为 n−1。若 Δ≥2，则直径至少为 ⌈log_Δ(n(Δ−1)+1)⌉−1。	Xu.DGraph.diameter_degree_one Xu.DGraph.diameter_lower	proved
+text-1.5-diam	1.5	31	正文		直径为 1 的图与单点例外	当阶至少为 2 时，有向图的直径为 1 当且仅当任意两个不同顶点间都有两个方向的弧，无向图的直径为 1 当且仅当任意两个不同顶点都相邻。单点图满足相邻条件，但直径为 0。	Xu.DGraph.diameter_one Xu.UGraph.diameter_one Xu.Chain.diameter_singleton	corrected
+text-1.5-path	1.5	31	正文		路与圈的直径			indexed
+eq-1.5.1	1.5	31	公式	1.5.1	有向图的 Moore 界	直径至多为 k、最大度为 Δ 的有向图，阶不超过 1+Δ+⋯+Δᵏ。以终点为基准反向分层，第 i 层至多有 Δⁱ 个顶点。	Xu.DGraph.moore_bound Xu.Chain.layer_pow Xu.directedMoore_one Xu.directedMoore_geometric	proved
+def-1.5-p32-1	1.5	32	术语		Moore界	(Δ,k) 图的阶的上界，有向图与无向图的上界分别见式 (1.5.1) 和式 (1.5.2)。	Xu.directedMoore Xu.undirectedMoore	defined
+def-1.5-p32-2	1.5	32	术语		Moore图	阶达到相应 Moore 界的 (Δ,k) 图。	Xu.DGraph.Moore Xu.UGraph.Moore	defined
+def-1.5-p32-3	1.5	32	术语		(Δ,k)图	最大度为 Δ 且直径至多为 k 的图。	Xu.DGraph.DegreeDiameter Xu.UGraph.DegreeDiameter	defined
+ex-1.5.2	1.5	32	例	1.5.2	连通无向图的直径下界	对 n 阶连通无向图，若最大度 Δ=2，则直径至少为 ⌊n/2⌋。若 Δ≥3，则直径至少为 ⌈log_(Δ−1)((n(Δ−2)+2)/Δ)⌉。用整数运算求使幂达到给定阈值的最小指数。	Xu.UGraph.diameter_degree_two Xu.UGraph.diameter_lower	proved
+text-1.5-petersen	1.5	32	正文		Petersen 图达到 Moore 界	Petersen 图有 10 个顶点，最大度为 3，任意两个顶点间的距离至多为 2，达到 (3,2) 无向图的 Moore 界。	Xu.petersen_moore	proved
+text-1.5-extreme	1.5	32	正文		有向圈、无向圈与完全图达到 Moore 界			indexed
+eq-1.5.2	1.5	32	公式	1.5.2	无向图的 Moore 界	直径至多为 k、最大度为 Δ 的无向图，阶不超过 1+Δ∑ᵏ⁻¹ᵢ₌₀(Δ−1)ⁱ。每个非零层的顶点至少有一个邻点在前一层。	Xu.UGraph.moore_bound Xu.Chain.layer_nonreturn Xu.undirectedMoore_two Xu.undirectedMoore_geometric	proved
+ex-1.5.3	1.5	33	例	1.5.3	给定直径的边数上界	设 n 阶连通简单无向图的直径为 k，则边数至多为 k+(n−k+4)(n−k−1)/2。按到某一直径端点的距离分层，每层选一个代表。其余每个顶点至多与三个代表相邻。	Xu.UGraph.labels Xu.UGraph.ore_bound	proved
+ex-1.5.4	1.5	33	例	1.5.4	最小度与直径上界	n 阶连通简单无向图的最小度为 δ、直径为 k，则 (⌊k/3⌋+1)(δ+1) ≤ n，故 k ≤ 3n/(δ+1)。此为补上简单图条件的修正版。原题允许重边，两个顶点间连六条重边时，直径为 1，右端却只有 6/7。	Xu.UGraph.spaced_neighborhoods Xu.UGraph.diameter_minDegree Xu.sixParallel Xu.sixParallel_counterexample	corrected
+def-1.5-p34-1	1.5	34	术语		de Bruijn有向图	对 d≥2、n≥1，de Bruijn 有向图 B(d,n) 是 d 阶花完全有向图的 n−1 重线图。	Xu.deBruijn Xu.floweredBase	defined
+def-1.5-p34-2	1.5	34	术语		Kautz有向图	对 d≥2、n≥1，Kautz 有向图 K(d,n) 是 d+1 阶完全有向图的 n−1 重线图。	Xu.kautz Xu.kautzBase Xu.completeDigraph Xu.complete_digraph	defined
 def-1.5-p34-3	1.5	34	术语		线有向图	以原图的弧为顶点。前一条弧的终点与后一条弧的起点相同时连一条有向边。要求原图至少有一条弧。	Xu.DGraph.line	defined
-def-1.5-p34-4	1.5	34	术语		重线图			indexed
-def-1.5-p34-5	1.5	34	术语		花完全有向图			indexed
-ex-1.5.5	1.5	34	例	1.5.5	de Bruijn 有向图与 Kautz 有向图			indexed
-thm-1.5.1	1.5	35	定理	1.5.1	有向图与线图的直径			indexed
+def-1.5-p34-4	1.5	34	术语		重线图	令 L⁰(D)=D，Lⁿ⁺¹(D)=L(Lⁿ(D))，每次取线图时前一图须有弧。对至少有一条弧的有限强连通有向图，可按此定义反复取线图。	Xu.DGraph.Iterated Xu.StrongDigraph Xu.StrongDigraph.line Xu.StrongDigraph.iterate Xu.StrongDigraph.iterate_spec	defined
+def-1.5-p34-5	1.5	34	术语		花完全有向图	在 d 阶完全有向图的每个顶点处添加一个环，所得有向图中每个顶点的入度和出度均为 d。	Xu.floweredComplete Xu.flowered_regular	defined
+ex-1.5.5	1.5	34	例	1.5.5	de Bruijn 有向图与 Kautz 有向图	对 d≥2、n≥1，B(d,n) 与 K(d,n) 均为 d 正则强连通有向图，阶分别为 dⁿ 和 dⁿ+dⁿ⁻¹。B(d,n) 中恰有 d 个顶点带环。下图可切换教材图 1.36 和图 1.37 中的六个有向图。	Xu.deBruijn Xu.kautz Xu.deBruijn_parameters Xu.kautz_parameters Xu.deBruijn_loops Xu.StrongDigraph.iterate_loops Xu.binary_deBruijn Xu.binary_kautz	proved
+thm-1.5.1	1.5	35	定理	1.5.1	有向图与线图的直径	设 D 是至少有一条弧的有限强连通有向图。若 D 是有向圈，则取线图后直径不变，否则直径增加 1。这里用强连通且每个顶点的入度和出度均为 1 来刻画有向圈。	Xu.DGraph.line_diameter Xu.DGraph.line_increase Xu.DGraph.DirectedCycle Xu.DGraph.cycle_of_line_le Xu.DGraph.cycle_line_iso Xu.DGraph.iso_diameter	proved
+eq-1.5.3	1.5	35	公式	1.5.3	二元 de Bruijn 有向图的递推式	B(2,1) 是 2 阶花完全有向图，连续取两次线图，依次得到 B(2,2) 和 B(2,3)。	Xu.binary_deBruijn	proved
+eq-1.5.4	1.5	35	公式	1.5.4	线有向图的直径下界	对强连通有向图 D，线图 L 的直径不小于 D 的直径。将 L 的每个顶点映到对应弧的起点，所得映射为满射，且不增加距离。	Xu.DGraph.line_lower Xu.Chain.map_diameter Xu.Chain.map_distance	proved
+eq-1.5.5	1.5	35	公式	1.5.5	线有向图的直径上界	对不同的弧 a=(z,x) 和 b=(y,u)，有 d_L(a,b)=d_D(x,y)+1，故 d(L) ≤ d(D)+1。	Xu.DGraph.line_upper Xu.DGraph.line_distance Xu.DGraph.line_distance_le	proved
 def-1.5-p36-1	1.5	36	术语		笛卡尔乘积			indexed
-cor-1.5.1	1.5	36	推论	1.5.1	de Bruijn 有向图与 Kautz 有向图的直径			indexed
+cor-1.5.1	1.5	36	推论	1.5.1	de Bruijn 有向图与 Kautz 有向图的直径	对 d≥2、n≥1，de Bruijn 有向图 B(d,n) 与 Kautz 有向图 K(d,n) 的直径均为 n。	Xu.network_diameters Xu.StrongDigraph.regular_diameter	proved
+eq-1.5.6	1.5	36	公式	1.5.6	两类重线图的直径	两个初始图的直径均为 1，且均不是有向圈。每取一次线图，直径增加 1，取 n−1 次后直径为 n。	Xu.network_diameters Xu.StrongDigraph.iterate_diameter	proved
 ex-1.5.6	1.5	37	例	1.5.6	超立方体的笛卡尔乘积分解			indexed
 prop-1.5.1	1.5	37	命题	1.5.1	笛卡尔乘积中的距离			indexed
 def-1.5-p38-1	1.5	38	术语		竞赛图的王			indexed
 thm-1.5.2	1.5	38	定理	1.5.2	笛卡尔乘积的直径			indexed
 cor-1.5.2	1.5	38	推论	1.5.2	超立方体的直径			indexed
-problem-1.5.1	1.5	38	习题	1.5.1				indexed
-problem-1.5.2	1.5	38	习题	1.5.2				indexed
-problem-1.5.3	1.5	38	习题	1.5.3				indexed
-problem-1.5.4	1.5	38	习题	1.5.4				indexed
+problem-1.5.1	1.5	38	习题	1.5.1	有向距离的三角不等式	对任意顶点 x、y、z，均有 d(x,z) ≤ d(x,y)+d(y,z)。不可达时距离取 ∞，不必另设强连通条件。	Xu.Chain.triangle	proved
+problem-1.5.2	1.5	38	习题	1.5.2	相邻顶点到同一点的距离差	若无向图中的 x 与 y 相邻，则对任意顶点 z，均有 d(x,z) ≤ d(y,z)+1 和 d(y,z) ≤ d(x,z)+1。在连通图中，这等价于两距离之差的绝对值至多为 1。	Xu.UGraph.adjacent_distance	proved
+problem-1.5.3	1.5	38	习题	1.5.3	竞赛图中王的个数			indexed
+problem-1.5.4	1.5	38	习题	1.5.4	图与补图的连通性和直径			indexed
 def-1.5-p39-1	1.5	39	术语		线无向图			indexed
-problem-1.5.5	1.5	39	习题	1.5.5				indexed
-problem-1.5.6	1.5	39	习题	1.5.6				indexed
-problem-1.5.7	1.5	39	习题	1.5.7				indexed
-problem-1.5.8	1.5	39	习题	1.5.8				indexed
-problem-1.5.9	1.5	39	习题	1.5.9				indexed
-problem-1.5.10	1.5	39	习题	1.5.10				indexed
-problem-1.5.11	1.5	39	习题	1.5.11				indexed
-problem-1.5.12	1.5	39	习题	1.5.12				indexed
+problem-1.5.5	1.5	39	习题	1.5.5	Moore 有向图的正则性与路的唯一性			indexed
+problem-1.5.6	1.5	39	习题	1.5.6	给定直径的有向图的弧数上界			indexed
+problem-1.5.7	1.5	39	习题	1.5.7	线有向图的度与连通性	已证线图的阶、环、出入度、弧数及与原图同构的判据。(c) 即使无环，若存在一对反向弧，导出子图中仍会有从出弧指向入弧的弧。若入弧集和出弧集均非空且不含反向弧对，则原结论成立。(e) 对至少有两条弧的连通有向图，线图强连通当且仅当原图强连通。单弧有向图 0→1 的线图强连通，而原图不强连通。	Xu.DGraph.line_order Xu.DGraph.line_loop Xu.DGraph.line_out Xu.DGraph.line_in Xu.DGraph.line_regular Xu.DGraph.line_incident Xu.DGraph.opposite_exception Xu.DGraph.line_size Xu.DGraph.line_strong Xu.DGraph.line_connected_iff Xu.DGraph.single_arc_exception Xu.DGraph.line_iso_iff	corrected
+problem-1.5.8	1.5	39	习题	1.5.8	重线图的阶、度和直径	设 D 是至少有一条弧的有限强连通有向图，n≥1。其 n 重线图仍强连通。若 D 是 d 正则有向图，则 n 重线图也是 d 正则有向图，阶为 dⁿ|V(D)|。n 重线图与 D 同构当且仅当 D 是有向圈。若 D 不是有向圈，则 n 重线图的直径比 D 的直径大 n。最后给出 B(d,n) 和 K(d,n) 的阶与正则性。	Xu.StrongDigraph.iterate_strong Xu.StrongDigraph.iterate_regular Xu.StrongDigraph.iterate_iso Xu.StrongDigraph.iterate_diameter Xu.DGraph.line_cycle Xu.deBruijn_parameters Xu.kautz_parameters	proved
+problem-1.5.9	1.5	39	习题	1.5.9	线无向图的度、边数和同构			indexed
+problem-1.5.10	1.5	39	习题	1.5.10	Petersen 图的补图与 K₅ 的线图			indexed
+problem-1.5.11	1.5	39	习题	1.5.11	线图中的禁用子图			indexed
+problem-1.5.12	1.5	39	习题	1.5.12	线图同构与 Whitney 同构定理			indexed
 def-1.5-p40-1	1.5	40	术语		离心率			indexed
 def-1.5-p40-2	1.5	40	术语		半径			indexed
 def-1.5-p40-3	1.5	40	术语		中心点			indexed
 def-1.5-p40-4	1.5	40	术语		中心			indexed
-problem-1.5.13	1.5	40	习题	1.5.13				indexed
-problem-1.5.14	1.5	40	习题	1.5.14				indexed
-problem-1.5.15	1.5	40	习题	1.5.15				indexed
-problem-1.5.16	1.5	40	习题	1.5.16				indexed
-problem-1.5.17	1.5	40	习题	1.5.17				indexed
+def-1.5-p40-5	1.5	40	术语		平均距离			indexed
+problem-1.5.13	1.5	40	习题	1.5.13	有向图笛卡尔乘积的阶、弧数与度			indexed
+problem-1.5.14	1.5	40	习题	1.5.14	无向图笛卡尔乘积的阶、边数与度			indexed
+problem-1.5.15	1.5	40	习题	1.5.15	笛卡尔乘积的结合律与交换律			indexed
+problem-1.5.16	1.5	40	习题	1.5.16	离心率、半径和中心			indexed
+problem-1.5.17	1.5	40	习题	1.5.17	完全图、星与圈的平均距离			indexed
 def-1.6-p40-1	1.6	40	术语		奇圈与偶圈			indexed
 def-1.6-p40-2	1.6	40	术语		奇回与偶回			indexed
 def-1.6-p40-3	1.6	40	术语		最长圈与最短圈			indexed

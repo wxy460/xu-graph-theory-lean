@@ -35,8 +35,8 @@ function graph(large) {
   });
   return '<svg role="img" aria-label="Petersen 图" viewBox="0 0 100 100" stroke="currentColor" stroke-width="'+(large?.65:2.8)+'">'+content+'</svg>';
 }
-function drawExercise({name, vertices, directed, edges}) {
-  const order = {
+function drawExercise({name, vertices, directed, edges, n}) {
+  const order = n===1 ? vertices : n===2 ? (name==="B" ? ["00","01","11","10"] : ["01","12","20","02","21","10"]) : {
     B: "000 001 011 101 111 110 100 010",
     K: "010 101 012 120 121 212 210 021 102 020 202 201",
   }[name]?.split(" ") || vertices;
@@ -69,10 +69,87 @@ function drawExercise({name, vertices, directed, edges}) {
     const [x,y]=locations.get(v);
     return '<g transform="translate('+x+','+y+')"><circle r="18"/><text y="4">'+v+'</text></g>';
   }).join("");
-  const caption=name+' · '+vertices.length+' 个顶点，'+shown.length+' 条'+(directed?'弧':'边');
+  const caption=(n ? name+'(2,'+n+')' : name)+' · '+vertices.length+' 个顶点，'+shown.length+' 条'+(directed?'弧':'边');
   return '<figure><svg role="img" aria-label="'+caption+'" viewBox="-154 -154 308 308">'+
     '<defs><marker id="'+arrow+'" orient="auto" markerWidth="8" markerHeight="7" refX="6" refY="3.5"><polygon points="0 0,7 3.5,0 7,1.6 3.5" fill="var(--accent)"/></marker></defs>'+
     paths+nodes+'</svg><figcaption>'+caption+'</figcaption></figure>';
+}
+function networkPanel() {
+  const choices=db.networks.map(({family,n},i)=>
+    '<button type="button" data-network="'+i+'">'+family+'(2,'+n+')</button>').join("");
+  return '<figure id="networkPanel"><div class="walkNames" aria-label="选择有向图">'+choices+'</div>'+
+    '<div id="networkPlot" class="figures"></div><div class="routeChoice">'+
+    '<label>起点 <select id="origin"></select></label>'+
+    '<button type="button" id="swapEnds" aria-label="交换起点与终点" title="交换起点与终点">⇄</button>'+
+    '<label>终点 <select id="destination"></select></label></div>'+
+    '<output id="routeText" aria-live="polite"></output>'+
+    '<figcaption>选择两个顶点，查看从起点到终点的一条最短路。图由 Lean 导出的端点表绘制，最短路由浏览器计算。</figcaption></figure>';
+}
+function shortestRoute(edges, from, to) {
+  const parent=new Map([[from,null]]), queue=[from];
+  for(const u of queue) {
+    if(u===to) break;
+    for(const [a,v] of edges) {
+      if(u!==a || parent.has(v)) continue;
+      queue.push(v);
+      parent.set(v,u);
+    }
+  }
+  if(!parent.has(to)) return [];
+  const route=[];
+  for(let v=to;v!==null;v=parent.get(v)) route.push(v);
+  return route.reverse();
+}
+function initNetwork(i) {
+  const {family,n,vertices,edges}=db.networks[i];
+  const start=$("origin"), end=$("destination"), plot=$("networkPlot");
+  $("networkPanel").querySelectorAll("[data-network]").forEach((b,j)=>{
+    b.setAttribute("aria-pressed",String(j===i));
+    b.onclick=()=>initNetwork(j);
+  });
+  plot.innerHTML=drawExercise({name:family,vertices,edges,directed:true,n});
+  const svg=plot.querySelector("svg");
+  const marker=svg.querySelector("marker").cloneNode(true);
+  marker.id="routeArrow";
+  marker.querySelector("polygon").setAttribute("fill","var(--warn)");
+  marker.setAttribute("markerWidth","3.8");
+  marker.setAttribute("markerHeight","3.4");
+  svg.querySelector("defs").append(marker);
+  const options=vertices.map(v=>'<option>'+v+'</option>').join("");
+  start.innerHTML=end.innerHTML=options;
+  start.value=vertices.find(v=>shortestRoute(edges,v,vertices[0]).length===n+1);
+  end.value=vertices[0];
+  let choosing=start;
+  function paint() {
+    const route=shortestRoute(edges,start.value,end.value);
+    svg.querySelectorAll("path").forEach(p=>{
+      const step=route.indexOf(p.dataset.u);
+      const on=step>=0 && route[step+1]===p.dataset.v;
+      p.classList.toggle("onRoute",on);
+      p.setAttribute("marker-end","url(#"+(on?"routeArrow":"arrow"+family)+")");
+      if(on) svg.insertBefore(p,svg.querySelector("g"));
+    });
+    svg.querySelectorAll("g").forEach(g=>{
+      const v=g.textContent;
+      g.classList.toggle("onRoute",route.includes(v));
+      g.classList.toggle("endpoint",v===start.value || v===end.value);
+    });
+    $("routeText").textContent=route.join(" → ")+"　距离 "+(route.length-1)+" / 直径 "+n;
+  }
+  svg.querySelectorAll("g").forEach(g=>{
+    g.onclick=()=>{
+      choosing.value=g.textContent;
+      choosing=choosing===start?end:start;
+      paint();
+    };
+  });
+  start.onchange=end.onchange=paint;
+  $("swapEnds").onclick=()=>{
+    [start.value,end.value]=[end.value,start.value];
+    choosing=start;
+    paint();
+  };
+  paint();
 }
 function walkPanel() {
   const names = db.figure126.walks.map((w,i)=>
@@ -257,8 +334,10 @@ function renderDetail() {
     (r.id==="problem-1.2.3"?comparison():"")+
     (r.id==="problem-1.3.11"?'<div class="figures">'+db.ramsey.map(drawExercise).join("")+'</div>':'')+
     (r.id==="text-1.4-figure126"?walkPanel():"")+
+    (["ex-1.5.5","cor-1.5.1","eq-1.5.3","eq-1.5.6","def-1.5-p34-1","def-1.5-p34-2"].includes(r.id)?networkPanel():"")+
     names(r).map(declaration).join("")+
     (r.state==="indexed"?'<p class="loc">条目标识　'+r.id+'　·　<a href="'+repo+'/blob/'+rev+'/catalog/targets.tsv" rel="noopener" target="_blank">查看清单 ↗</a></p>':'');
+  if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("viewChoice")){
     $("viewChoice").onchange=e=>showView(+e.target.value);

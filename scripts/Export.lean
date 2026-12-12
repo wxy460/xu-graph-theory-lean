@@ -1,4 +1,7 @@
 import XuGraph
+import Mathlib.Data.Multiset.Sort
+import Mathlib.Data.Prod.Lex
+import Mathlib.Data.String.Basic
 import Lean
 
 open Lean
@@ -69,6 +72,30 @@ def figure126 : Json :=
     seq "W′" true Wdir, seq "T′" true Tdir, seq "P′" true Pdir,
     seq "C" true C, seq "C′" true Cdir])]
 
+open Xu in
+def lineLabels (X : StrongDigraph) (label : X.V → String) : X.line.V → String :=
+  fun a => label (X.graph.tail a) ++ ((label (X.graph.head a)).takeEnd 1).toString
+
+open Xu in
+def networkView (X : StrongDigraph) (label : X.V → String) (family : String) (n : ℕ) : Json :=
+  let vertices := ((Finset.univ : Finset X.V).val.map label).sort (· ≤ ·)
+  let pairs := (Finset.univ : Finset X.E).val.map fun e =>
+    toLex (label (X.graph.tail e),label (X.graph.head e))
+  let arcs := (pairs.sort (· ≤ ·)).map ofLex
+  Json.mkObj [("family",toJson family),("n",toJson n),
+    ("vertices",toJson vertices),("edges",toJson arcs)]
+
+open Xu in
+def networkSeries (X : StrongDigraph) (label : X.V → String) (family : String) : List Json :=
+  let next := lineLabels X label
+  [networkView X label family 1,networkView X.line next family 2,
+    networkView X.line.line (lineLabels X.line next) family 3]
+
+open Xu in
+def networks := toJson (
+  networkSeries (floweredBase 2 (by decide)) (fun i : Fin 2 => toString i.val) "B" ++
+  networkSeries (kautzBase 2 (by decide)) (fun i : Fin 3 => toString i.val) "K")
+
 run_cmd Lean.Elab.Command.liftTermElabM do
   let path ← IO.getEnv "XUGRAPH_EXPORT"
   let some dir := path | throwError "XUGRAPH_EXPORT is unset"
@@ -79,3 +106,4 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/petersen.json") petersenViews.compress
   IO.FS.writeFile (dir ++ "/ramsey.json") ramseyDiagrams.compress
   IO.FS.writeFile (dir ++ "/figure126.json") figure126.compress
+  IO.FS.writeFile (dir ++ "/networks.json") networks.compress

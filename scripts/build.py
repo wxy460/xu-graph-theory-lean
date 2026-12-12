@@ -77,6 +77,7 @@ def export(names):
         drawings = json.loads((Path(d) / "drawings.json").read_text())
         views = json.loads((Path(d) / "petersen.json").read_text())
         ramsey = json.loads((Path(d) / "ramsey.json").read_text())
+        networks = json.loads((Path(d) / "networks.json").read_text())
         figure126 = json.loads((Path(d) / "figure126.json").read_text())
     result = {}
     for entry in entries:
@@ -91,7 +92,8 @@ def export(names):
         require(name.rsplit(".", 1)[-1] in source, f"{name} stale source")
         result[name] = dict(entry, path=path, source=source)
     require(set(result) == set(names), "declaration list mismatch")
-    return result, dict(drawings=drawings, views=views, ramsey=ramsey, figure126=figure126)
+    return result, dict(drawings=drawings, views=views, ramsey=ramsey, figure126=figure126,
+                        networks=networks)
 
 
 def validate_evidence(targets, decls):
