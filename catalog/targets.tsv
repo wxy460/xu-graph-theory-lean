@@ -654,25 +654,34 @@ problem-2.6.1	2.6	124	习题	2.6.1	用指定的支撑树列电网络方程	改�
 problem-2.6.2	2.6	124	习题	2.6.2	Tellegen 定理	两个电网络 N、N′ 对应同一个有向图。任一网络的电压列向量与另一网络的电流列向量正交，即 uᵀw′=0 且 wᵀu′=0。	Xu.DGraph.ElectricNetwork Xu.DGraph.tellegen Xu.DGraph.orthogonal	proved
 def-2.6-p125-1	2.6	125	术语		Steiner 树问题	给定非空顶点集 S，求一棵包含 S 中所有顶点且权和最小的树，允许使用其他顶点。在有限图中，存在这样的树当且仅当 S 包含在同一连通分支内。S 为全体顶点时即为最小树问题。	Xu.UGraph.SteinerTree Xu.UGraph.MinimumSteinerTree Xu.UGraph.steiner_exists Xu.UGraph.steiner_minimum_iff Xu.UGraph.steiner_spanning	defined
 text-2.6-steiner	2.6	125	正文		Steiner 树判定问题的 NP 完备性	给定简单无向图、非空顶点集 S 和非负整数 k，判定是否存在一棵包含 S 中全部顶点且至多有 k 条边的树。这里采用单位边权，仅形式化了该判定问题的 NP 完备性陈述，尚未证明。	Xu.Complexity.encodeSteiner Xu.Complexity.steinerLanguage Xu.Complexity.SteinerNPComplete	stated
-def-3.1-p128-1	3.1	128	术语		曲面嵌入			indexed
-def-3.1-p128-2	3.1	128	术语		曲面表示			indexed
-thm-3.1.1	3.1	128	定理	3.1.1	球面嵌入与平面嵌入			indexed
-def-3.1-p129-1	3.1	129	术语		平面图			indexed
-def-3.1-p129-2	3.1	129	术语		非平面图			indexed
-def-3.1-p129-3	3.1	129	术语		平图			indexed
-def-3.1-p129-4	3.1	129	术语		地图			indexed
-def-3.1-p129-5	3.1	129	术语		面			indexed
-def-3.1-p129-6	3.1	129	术语		面的边界			indexed
-def-3.1-p129-7	3.1	129	术语		内部面与外部面			indexed
-def-3.1-p130-1	3.1	130	术语		面的度	用一条边的两个侧面与面之间的对应记录面度。同一条边的两侧可以属于同一个面。尚未对平面嵌入建模。	Xu.FaceAssignment Xu.FaceAssignment.degree	partial
+def-3.1-p128-1	3.1	128	术语		曲面嵌入	图能嵌入给定曲面，是指在该曲面上存在一种表示，使各条边只在公共端点处相交。定义对任意拓扑空间都适用。	Xu.UGraph.Embeds Xu.DGraph.Embeds Xu.UGraph.Representation.map	defined
+def-3.1-p128-2	3.1	128	术语		曲面表示	不同顶点用不同的点表示。每条边由一条连续曲线表示，曲线内部不经过顶点，不自交，也不与其他边相交。环的两个端点重合，重边分别用不同曲线表示。	Xu.UGraph.Representation Xu.UGraph.Representation.carrier Xu.UGraph.Representation.compact	defined
+thm-3.1.1	3.1	128	定理	3.1.1	球面嵌入与平面嵌入	有限图能嵌入球面当且仅当它能嵌入平面。先证明球面上总有一点不在图上，再以该点为极点作球极平面射影。反之使用逆映射。	Xu.UGraph.sphere_iff_plane Xu.UGraph.liftPlane Xu.UGraph.projectSphere Xu.UGraph.Representation.misses_point Xu.sphere_punctures	proved
+text-3.1-orientation	3.1	128	正文		弧的方向与曲面嵌入	有向图能否嵌入给定曲面只取决于它的基图。将任意一组弧反向不影响可嵌入性。	Xu.DGraph.reverse_underlying Xu.DGraph.reverse_embeds	proved
+text-3.1-figure31	3.1	128	正文		图 3.1 的球极平面射影	从球面上去掉任一指定点后，球极平面射影给出余下部分与整个平面之间的同胚。把删去的点对应于无穷远点，球面就与平面的单点紧化同胚。	Xu.TwoSphere Xu.compactifyPlane Xu.projection Xu.projection_source Xu.projection_target Xu.planeCoordinates	proved
+def-3.1-p129-1	3.1	129	术语		平面图	能嵌入平面的图。这里将平面与复平面等同。	Xu.UGraph.Planar	defined
+def-3.1-p129-2	3.1	129	术语		非平面图	不能嵌入平面的图。	Xu.UGraph.Nonplanar	defined
+def-3.1-p129-3	3.1	129	术语		平图	给定了一个具体平面表示的图。略去曲线互不相交等条件，即得第 1.1 节的图形表示。	Xu.UGraph.PlaneGraph Xu.UGraph.PlaneGraph.drawing	defined
+def-3.1-p129-4	3.1	129	术语		地图	平图也称为地图。	Xu.UGraph.PlaneMap	defined
+def-3.1-p129-5	3.1	129	术语		面	从平面中去掉平图的全部顶点和边，余下部分的每个连通分支称为一个面。每个面都是开集。	Xu.Region Xu.UGraph.Representation.Face Xu.Region.atPoint Xu.Region.connected Xu.Region.maximal Xu.Region.isOpen Xu.Region.eq_of_mem	defined
+def-3.1-p129-6	3.1	129	术语		面的边界	面 f 的边界 B_G(f) 是边集。若一条边的内部有一点在 f 的拓扑边界上，则将该边计入 B_G(f)。边在边界上出现的次数另计。	Xu.UGraph.Representation.boundary Xu.Region.border	defined
+def-3.1-p129-7	3.1	129	术语		内部面与外部面	有界的面为内部面，无界的面为外部面。每个有限平图恰有一个外部面。	Xu.UGraph.Representation.InteriorFace Xu.UGraph.Representation.ExteriorFace Xu.UGraph.Representation.exterior_unique Xu.Region.unique_exterior	defined
+def-3.1-p130-1	3.1	130	术语		面的度	按边在面边界上出现的次数计数。若同一条边的两侧属于同一个面，则这条边对该面的度贡献 2。尚需从平面表示构造边与面的对应关系。	Xu.FaceAssignment Xu.FaceAssignment.degree	partial
+def-3.1-p130-2	3.1	130	术语		面集与面数	平图 G 的面集记作 F(G)，面数记作 φ(G)。有限平图的面集有限，面数等于内部面数加 1。	Xu.UGraph.Representation.Face Xu.UGraph.Representation.faceCount Xu.UGraph.Representation.faces_finite Xu.UGraph.Representation.count_inner	defined
 thm-3.1.2	3.1	130	定理	3.1.2	平图的面度和	若已指定每条边两侧所属的面，且边集和面集均有限，面度和等于边数的两倍。尚需从平面嵌入构造这些数据。	Xu.FaceAssignment.degree_sum	partial
-thm-3.1.3	3.1	130	定理	3.1.3	连通平图的 Euler 公式			indexed
+thm-3.1.3	3.1	130	定理	3.1.3	连通平图的 Euler 公式	连通平图满足 ν−ε+φ=2。这里 ν、ε、φ 分别是顶点数、边数和面数。Lean 证明使用连续复对数和线性代数，先求出内部面数，再加上唯一的外部面。	Xu.UGraph.Representation.euler Xu.UGraph.Representation.euler_lower Xu.UGraph.Representation.euler_upper Xu.UGraph.Representation.dimension_faces Xu.UGraph.Representation.class_dimension	proved
+eq-3.1.1	3.1	130	公式	3.1.1	连通平图的点数、边数与面数	在自然数中写成 ν+φ=ε+2，避免使用截断减法。	Xu.UGraph.Representation.euler	proved
+eq-3.1.2	3.1	130	公式	3.1.2	用支撑树估计面数的下界	设 T 是连通平图 G 的支撑树，沿用 G 的平面表示。由 φ(T)=1 得 φ(G)≥φ(T)+ε−ν+1。	Xu.UGraph.Representation.tree_face_lower Xu.UGraph.Representation.tree_face Xu.UGraph.Representation.extra_faces	proved
+eq-3.1.3	3.1	130	公式	3.1.3	用支撑树估计面数的上界	在同一条件下有 φ(G)≤φ(T)+ε−ν+1。结合下界，φ(G)−φ(T) 恰为不在 T 中的边数。	Xu.UGraph.Representation.tree_face_upper Xu.UGraph.Representation.extra_faces	proved
+text-3.1-one	3.1	130	正文		面数与圈的存在性	平图至少有一个面。它恰有一个面当且仅当它是林，至少有两个面当且仅当它含有圈。	Xu.UGraph.Representation.faces_positive Xu.UGraph.Representation.forest_iff_one Xu.UGraph.Representation.cycle_iff_faces	proved
+text-3.1-log	3.1	130	正文		Euler 公式的另一种证明	在每个内部面中取一点 p，并在各顶点预先指定 z−p 的对数值。沿各边从起点处的指定值出发连续选取 z−p 的对数，终点值与终点处指定值之差是 2πi 的整数倍。这些整数构成一个边向量。改变顶点处对数的选择，边向量只相差一个顶点函数在各边两端的差。在有理数域上将边空间对这些差向量构成的子空间取商，各内部面给出的向量类恰好构成商空间的一组基。由此得到内部面数等于商空间的维数 ε−ν+ω。	Xu.UGraph.Representation.gradient Xu.UGraph.Representation.EdgeClasses Xu.PlaneLog.period Xu.UGraph.Representation.LogLift Xu.UGraph.Representation.charge_lift Xu.UGraph.Representation.faceIndex Xu.UGraph.Representation.index_on Xu.UGraph.Representation.exterior_zero Xu.PlaneLog.product_obstruction Xu.UGraph.Representation.inner_independent Xu.UGraph.Representation.arc_logs Xu.UGraph.Representation.single_lift Xu.UGraph.Representation.single_mem Xu.UGraph.Representation.face_span_top Xu.UGraph.Representation.faceBasis	proved
 def-3.1-p131-1	3.1	131	术语		极大平面图			indexed
 def-3.1-p131-2	3.1	131	术语		三角剖分平图			indexed
-cor-3.1.3.1	3.1	131	推论	3.1.3.1	一般平图的 Euler 公式			indexed
-cor-3.1.3.2	3.1	131	推论	3.1.3.2	面数与平面表示无关			indexed
+cor-3.1.3.1	3.1	131	推论	3.1.3.1	一般平图的 Euler 公式	任意平图满足 ν−ε+φ=1+ω，其中 ω 为连通分支数。允许有孤立点、环和重边。	Xu.UGraph.Representation.euler_components Xu.UGraph.Representation.class_dimension	proved
+cor-3.1.3.2	3.1	131	推论	3.1.3.2	面数与平面表示无关	同一有限图的任意两个平面表示的面数相同。	Xu.UGraph.Representation.invariant	proved
 cor-3.1.3.3	3.1	131	推论	3.1.3.3	简单 2 部连通平面图的边数上界	在 Euler 等式及每个面的度至少为 4 的假设下推出边数上界。尚未由平面性和 2 部性证明这些假设。	Xu.FaceAssignment.bipartite_bound	partial
 cor-3.1.3.4	3.1	131	推论	3.1.3.4	K₃,₃ 的非平面性			indexed
+text-3.1-rank	3.1	131	正文		面数与圈秩	平图的面数等于第 2.1 节定义的圈秩加 1。	Xu.UGraph.Representation.faces_cycle_rank	proved
 thm-3.1.4	3.1	132	定理	3.1.4	极大简单平面图的边数			indexed
 cor-3.1.4.1	3.1	132	推论	3.1.4.1	简单平面图的边数上界	在 Euler 等式及每个面的度至少为 3 的假设下证明 |E| + 6 ≤ 3|V|。尚未证明平面图满足这些假设。	Xu.FaceAssignment.edge_bound	partial
 cor-3.1.4.2	3.1	132	推论	3.1.4.2	简单平面图的最小度上界			indexed
