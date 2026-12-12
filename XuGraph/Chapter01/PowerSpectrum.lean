@@ -45,13 +45,14 @@ theorem block_power (M : Matrix V V ℂ) (F : Matrix Unit V ℂ) (r : ℂ) (k : 
     rw [pow_succ,h,fromBlocks_multiply]
     simp only [Matrix.zero_mul,Matrix.mul_zero,add_zero,zero_add,mul,pow_succ]
 
-theorem split_eigenvalue [Nonempty V] :
-    ∃ i : V, ∃ r : ℂ, ∃ M : Matrix {v : V // v ≠ i} {v : V // v ≠ i} ℂ,
-      ∀ k : ℕ, (A ^ k).charpoly = (M ^ k).charpoly * (X - C (r ^ k)) := by
-  obtain ⟨r,h⟩ := Module.End.exists_eigenvalue A.toLin'
-  obtain ⟨v,m,ne⟩ := h.exists_hasEigenvector
-  have eig : A *ᵥ v = r • v := Module.End.mem_eigenspace_iff.mp m
-  obtain ⟨i,hi⟩ := Function.ne_iff.mp ne
+def complementBlock (i : V) (v : V → ℂ) :
+    Matrix {w : V // w ≠ i} {w : V // w ≠ i} ℂ :=
+  let P := (1 : Matrix V V ℂ).updateCol i v
+  (P⁻¹ * A * P).submatrix Subtype.val Subtype.val
+
+theorem split_along (i : V) (v : V → ℂ) (hi : v i ≠ 0) {r : ℂ}
+    (eig : A *ᵥ v = r • v) (k : ℕ) :
+    (A^k).charpoly = (complementBlock A i v ^ k).charpoly * (X - C (r^k)) := by
   let P := (1 : Matrix V V ℂ).updateCol i v
   have unit : IsUnit P.det := by
     rw [isUnit_iff_ne_zero]
@@ -86,7 +87,7 @@ theorem split_eigenvalue [Nonempty V] :
       | inr a =>
         change B.col i i = r
         rw [col,Pi.smul_apply,Pi.single_eq_same,smul_eq_mul,mul_one]
-  refine ⟨i,r,M,fun k => ?_⟩
+  change (A^k).charpoly = (M^k).charpoly * (X - C (r^k))
   have power : B ^ k = P⁻¹ * A ^ k * P := by
     induction k with
     | zero => rw [pow_zero,pow_zero,mul_one,nonsing_inv_mul P unit]
@@ -104,6 +105,16 @@ theorem split_eigenvalue [Nonempty V] :
     rw [Matrix.charpoly,det_unique,charmatrix_apply,diagonal_apply_eq]
     rfl
   rw [scalar_eq]
+
+theorem split_eigenvalue [Nonempty V] :
+    ∃ i : V, ∃ r : ℂ, ∃ M : Matrix {v : V // v ≠ i} {v : V // v ≠ i} ℂ,
+      ∀ k : ℕ, (A ^ k).charpoly = (M ^ k).charpoly * (X - C (r ^ k)) := by
+  obtain ⟨r,h⟩ := Module.End.exists_eigenvalue A.toLin'
+  obtain ⟨v,m,ne⟩ := h.exists_hasEigenvector
+  have eig : A *ᵥ v = r • v := Module.End.mem_eigenspace_iff.mp m
+  obtain ⟨i,hi⟩ := Function.ne_iff.mp ne
+  exact ⟨i,r,complementBlock A i v,split_along A i v hi eig⟩
+
 theorem roots_power (k : ℕ) :
     (A ^ k).charpoly.roots = A.charpoly.roots.map (fun r => r ^ k) := by
   suffices ∀ n : ℕ, ∀ {W : Type u} [Fintype W] [DecidableEq W] (M : Matrix W W ℂ),

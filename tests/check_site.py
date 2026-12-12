@@ -33,9 +33,21 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(diagrams["withoutLoop"]["edges"], four[:-1])
         self.assertEqual(diagrams["six"]["edges"],
                          [[0,1], [0,4], [4,3], [4,5], [3,2], [3,5], [5,2], [1,2], [1,3]])
+        self.assertEqual(diagrams["diamond"]["edges"],
+                         [[0,1], [0,2], [1,3], [2,3], [1,4], [2,5]])
+        self.assertEqual(diagrams["triangles"]["edges"],
+                         [[0,1], [0,2], [1,2], [1,3], [1,4], [1,5], [4,5]])
+        for key, exponent in [("diamond", 3), ("triangles", 4)]:
+            adj = diagrams[key]["adj"]
+            power = adj
+            for _ in range(1, exponent):
+                self.assertTrue(any(map(any, power)))
+                power = [[sum(a*b for a,b in zip(row, col)) for col in zip(*adj)]
+                         for row in power]
+            self.assertFalse(any(map(any, power)))
         for name, graph in diagrams.items():
             edges = graph["edges"]
-            vertices = range(6 if name == "six" else 4)
+            vertices = range(4 if name in {"four", "withoutLoop"} else 6)
             adj = [[edges.count([x,y]) for y in vertices] for x in vertices]
             signed = [[int(x == u) - int(x == v) for u, v in edges] for x in vertices]
             self.assertEqual(graph["adj"], adj)

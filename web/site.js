@@ -79,6 +79,7 @@ const matrixModes = {
   "def-1.9-p62-1":"signed", "text-1.9-inc":"ends",
   "problem-1.9.1":"six", "problem-1.9.2":"six", "problem-1.9.3":"ends",
   "thm-1.9.2":"power", "eq-1.9.2":"power", "problem-1.9.7":"laplace",
+  "problem-1.9.8":"roots",
 };
 function matrixPanel(){
   return '<figure id="matrixPanel"><div class="walkNames" id="matrixTabs"></div>'+
@@ -87,16 +88,20 @@ function matrixPanel(){
     '<output aria-live="polite" id="matrixReading"></output><div id="matrixChain"></div>'+
     '<figcaption id="matrixHint"></figcaption></figure>';
 }
-function matrixDrawing(graph, directed, vs, es, nodes, chosen) {
+function matrixDrawing(graph, directed, vs, es, nodes, chosen, key) {
   const big=graph.adj.length===6;
-  const xy=big?[[160,28],[47,113],[80,242],[160,147],[273,113],[240,242]]:
+  const xy=key==="diamond"?[[160,225],[91,138],[229,138],[160,51],[25,138],[295,138]]:
+    key==="triangles"?[[280,223],[160,223],[280,55],[160,55],[40,55],[40,223]]:
+    big?[[160,28],[47,113],[80,242],[160,147],[273,113],[240,242]]:
     [[72,69],[256,69],[256,190],[72,190]];
   let svg='<svg role="img" aria-label="'+(directed?"D":"G")+'" viewBox="0 0 320 '+(big?280:238)+'"><defs>';
   for (const c of ["accent","warn"]) {
     svg+='<marker id="matrix-'+c+'" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="9" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4 L0,8 L2,4Z" fill="var(--'+c+')"/></marker>';
   }
   svg+='</defs>';
-  const offsets=big?[[-10,-9],[10,-9],[6,14],[14,3],[-12,-4],[12,-4],[0,16],[-13,5],[-6,14]]:
+  const offsets=key==="diamond"?[[-12,9],[12,9],[-12,-6],[12,-6],[0,-14],[0,-14]]:
+    key==="triangles"?[[0,16],[16,2],[12,8],[15,2],[-14,8],[0,16],[-16,2]]:
+    big?[[-10,-9],[10,-9],[6,14],[14,3],[-12,-4],[12,-4],[0,16],[-13,5],[-6,14]]:
     [[0,-12],[0,17],[16,0],[0,15],[-16,0],[42,14],[-3,-8]];
   graph.edges.forEach(([u,v],i)=>{
     const [x,y]=xy[u], [X,Y]=xy[v], active=chosen.includes(i);
@@ -127,21 +132,21 @@ function matrixWalks(graph,k) {
   return paths;
 }
 function initMatrices(mode){
-  const exercise=["six","laplace"].includes(mode), powers=mode==="power";
-  const modes=exercise?["adj","base","signed","binary","laplace"]:["adj","base","signed","ends"];
-  const labels=exercise?["A(D)","A(G)","M(D)","M(G)","L(G)"]:["图 1.60","图 1.61","图 1.62","图 1.63"];
+  const exercise=["six","laplace"].includes(mode), roots=mode==="roots", powers=mode==="power"||roots;
+  const modes=roots?["diamond","triangles"]:exercise?["adj","base","signed","binary","laplace"]:["adj","base","signed","ends"];
+  const labels=roots?["习题 1.9.8 左图","右图"]:exercise?["A(D)","A(G)","M(D)","M(G)","L(G)"]:["图 1.60","图 1.61","图 1.62","图 1.63"];
   const ticks="₁₂₃₄₅₆₇₈₉", sum=xs=>xs.reduce((a,b)=>a+b,0);
   const tabs=$("matrixTabs"), controls=$("matrixControls"), grid=$("matrixGrid");
-  let key=mode==="six"?"adj":mode, k=2, row=0,col=1,choice=0,paths;
+  let key=roots?"diamond":mode==="six"?"adj":mode, k=2, row=0,col=1,choice=0,paths;
   let graph, A, directed, incidence, symbol, vs, es;
-  if(!powers) tabs.innerHTML=modes.map((m,i)=>'<button data-matrix="'+m+'">'+labels[i]+'</button>').join("");
+  if(!powers||roots) tabs.innerHTML=modes.map((m,i)=>'<button data-matrix="'+m+'">'+labels[i]+'</button>').join("");
   function showCell() {
     const values=paths?.[row][col], walk=values?.[choice];
     const endpoints=incidence?[row,...graph.edges[col]]:[row,col];
     const edges=paths?(walk||[]):incidence?[col]:graph.edges.flatMap(([a,b],e)=>
       (key==="laplace"&&row===col?(row===a||row===b):
         (row===a&&col===b)||(!directed&&row===b&&col===a))?[e]:[]);
-    $("matrixPlot").innerHTML=matrixDrawing(graph,directed,vs,es,endpoints,edges);
+    $("matrixPlot").innerHTML=matrixDrawing(graph,directed,vs,es,endpoints,edges,key);
     grid.querySelectorAll("[data-cell]").forEach(b=>{
       const [i,j]=b.dataset.cell.split(",").map(Number);
       b.classList.toggle("axis",i===row||j===col);
@@ -166,8 +171,8 @@ function initMatrices(mode){
     chain.append(select,detail);
   }
   function layout(reset) {
-    graph=exercise?db.matrices.six:key==="signed"?db.matrices.withoutLoop:db.matrices.four;
-    directed=["adj","signed","power"].includes(key);
+    graph=roots?db.matrices[key]:exercise?db.matrices.six:key==="signed"?db.matrices.withoutLoop:db.matrices.four;
+    directed=roots||["adj","signed","power"].includes(key);
     incidence=["signed","binary","ends"].includes(key);
     vs=graph.adj.map((_,i)=>(directed||exercise?"x":"y")+ticks[i]);
     es=graph.edges.map((_,i)=>(directed?"a":exercise?"e":"b")+ticks[i]);
@@ -175,7 +180,7 @@ function initMatrices(mode){
     A=powers?paths.map(r=>r.map(cell=>cell.length)):graph[key];
     symbol=powers?"A"+"⁰¹²³⁴⁵"[k]:incidence?"M":key==="laplace"?"L":"A";
     if(reset){
-      [row,col]=key==="ends"?[3,6]:key==="signed"?[1,0]:key==="laplace"?[0,0]:powers?[2,1]:[0,1];
+      [row,col]=roots?[0,key==="diamond"?3:5]:key==="ends"?[3,6]:key==="signed"?[1,0]:key==="laplace"?[0,0]:powers?[2,1]:[0,1];
     }
     choice=0;
     tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",
@@ -187,7 +192,8 @@ function initMatrices(mode){
         r.map((x,j)=>'<td><button type="button" data-cell="'+i+','+j+'" aria-label="'+
           vs[i]+' '+cols[j]+' '+x+'">'+String(x).replace("-","−")+'</button></td>').join("")+
         '</tr>').join("")+'</tbody></table>';
-    $("matrixHint").textContent=powers?"按弧的编号区分有向链。选择矩阵中的元素，可逐条查看对应的有向链。":
+    $("matrixHint").textContent=roots?
+      (key==="diamond"?"左图的 A² 不为零，A³=0。":"右图的 A³ 不为零，A⁴=0。")+"两图的特征多项式都是 λ⁶。":powers?"按弧的编号区分有向链。选择矩阵中的元素，可逐条查看对应的有向链。":
       "选择矩阵中的元素，查看对应的顶点和边。";
     if(!exercise&&!powers&&["binary","ends"].includes(key)){
       if(!controls.firstChild) controls.innerHTML='<div class="walkNames"><button data-count="ends">按图 1.63 计数</button><button data-count="binary">按正文定义</button></div>';

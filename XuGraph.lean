@@ -1,3 +1,4 @@
+import XuGraph.Chapter01.AdjacencyPolynomials
 import XuGraph.Chapter01.AllKings
 import XuGraph.Chapter01.AlmostBalanced
 import XuGraph.Chapter01.ArcThreshold
@@ -29,6 +30,7 @@ import XuGraph.Chapter01.Cube
 import XuGraph.Chapter01.CubeCycles
 import XuGraph.Chapter01.CubeDistance
 import XuGraph.Chapter01.Cuts
+import XuGraph.Chapter01.CycleCoefficients
 import XuGraph.Chapter01.CycleDistance
 import XuGraph.Chapter01.CycleExistence
 import XuGraph.Chapter01.CycleLengths
@@ -39,6 +41,7 @@ import XuGraph.Chapter01.DegreeDiameterMax
 import XuGraph.Chapter01.DegreeSequence
 import XuGraph.Chapter01.Diameter
 import XuGraph.Chapter01.DirectedBypass
+import XuGraph.Chapter01.DirectedCoefficients
 import XuGraph.Chapter01.DirectedConverses
 import XuGraph.Chapter01.DirectedDiameter
 import XuGraph.Chapter01.DirectedInsertion
@@ -133,6 +136,7 @@ import XuGraph.Chapter01.Networks
 import XuGraph.Chapter01.OddBounds
 import XuGraph.Chapter01.OddCycleCounts
 import XuGraph.Chapter01.OddWalk
+import XuGraph.Chapter01.OnesPolynomial
 import XuGraph.Chapter01.Operations
 import XuGraph.Chapter01.Ore
 import XuGraph.Chapter01.OreLongestCycle
@@ -141,6 +145,10 @@ import XuGraph.Chapter01.Orientations
 import XuGraph.Chapter01.Parts
 import XuGraph.Chapter01.PathSplit
 import XuGraph.Chapter01.PermutationMatrices
+import XuGraph.Chapter01.PerronDegrees
+import XuGraph.Chapter01.PerronFrobenius
+import XuGraph.Chapter01.PerronLimit
+import XuGraph.Chapter01.PerronPositive
 import XuGraph.Chapter01.Petersen
 import XuGraph.Chapter01.PetersenDelete
 import XuGraph.Chapter01.PetersenHamilton
@@ -153,10 +161,14 @@ import XuGraph.Chapter01.ProductSlices
 import XuGraph.Chapter01.Ramsey
 import XuGraph.Chapter01.Redei
 import XuGraph.Chapter01.Regular
+import XuGraph.Chapter01.RootBounds
 import XuGraph.Chapter01.Rotation
 import XuGraph.Chapter01.SelfComplement
+import XuGraph.Chapter01.ShiftRoot
 import XuGraph.Chapter01.ShortestOdd
+import XuGraph.Chapter01.SimplePrincipal
 import XuGraph.Chapter01.Spanning
+import XuGraph.Chapter01.SpectralExamples
 import XuGraph.Chapter01.StrongBounds
 import XuGraph.Chapter01.Topological
 import XuGraph.Chapter01.TournamentCycles

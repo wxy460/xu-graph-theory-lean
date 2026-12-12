@@ -130,7 +130,8 @@ def graphMatrices {m n : ℕ} (D : DGraph (Fin m) (Fin n)) : Json :=
 open Xu.MatrixExamples in
 def matrixData : Json :=
   Json.mkObj [("four",graphMatrices four), ("withoutLoop",graphMatrices withoutLoop),
-    ("six",graphMatrices six)]
+    ("six",graphMatrices six), ("diamond",graphMatrices diamond),
+    ("triangles",graphMatrices triangles)]
 
 run_cmd Lean.Elab.Command.liftTermElabM do
   let path ← IO.getEnv "XUGRAPH_EXPORT"
