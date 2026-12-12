@@ -35,6 +35,23 @@ class SiteTests(unittest.TestCase):
                                   reference)
         self.assertEqual(self.db["views"][2]["nodes"], list(range(10)))
 
+    def test_ramsey_witnesses(self):
+        cases = [(5, 3, 3), (8, 3, 4), (13, 3, 5), (17, 4, 4)]
+        self.assertEqual(len(self.db["ramsey"]), len(cases))
+        for g, (n, k, l) in zip(self.db["ramsey"], cases):
+            self.assertEqual(g["name"], f"r({k},{l})")
+            self.assertCountEqual(g["vertices"], map(str, range(n)))
+            edges = {tuple(e) for e in g["edges"]}
+            self.assertEqual(len(edges), len(g["edges"]))
+            for x, y in edges:
+                self.assertNotEqual(x, y)
+                self.assertIn((y, x), edges)
+                self.assertIn(x, g["vertices"])
+            for subset in itertools.combinations(g["vertices"], k):
+                self.assertFalse(all(e in edges for e in itertools.combinations(subset, 2)))
+            for subset in itertools.combinations(g["vertices"], l):
+                self.assertTrue(any(e in edges for e in itertools.combinations(subset, 2)))
+
     def test_five_graphs(self):
         words = {"".join(t) for t in itertools.product("01", repeat=3)}
         kwords = {a+b+c for a,b,c in itertools.product("012", repeat=3) if a != b and b != c}

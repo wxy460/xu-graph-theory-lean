@@ -44,6 +44,18 @@ def petersenViews : Json :=
       (x.val, y.val)
     Json.mkObj [("nodes", toJson nodes), ("edges", toJson edges)])
 
+open Xu.Ramsey in
+def ramseyDiagram {k l : ℕ} (w : Witness k l) : Json :=
+  let vs := List.finRange w.order
+  let label := fun x : Fin w.order => toString x.val
+  let edges := Xu.Five.edges vs fun x y => x != y && step w.steps x y
+  Json.mkObj [("name", toJson s!"r({k},{l})"), ("directed", toJson false),
+    ("vertices", toJson (vs.map label)), ("edges", toJson (edges.map (Prod.map label label)))]
+
+open Xu.Ramsey in
+def ramseyDiagrams := toJson [ramseyDiagram witness33, ramseyDiagram witness34,
+  ramseyDiagram witness35, ramseyDiagram witness44]
+
 run_cmd Lean.Elab.Command.liftTermElabM do
   let path ← IO.getEnv "XUGRAPH_EXPORT"
   let some dir := path | throwError "XUGRAPH_EXPORT is unset"
@@ -52,3 +64,4 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/verified.json") (Json.arr js).compress
   IO.FS.writeFile (dir ++ "/drawings.json") diagrams.compress
   IO.FS.writeFile (dir ++ "/petersen.json") petersenViews.compress
+  IO.FS.writeFile (dir ++ "/ramsey.json") ramseyDiagrams.compress

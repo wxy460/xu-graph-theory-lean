@@ -2,11 +2,13 @@ import XuGraph.Chapter01.Boundary
 import XuGraph.Chapter01.Conference
 import XuGraph.Chapter01.Cube
 import XuGraph.Chapter01.Cuts
+import XuGraph.Chapter01.Domination
 import XuGraph.Chapter01.Drawings
 import XuGraph.Chapter01.Examples
 import XuGraph.Chapter01.Exercises
 import XuGraph.Chapter01.Extrema
 import XuGraph.Chapter01.FiveGraphs
+import XuGraph.Chapter01.Induced
 import XuGraph.Chapter01.Isomorphisms
 import XuGraph.Chapter01.Mantel
 import XuGraph.Chapter01.MiddleDegree
@@ -15,6 +17,7 @@ import XuGraph.Chapter01.Operations
 import XuGraph.Chapter01.Orientations
 import XuGraph.Chapter01.Parts
 import XuGraph.Chapter01.Petersen
+import XuGraph.Chapter01.Ramsey
 import XuGraph.Chapter01.Regular
 import XuGraph.Chapter01.SelfComplement
 import XuGraph.Chapter01.Spanning

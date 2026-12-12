@@ -198,6 +198,7 @@ function renderDetail() {
     (r.id==="ex-1.1.3"?'<figure class="diagram">'+graph(true)+'<figcaption>Petersen 图 · 10 个顶点，15 条边</figcaption></figure>':'')+
     (r.id==="problem-1.1.1"?'<div class="figures">'+db.drawings.map(drawExercise).join("")+'</div>':'')+
     (r.id==="problem-1.2.3"?comparison():"")+
+    (r.id==="problem-1.3.11"?'<div class="figures">'+db.ramsey.map(drawExercise).join("")+'</div>':'')+
     names(r).map(declaration).join("")+
     (r.state==="indexed"?'<p class="loc">条目标识　'+r.id+'　·　<a href="'+repo+'/blob/'+rev+'/catalog/targets.tsv" rel="noopener" target="_blank">查看清单 ↗</a></p>':'');
   if($("viewChoice")){
