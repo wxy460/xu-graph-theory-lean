@@ -410,3 +410,8 @@
 #gridStat strong{color:var(--accent)}
 #gridTabs>span:not(:only-child){margin-inline-start:8px}
 @media(max-width:500px){#gridTabs>span:not(:only-child){margin:0}#gridPlot text{font-size:18px}}
+
+#gridPlot circle[data-mark]{fill:var(--warn);stroke:var(--surface);stroke-width:2;cursor:pointer}
+#gridPlot circle[data-mark]:is(.selected,:hover){stroke:var(--warn);fill:var(--surface);stroke-width:5}
+#gridPicks:not(:empty){margin-bottom:12px}
+#gridTabs [hidden]{display:none}

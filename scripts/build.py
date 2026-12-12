@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO = "wxy460/xu-graph-theory-lean"
 AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
 STATES = {"indexed", "defined", "stated", "corrected", "partial", "proved"}
-KINDS = {"术语", "引理", "正文", "定理", "推论", "命题", "猜想", "例", "习题", "公式", "算法"}
+KINDS = {"术语", "引理", "正文", "定理", "推论", "命题", "猜想", "例", "习题", "公式", "算法", "补充"}
 
 
 def require(value, msg):

@@ -199,7 +199,10 @@ function initMst(mode){
   method.onchange=root.onchange=order.onchange=draw;
   choose();
 }
+const crossingModes=["k5","k6","k33","k44","k223"],sheetModes=["first10","second10","fan"];
 const gridViews={
+  "def-3.1-p139-1":crossingModes,"problem-3.1.18":crossingModes,
+  "def-3.1-p139-2":sheetModes,"problem-3.1.17":sheetModes,"problem-3.1.9":["octahedron"],
   "text-3.1-figure32":["fig32"],"text-3.1-figure34":["fig34"],"text-3.1-figure35":["fig35"],
   "text-3.1-figure37":["herschel"],"text-1.8-herschel":["herschel"],"text-3.1-triangles":["isolate"],
   "def-3.1-p131-2":["fig34"],"thm-3.1.4":["fig34"],"def-3.1-p132-1":["fig35"],"thm-3.1.5":["fig35"],
@@ -207,36 +210,75 @@ const gridViews={
 };
 function gridPanel(){
   return '<figure class="viz" id="gridPanel"><div class="vizBar" id="gridTabs"></div>'+
-    '<div id="gridPlot"></div><div id="gridStat" aria-live="polite"></div><figcaption id="gridNote"></figcaption></figure>';
+    '<div id="gridPlot"></div><div id="gridPicks" class="vizBar"></div><div id="gridStat" aria-live="polite"></div><figcaption id="gridNote"></figcaption></figure>';
 }
 function initGrid(modes){
   const tab=$("gridTabs"), plot=$("gridPlot"), stat=$("gridStat");
   const labels={fig32:["x","y","z","w","v","u"],fig34:["z₁","z₂","z₃","x","y"]};
-  const titles={left:"左图",right:"右图",primal:"原图",otherLayer:"补图"};
-  const pair=modes[0]==="primal";
+  const titles={left:"左图",right:"右图",primal:"原图",otherLayer:"补图",
+    k5:"K₅",k6:"K₆",k33:"K₃,₃",k44:"K₄,₄",k223:"K₂,₂,₃",
+    first10:"第一图",second10:"第二图",fan:"第三图"};
+  const layers=modes===sheetModes, pair=modes[0]==="primal"||layers;
+  let order=10;
   let mode=modes[0],source=false,chosen=mode==="isolate"?3:0;
   const button=(k,v,s)=>'<button data-'+k+'="'+v+'">'+s+'</button>';
-  tab.innerHTML=(modes.length>1?modes.map(k=>button("mode",k,titles[k])).join(""):"")+
+  tab.innerHTML=(layers?'<span class="vizBar">'+button("order",8,"K₈")+button("order",9,"K₉")+button("order",10,"K₁₀")+'</span>':"")+
+    (modes.length>1?modes.map(k=>button("mode",k,titles[k])).join(""):"")+
     (db.grids[mode].source?'<span class="vizBar">'+button("source",1,"题图画法")+button("source",0,"直线段表示")+'</span>':"");
+  tab.querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>{
+    order=+b.dataset.order;
+    if(order===8&&mode==="fan")mode="first10";
+    if(chosen>=order)chosen=0;
+    draw();
+  });
   tab.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{
     mode=b.dataset.mode;if(!pair)chosen=0;draw();
   });
   tab.querySelectorAll("[data-source]").forEach(b=>b.onclick=()=>{source=!!+b.dataset.source;draw();});
   function draw(){
-    const g=db.grids[mode], pts=source?g.source:g.points, n=pts.length;
+    const full=db.grids[mode], g=layers?{points:full.points.slice(0,order),
+      edges:full.edges.filter(([a,b])=>a<order&&b<order)}:full;
+    const pts=source?g.source:g.points, n=pts.length;
     const label=v=>labels[mode]?.[v]??String(v+1);
     const sx=pts.map(p=>p[0]),sy=pts.map(p=>p[1]);
     const map=(a,t,size)=>size*(t-Math.min(...a))/(Math.max(...a)-Math.min(...a));
-    const height=n>=8?414:326;
+    const height=n>=8||g.hits?414:326;
     const xy=pts.map(([x,y])=>[24+map(sx,x,472),height-24-map(sy,y,height-48)]);
-    tab.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(
-      b.hasAttribute("data-mode")?b.dataset.mode===mode:!!+b.dataset.source===source)));
+    tab.querySelectorAll("button").forEach(b=>{
+      b.hidden=b.dataset.mode==="fan"&&order===8;
+      b.setAttribute("aria-pressed",String(b.hasAttribute("data-order")?order===+b.dataset.order:
+        b.hasAttribute("data-mode")?b.dataset.mode===mode:!!+b.dataset.source===source));
+    });
+    const intersection=([e,f],i)=>{
+      const [a,b]=g.edges[e].map(v=>xy[v]),[c,d]=g.edges[f].map(v=>xy[v]);
+      const side=p=>(d[0]-c[0])*(p[1]-c[1])-(d[1]-c[1])*(p[0]-c[0]);
+      const t=side(a)/(side(a)-side(b));
+      const [x,y]=a.map((v,k)=>v+t*(b[k]-v));
+      return '<circle data-mark="'+i+'" cx="'+x+'" cy="'+y+'" r="7"/>';
+    };
+    const hits=g.hits||[], picks=$("gridPicks");
+    picks.innerHTML=hits.map((_,i)=>button("hit",i,"交点 "+(i+1))).join("");
     plot.innerHTML='<svg viewBox="0 0 520 '+height+'" role="group" aria-label="选择顶点">'+
       g.edges.map(([a,b])=>'<path data-a="'+a+'" data-b="'+b+'" d="M'+xy[a]+'L'+xy[b]+'"/>').join("")+
+      hits.map(intersection).join("")+
       xy.map(([x,y],v)=>'<g data-v="'+v+'" tabindex="0" role="button" aria-label="顶点 '+label(v)+
         '" transform="translate('+x+' '+y+')"><circle r="'+(n>10?12:14)+'"/><text>'+label(v)+'</text></g>').join("")+'</svg>';
+    function selectHit(i){
+      picks.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.hit===i)));
+      plot.querySelectorAll("[data-mark]").forEach(c=>c.classList.toggle("selected",+c.dataset.mark===i));
+      if(i<0)return;
+      plot.querySelectorAll("path").forEach((e,j)=>e.classList.toggle("on",hits[i].includes(j)));
+      plot.querySelectorAll("[data-v]").forEach(e=>{
+        e.setAttribute("aria-pressed","false");e.classList.toggle("neighbor",hits[i].some(j=>g.edges[j].includes(+e.dataset.v)));
+      });
+      stat.innerHTML='<div>交叉数　<strong>'+hits.length+'</strong></div><div>'+
+        hits[i].map(j=>g.edges[j].map(label).join("−")).join("　×　")+'</div>';
+    }
+    picks.querySelectorAll("[data-hit]").forEach(b=>b.onclick=()=>selectHit(+b.dataset.hit));
+    plot.querySelectorAll("[data-mark]").forEach(c=>c.onclick=()=>selectHit(+c.dataset.mark));
     function focus(v){
       chosen=v;
+      selectHit(-1);
       const adj=Array.from({length:n},(_,i)=>i).filter(i=>g.edges.some(([a,b])=>a===i&&b===v||a===v&&b===i));
       plot.querySelectorAll("path").forEach(e=>e.classList.toggle("on",+e.dataset.a===v||+e.dataset.b===v));
       plot.querySelectorAll("[data-v]").forEach(e=>{
@@ -249,9 +291,11 @@ function initGrid(modes){
       e.onclick=()=>focus(+e.dataset.v);
       e.onkeydown=k=>{if(k.key==="Enter"||k.key===" "){k.preventDefault();e.onclick();}};
     });
-    $("gridNote").textContent=n+" 个顶点，"+g.edges.length+" 条边。选择顶点，查看它的坐标和邻点。"+
-      (g.source?"切换画法时保留顶点编号。":"")+"坐标取自 Lean 核验的直线段表示。";
-    focus(chosen);
+    const intro=n+" 个顶点，"+g.edges.length+" 条边。";
+    $("gridNote").textContent=intro+(layers?"选择一幅图，查看这部分边的平面表示。每条边恰好出现在其中一幅图中。":
+      hits.length?"选择交点，查看相交的两条边。选择顶点，查看它的坐标和邻点。":
+      "选择顶点，查看它的坐标和邻点。"+(g.source?"切换画法时保留顶点编号。":"")+"坐标取自 Lean 核验的直线段表示。");
+    if(hits.length)selectHit(0);else focus(chosen);
   }
   draw();
 }
@@ -1339,7 +1383,7 @@ for(const s of db.sections) {
   const level=s.section.split(".").length;
   if(level<=2) $("sec").add(new Option(level===1 ? "第 "+s.section+" 章　"+s.title : "　"+s.section+"　"+s.title,s.section));
 }
-for(const k of ["定理","推论","术语","例","习题","命题","引理","公式","算法","猜想","正文"]) $("kind").add(new Option(k,k));
+for(const k of ["定理","推论","术语","例","习题","命题","引理","公式","算法","猜想","正文","补充"]) $("kind").add(new Option(k,k));
 for(const [k,v] of Object.entries(states)) if(all.some(r => r.state===k)) $("state").add(new Option(v,k));
 function renderList() {
   let s="", last="";

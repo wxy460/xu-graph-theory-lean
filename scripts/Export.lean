@@ -235,6 +235,10 @@ def gridData {n m : ℕ} (E : Fin m → Fin n × Fin n) (P : Fin n → Xu.Grid.P
     ("points",toJson ((List.finRange n).map P)),
     ("source",toJson (s.map fun q => (List.finRange n).map q))]
 
+def crossed {n m k : ℕ} (E : Fin m → Fin n × Fin n) (P : Fin n → Xu.Grid.Point)
+    (C : Fin k → Fin m × Fin m) : Json :=
+  (gridData E P).setObjVal! "hits" (toJson ((List.finRange k).map fun i => ((C i).1.val,(C i).2.val)))
+
 open Xu.Grid in
 def grids : Json :=
   Json.mkObj [("isolate",gridData isolateE isolateP),
@@ -247,7 +251,14 @@ def grids : Json :=
     ("primal",gridData primalE primalP),
     ("otherLayer",gridData otherLayerE otherLayerP),
     ("octahedron",gridData octahedronE octahedronP),
-    ("fan",gridData fanE fanP)]
+    ("first10",gridData (extendE primalE) (extendP primalP)),
+    ("second10",gridData (extendE otherLayerE) (extendP otherLayerP)),
+    ("fan",gridData fanE fanP),
+    ("k5",crossed k5E k5P k5C),
+    ("k6",crossed k6E k6P k6C),
+    ("k33",crossed k33E k33P k33C),
+    ("k44",crossed k44E k44P k44C),
+    ("k223",crossed k223E k223P k223C)]
 
 open Xu.Figure33 in
 def faces33 : Json :=

@@ -44,11 +44,28 @@ class SiteTests(unittest.TestCase):
             for e in edges:
                 self.assertNotEqual(*e)
                 self.assertTrue(all(orient(e, v) for v in range(len(pts)) if v not in e), name)
-            for e, f in itertools.combinations(edges, 2):
-                self.assertTrue(orient(e, f[0]) * orient(e, f[1]) >= 0 or
-                                orient(f, e[0]) * orient(f, e[1]) >= 0, (name, e, f))
+            hits = []
+            for (i, e), (j, f) in itertools.combinations(enumerate(edges), 2):
+                if (orient(e, f[0]) * orient(e, f[1]) < 0 and
+                        orient(f, e[0]) * orient(f, e[1]) < 0):
+                    hits.append([i, j])
+            self.assertEqual(hits, sorted(grid.get("hits", [])), name)
         self.assertEqual(sorted(tuple(sorted(e)) for k in ("primal", "otherLayer")
                                 for e in data[k]["edges"]), list(itertools.combinations(range(8), 2)))
+
+    def test_thickness_and_crossings(self):
+        data = self.db["grids"]
+        for n in (8, 9, 10):
+            edges = [tuple(e) for k in ("first10", "second10", "fan")
+                     for e in data[k]["edges"] if max(e) < n]
+            self.assertEqual(sorted(edges), list(itertools.combinations(range(n), 2)))
+        for key, sizes, count in [("k5", [1]*5, 1), ("k6", [1]*6, 3), ("k33", [3, 3], 1),
+                                  ("k44", [4, 4], 4), ("k223", [2, 2, 3], 2)]:
+            group = [i for i, k in enumerate(sizes) for _ in range(k)]
+            self.assertEqual(data[key]["edges"], [
+                [x, y] for x, y in itertools.combinations(range(sum(sizes)), 2)
+                if group[x] != group[y]])
+            self.assertEqual(len(data[key]["hits"]), count)
 
     def test_face_walks(self):
         data = self.db["faces"]

@@ -37,7 +37,7 @@ theorem otherLayerPlanar : (graph otherLayerE).Simple ∧ (graph otherLayerE).St
 def fanE (i : Fin 17) : Fin 10 × Fin 10 :=
   ([(0,8), (0,9), (1,8), (1,9), (2,8), (2,9), (3,8), (3,9), (4,8), (4,9), (5,8), (5,9), (6,8), (6,9), (7,8), (7,9), (8,9)] : List (Fin 10 × Fin 10)).get i
 def fanP (i : Fin 10) : Point :=
-  ([(3,4), (4,9), (7,14), (12,19), (19,24), (28,29), (39,34), (52,39), (-80,-4), (80,-4)] : List (Point)).get i
+  ([(0,20), (2,41), (-1,63), (1,86), (-2,110), (3,136), (1,164), (4,196), (-80,0), (80,0)] : List (Point)).get i
 
 theorem fanOK : test fanE fanP := by decide +kernel
 
