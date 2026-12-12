@@ -1,0 +1,13 @@
+/.lake/
+/_site/
+/private/
+*.pdf
+*.djvu
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.tif
+*.tiff
+.DS_Store
+__pycache__/
