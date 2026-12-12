@@ -26,6 +26,38 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_matrix_examples(self):
+        diagrams = self.db["matrices"]
+        four = [[0,1], [0,1], [2,1], [2,3], [3,0], [2,0], [3,3]]
+        self.assertEqual(diagrams["four"]["edges"], four)
+        self.assertEqual(diagrams["withoutLoop"]["edges"], four[:-1])
+        self.assertEqual(diagrams["six"]["edges"],
+                         [[0,1], [0,4], [4,3], [4,5], [3,2], [3,5], [5,2], [1,2], [1,3]])
+        for name, graph in diagrams.items():
+            edges = graph["edges"]
+            vertices = range(6 if name == "six" else 4)
+            adj = [[edges.count([x,y]) for y in vertices] for x in vertices]
+            signed = [[int(x == u) - int(x == v) for u, v in edges] for x in vertices]
+            self.assertEqual(graph["adj"], adj)
+            self.assertEqual(graph["base"], [[adj[x][y]+adj[y][x] for y in vertices]
+                                              for x in vertices])
+            self.assertEqual(graph["signed"], signed)
+            self.assertEqual(graph["binary"], [[int(x in e) for e in edges] for x in vertices])
+            self.assertEqual(graph["ends"], [[e.count(x) for e in edges] for x in vertices])
+            self.assertEqual(graph["laplace"], [[sum(i*j for i,j in zip(row, col))
+                                                  for col in signed] for row in signed])
+        self.assertEqual(diagrams["four"]["binary"][3][6], 1)
+        self.assertEqual(diagrams["four"]["ends"][3][6], 2)
+        minor = [row[1:] for row in diagrams["six"]["laplace"][1:]]
+
+        def det(rows):
+            if not rows:
+                return 1
+            return sum((-1)**j * value * det([row[:j] + row[j+1:] for row in rows[1:]])
+                       for j, value in enumerate(rows[0]))
+
+        self.assertEqual(det(minor), 66)
+
     def test_hamilton_cycles(self):
         self.assertEqual([g["size"] for g in self.db["tours"]], [10, 12])
         for graph in self.db["tours"]:

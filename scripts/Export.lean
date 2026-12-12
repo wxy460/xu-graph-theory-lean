@@ -116,6 +116,22 @@ def tours : Json :=
   toJson [tourData vs (fun (b,i) => (if b then 5 else 0) + i.val) petNeighbors remove,
     tourData (List.finRange 12) Fin.val tietzeNeighbors []]
 
+def matrixRows {m n : ℕ} {α : Type} [ToJson α] (A : Matrix (Fin m) (Fin n) α) : Json :=
+  toJson ((List.finRange m).map fun i => (List.finRange n).map (A i))
+
+open Xu in
+def graphMatrices {m n : ℕ} (D : DGraph (Fin m) (Fin n)) : Json :=
+  let edges := (List.finRange n).map fun e => ((D.tail e).val,(D.head e).val)
+  Json.mkObj [("edges",toJson edges), ("adj",matrixRows D.adjMatrix),
+    ("base",matrixRows D.underlying.adjMatrix), ("signed",matrixRows D.incidence),
+    ("binary",matrixRows D.underlying.incidence), ("ends",matrixRows D.underlying.endpointMatrix),
+    ("laplace",matrixRows D.underlying.laplace)]
+
+open Xu.MatrixExamples in
+def matrixData : Json :=
+  Json.mkObj [("four",graphMatrices four), ("withoutLoop",graphMatrices withoutLoop),
+    ("six",graphMatrices six)]
+
 run_cmd Lean.Elab.Command.liftTermElabM do
   let path ← IO.getEnv "XUGRAPH_EXPORT"
   let some dir := path | throwError "XUGRAPH_EXPORT is unset"
@@ -128,3 +144,4 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/figure126.json") figure126.compress
   IO.FS.writeFile (dir ++ "/networks.json") networks.compress
   IO.FS.writeFile (dir ++ "/tours.json") tours.compress
+  IO.FS.writeFile (dir ++ "/matrices.json") matrixData.compress

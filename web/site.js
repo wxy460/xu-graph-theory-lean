@@ -74,6 +74,145 @@ function drawExercise({name, vertices, directed, edges, n}) {
     '<defs><marker id="'+arrow+'" orient="auto" markerWidth="8" markerHeight="7" refX="6" refY="3.5"><polygon points="0 0,7 3.5,0 7,1.6 3.5" fill="var(--accent)"/></marker></defs>'+
     paths+nodes+'</svg><figcaption>'+caption+'</figcaption></figure>';
 }
+const matrixModes = {
+  "def-1.9-p61-1": "adj", "text-1.9-adj":"adj", "def-1.9-p61-2":"base",
+  "def-1.9-p62-1":"signed", "text-1.9-inc":"ends",
+  "problem-1.9.1":"six", "problem-1.9.2":"six", "problem-1.9.3":"ends",
+  "thm-1.9.2":"power", "eq-1.9.2":"power", "problem-1.9.7":"laplace",
+};
+function matrixPanel(){
+  return '<figure id="matrixPanel"><div class="walkNames" id="matrixTabs"></div>'+
+    '<div id="matrixControls"></div><div class="matrixPair">'+
+    '<div id="matrixPlot"></div><div id="matrixGrid"></div></div>'+
+    '<output aria-live="polite" id="matrixReading"></output><div id="matrixChain"></div>'+
+    '<figcaption id="matrixHint"></figcaption></figure>';
+}
+function matrixDrawing(graph, directed, vs, es, nodes, chosen) {
+  const big=graph.adj.length===6;
+  const xy=big?[[160,28],[47,113],[80,242],[160,147],[273,113],[240,242]]:
+    [[72,69],[256,69],[256,190],[72,190]];
+  let svg='<svg role="img" aria-label="'+(directed?"D":"G")+'" viewBox="0 0 320 '+(big?280:238)+'"><defs>';
+  for (const c of ["accent","warn"]) {
+    svg+='<marker id="matrix-'+c+'" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="9" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4 L0,8 L2,4Z" fill="var(--'+c+')"/></marker>';
+  }
+  svg+='</defs>';
+  const offsets=big?[[-10,-9],[10,-9],[6,14],[14,3],[-12,-4],[12,-4],[0,16],[-13,5],[-6,14]]:
+    [[0,-12],[0,17],[16,0],[0,15],[-16,0],[42,14],[-3,-8]];
+  graph.edges.forEach(([u,v],i)=>{
+    const [x,y]=xy[u], [X,Y]=xy[v], active=chosen.includes(i);
+    const curve=big?0:i===0?-72:i===1?40:0;
+    const a=(x+X)/2,b=(y+Y)/2+curve;
+    const from=Math.hypot(a-x,b-y),to=Math.hypot(a-X,b-Y);
+    const d=u===v?'M60,202 C-1,246 0,139 60,178':
+      'M'+(x+17*(a-x)/from)+','+(y+17*(b-y)/from)+' Q'+a+','+b+' '+
+      (X+18*(a-X)/to)+','+(Y+18*(b-Y)/to);
+    const [dx,dy]=offsets[i];
+    const arrow=directed?' marker-end="url(#matrix-'+(active?"warn":"accent")+')"':'';
+    svg+='<g data-index="'+i+'" class="matrixEdge'+(active?' lit':'')+'"><path d="'+d+'"'+arrow+
+      '/><text x="'+(u===v?19:a+dx)+'" y="'+(u===v?161:(y+Y)/2+curve/2+dy)+'">'+es[i]+'</text></g>';
+  });
+  xy.forEach(([x,y],i)=>{
+    svg+='<g class="matrixNode'+(nodes.includes(i)?' lit':'')+'" transform="translate('+x+','+y+')">'+
+      '<circle r="16"/><text y="5">'+vs[i]+'</text></g>';
+  });
+  return svg+'</svg>';
+}
+function matrixWalks(graph,k) {
+  const paths=graph.adj.map(()=>graph.adj.map(()=>[]));
+  function visit(start,v,steps){
+    if(steps.length===k) { paths[start][v].push(steps); return; }
+    graph.edges.forEach(([a,b],e)=>{ if(a===v) visit(start,b,steps.concat(e)); });
+  }
+  graph.adj.forEach((_,i)=>visit(i,i,[]));
+  return paths;
+}
+function initMatrices(mode){
+  const exercise=["six","laplace"].includes(mode), powers=mode==="power";
+  const modes=exercise?["adj","base","signed","binary","laplace"]:["adj","base","signed","ends"];
+  const labels=exercise?["A(D)","A(G)","M(D)","M(G)","L(G)"]:["图 1.60","图 1.61","图 1.62","图 1.63"];
+  const ticks="₁₂₃₄₅₆₇₈₉", sum=xs=>xs.reduce((a,b)=>a+b,0);
+  const tabs=$("matrixTabs"), controls=$("matrixControls"), grid=$("matrixGrid");
+  let key=mode==="six"?"adj":mode, k=2, row=0,col=1,choice=0,paths;
+  let graph, A, directed, incidence, symbol, vs, es;
+  if(!powers) tabs.innerHTML=modes.map((m,i)=>'<button data-matrix="'+m+'">'+labels[i]+'</button>').join("");
+  function showCell() {
+    const values=paths?.[row][col], walk=values?.[choice];
+    const endpoints=incidence?[row,...graph.edges[col]]:[row,col];
+    const edges=paths?(walk||[]):incidence?[col]:graph.edges.flatMap(([a,b],e)=>
+      (key==="laplace"&&row===col?(row===a||row===b):
+        (row===a&&col===b)||(!directed&&row===b&&col===a))?[e]:[]);
+    $("matrixPlot").innerHTML=matrixDrawing(graph,directed,vs,es,endpoints,edges);
+    grid.querySelectorAll("[data-cell]").forEach(b=>{
+      const [i,j]=b.dataset.cell.split(",").map(Number);
+      b.classList.toggle("axis",i===row||j===col);
+      b.setAttribute("aria-pressed",i===row&&j===col);
+    });
+    grid.querySelectorAll("th").forEach(t=>t.classList.toggle("marked",
+      +t.dataset.row===row||+t.dataset.col===col));
+    const coord=vs[row]+", "+(incidence?es[col]:vs[col]);
+    $("matrixReading").textContent=symbol+"("+coord+") = "+A[row][col]+
+      "　行和 "+sum(A[row])+"　列和 "+sum(A.map(r=>r[col]));
+    const chain=$("matrixChain");
+    chain.textContent="";
+    if(!paths) return;
+    if(!walk) {chain.textContent="没有满足条件的有向链。";return;}
+    const select=document.createElement("select");
+    select.setAttribute("aria-label","选择有向链");
+    values.forEach((_,j)=>select.add(new Option("第 "+(j+1)+" 条，共 "+values.length+" 条",j)));
+    select.value=choice;
+    select.onchange=()=>{choice=+select.value;showCell();chain.querySelector("select").focus();};
+    const detail=document.createElement("span");
+    detail.textContent=vs[row]+walk.map(e=>" "+es[e]+" → "+vs[graph.edges[e][1]]).join("");
+    chain.append(select,detail);
+  }
+  function layout(reset) {
+    graph=exercise?db.matrices.six:key==="signed"?db.matrices.withoutLoop:db.matrices.four;
+    directed=["adj","signed","power"].includes(key);
+    incidence=["signed","binary","ends"].includes(key);
+    vs=graph.adj.map((_,i)=>(directed||exercise?"x":"y")+ticks[i]);
+    es=graph.edges.map((_,i)=>(directed?"a":exercise?"e":"b")+ticks[i]);
+    paths=powers?matrixWalks(graph,k):null;
+    A=powers?paths.map(r=>r.map(cell=>cell.length)):graph[key];
+    symbol=powers?"A"+"⁰¹²³⁴⁵"[k]:incidence?"M":key==="laplace"?"L":"A";
+    if(reset){
+      [row,col]=key==="ends"?[3,6]:key==="signed"?[1,0]:key==="laplace"?[0,0]:powers?[2,1]:[0,1];
+    }
+    choice=0;
+    tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",
+      b.dataset.matrix===(key==="binary"&&!exercise?"ends":key)));
+    const cols=incidence?es:vs;
+    grid.innerHTML='<table aria-label="'+symbol+'"><thead><tr><th>'+symbol+'</th>'+
+      cols.map((name,j)=>'<th scope="col" data-col="'+j+'">'+name+'</th>').join("")+
+      '</tr></thead><tbody>'+A.map((r,i)=>'<tr><th scope="row" data-row="'+i+'">'+vs[i]+'</th>'+
+        r.map((x,j)=>'<td><button type="button" data-cell="'+i+','+j+'" aria-label="'+
+          vs[i]+' '+cols[j]+' '+x+'">'+String(x).replace("-","−")+'</button></td>').join("")+
+        '</tr>').join("")+'</tbody></table>';
+    $("matrixHint").textContent=powers?"按弧的编号区分有向链。选择矩阵中的元素，可逐条查看对应的有向链。":
+      "选择矩阵中的元素，查看对应的顶点和边。";
+    if(!exercise&&!powers&&["binary","ends"].includes(key)){
+      if(!controls.firstChild) controls.innerHTML='<div class="walkNames"><button data-count="ends">按图 1.63 计数</button><button data-count="binary">按正文定义</button></div>';
+      controls.querySelectorAll("button").forEach(b=>{
+        b.setAttribute("aria-pressed",b.dataset.count===key);
+        b.onclick=()=>{key=b.dataset.count;layout(false);};
+      });
+    } else if(!powers) controls.textContent="";
+    showCell();
+  }
+  if(powers){
+    controls.innerHTML='<label>选择链长 <select id="powerPick">'+
+      [0,1,2,3,4,5].map(n=>'<option value="'+n+'">k = '+n+'</option>').join("")+'</select></label>';
+    $("powerPick").value=k;
+    $("powerPick").onchange=e=>{k=+e.target.value;layout(false);};
+  }
+  tabs.querySelectorAll("button").forEach(b=>b.onclick=()=>{key=b.dataset.matrix;layout(true);});
+  grid.onclick=e=>{
+    const target=e.target.closest("[data-cell]");
+    if(!target)return;
+    [row,col]=target.dataset.cell.split(",").map(Number);choice=0;showCell();
+  };
+  layout(true);
+}
+
 function tourPanel() {
   return '<figure id="tourPanel"><div class="walkNames">'+
     ["Petersen 图","Tietze 图","删去一个顶点"].map((s,i)=>
@@ -412,10 +551,12 @@ function renderDetail() {
     (r.id==="text-1.4-figure126"?walkPanel():"")+
     (["ex-1.5.5","cor-1.5.1","eq-1.5.3","eq-1.5.6","def-1.5-p34-1","def-1.5-p34-2"].includes(r.id)?networkPanel():"")+
     (["ex-1.8","text-1.8-petersen","text-1.8-maximal"].includes(r.id)?tourPanel():"")+
+    (matrixModes[r.id]?matrixPanel():"")+
     names(r).map(declaration).join("")+
     (r.state==="indexed"?'<p class="loc">条目标识　'+r.id+'　·　<a href="'+repo+'/blob/'+rev+'/catalog/targets.tsv" rel="noopener" target="_blank">查看清单 ↗</a></p>':'');
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
+  if($("matrixPanel"))initMatrices(matrixModes[r.id]);
   if($("tourPanel"))initTours(r.id==="text-1.8-petersen"?2:r.id==="text-1.8-maximal"?1:0);
   if($("viewChoice")){
     $("viewChoice").onchange=e=>showView(+e.target.value);

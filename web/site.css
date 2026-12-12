@@ -76,3 +76,32 @@
 #tourPick{min-width:88px}
 #tourToggle{border:1px solid var(--border);color:var(--accent);font-size:14px}
 @media(max-width:460px){#tourPanel .walkNames button,#tourToggle{font-size:13px;padding:6px}#tourPanel .routeChoice{gap:5px}#tourText{font-size:14px}}
+
+#matrixPanel{container-type:inline-size;margin:0 0 24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;text-align:center;padding:12px 8px}
+#matrixPanel .walkNames button{font:600 14px/1.5 system-ui,sans-serif;border-radius:5px;padding:6px 10px}
+#matrixPanel select{width:auto;min-width:78px;padding:4px;font-size:14px}
+#matrixControls:not(:empty){margin:9px auto 0}
+#matrixControls .walkNames [aria-pressed=true]{background:var(--gold);color:var(--warn)}
+#matrixPanel .matrixPair{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:8px auto 12px}
+#matrixPlot{flex:1 1 245px;max-width:320px}
+#matrixPlot svg{display:block;width:100%;max-height:250px}
+#matrixPlot .matrixEdge path{fill:none;stroke:var(--accent);stroke-width:1.7}
+#matrixPlot .matrixEdge.lit path{stroke:var(--warn);stroke-width:3}
+#matrixPlot text{font:600 16px var(--title);font-style:italic;fill:var(--ink);text-anchor:middle}
+#matrixPlot .matrixEdge text{fill:var(--minor);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+#matrixPlot .matrixEdge.lit text{fill:var(--warn)}
+#matrixPlot circle{stroke:var(--accent);fill:var(--surface);stroke-width:1.6}
+#matrixPlot .matrixNode.lit circle{stroke:var(--warn);fill:var(--gold);stroke-width:2.1}
+#matrixGrid{max-width:100%;overflow:auto}
+#matrixGrid table{border-spacing:1px;text-align:center;margin:auto;font-variant-numeric:tabular-nums}
+#matrixGrid th{font:600 italic 16px/1.5 var(--title);color:var(--minor);padding:2px 5px}
+#matrixGrid th.marked{color:var(--warn);background:var(--gold);border-radius:4px}
+#matrixGrid td{padding:0}
+#matrixGrid button{border-radius:4px;width:clamp(26px,8cqw,34px);height:34px;padding:0;font:600 15px/1 var(--mono);color:var(--ink);background:var(--code)}
+#matrixGrid .axis,#matrixGrid button:hover{background:var(--tint);color:var(--accent)}
+#matrixGrid button[aria-pressed=true]{color:var(--surface);background:var(--accent)}
+#matrixReading{display:block;border-top:1px solid var(--border);padding-top:10px;font-weight:600;font-variant-numeric:tabular-nums}
+#matrixPanel figcaption{font-size:13px;margin:6px 0 0;color:var(--minor)}
+#matrixChain:not(:empty){display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:9px 0 0;color:var(--warn);font-weight:600}
+@container (width < 450px){#matrixPanel .walkNames button{font-size:13px;padding:5px 6px}#matrixReading{font-size:14px}#matrixPlot svg{max-height:195px}#matrixGrid th{padding:1px 3px}#matrixGrid button{font-size:14px;width:clamp(22px,8.9cqw,32px)}}
+@container (width < 320px){#matrixGrid th{padding:1px 0;font-size:14px}#matrixPanel .walkNames button{padding:6px 4px}}

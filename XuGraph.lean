@@ -66,6 +66,7 @@ import XuGraph.Chapter01.GirthBounds
 import XuGraph.Chapter01.GirthBranches
 import XuGraph.Chapter01.GirthFive
 import XuGraph.Chapter01.GirthFour
+import XuGraph.Chapter01.GraphLaplacian
 import XuGraph.Chapter01.Hamilton
 import XuGraph.Chapter01.HamiltonBipartite
 import XuGraph.Chapter01.HamiltonConverses
@@ -85,6 +86,8 @@ import XuGraph.Chapter01.HamiltonPorts
 import XuGraph.Chapter01.HamiltonReductions
 import XuGraph.Chapter01.HamiltonSearch
 import XuGraph.Chapter01.HamiltonWitness
+import XuGraph.Chapter01.IncidenceCofactors
+import XuGraph.Chapter01.IncidenceRank
 import XuGraph.Chapter01.Induced
 import XuGraph.Chapter01.Isomorphisms
 import XuGraph.Chapter01.IteratedLine
@@ -101,6 +104,11 @@ import XuGraph.Chapter01.LinearForest
 import XuGraph.Chapter01.LongPaths
 import XuGraph.Chapter01.Longest
 import XuGraph.Chapter01.Mantel
+import XuGraph.Chapter01.MatrixBlocks
+import XuGraph.Chapter01.MatrixConnectivity
+import XuGraph.Chapter01.MatrixDegrees
+import XuGraph.Chapter01.MatrixExamples
+import XuGraph.Chapter01.MatrixWalks
 import XuGraph.Chapter01.MaximalInsertion
 import XuGraph.Chapter01.MeanDistance
 import XuGraph.Chapter01.Meyniel
@@ -111,6 +119,7 @@ import XuGraph.Chapter01.Moore
 import XuGraph.Chapter01.MooreEquality
 import XuGraph.Chapter01.MooreExamples
 import XuGraph.Chapter01.MultipleCycle
+import XuGraph.Chapter01.NetworkMatrices
 import XuGraph.Chapter01.Networks
 import XuGraph.Chapter01.OddBounds
 import XuGraph.Chapter01.OddCycleCounts
@@ -122,6 +131,7 @@ import XuGraph.Chapter01.OrePosa
 import XuGraph.Chapter01.Orientations
 import XuGraph.Chapter01.Parts
 import XuGraph.Chapter01.PathSplit
+import XuGraph.Chapter01.PermutationMatrices
 import XuGraph.Chapter01.Petersen
 import XuGraph.Chapter01.PetersenDelete
 import XuGraph.Chapter01.PetersenHamilton

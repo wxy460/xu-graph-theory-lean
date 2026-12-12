@@ -370,31 +370,44 @@ problem-1.8.12	1.8	60	习题	1.8.12	保证存在 Hamilton 路的度和条件	设
 problem-1.8.13	1.8	60	习题	1.8.13	有向图的 Hamilton 连通性	设 D 为 ν 阶简单有向图。若任意两个不同的顶点 x、y 在没有弧 x→y 时均满足 d⁺(x)+d⁻(y)≥ν+1，则 D 是 Hamilton 连通的。给定起点和终点，合并两点，保留起点的出弧和终点的入弧，应用 Woodall 条件后再拆开。若允许重弧，将有向三角形 0→1→2→0 的每条弧复制一次，所得图符合度数条件，却没有从 0 到 1 的 Hamilton 有向路。	Xu.DGraph.EndCondition Xu.DGraph.overbeck_larisch Xu.DGraph.joinEnds Xu.DGraph.arrival Xu.DGraph.join_out Xu.DGraph.join_in Xu.DGraph.joined_woodall Xu.DGraph.open_joined Xu.DGraph.lift_run Xu.DGraph.double_triangle_counter Xu.doubledCycle	corrected
 problem-1.8.14	1.8	60	习题	1.8.14	五种 Hamilton 判定问题的等价性	判定是否含 Hamilton 路，可增加一个与所有原顶点相邻的新顶点，再判定是否含 Hamilton 圈。有向图中新顶点与各原顶点之间均连一对反向弧。反过来，逐一选取闭合用的边，用两个悬挂点固定路的端点。将无向边换成一对反向弧，可把无向圈的判定化为有向圈的判定。二阶无向图须单独检查两顶点之间是否至少有两条边。最后，将有向图的每个顶点换成一条有四个顶点的无向路，每条弧对应一条从起点所在路的末端连到终点所在路的首端的边。所得 2 部图含 Hamilton 圈，当且仅当原图含 Hamilton 有向圈。	Xu.Decision.undirected_cycle_to_path Xu.Decision.undirected_path_to_cycle Xu.Decision.directed_cycle_to_path Xu.Decision.directed_path_to_cycle Xu.Decision.both_ways Xu.Decision.bipartite_reduction Xu.Decision.order_two Xu.Decision.pin Xu.Decision.cone Xu.Decision.pin_iff Xu.Decision.tour_via_paths Xu.Decision.cone_iff Xu.Decision.ports Xu.Decision.link Xu.Decision.ports_bipartite Xu.Decision.port_order Xu.Decision.ports_iff Xu.Decision.permutation_iff Xu.Decision.orientation Xu.Decision.propagate Xu.Decision.contract_ports Xu.Decision.advance Xu.Decision.Runs.advance_ports Xu.Decision.Tour Xu.Decision.Span Xu.Decision.asGraph Xu.Decision.asDigraph	proved
 def-1.9-p61-1	1.9	61	术语		邻接矩阵	每个矩阵元记录相应的边数。无向图的环计两次，有向图的环计一次。	Xu.DGraph.adjMatrix Xu.UGraph.adjMatrix Xu.UGraph.adjMatrix_symm	defined
-def-1.9-p61-2	1.9	61	术语		矩阵表示			indexed
-def-1.9-p62-1	1.9	62	术语		关联矩阵	无环有向图中，起点记 1、终点记 −1，其他位置记 0。无向图使用 0 或 1 表示关联。还证明了有向图中每列之和为 0。	Xu.DGraph.incidence Xu.UGraph.incidence Xu.DGraph.incidence_sum	defined
-def-1.9-p63-1	1.9	63	术语		置换方阵			indexed
-def-1.9-p63-2	1.9	63	术语		Laplace矩阵（Kirchhoff矩阵）			indexed
-thm-1.9.1	1.9	63	定理	1.9.1	关联矩阵与删行子矩阵			indexed
-thm-1.9.2	1.9	64	定理	1.9.2	邻接矩阵的幂与有向链计数			indexed
-cor-1.9.2	1.9	64	推论	1.9.2	强连通竞赛图的邻接矩阵			indexed
-ex-1.9.1	1.9	64	例	1.9.1	邻接矩阵与全 1 矩阵			indexed
+def-1.9-p61-2	1.9	61	术语		矩阵表示	以顶点为行列指标的邻接矩阵 A 和以顶点为行指标、边为列指标的关联矩阵 M 合称为图的矩阵表示。	Xu.DGraph.representation Xu.UGraph.representation	defined
+text-1.9-adj	1.9	61	正文		图 1.60、图 1.61 的邻接矩阵	图 1.60 中从 x₁ 到 x₂ 有两条弧，x₄ 有一个环，故 a₁₂=2、a₄₄=1。图 1.61 是它的基图，a₁₂=a₂₁=2，a₄₄=2。	Xu.MatrixExamples.four Xu.MatrixExamples.four_adj Xu.MatrixExamples.four_base_adj	proved
+def-1.9-p62-1	1.9	62	术语		关联矩阵	无环有向图关联矩阵的每一列在弧的起点处记 1、终点处记 −1，其他位置记 0。无向图按第 62 页正文以 0 或 1 记录关联关系。图 1.63 则按端点重数计数，环在其所在顶点处记 2。无环时两种定义相同。	Xu.DGraph.incidence Xu.UGraph.incidence Xu.UGraph.endpointMatrix Xu.UGraph.incidence_eq_endpoint Xu.DGraph.incidence_sum	defined
+text-1.9-inc	1.9	62	正文		图 1.62、图 1.63 的关联矩阵	图 1.62 中每条弧对应的一列恰有一个 1 和一个 −1。图 1.63 中，环 b₇ 所在列的第 4 个元素按正文定义应为 1，图中写作 2。下方可以切换两种约定，比较行和与列和。	Xu.MatrixExamples.withoutLoop Xu.MatrixExamples.withoutLoop_incidence Xu.MatrixExamples.four Xu.MatrixExamples.figure163 Xu.MatrixExamples.loop_discrepancy	corrected
+def-1.9-p63-1	1.9	63	术语		置换方阵	由置换 σ 定义方阵 P，当 j=σ(i) 时 pᵢⱼ=1，其余元素为 0。逆置换对应 P 的逆矩阵。	Xu.permMatrix Xu.perm_inverse Xu.perm_left Xu.perm_right	defined
+def-1.9-p63-2	1.9	63	术语		Laplace矩阵（Kirchhoff矩阵）	以各顶点的度为对角元构成对角矩阵 B，令 L=B−A，其中 A 是无向图的邻接矩阵。L 是对称矩阵，每行元素之和为 0。	Xu.UGraph.laplace Xu.UGraph.laplace_transpose Xu.UGraph.laplace_sum	defined
+thm-1.9.1	1.9	63	定理	1.9.1	关联矩阵与删行子矩阵	设 M 为无环有向图的关联矩阵，Mᵥ 为删去顶点 v 对应行所得的矩阵。MMᵀ 的所有代数余子式均等于 det(MᵥMᵥᵀ)。证明先由 MMᵀ 的行和、列和均为 0 推出所有代数余子式相等，再计算第 (v,v) 个代数余子式。	Xu.DGraph.incidence_cofactor Xu.DGraph.deleteRow Xu.Cofactor.value Xu.Cofactor.principal Xu.Cofactor.constant Xu.Cofactor.row_constant	proved
+eq-1.9.1	1.9	63	公式	1.9.1	Laplace 矩阵等于关联矩阵与其转置的乘积	无环无向图的任一定向的关联矩阵 M 均满足 MMᵀ=B−A。主对角元为相应顶点的度，其余元素为两顶点间边数的相反数。	Xu.UGraph.IsOrientation.laplace_eq Xu.DGraph.laplace_eq Xu.DGraph.gram_entries	proved
+text-1.9-perm	1.9	63	正文		同构图的矩阵表示与置换	同构图的邻接矩阵置换相似，关联矩阵置换相抵。顶点双射决定行的置换，邻接矩阵的列按相同方式置换，关联矩阵的列则按边的双射置换。	Xu.permute_eq Xu.DGraph.Iso.similar Xu.UGraph.Iso.similar Xu.DGraph.Iso.incidence_equivalent Xu.UGraph.Iso.incidence_equivalent	proved
+thm-1.9.2	1.9	64	定理	1.9.2	邻接矩阵的幂与有向链计数	有向图中从 x 到 y 的长为 k 的有向链数等于邻接矩阵 A 的 k 次幂的第 (x,y) 个元素。按弧的编号区分重弧，允许重复经过同一条弧。k=0 时，只有起点和终点相同才有一条长为 0 的链。	Xu.DGraph.walk_count Xu.DGraph.ExactWalk Xu.DGraph.splitFirst Xu.DGraph.finite_exact Xu.DGraph.pow_pos_iff	proved
+cor-1.9.2	1.9	64	推论	1.9.2	强连通竞赛图的邻接矩阵	阶至少为 5、直径为 d 的强连通竞赛图中，从任一顶点到任一顶点均有长为 d+3 的有向链，故 A 的 d+3 次幂的每个元素都为正。	Xu.DGraph.tournament_positive Xu.DGraph.walk_diameter_add_three Xu.DGraph.pow_pos_iff	proved
+ex-1.9.1	1.9	64	例	1.9.1	邻接矩阵与全 1 矩阵	设 d≥2、n≥1，J 为与邻接矩阵 A 同阶的全 1 矩阵。对 B(d,n)，有 Aⁿ=J。对 K(d,n)，有 Aⁿ+Aⁿ⁻¹=J。证明利用重线图的构造，把线图中长为 k+1 的有向链数化为原图中长为 k 的有向链数。	Xu.deBruijn_power Xu.kautz_power Xu.DGraph.power_line Xu.DGraph.line_entry Xu.StrongDigraph.iterate_power Xu.StrongDigraph.iterate_power_pair Xu.deBruijn_word_iso Xu.kautz_word_iso	proved
+eq-1.9.2	1.9	64	公式	1.9.2	邻接矩阵各次幂的递推式	将长为 k+1 的有向链按最后一条弧的起点 z 分类，得到 (Aᵏ⁺¹)ₓᵧ=∑_z (Aᵏ)ₓ𝓏 A𝓏ᵧ。计数定理的 Lean 证明按第一条弧分类，对应 A·Aᵏ。	Xu.DGraph.power_entry Xu.DGraph.splitFirst	proved
 ex-1.9.2	1.9	65	例	1.9.2	Moore 有向图的不存在性			indexed
+eq-1.9.3	1.9	65	公式	1.9.3	Moore 有向图的邻接矩阵幂和	在 (Δ,k)-Moore 有向图中，任意给定起点和终点后，长度不超过 k 的有向链恰好有一条，故 I+A+⋯+Aᵏ=J。	Xu.DGraph.moore_power_sum Xu.DGraph.moore_walk_unique Xu.DGraph.walk_count	proved
+eq-1.9.4	1.9	65	公式	1.9.4	非主特征根满足的等比和方程			indexed
+eq-1.9.5	1.9	65	公式	1.9.5	邻接矩阵各次幂的迹			indexed
 ex-1.9.3	1.9	66	例	1.9.3	直径为 2 的 Moore 无向图			indexed
-def-1.9-p67-1	1.9	67	术语		极大(Δ,k)图			indexed
-problem-1.9.1	1.9	68	习题	1.9.1				indexed
-problem-1.9.2	1.9	68	习题	1.9.2				indexed
-problem-1.9.3	1.9	68	习题	1.9.3				indexed
+eq-1.9.6	1.9	66	公式	1.9.6	有向图在给定最大度和直径上界时的最大阶			indexed
+eq-1.9.7	1.9	66	公式	1.9.7	直径为 2 的 Moore 无向图的矩阵方程			indexed
+def-1.9-p67-1	1.9	67	术语		最大(Δ,k)图			indexed
+eq-1.9.8	1.9	67	公式	1.9.8	两个无理特征根等重时的迹公式			indexed
+eq-1.9.9	1.9	67	公式	1.9.9	两个整数特征根的重数与迹			indexed
+eq-1.9.10	1.9	67	公式	1.9.10	判别式的平方根与特征根重数的关系			indexed
+problem-1.9.1	1.9	68	习题	1.9.1	有向图与基图的邻接矩阵、关联矩阵	按题图的顶点和边的编号排列行列。图 D 有 6 个顶点、9 条弧。下方可切换 D 及其基图 G 的邻接矩阵和关联矩阵。	Xu.MatrixExamples.six Xu.MatrixExamples.six_adj Xu.MatrixExamples.six_incidence Xu.MatrixExamples.six_base_adj Xu.MatrixExamples.six_base_incidence	proved
+problem-1.9.2	1.9	68	习题	1.9.2	邻接矩阵的行和、列和与置换相似	有向图的邻接矩阵中，行和与列和分别为相应顶点的出度与入度，全部元素之和为弧数。无向图的邻接矩阵中，行和与列和均为相应顶点的度，全部元素之和为边数的两倍。同构图的邻接矩阵置换相似。	Xu.DGraph.adj_row Xu.DGraph.adj_col Xu.DGraph.adj_total Xu.UGraph.adj_row Xu.UGraph.adj_col Xu.UGraph.adj_total Xu.DGraph.underlying_adjacency Xu.DGraph.Iso.similar Xu.UGraph.Iso.similar Xu.perm_inverse	proved
+problem-1.9.3	1.9	68	习题	1.9.3	关联矩阵的行和、列和、秩与分块	无环有向图中，每行正元素之和为出度，负元素之和为入度的相反数，原题 (a) 漏了负号。每列之和为 0。无向图按端点重数计数时，行和为度，列和为 2。按正文的 0、1 定义，有环时可由图 1.63 得到反例。在实数域上，有向图的关联矩阵的秩等于阶减去连通分支数。图非连通当且仅当关联矩阵可经行列置换化为分块对角矩阵，两行组均非空，允许列组为空。同构图的关联矩阵置换相抵。	Xu.DGraph.incidence_row Xu.MatrixExamples.negative_sum Xu.DGraph.incidence_sum Xu.UGraph.endpoint_row Xu.UGraph.endpoint_col Xu.UGraph.incidence_eq_endpoint Xu.MatrixExamples.loop_discrepancy Xu.DGraph.incidence_rank Xu.DGraph.kernelEquiv Xu.DGraph.incidence_kernel Xu.DGraph.incidence_blocks Xu.UGraph.incidence_blocks Xu.MatrixBlocks.Diagonal Xu.MatrixBlocks.grouping Xu.DGraph.Iso.incidence_equivalent Xu.UGraph.Iso.incidence_equivalent	corrected
 def-1.9-p69-1	1.9	69	术语		特征多项式			indexed
 def-1.9-p69-2	1.9	69	术语		特征根			indexed
-problem-1.9.4	1.9	69	习题	1.9.4				indexed
-problem-1.9.5	1.9	69	习题	1.9.5				indexed
-problem-1.9.6	1.9	69	习题	1.9.6				indexed
-problem-1.9.7	1.9	69	习题	1.9.7				indexed
-problem-1.9.8	1.9	69	习题	1.9.8				indexed
+problem-1.9.4	1.9	69	习题	1.9.4	邻接矩阵分块与连通性	同时对行列作相同置换后，两对角块均为零、两非对角块均为零、左下块为零，分别刻画 2 部图、非连通图和非强连通有向图。两组顶点均非空。有向图的邻接矩阵可化为上三角矩阵，当且仅当没有长至少为 2 的有向圈。n 阶有向图强连通，当且仅当 I+A+⋯+Aⁿ⁻¹ 的所有元素均为正。(f) 即推论 1.9.2。	Xu.UGraph.adj_bipartite Xu.DGraph.adj_bipartite Xu.UGraph.adj_disconnected Xu.DGraph.adj_disconnected Xu.DGraph.adj_reducible Xu.MatrixBlocks.Square Xu.MatrixBlocks.permutation Xu.DGraph.adj_triangular Xu.DGraph.no_long_iff Xu.DGraph.strong_iff_power_sum_positive Xu.DGraph.positive_sum_iff Xu.DGraph.tournament_positive	proved
+problem-1.9.5	1.9	69	习题	1.9.5	邻接矩阵各次幂的线性相关性			indexed
+problem-1.9.6	1.9	69	习题	1.9.6	全 1 矩阵何时是邻接矩阵的多项式			indexed
+problem-1.9.7	1.9	69	习题	1.9.7	Laplace 矩阵与代数余子式	设 G 是无环无向图，M 是其任一定向的关联矩阵，则 MMᵀ 等于 G 的 Laplace 矩阵，且所有代数余子式相等。对习题 1.9.1 中的图，第 (1,1) 个代数余子式为 66。	Xu.DGraph.laplace_eq Xu.UGraph.IsOrientation.laplace_eq Xu.UGraph.laplace_cofactors Xu.MatrixExamples.six_gram Xu.MatrixExamples.six_laplace Xu.MatrixExamples.six_cofactor	proved
+problem-1.9.8	1.9	69	习题	1.9.8	特征多项式、闭链计数与特征根的界			indexed
 def-1.9-p70-1	1.9	70	术语		图的谱			indexed
 def-1.9-p70-2	1.9	70	术语		最大特征根			indexed
-problem-1.9.9	1.9	70	习题	1.9.9				indexed
-problem-1.9.10	1.9	70	习题	1.9.10				indexed
+problem-1.9.9	1.9	70	习题	1.9.9	完全图、完全 2 部图和 Petersen 图的谱			indexed
+problem-1.9.10	1.9	70	习题	1.9.10	Laplace 矩阵的半正定性与秩	设 G 是 ν 阶简单无向图，L 是 G 的 Laplace 矩阵。L 半正定，且 G 连通当且仅当 L 的秩为 ν−1。证明利用 L=MMᵀ 以及关联矩阵的秩公式。	Xu.UGraph.laplace_psd Xu.UGraph.laplace_rank Xu.UGraph.real_gram Xu.DGraph.incidence_rank	proved
 def-1.10-p70-1	1.10	70	术语		非负矩阵			indexed
 def-1.10-p71-1	1.10	71	术语		本原矩阵			indexed
 def-1.10-p71-2	1.10	71	术语		矩阵的本原指数			indexed
