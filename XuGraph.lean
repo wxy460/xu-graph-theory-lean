@@ -1,4 +1,6 @@
 import XuGraph.Chapter01.AllKings
+import XuGraph.Chapter01.BalancedOrientation
+import XuGraph.Chapter01.BipartiteCriterion
 import XuGraph.Chapter01.BlockCount
 import XuGraph.Chapter01.BlockSets
 import XuGraph.Chapter01.BlockSplit
@@ -11,12 +13,15 @@ import XuGraph.Chapter01.Center
 import XuGraph.Chapter01.Chains
 import XuGraph.Chapter01.ComplementDiameter
 import XuGraph.Chapter01.ComponentCounts
+import XuGraph.Chapter01.Condensation
 import XuGraph.Chapter01.Conference
 import XuGraph.Chapter01.Connectivity
+import XuGraph.Chapter01.Converse
 import XuGraph.Chapter01.Cube
 import XuGraph.Chapter01.CubeDistance
 import XuGraph.Chapter01.Cuts
 import XuGraph.Chapter01.CycleDistance
+import XuGraph.Chapter01.Cycles
 import XuGraph.Chapter01.Decomposition
 import XuGraph.Chapter01.DegreeSequence
 import XuGraph.Chapter01.Diameter
@@ -46,11 +51,13 @@ import XuGraph.Chapter01.Longest
 import XuGraph.Chapter01.Mantel
 import XuGraph.Chapter01.MeanDistance
 import XuGraph.Chapter01.MiddleDegree
+import XuGraph.Chapter01.MinimumCycles
 import XuGraph.Chapter01.Moore
 import XuGraph.Chapter01.MooreEquality
 import XuGraph.Chapter01.MooreExamples
 import XuGraph.Chapter01.MultipleCycle
 import XuGraph.Chapter01.Networks
+import XuGraph.Chapter01.OddWalk
 import XuGraph.Chapter01.Operations
 import XuGraph.Chapter01.Ore
 import XuGraph.Chapter01.Orientations
@@ -67,7 +74,10 @@ import XuGraph.Chapter01.Rotation
 import XuGraph.Chapter01.SelfComplement
 import XuGraph.Chapter01.Spanning
 import XuGraph.Chapter01.StrongBounds
+import XuGraph.Chapter01.Topological
 import XuGraph.Chapter01.Tournaments
+import XuGraph.Chapter01.TransitiveSubset
+import XuGraph.Chapter01.TransitiveTournament
 import XuGraph.Chapter01.WalkExamples
 import XuGraph.Chapter01.Whitney
 import XuGraph.Chapter01.WhitneyFour
