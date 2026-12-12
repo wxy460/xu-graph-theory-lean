@@ -350,6 +350,7 @@ import XuGraph.Chapter03.CycleArms
 import XuGraph.Chapter03.CycleRegions
 import XuGraph.Chapter03.DegreeSquares
 import XuGraph.Chapter03.DiamondDrawings
+import XuGraph.Chapter03.Dihedral
 import XuGraph.Chapter03.DiskArcs
 import XuGraph.Chapter03.DiskDrawing
 import XuGraph.Chapter03.DistinctFaces
@@ -461,6 +462,9 @@ import XuGraph.Chapter03.OuterReduction
 import XuGraph.Chapter03.Outerplanar
 import XuGraph.Chapter03.PairPasting
 import XuGraph.Chapter03.Peripheral
+import XuGraph.Chapter03.PermutationExamples
+import XuGraph.Chapter03.PermutationGraph
+import XuGraph.Chapter03.PermutationMinor
 import XuGraph.Chapter03.PetersenSubdivision
 import XuGraph.Chapter03.PlanarBlocks
 import XuGraph.Chapter03.PlanarBounds
@@ -474,10 +478,14 @@ import XuGraph.Chapter03.PlaneExamples
 import XuGraph.Chapter03.PlaneLog
 import XuGraph.Chapter03.PlaneSubgraph
 import XuGraph.Chapter03.Polygon
+import XuGraph.Chapter03.PolygonOrder
 import XuGraph.Chapter03.PreserveFaces
+import XuGraph.Chapter03.PrismBasis
 import XuGraph.Chapter03.PrismBonds
 import XuGraph.Chapter03.PrismExample
+import XuGraph.Chapter03.PrismPlanarity
 import XuGraph.Chapter03.PrismRims
+import XuGraph.Chapter03.PrismRows
 import XuGraph.Chapter03.PrismThree
 import XuGraph.Chapter03.ProtectedDisks
 import XuGraph.Chapter03.PullDrawing
@@ -516,6 +524,7 @@ import XuGraph.Chapter03.SubdrawingFaces
 import XuGraph.Chapter03.Surfaces
 import XuGraph.Chapter03.Tait
 import XuGraph.Chapter03.Thickness
+import XuGraph.Chapter03.ThinCriterion
 import XuGraph.Chapter03.ThinCycleBasis
 import XuGraph.Chapter03.ThinDual
 import XuGraph.Chapter03.ThreeTerminals

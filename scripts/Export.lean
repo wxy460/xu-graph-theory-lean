@@ -274,7 +274,9 @@ def numberedPairs {n m : ℕ} (E : Fin m → Fin n × Fin n) : Json :=
   toJson ((List.finRange m).map fun i => ((E i).1.val, (E i).2.val))
 
 def dualFigures : Json :=
-  Json.mkObj [("split", toJson ((List.finRange 3).map fun i =>
+  Json.mkObj [("permutations", toJson (Xu.UGraph.Prism.catalogue.map fun p =>
+      (p.1.map Fin.val,p.2.map Fin.val))),
+    ("split", toJson ((List.finRange 3).map fun i =>
       Json.mkObj [("edges", numberedPairs (Xu.SplitDiagram.edges i)),
         ("left", toJson ((List.finRange 3).map fun a => (Xu.SplitDiagram.parts i (.inl a)).val)),
         ("right", toJson ((List.finRange 3).map fun a => (Xu.SplitDiagram.parts i (.inr a)).val))])),

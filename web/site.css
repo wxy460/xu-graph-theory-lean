@@ -497,3 +497,20 @@
 #portsPlots .dropped{stroke:var(--warn);stroke-width:3;stroke-dasharray:6 6}
 #portsState{background:var(--tint);border-radius:7px;font-size:14px;text-align:center;font-weight:600;padding:10px}
 #portsPanel .vizBar label{flex-wrap:wrap;max-width:100%}
+#prismPanel .vizBar label{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:100%}
+#permExamples,#permState{margin-top:12px}
+#permState{text-align:center;font-size:14px;background:var(--tint);padding:10px;border-radius:7px}
+#permPlots{--line:var(--minor);--paper:var(--surface);--fg:var(--ink)}
+#permPlots path{fill:none;stroke:var(--minor);stroke-dasharray:none;stroke-width:2.2}
+#permPlots .minorEdge{stroke:var(--accent)}
+#permPlots .g0{--line:var(--accent);--paper:var(--accent);--fg:var(--surface)}
+#permPlots .g1{--line:var(--warn);--paper:var(--gold)}
+#permPlots .g2{--line:var(--keyword);--paper:var(--surface);--fg:var(--keyword)}
+#permPlots .g3{--line:var(--accent);--paper:var(--tint)}
+#permPlots .g4{--line:var(--warn);--paper:var(--warn);--fg:var(--surface)}
+#permPlots .g5{--line:var(--ink);--paper:var(--ink);--fg:var(--surface)}
+#permPlots path.heavy{stroke:var(--line);stroke-width:6}
+#permPlots path.target{stroke:transparent;stroke-width:19;cursor:pointer}
+#permPlots [data-rim]:is(:hover,:focus-visible) .strand{stroke:var(--warn);stroke-width:7}
+#permPlots :is(circle,rect){fill:var(--paper);stroke:var(--line);stroke-width:2}
+#permPlots text{fill:var(--fg);font:600 18px system-ui;text-anchor:middle;dominant-baseline:central}

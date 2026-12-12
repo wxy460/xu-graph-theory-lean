@@ -29,6 +29,16 @@ jobs:
         run: |
           lake --version
           lake exe cache get $(git grep -h '^import Mathlib\.' -- 'XuGraph/*.lean' 'scripts/Export.lean' | awk '{print $2}' | sort -u)
+      - uses: actions/cache@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: |
+            .lake/build/lib/lean/XuGraph
+            .lake/build/ir/XuGraph/**/*.c
+            .lake/build/ir/XuGraph/**/*.c.hash
+          key: lake-main-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-${{ hashFiles('XuGraph/**/*.lean') }}
+          restore-keys: |
+            lake-main-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-
       - name: Check the catalog and build Lean and HTML
         run: |
           python3 -m unittest discover -s tests -v

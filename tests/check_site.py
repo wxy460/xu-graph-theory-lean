@@ -26,6 +26,30 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_pentagon_permutations(self):
+        perms = self.db["duals"]["permutations"]
+        self.assertEqual(len(perms), 120)
+        self.assertEqual({tuple(p) for p, _ in perms}, set(itertools.permutations(range(5))))
+        dihedral = {tuple((a + k*i) % 5 for i in range(5)) for a in range(5) for k in [-1, 1]}
+        self.assertEqual({tuple(p) for p, failed in perms if not failed}, dihedral)
+        for p, failed in perms:
+            self.assertEqual(failed, [i for i in range(5) if (p[(i+1) % 5] - p[i]) % 5 in (2, 3)])
+            for i in failed:
+                j = (i+1) % 5
+                u, v = p[i], p[j]
+                def arc(a, b):
+                    return {5 + (a+d) % 5 for d in range(1, (b-a) % 5)}
+                left = [{i,j}, arc(u,v), arc(v,u)]
+                right = [{5+u}, {5+v}, set(range(5)) - {i,j}]
+                self.assertEqual(set.union(*(left+right)), set(range(10)))
+                self.assertEqual(sum(map(len, left+right)), 10)
+                edges = [(k+x, k+(x+1) % 5) for k in (0,5) for x in range(5)]
+                edges.extend((x, 5+p[x]) for x in range(5))
+                for group in left + right:
+                    self.assertEqual(sum(x in group and y in group for x, y in edges), len(group)-1)
+                for l, r in itertools.product(left, right):
+                    self.assertTrue(any(x in l and y in r or x in r and y in l for x, y in edges))
+
     def test_k5_split(self):
         divisions = set()
         for row in self.db["duals"]["split"]:

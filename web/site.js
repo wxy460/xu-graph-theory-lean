@@ -278,6 +278,77 @@ function initRims(modes,id){
   }
   draw();
 }
+function prismPanel(){
+  return '<figure class="viz" id="prismPanel"><div class="vizBar"><button id="permPrev" type="button">上一个</button>'+
+    '<label>五边形的置换 <select id="permPick"></select></label><button id="permNext" type="button">下一个</button></div>'+
+    '<div id="permExamples" class="vizBar"><button type="button" data-key="03142">Petersen 图</button>'+
+    '<button type="button" data-key="12340">旋转</button><button type="button" data-key="04321">反射</button></div>'+
+    '<div class="drawingPair" id="permPlots"></div><div class="vizBar"><label>选择第一份五边形中的边 '+
+    '<select id="permSide"></select></label></div><div id="permState" aria-live="polite"></div>'+
+    '<figcaption>点选外圈上的边，可查看它的两个端点在内圈中的对应位置。</figcaption></figure>';
+}
+function initPrism(){
+  const table=db.duals.permutations.slice().sort(([a],[b])=>a.join("").localeCompare(b.join("")));
+  const range=[0,1,2,3,4],select=$("permPick"),edge=$("permSide");
+  const key=a=>a.join("");
+  const position=(x,r)=>[160+r*Math.sin(2*Math.PI*x/5),166-r*Math.cos(2*Math.PI*x/5)];
+  const arc=(i,j)=>{const each=[];for(let t=(i+1)%5;t!==j;t=(t+1)%5)each.push(5+t);return each};
+  const label=i=>String(i%5)+(i>=5?"′":"");
+  const title=(title,plot)=>'<div><b>'+title+'</b><svg role="group" aria-label="'+title+
+    '" viewBox="0 0 320 320">'+plot+'</svg></div>';
+  select.innerHTML=table.map(([a],i)=>'<option value="'+i+'">'+a.join("　")+'</option>').join("");
+  edge.innerHTML=range.map(i=>'<option value="'+i+'">'+i+' − '+(i+1)%5+'</option>').join("");
+  function draw(reset){
+    const [p,bad]=table[+select.value];
+    if(reset)edge.value=String(bad[0]??0);
+    const a=+edge.value,b=(a+1)%5,u=p[a],v=p[b],fail=bad.includes(a);
+    const groups=fail?[[a,b],arc(u,v),arc(v,u),[5+u],[5+v],range.filter(x=>x!==a&&x!==b)]:[[a,b,5+v,5+u]];
+    const group=x=>groups.findIndex(g=>g.includes(x));
+    const xy=range.map(i=>position(i,139)).concat(range.map(i=>position(p.indexOf(i),70)));
+    const drawEdge=(i,j,outer=false)=>{
+      const mark=group(i)===group(j)&&group(i)!==-1;
+      const path="M"+xy[i].join(",")+"L"+xy[j].join(",");
+      const line='<path class="strand'+(mark?' heavy g'+group(i):'')+'" d="'+path+'"/>';
+      if(!outer)return line;
+      return '<g role="button" data-rim="'+i+'" tabindex="0" aria-label="'+i+' − '+j+
+        '" aria-pressed="'+(i===a)+'">'+line+'<path class="target" d="'+path+'"/></g>';
+    };
+    const dot=(i,[x,y])=>'<g transform="translate('+x+','+y+')" class="ball g'+group(i)+
+      '"><circle r="16"/><text>'+label(i)+'</text></g>';
+    let plot=range.map(i=>drawEdge(i,5+p[i])+drawEdge(i+5,5+(i+1)%5)).join("");
+    plot+=range.map(i=>drawEdge(i,(i+1)%5,true)).join("")+xy.map((q,i)=>dot(i,q)).join("");
+    let result="";
+    if(fail){
+      const pt=i=>[i<3?52:268,55+105*(i%3)];
+      for(let i=0;i<3;i++)for(let j=3;j<6;j++){
+        result+='<path class="minorEdge" d="M'+pt(i).join(",")+(i===1&&j===4?"Q160,210 ":"L")+pt(j).join(",")+'"/>';
+      }
+      result+=groups.map((g,i)=>'<g class="cluster g'+i+'" transform="translate('+pt(i).join(",")+
+        ')"><rect x="-48" y="-22" width="96" height="44" rx="15"/><text>'+g.map(label).join("  ")+'</text></g>').join("");
+    }else{
+      result='<path class="strand heavy g0" d="M57,57 H263 V263 H57 Z"/>'+
+        groups[0].map((x,i)=>dot(x,[i===1||i===2?263:57,i>1?263:57])).join("");
+    }
+    $("permPlots").innerHTML=title("两份五边形及连接边",plot)+title(fail?"K₃,₃ 小图":"四边形",result);
+    $("permState").innerHTML='<b>'+(bad.length?"非平面图":"平面图")+'</b>　'+a+' − '+b+'　→　'+label(5+u)+'、'+
+      label(5+v)+'<br>'+(fail?"这两个顶点在第二份中的对应顶点不相邻。收缩同色的连通子图并删去多余的边，即可得到 K₃,₃ 小图。":
+      "第一份中相邻两点在第二份中的对应顶点也相邻，四条加粗的边构成四边形。");
+    for(const q of $("permExamples").querySelectorAll("button"))q.setAttribute("aria-pressed",q.dataset.key===key(p));
+    for(const g of $("permPlots").querySelectorAll("[data-rim]")){
+      g.onclick=()=>{edge.value=g.dataset.rim;draw(false)};
+      g.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();g.onclick();
+        $("permPlots").querySelector('[data-rim="'+edge.value+'"]').focus({preventScroll:true})}};
+    }
+  }
+  function go(i){select.value=String((i+table.length)%table.length);draw(true)}
+  for(const q of $("permExamples").querySelectorAll("button"))
+    q.onclick=()=>go(table.findIndex(([p])=>key(p)===q.dataset.key));
+  $("permPrev").onclick=()=>go(+select.value-1);
+  $("permNext").onclick=()=>go(+select.value+1);
+  select.onchange=()=>draw(true);
+  edge.onchange=()=>draw(false);
+  $("permExamples").firstElementChild.click();
+}
 function portsPanel(){
   return '<figure class="viz" id="portsPanel"><div class="vizBar"><label>四条边的分配 <select id="portsPick">'+
     db.duals.split.map(({left,right},i)=>'<option value="'+i+'">'+right.slice(1).map(x=>x-1).join("、")+' ｜ '+
@@ -1888,6 +1959,7 @@ function renderDetail() {
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     (r.id==="problem-2.1.8"?moleculePanel():"")+
+    (["problem-3.2.10","text-3.2-pentagon","def-3.2-p146-3"].includes(r.id)?prismPanel():"")+
     (r.id==="text-3.2-split5"?portsPanel():"")+
     (dualViews[r.id]?dualPanel(dualViews[r.id]):"")+
     (baseViews.has(r.id)?basesPanel():"")+
@@ -1908,6 +1980,7 @@ function renderDetail() {
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
+  if($("prismPanel"))initPrism();
   if($("portsPanel"))initPorts();
   if($("dualPanel"))initDual(dualViews[r.id]);
   if($("basesPanel"))initBases();
