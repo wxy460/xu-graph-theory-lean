@@ -493,3 +493,7 @@
 #dualPick{max-width:100%}
 #dualPanel .vizBar label{max-width:100%;flex-wrap:wrap}
 @container (max-width:450px){#dualPair{gap:21px}#dualPair svg{max-width:272px;margin:4px auto}#dualPair span{font-size:14px}}
+#portsPlots .kept{fill:none;stroke:var(--accent);stroke-width:3;stroke-dasharray:none}
+#portsPlots .dropped{stroke:var(--warn);stroke-width:3;stroke-dasharray:6 6}
+#portsState{background:var(--tint);border-radius:7px;font-size:14px;text-align:center;font-weight:600;padding:10px}
+#portsPanel .vizBar label{flex-wrap:wrap;max-width:100%}

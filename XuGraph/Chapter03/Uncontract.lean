@@ -18,10 +18,13 @@ theorem Preserves.loopless {W F : Type*} {H : UGraph W F} {φ : A ↪ W} {j : B 
   intro h
   exact s.1 d (by rw [Loop,← K.at_pair,Sym2.mk_isDiag_iff];exact φ.injective h)
 
-theorem Preserves.few (s : K.Simple) (c : K.Subcubic) (n : x ≠ y)
+theorem Preserves.four_at_split (s : K.Simple) (n : x ≠ y)
     (p : G.ends e = s(x,y)) {φ : A ↪ {v // v ≠ y}} {j : B ↪ {d // d ≠ e}}
-    (h : K.Preserves (G.contractEdge e n p) φ j) :
-    {d | G.Inc (j d).val x}.Subsingleton ∨ {d | G.Inc (j d).val y}.Subsingleton := by
+    (h : K.Preserves (G.contractEdge e n p) φ j)
+    (w : ¬ ({d | G.Inc (j d).val x}.Subsingleton ∨ {d | G.Inc (j d).val y}.Subsingleton)) :
+    ∃ v, φ v = ⟨x,n⟩ ∧ ∃ f : Fin 4 ↪ B, (∀ i, K.Inc (f i) v) ∧
+      G.Inc (j (f 0)).val x ∧ G.Inc (j (f 1)).val x ∧
+      G.Inc (j (f 2)).val y ∧ G.Inc (j (f 3)).val y := by
   let u : {v // v ≠ y} := ⟨x,n⟩
   have m {d : B} (i : G.Inc (j d).val x ∨ G.Inc (j d).val y) :
       (G.contractEdge e n p).Inc (j d) u := by
@@ -33,7 +36,6 @@ theorem Preserves.few (s : K.Simple) (c : K.Subcubic) (n : x ≠ y)
     change (Sym2.map (identifyEnds n) (G.ends (j a).val)).IsDiag
     rw [G.two_ends n i k,Sym2.map_mk,identify_self,identify_other n n]
     rfl
-  by_contra w
   obtain ⟨a,i,b,k,ne⟩ := not_subsingleton_iff.mp (not_or.mp w).1
   obtain ⟨d,t,f,l,nf⟩ := not_subsingleton_iff.mp (not_or.mp w).2
   have u0 := m (d := a) (.inl i)
@@ -41,13 +43,31 @@ theorem Preserves.few (s : K.Simple) (c : K.Subcubic) (n : x ≠ y)
   obtain ⟨v,z,r⟩ := Sym2.mem_map.mp u0
   have g (b : B) (d : G.Inc (j b).val x ∨ G.Inc (j b).val y) : K.Inc b v :=
     h.inc.mpr (by rw [r];exact m d)
-  rcases c v _ _ _ _ z (g b (.inl k)) (g d (.inr t)) (g f (.inr l)) with w|w|w|w|w|w
-  · exact ne w
-  · exact dis _ _ i t w
-  · exact dis _ _ i l w
-  · exact dis _ _ k t w
-  · exact dis _ _ k l w
-  exact nf w
+  have ad := dis _ _ i t
+  have af := dis _ _ i l
+  have bd := dis _ _ k t
+  have bf := dis _ _ k l
+  let L : Fin 4 → B := ![a,b,d,f]
+  have inj : Function.Injective L := by
+    intro u v
+    fin_cases u <;> fin_cases v <;> simp [L,ne,ne.symm,nf,nf.symm,ad,af,bd,bf,ad.symm,af.symm,
+      bd.symm,bf.symm]
+  refine ⟨v,r,⟨L,inj⟩,?_,i,k,t,l⟩
+  intro u
+  fin_cases u
+  · exact z
+  · exact g b (.inl k)
+  · exact g d (.inr t)
+  exact g f (.inr l)
+
+theorem Preserves.few (s : K.Simple) (c : K.Subcubic) (n : x ≠ y)
+    (p : G.ends e = s(x,y)) {φ : A ↪ {v // v ≠ y}} {j : B ↪ {d // d ≠ e}}
+    (h : K.Preserves (G.contractEdge e n p) φ j) :
+    {d | G.Inc (j d).val x}.Subsingleton ∨ {d | G.Inc (j d).val y}.Subsingleton := by
+  by_contra w
+  obtain ⟨v,_,f,i,_⟩ := h.four_at_split s n p w
+  rcases c v _ _ _ _ (i 0) (i 1) (i 2) (i 3) with t|t|t|t|t|t <;>
+    have z := f.injective t <;> revert z <;> decide
 
 theorem lift_at_end (n : x ≠ y) (p : G.ends e = s(x,y)) {b : V} (m : b = x ∨ b = y) :
     ∃ f : {v // v ≠ y} ↪ V, (∀ u, f u ≠ b) ∧ (∀ z, z ≠ b → f (identifyEnds n z) = z) ∧
@@ -74,11 +94,13 @@ theorem lift_at_end (n : x ≠ y) (p : G.ends e = s(x,y)) {b : V} (m : b = x ∨
   rw [identify_self]
   exact ⟨e,p⟩
 
-theorem Preserves.uncontract (s : K.Simple) (c : K.Subcubic) (n : x ≠ y)
+theorem Preserves.uncontract_of_few (s : K.Simple) (n : x ≠ y)
     (p : G.ends e = s(x,y)) {φ : A ↪ {v // v ≠ y}} {j : B ↪ {d // d ≠ e}}
-    (h : K.Preserves (G.contractEdge e n p) φ j) : G.ContainsSubdivision K := by
+    (h : K.Preserves (G.contractEdge e n p) φ j)
+    (few : {d | G.Inc (j d).val x}.Subsingleton ∨ {d | G.Inc (j d).val y}.Subsingleton) :
+    G.ContainsSubdivision K := by
   have q : ∃ b, (b = x ∨ b = y) ∧ {d | G.Inc (j d).val b}.Subsingleton := by
-    rcases h.few s c n p with a|a
+    rcases few with a|a
     · exact ⟨x,.inl rfl,a⟩
     exact ⟨y,.inr rfl,a⟩
   obtain ⟨b,m,small⟩ := q
@@ -110,6 +132,11 @@ theorem Preserves.uncontract (s : K.Simple) (c : K.Subcubic) (n : x ≠ y)
   · subst z;exact edge
   rw [stay z l]
   exact ⟨_,G.two_ends l t d.property⟩
+
+theorem Preserves.uncontract (s : K.Simple) (c : K.Subcubic) (n : x ≠ y)
+    (p : G.ends e = s(x,y)) {φ : A ↪ {v // v ≠ y}} {j : B ↪ {d // d ≠ e}}
+    (h : K.Preserves (G.contractEdge e n p) φ j) : G.ContainsSubdivision K :=
+  h.uncontract_of_few s n p (h.few s c n p)
 
 theorem MinorOf.subdivision (m : K.MinorOf G) (s : K.Simple) (c : K.Subcubic) :
     G.ContainsSubdivision K := by

@@ -278,6 +278,42 @@ function initRims(modes,id){
   }
   draw();
 }
+function portsPanel(){
+  return '<figure class="viz" id="portsPanel"><div class="vizBar"><label>四条边的分配 <select id="portsPick">'+
+    db.duals.split.map(({left,right},i)=>'<option value="'+i+'">'+right.slice(1).map(x=>x-1).join("、")+' ｜ '+
+      left.slice(1).map(x=>x-1).join("、")+'</option>').join("")+'</select></label>'+
+    '<button type="button" id="portsToggle"></button></div><div class="drawingPair" id="portsPlots"></div>'+
+    '<div id="portsState" aria-live="polite"></div><figcaption>四个编号顶点分别代表一个连通子图。虚线表示删去的两条边，剩余九条实线构成 K₃,₃。</figcaption></figure>';
+}
+function initPorts(){
+  let extra=true;
+  const name=i=>i<2?"xy"[i]:String(i-1);
+  function render(){
+    const {edges,left,right}=db.duals.split[+$("portsPick").value];
+    const draw=after=>{
+      const pts=[];
+      left.forEach((v,i)=>pts[v]=after?[42,26+i*98]:[[82,26],[241,100],[241,220]][i]);
+      right.forEach((v,i)=>pts[v]=after?[278,26+i*98]:[[238,26],[79,100],[79,220]][i]);
+      const paths=edges.map(([a,b],i)=>{
+        const kept=left.includes(a)!==left.includes(b);
+        if(!kept&&(after||!extra))return "";
+        const bend=after&&(a===left[1]&&b===right[1]||b===left[1]&&a===right[1]);
+        const path="M"+pts[a].join(",")+(bend?"Q160,165 ":"L")+pts[b].join(",");
+        return '<path data-edge="'+i+'" class="'+(kept?"kept":"dropped")+'" d="'+path+'"/>';
+      }).join("");
+      const dots=pts.map(([x,y],i)=>'<g class="branchDot'+(left.includes(i)?' mark':'')+'" transform="translate('+x+' '+y+
+        ')"><circle r="18"/><text y="0">'+name(i)+'</text></g>').join("");
+      const title=after?"保留两部之间的边":"还原边 xy 后";
+      return '<div><b>'+title+'</b><svg role="img" aria-label="'+title+'" viewBox="0 0 320 250">'+paths+dots+'</svg></div>';
+    };
+    $("portsPlots").innerHTML=draw(false)+draw(true);
+    $("portsState").textContent="两部的顶点集　{"+left.map(name).join(", ")+"} 和 {"+right.map(name).join(", ")+"}";
+    $("portsToggle").textContent=extra?"隐藏两部内的边":"显示两部内的边";
+  }
+  $("portsPick").onchange=render;
+  $("portsToggle").onclick=()=>{extra=!extra;render()};
+  render();
+}
 const dualViews={
   "text-3.3-draw":322,"text-3.3-figure322":322,"def-3.3-p146-1":322,"eq-3.3.1":322,
   "text-3.3-figure323":323,"text-3.3-figure324":324,"text-3.3-four":324,
@@ -1852,6 +1888,7 @@ function renderDetail() {
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     (r.id==="problem-2.1.8"?moleculePanel():"")+
+    (r.id==="text-3.2-split5"?portsPanel():"")+
     (dualViews[r.id]?dualPanel(dualViews[r.id]):"")+
     (baseViews.has(r.id)?basesPanel():"")+
     (r.id==="problem-3.2.8"?sixPanel():"")+
@@ -1871,6 +1908,7 @@ function renderDetail() {
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
+  if($("portsPanel"))initPorts();
   if($("dualPanel"))initDual(dualViews[r.id]);
   if($("basesPanel"))initBases();
   if($("sixPanel"))initSix();

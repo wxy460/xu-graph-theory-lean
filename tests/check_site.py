@@ -26,6 +26,21 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_k5_split(self):
+        divisions = set()
+        for row in self.db["duals"]["split"]:
+            edges = {frozenset(e) for e in row["edges"]}
+            left, right = row["left"], row["right"]
+            self.assertEqual(len(edges), 11)
+            self.assertEqual(left[0], 0)
+            self.assertEqual(right[0], 1)
+            self.assertEqual(sorted(left + right), list(range(6)))
+            self.assertTrue(all(frozenset((x, y)) in edges for x in left for y in right))
+            merged = {frozenset(max(0, v-1) for v in e) for e in edges if e != {0, 1}}
+            self.assertEqual(merged, {frozenset(p) for p in itertools.combinations(range(5), 2)})
+            divisions.add(frozenset((frozenset(left[1:]), frozenset(right[1:]))))
+        self.assertEqual(len(divisions), 3)
+
     def test_dual_edges(self):
         d = self.db["duals"]
         for left, right, degrees in (

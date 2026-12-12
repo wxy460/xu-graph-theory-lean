@@ -334,6 +334,7 @@ import XuGraph.Chapter03.BranchExample
 import XuGraph.Chapter03.BranchFaces
 import XuGraph.Chapter03.BranchPaths
 import XuGraph.Chapter03.ChartrandHarary
+import XuGraph.Chapter03.ChildBoundary
 import XuGraph.Chapter03.CombinatorialDual
 import XuGraph.Chapter03.CommonFace
 import XuGraph.Chapter03.CompleteLayers
@@ -341,9 +342,11 @@ import XuGraph.Chapter03.ComponentDual
 import XuGraph.Chapter03.ConeDegrees
 import XuGraph.Chapter03.ConeSeparation
 import XuGraph.Chapter03.Connectors
+import XuGraph.Chapter03.ContractibleEdge
 import XuGraph.Chapter03.CrossingBounds
 import XuGraph.Chapter03.CrossingDrawing
 import XuGraph.Chapter03.CrossingExamples
+import XuGraph.Chapter03.CycleArms
 import XuGraph.Chapter03.CycleRegions
 import XuGraph.Chapter03.DegreeSquares
 import XuGraph.Chapter03.DiamondDrawings
@@ -385,6 +388,7 @@ import XuGraph.Chapter03.FaceVertices
 import XuGraph.Chapter03.Faces
 import XuGraph.Chapter03.FacialBasis
 import XuGraph.Chapter03.FacialTriangle
+import XuGraph.Chapter03.FanInterval
 import XuGraph.Chapter03.Figure322
 import XuGraph.Chapter03.Figure322Grid
 import XuGraph.Chapter03.Figure323
@@ -394,6 +398,7 @@ import XuGraph.Chapter03.FoldDrawing
 import XuGraph.Chapter03.FoldRegion
 import XuGraph.Chapter03.ForbiddenClusters
 import XuGraph.Chapter03.ForestPlanar
+import XuGraph.Chapter03.FourPorts
 import XuGraph.Chapter03.FragmentConnected
 import XuGraph.Chapter03.FragmentRims
 import XuGraph.Chapter03.FrameSides
@@ -454,6 +459,7 @@ import XuGraph.Chapter03.OuterPairs
 import XuGraph.Chapter03.OuterPancyclic
 import XuGraph.Chapter03.OuterReduction
 import XuGraph.Chapter03.Outerplanar
+import XuGraph.Chapter03.PairPasting
 import XuGraph.Chapter03.Peripheral
 import XuGraph.Chapter03.PetersenSubdivision
 import XuGraph.Chapter03.PlanarBlocks
@@ -492,7 +498,10 @@ import XuGraph.Chapter03.SmallDegrees
 import XuGraph.Chapter03.SmallPlanar
 import XuGraph.Chapter03.SmoothVertex
 import XuGraph.Chapter03.SpaceDrawing
+import XuGraph.Chapter03.SplitDiagram
 import XuGraph.Chapter03.SplitDrawing
+import XuGraph.Chapter03.SplitHubs
+import XuGraph.Chapter03.SplitKFive
 import XuGraph.Chapter03.Spokes
 import XuGraph.Chapter03.StarExtension
 import XuGraph.Chapter03.StarWires
@@ -517,6 +526,7 @@ import XuGraph.Chapter03.TutteFragment
 import XuGraph.Chapter03.TutteGraph
 import XuGraph.Chapter03.TutteRims
 import XuGraph.Chapter03.TutteThree
+import XuGraph.Chapter03.TwoHubs
 import XuGraph.Chapter03.TwoLinks
 import XuGraph.Chapter03.TwoTerminals
 import XuGraph.Chapter03.Uncontract
@@ -524,6 +534,7 @@ import XuGraph.Chapter03.UniqueOuterCycle
 import XuGraph.Chapter03.UnitDistances
 import XuGraph.Chapter03.VertexCuts
 import XuGraph.Chapter03.VertexDisks
+import XuGraph.Chapter03.Wagner
 import XuGraph.Chapter03.WheelDual
 import XuGraph.Chapter03.Wheels
 import XuGraph.Chapter04.Flow
