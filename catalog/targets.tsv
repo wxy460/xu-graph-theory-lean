@@ -383,30 +383,33 @@ thm-1.9.2	1.9	64	定理	1.9.2	邻接矩阵的幂与有向链计数	有向图中�
 cor-1.9.2	1.9	64	推论	1.9.2	强连通竞赛图的邻接矩阵	阶至少为 5、直径为 d 的强连通竞赛图中，从任一顶点到任一顶点均有长为 d+3 的有向链，故 A 的 d+3 次幂的每个元素都为正。	Xu.DGraph.tournament_positive Xu.DGraph.walk_diameter_add_three Xu.DGraph.pow_pos_iff	proved
 ex-1.9.1	1.9	64	例	1.9.1	邻接矩阵与全 1 矩阵	设 d≥2、n≥1，J 为与邻接矩阵 A 同阶的全 1 矩阵。对 B(d,n)，有 Aⁿ=J。对 K(d,n)，有 Aⁿ+Aⁿ⁻¹=J。证明利用重线图的构造，把线图中长为 k+1 的有向链数化为原图中长为 k 的有向链数。	Xu.deBruijn_power Xu.kautz_power Xu.DGraph.power_line Xu.DGraph.line_entry Xu.StrongDigraph.iterate_power Xu.StrongDigraph.iterate_power_pair Xu.deBruijn_word_iso Xu.kautz_word_iso	proved
 eq-1.9.2	1.9	64	公式	1.9.2	邻接矩阵各次幂的递推式	将长为 k+1 的有向链按最后一条弧的起点 z 分类，得到 (Aᵏ⁺¹)ₓᵧ=∑_z (Aᵏ)ₓ𝓏 A𝓏ᵧ。计数定理的 Lean 证明按第一条弧分类，对应 A·Aᵏ。	Xu.DGraph.power_entry Xu.DGraph.splitFirst	proved
-ex-1.9.2	1.9	65	例	1.9.2	Moore 有向图的不存在性			indexed
+ex-1.9.2	1.9	65	例	1.9.2	Moore 有向图的不存在性	对 Δ≥2、k≥2，不存在达到 (Δ,k)-Moore 界的有向图。若达到该界，则除 Δ 外，每个特征根 r 的共轭都等于 rᵏ。比较 A 和 Aᵏ 的迹，得到 Δ=Δᵏ，矛盾。	Xu.DGraph.no_moore Xu.DGraph.moore_conjugate Xu.DGraph.moore_principal Xu.DGraph.moore_trace Xu.Spectrum.unique_term	proved
 eq-1.9.3	1.9	65	公式	1.9.3	Moore 有向图的邻接矩阵幂和	在 (Δ,k)-Moore 有向图中，任意给定起点和终点后，长度不超过 k 的有向链恰好有一条，故 I+A+⋯+Aᵏ=J。	Xu.DGraph.moore_power_sum Xu.DGraph.moore_walk_unique Xu.DGraph.walk_count	proved
-eq-1.9.4	1.9	65	公式	1.9.4	非主特征根满足的等比和方程			indexed
-eq-1.9.5	1.9	65	公式	1.9.5	邻接矩阵各次幂的迹			indexed
-ex-1.9.3	1.9	66	例	1.9.3	直径为 2 的 Moore 无向图			indexed
-eq-1.9.6	1.9	66	公式	1.9.6	有向图在给定最大度和直径上界时的最大阶			indexed
-eq-1.9.7	1.9	66	公式	1.9.7	直径为 2 的 Moore 无向图的矩阵方程			indexed
-def-1.9-p67-1	1.9	67	术语		最大(Δ,k)图			indexed
-eq-1.9.8	1.9	67	公式	1.9.8	两个无理特征根等重时的迹公式			indexed
-eq-1.9.9	1.9	67	公式	1.9.9	两个整数特征根的重数与迹			indexed
-eq-1.9.10	1.9	67	公式	1.9.10	判别式的平方根与特征根重数的关系			indexed
+eq-1.9.4	1.9	65	公式	1.9.4	非主特征根满足的等比和方程	若 r 是 (Δ,k)-Moore 有向图的邻接矩阵 A 的特征根且 r≠Δ，则 1+r+⋯+rᵏ=0。将幂和矩阵作用于 r 对应的特征向量，所得向量的所有坐标相同。	Xu.DGraph.moore_spectral_equation Xu.DGraph.moore_geometric Xu.Spectrum.scalar_J Xu.Spectrum.power_vector Xu.Spectrum.eigenpair	proved
+eq-1.9.5	1.9	65	公式	1.9.5	邻接矩阵各次幂的迹	设 (Δ,k)-Moore 有向图的邻接矩阵 A 除去一个特征根 Δ 后的其余特征根为 r₁,…,rₙ₋₁，按代数重数计。对 1≤i≤k，Aⁱ 的迹为 0，故 Δⁱ+∑ⱼrⱼⁱ=0。这里也证明了任意复方阵的正整数次幂的迹公式。	Xu.DGraph.moore_trace Xu.DGraph.moore_zero_diagonal Xu.DGraph.moore_principal Xu.Spectrum.trace_power Xu.Spectrum.roots_power Xu.Spectrum.split_eigenvalue Xu.Spectrum.block_power	proved
+ex-1.9.3	1.9	66	例	1.9.3	直径为 2 的 Moore 无向图	按第 32 页式 (1.5.2) 的条件，设 Δ≥2。若存在 (Δ,2)-Moore 无向图，则 Δ 只能是 2、3、7 或 57。这个必要条件不能判定 Δ=57 时是否存在这样的图。若将求和形式的界沿用至 Δ=1 并允许直径小于 2，则单边图 K₂ 也达到该界。	Xu.UGraph.hoffman_singleton Xu.UGraph.moore_two_spectrum Xu.UGraph.moore_two_principal Xu.UGraph.moore_two_roots Xu.UGraph.Whitney.single_edge_moore Xu.HoffmanSingleton.possibilities	proved
+eq-1.9.6	1.9	66	公式	1.9.6	有向图在给定最大度和直径上界时的最大阶	对 Δ≥2、k≥2，最大度为 Δ、直径至多为 k 的有向图的最大阶介于 Δᵏ⁻¹+Δᵏ 与 Δ+Δ²+⋯+Δᵏ 之间。下界由 Kautz 有向图给出，上界由例 1.9.2 得出。	Xu.DGraph.maximum_bounds Xu.DGraph.order_bound Xu.DGraph.maximum_mem Xu.DGraph.kautz_mem Xu.DGraph.no_moore	proved
+eq-1.9.7	1.9	66	公式	1.9.7	直径为 2 的 Moore 无向图的矩阵方程	对 (Δ,2)-Moore 无向图，逐行计数可证它是 Δ 正则简单图，且 A²+A−(Δ−1)I=J。由此知特征根 r≠Δ 时有 r²+r−(Δ−1)=0。第 66 页末将条件印为 r≠n，此处应排除的是 Δ。	Xu.UGraph.moore_two_matrix Xu.UGraph.moore_two_regular Xu.UGraph.moore_two_simple Xu.UGraph.moore_two_entries Xu.UGraph.moore_two_order Xu.UGraph.moore_two_roots	proved
+text-1.9-kautz	1.9	66	正文		Kautz 有向图达到直径上界为 2 时的最大阶	当 Δ≥2、k=2 时，式 (1.9.6) 的上下界相等，故最大阶为 Δ+Δ²。Kautz 有向图 K(Δ,2) 达到这个界。	Xu.DGraph.maximum_two Xu.DGraph.kautz_maximum_two	proved
+def-1.9-p67-1	1.9	67	术语		最大(Δ,k)图	在最大度为 Δ、直径至多为 k 的无向图中，阶最大的图称为最大 (Δ,k) 图，其阶记为 n(Δ,k)。达到 Moore 界的图一定是最大图。	Xu.UGraph.Maximum Xu.UGraph.maximumOrder Xu.UGraph.orders Xu.UGraph.order_bounded Xu.UGraph.maximum_mem Xu.UGraph.moore_maximum	defined
+eq-1.9.8	1.9	67	公式	1.9.8	两个无理特征根等重时的迹公式	设 Δ≥2。若二次方程的根为无理数，则两根的代数重数相同。由迹为 0 得 Δ−Δ²/2=0，故 Δ=2。	Xu.HoffmanSingleton.irrational_case Xu.HoffmanSingleton.equal_multiplicities Xu.UGraph.moore_two_spectrum	proved
+eq-1.9.9	1.9	67	公式	1.9.9	两个整数特征根的重数与迹	设 s²=4Δ−3。若根 (s−1)/2 的重数为 t，另一根 (−s−1)/2 的重数为 Δ²−t，则 Δ+t(s−1)/2+(Δ²−t)(−s−1)/2=0。若两根的重数不同，可由迹公式推出 s 为有理数，进而证明 s 为整数。	Xu.HoffmanSingleton.integer_trace Xu.HoffmanSingleton.unequal_multiplicities Xu.HoffmanSingleton.integral_of_rational_square Xu.HoffmanSingleton.trace_relations	proved
+eq-1.9.10	1.9	67	公式	1.9.10	判别式的平方根与特征根重数的关系	由 s²=4Δ−3 和式 (1.9.9) 消去 Δ，得 s⁵+s⁴+6s³−2s²+(9−32t)s=15。因此整数 s 必为 15 的因数。在 Δ≥2 的条件下只剩 Δ=3、7 或 57。	Xu.HoffmanSingleton.eliminate Xu.HoffmanSingleton.possibilities	proved
+text-1.9-max	1.9	67	正文		几组给定最大度和直径上界的无向图的最大阶	Petersen 图给出 n(3,2)=10。由例 1.9.3 可证 n(4,2)≤16、n(5,2)≤25。原书列出的 n(4,2)=15、n(5,2)=24、n(7,2)=50、n(3,3)=20 及图 1.64 尚待核验。	Xu.UGraph.maximum_three_two Xu.UGraph.strict_moore_two Xu.petersen_moore	partial
+def-1.9-p68-1	1.9	68	术语		最大(Δ,k)有向图	在最大度为 Δ、直径至多为 k 的有向图中，阶最大的图称为最大 (Δ,k) 有向图。	Xu.DGraph.Maximum Xu.DGraph.maximumOrder Xu.DGraph.orders Xu.DGraph.order_bounded Xu.DGraph.maximum_mem Xu.DGraph.moore_maximum	defined
 problem-1.9.1	1.9	68	习题	1.9.1	有向图与基图的邻接矩阵、关联矩阵	按题图的顶点和边的编号排列行列。图 D 有 6 个顶点、9 条弧。下方可切换 D 及其基图 G 的邻接矩阵和关联矩阵。	Xu.MatrixExamples.six Xu.MatrixExamples.six_adj Xu.MatrixExamples.six_incidence Xu.MatrixExamples.six_base_adj Xu.MatrixExamples.six_base_incidence	proved
 problem-1.9.2	1.9	68	习题	1.9.2	邻接矩阵的行和、列和与置换相似	有向图的邻接矩阵中，行和与列和分别为相应顶点的出度与入度，全部元素之和为弧数。无向图的邻接矩阵中，行和与列和均为相应顶点的度，全部元素之和为边数的两倍。同构图的邻接矩阵置换相似。	Xu.DGraph.adj_row Xu.DGraph.adj_col Xu.DGraph.adj_total Xu.UGraph.adj_row Xu.UGraph.adj_col Xu.UGraph.adj_total Xu.DGraph.underlying_adjacency Xu.DGraph.Iso.similar Xu.UGraph.Iso.similar Xu.perm_inverse	proved
 problem-1.9.3	1.9	68	习题	1.9.3	关联矩阵的行和、列和、秩与分块	无环有向图中，每行正元素之和为出度，负元素之和为入度的相反数，原题 (a) 漏了负号。每列之和为 0。无向图按端点重数计数时，行和为度，列和为 2。按正文的 0、1 定义，有环时可由图 1.63 得到反例。在实数域上，有向图的关联矩阵的秩等于阶减去连通分支数。图非连通当且仅当关联矩阵可经行列置换化为分块对角矩阵，两行组均非空，允许列组为空。同构图的关联矩阵置换相抵。	Xu.DGraph.incidence_row Xu.MatrixExamples.negative_sum Xu.DGraph.incidence_sum Xu.UGraph.endpoint_row Xu.UGraph.endpoint_col Xu.UGraph.incidence_eq_endpoint Xu.MatrixExamples.loop_discrepancy Xu.DGraph.incidence_rank Xu.DGraph.kernelEquiv Xu.DGraph.incidence_kernel Xu.DGraph.incidence_blocks Xu.UGraph.incidence_blocks Xu.MatrixBlocks.Diagonal Xu.MatrixBlocks.grouping Xu.DGraph.Iso.incidence_equivalent Xu.UGraph.Iso.incidence_equivalent	corrected
-def-1.9-p69-1	1.9	69	术语		特征多项式			indexed
-def-1.9-p69-2	1.9	69	术语		特征根			indexed
+def-1.9-p69-1	1.9	69	术语		特征多项式	图的特征多项式是邻接矩阵 A 的特征多项式 det(λI−A)。计算时将 A 的非负整数元素视为复数。	Xu.Spectrum.characteristic Xu.Spectrum.liftNat	defined
+def-1.9-p69-2	1.9	69	术语		特征根	图的特征多项式在复数域中的根。复数 r 是特征根，当且仅当存在非零向量 v 使 Av=rv。	Xu.Spectrum.IsRootOf Xu.Spectrum.mem_spectrum Xu.Spectrum.eigenpair Xu.Spectrum.eigen_root	defined
 problem-1.9.4	1.9	69	习题	1.9.4	邻接矩阵分块与连通性	同时对行列作相同置换后，两对角块均为零、两非对角块均为零、左下块为零，分别刻画 2 部图、非连通图和非强连通有向图。两组顶点均非空。有向图的邻接矩阵可化为上三角矩阵，当且仅当没有长至少为 2 的有向圈。n 阶有向图强连通，当且仅当 I+A+⋯+Aⁿ⁻¹ 的所有元素均为正。(f) 即推论 1.9.2。	Xu.UGraph.adj_bipartite Xu.DGraph.adj_bipartite Xu.UGraph.adj_disconnected Xu.DGraph.adj_disconnected Xu.DGraph.adj_reducible Xu.MatrixBlocks.Square Xu.MatrixBlocks.permutation Xu.DGraph.adj_triangular Xu.DGraph.no_long_iff Xu.DGraph.strong_iff_power_sum_positive Xu.DGraph.positive_sum_iff Xu.DGraph.tournament_positive	proved
 problem-1.9.5	1.9	69	习题	1.9.5	邻接矩阵各次幂的线性相关性			indexed
 problem-1.9.6	1.9	69	习题	1.9.6	全 1 矩阵何时是邻接矩阵的多项式			indexed
 problem-1.9.7	1.9	69	习题	1.9.7	Laplace 矩阵与代数余子式	设 G 是无环无向图，M 是其任一定向的关联矩阵，则 MMᵀ 等于 G 的 Laplace 矩阵，且所有代数余子式相等。对习题 1.9.1 中的图，第 (1,1) 个代数余子式为 66。	Xu.DGraph.laplace_eq Xu.UGraph.IsOrientation.laplace_eq Xu.UGraph.laplace_cofactors Xu.MatrixExamples.six_gram Xu.MatrixExamples.six_laplace Xu.MatrixExamples.six_cofactor	proved
-problem-1.9.8	1.9	69	习题	1.9.8	特征多项式、闭链计数与特征根的界			indexed
-def-1.9-p70-1	1.9	70	术语		图的谱			indexed
-def-1.9-p70-2	1.9	70	术语		最大特征根			indexed
-problem-1.9.9	1.9	70	习题	1.9.9	完全图、完全 2 部图和 Petersen 图的谱			indexed
+problem-1.9.8	1.9	69	习题	1.9.8	特征多项式、闭链计数与特征根的界	已证明 (c) 中的两个等式。特征根之和为 −c₁，长为 k 的有向闭链数等于各特征根的 k 次幂之和，特征根均按代数重数计。其余各问尚待核验。	Xu.Spectrum.trace_roots Xu.Spectrum.card_closed_walks Xu.Spectrum.trace_power Xu.Spectrum.roots_power Xu.Spectrum.regular_root	partial
+def-1.9-p70-1	1.9	70	术语		图的谱	按代数重数记录图的所有特征根。特征根的重数之和等于图的阶。	Xu.Spectrum.spectrum Xu.Spectrum.root_count Xu.Spectrum.roots_power	defined
+def-1.9-p70-2	1.9	70	术语		最大特征根	邻接矩阵 A 的非负实特征根 λ，满足对 A 的每个特征根 r 都有 |r|≤λ。	Xu.Spectrum.IsLargest	defined
+problem-1.9.9	1.9	70	习题	1.9.9	完全图、完全 2 部图和 Petersen 图的谱	完全图 Kₙ 的特征根为 n−1 和 −1，重数分别为 1 和 n−1。完全 2 部图 Kₘ,ₙ 的非零特征根为 ±√(mn)，重数各为 1，特征根 0 的重数为 m+n−2。Petersen 图的特征根为 3、1、−2，重数分别为 1、5、4。重数为 0 的项不计入谱。	Xu.UGraph.complete_spectrum Xu.UGraph.complete_matrix Xu.UGraph.biclique_spectrum Xu.UGraph.biclique_matrix Xu.UGraph.biclique_cube Xu.Spectrum.cubic_spectrum Xu.petersen_spectrum Xu.UGraph.moore_two_spectrum	proved
 problem-1.9.10	1.9	70	习题	1.9.10	Laplace 矩阵的半正定性与秩	设 G 是 ν 阶简单无向图，L 是 G 的 Laplace 矩阵。L 半正定，且 G 连通当且仅当 L 的秩为 ν−1。证明利用 L=MMᵀ 以及关联矩阵的秩公式。	Xu.UGraph.laplace_psd Xu.UGraph.laplace_rank Xu.UGraph.real_gram Xu.DGraph.incidence_rank	proved
 def-1.10-p70-1	1.10	70	术语		非负矩阵			indexed
 def-1.10-p71-1	1.10	71	术语		本原矩阵			indexed

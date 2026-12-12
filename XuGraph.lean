@@ -2,6 +2,7 @@ import XuGraph.Chapter01.AllKings
 import XuGraph.Chapter01.AlmostBalanced
 import XuGraph.Chapter01.ArcThreshold
 import XuGraph.Chapter01.BalancedOrientation
+import XuGraph.Chapter01.BicliqueSpectrum
 import XuGraph.Chapter01.BinaryFamily
 import XuGraph.Chapter01.BipartiteCriterion
 import XuGraph.Chapter01.BlockCount
@@ -18,6 +19,7 @@ import XuGraph.Chapter01.Center
 import XuGraph.Chapter01.ChainMap
 import XuGraph.Chapter01.Chains
 import XuGraph.Chapter01.ComplementDiameter
+import XuGraph.Chapter01.CompleteSpectrum
 import XuGraph.Chapter01.ComponentCounts
 import XuGraph.Chapter01.Condensation
 import XuGraph.Chapter01.Conference
@@ -33,12 +35,14 @@ import XuGraph.Chapter01.CycleLengths
 import XuGraph.Chapter01.CycleSets
 import XuGraph.Chapter01.Cycles
 import XuGraph.Chapter01.Decomposition
+import XuGraph.Chapter01.DegreeDiameterMax
 import XuGraph.Chapter01.DegreeSequence
 import XuGraph.Chapter01.Diameter
 import XuGraph.Chapter01.DirectedBypass
 import XuGraph.Chapter01.DirectedConverses
 import XuGraph.Chapter01.DirectedDiameter
 import XuGraph.Chapter01.DirectedInsertion
+import XuGraph.Chapter01.DirectedMooreSpectrum
 import XuGraph.Chapter01.DisjointPaths
 import XuGraph.Chapter01.Distance
 import XuGraph.Chapter01.Domination
@@ -67,6 +71,7 @@ import XuGraph.Chapter01.GirthBranches
 import XuGraph.Chapter01.GirthFive
 import XuGraph.Chapter01.GirthFour
 import XuGraph.Chapter01.GraphLaplacian
+import XuGraph.Chapter01.GraphSpectrum
 import XuGraph.Chapter01.Hamilton
 import XuGraph.Chapter01.HamiltonBipartite
 import XuGraph.Chapter01.HamiltonConverses
@@ -86,6 +91,7 @@ import XuGraph.Chapter01.HamiltonPorts
 import XuGraph.Chapter01.HamiltonReductions
 import XuGraph.Chapter01.HamiltonSearch
 import XuGraph.Chapter01.HamiltonWitness
+import XuGraph.Chapter01.HoffmanSingleton
 import XuGraph.Chapter01.IncidenceCofactors
 import XuGraph.Chapter01.IncidenceRank
 import XuGraph.Chapter01.Induced
@@ -118,6 +124,9 @@ import XuGraph.Chapter01.Moon
 import XuGraph.Chapter01.Moore
 import XuGraph.Chapter01.MooreEquality
 import XuGraph.Chapter01.MooreExamples
+import XuGraph.Chapter01.MooreSmall
+import XuGraph.Chapter01.MooreTwoMatrix
+import XuGraph.Chapter01.MooreTwoSpectrum
 import XuGraph.Chapter01.MultipleCycle
 import XuGraph.Chapter01.NetworkMatrices
 import XuGraph.Chapter01.Networks
@@ -137,6 +146,7 @@ import XuGraph.Chapter01.PetersenDelete
 import XuGraph.Chapter01.PetersenHamilton
 import XuGraph.Chapter01.PetersenLine
 import XuGraph.Chapter01.Posa
+import XuGraph.Chapter01.PowerSpectrum
 import XuGraph.Chapter01.PrescribedEdges
 import XuGraph.Chapter01.ProductDistance
 import XuGraph.Chapter01.ProductSlices
