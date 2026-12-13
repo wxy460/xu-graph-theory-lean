@@ -646,12 +646,16 @@ import XuGraph.Chapter04.CommonArcs
 import XuGraph.Chapter04.CommonTransversal
 import XuGraph.Chapter04.ConnectivityDeletion
 import XuGraph.Chapter04.ConnectivityExamples
+import XuGraph.Chapter04.ConnectivityGirth
 import XuGraph.Chapter04.CoreCuts
 import XuGraph.Chapter04.CubeConnectivity
 import XuGraph.Chapter04.CubePaths
 import XuGraph.Chapter04.CubeRotation
 import XuGraph.Chapter04.CutFamilies
 import XuGraph.Chapter04.CutValue
+import XuGraph.Chapter04.DeleteNeighbors
+import XuGraph.Chapter04.DiameterConnectivity
+import XuGraph.Chapter04.DistanceLayers
 import XuGraph.Chapter04.EdgeConnectivity
 import XuGraph.Chapter04.EdgeMenger
 import XuGraph.Chapter04.EulerMenger
@@ -711,6 +715,7 @@ import XuGraph.Chapter04.Shortcut
 import XuGraph.Chapter04.SmallConnectivity
 import XuGraph.Chapter04.SplitCut
 import XuGraph.Chapter04.SplitFigures
+import XuGraph.Chapter04.TutteContraction
 import XuGraph.Chapter04.TwoCliques
 import XuGraph.Chapter04.UnitBounds
 import XuGraph.Chapter04.UnitFlow
