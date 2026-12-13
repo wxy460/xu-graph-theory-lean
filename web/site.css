@@ -1334,3 +1334,20 @@
 #atNumber b{color:var(--accent)}
 #atBound{text-align:center;margin-top:5px}
 @container(max-width:380px){#atMatrix{--cell:min(29px,8.7cqw);font-size:13px}#atWork{gap:3px}#atPens button{padding:4px 7px}#atNumber,#atBound{font-size:14px}#atlasPanel .vizBar{gap:5px}}
+#rcSteps{margin:12px 0;font-size:14px}
+#rcSteps button{min-width:40px}
+#rcWork{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(176px,1fr);align-items:center;max-width:660px;gap:20px;margin:0 auto}
+#rcPlot svg{display:block;margin:auto;max-width:336px;width:100%}
+#rcPlot g{cursor:pointer}
+#rcPlot text{text-anchor:middle;font:600 16px var(--mono)}
+#rcScores{font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
+#rcScores>div{display:flex;justify-content:space-between;color:var(--minor);padding:0 7px 4px}
+#rcScores button{display:grid;grid-template-columns:26px 1fr 20px;align-items:center;gap:6px;width:100%;padding:4px 6px;color:var(--ink);border-radius:5px}
+#rcScores button:hover,#rcScores button[aria-pressed=true]{background:var(--gold);color:var(--warn);text-decoration:none}
+#rcScores .rcRail{display:flex;height:9px;background:var(--side);border-radius:2px;overflow:hidden}
+.rcRail i{background:var(--minor);opacity:.67}
+.rcRail b{background:var(--accent)}
+#rcSummary{margin:13px auto 7px;display:flex;justify-content:center;gap:6px 20px;flex-wrap:wrap;background:var(--tint);font-size:14px;padding:8px 3px;border-radius:7px}
+#rcSummary b{font-size:17px;color:var(--accent)}
+#rcReason{font-size:14px}
+@container (max-width:485px){#rcWork{grid-template-columns:1fr;gap:8px}#rcScores{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,auto);grid-template-columns:1fr 1fr;gap:0 7px}#rcScores>div{display:none}#rcScores button{padding:4px;grid-template-columns:16px 1fr 15px;gap:4px}#rcPlot svg{max-width:268px}#rcSummary{gap:5px 12px}}

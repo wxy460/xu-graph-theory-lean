@@ -1881,6 +1881,58 @@ function initAtlas(id){
   load();
 }
 
+const raceViews=new Map([["text-6.2-limit",0],["text-6.2-race",0],["text-6.2-ties",1],["text-6.2-unique",1]]);
+function racePanel(){
+  return '<figure class="viz" id="racePanel"><div class="vizBar" id="rcModes"></div>'+
+    '<div class="vizBar" id="rcSteps"></div><div id="rcWork"><div id="rcPlot"></div>'+
+    '<div id="rcScores"></div></div><div id="rcSummary" aria-live="polite"></div>'+
+    '<div id="rcReason"></div><figcaption>点选顶点可查看它的关联边。粗线表示补入的边。</figcaption></figure>';
+}
+function initRace(id){
+  const data=db.race,names=["10 圈","三角形与 7 个孤立点"],panel=$("racePanel");
+  let mode=raceViews.get(id),step=2,selected=-1;
+  function draw(){
+    const {links,degree}=data[mode][step],old=data[mode][0],t=step*2;
+    const points=degree.map((_,i)=>[155+126*Math.sin(i*Math.PI/5),155-126*Math.cos(i*Math.PI/5)]);
+    const peak=Math.max(...degree),next=Math.max(...degree.slice(1)),gap=peak-next;
+    $("rcModes").innerHTML=names.map((n,i)=>pairButton("rcmode",i,n,i===mode)).join("");
+    $("rcSteps").innerHTML="补边数 "+[0,1,2,3].map(i=>pairButton("rcstep",i,i?2*i:"原图",i===step)).join("");
+    const edges=links.map(([x,y],i)=>{
+      const added=i>=old.links.length;
+      const dim=selected!==-1&&x!==selected&&y!==selected;
+      return '<path d="M'+points[x].join(" ")+' L'+points[y].join(" ")+'" stroke="'+
+        (added?"var(--accent)":"var(--minor)")+'" stroke-width="'+(added?5:2)+'" opacity="'+(dim ? .16 : 1)+'"/>';
+    });
+    const nodes=points.map(([x,y],i)=>{
+      const active=i===selected;
+      return '<g data-rcnode="'+i+'" transform="translate('+x+' '+y+')"><circle r="16" stroke-width="2" stroke="'+
+        (active?"var(--warn)":"var(--accent)")+'" fill="'+(active?"var(--gold)":i?"var(--surface)":"var(--accent)")+'"/>'+
+        '<text y="5" fill="'+(active||i?"var(--ink)":"var(--surface)")+'">'+i+'</text></g>';
+    });
+    $("rcPlot").innerHTML='<svg viewBox="0 0 310 310" role="img" aria-label="'+names[mode]+'，补边数 '+t+'">'+edges.join("")+nodes.join("")+'</svg>';
+    $("rcScores").innerHTML='<div><span>顶点</span><span>度</span></div>'+degree.map((d,i)=>{
+      const label="顶点 "+i+"，度 "+d;
+      return '<button data-rcnode="'+i+'" aria-pressed="'+(selected===i)+'" aria-label="'+label+'"><span>'+i+'</span>'+
+        '<span class="rcRail"><i style="width:'+old.degree[i]*12.5+'%"></i><b style="width:'+(d-old.degree[i])*12.5+'%"></b></span>'+
+        '<strong>'+d+'</strong></button>';
+    }).join("");
+    $("rcSummary").innerHTML=[["最大度",peak],["次大度",next],["差",gap]].map(([k,n])=>'<span>'+k+' <b>'+n+'</b></span>').join("");
+    $("rcReason").textContent=t?"最大度点只有 0。其余顶点的度最大为 "+next+"。差为 "+gap+"，所补边数为偶数，故补了 "+t+" 条边。":"有多个最大度点。";
+  }
+  panel.addEventListener("click",e=>{
+    const el=e.target.closest("[data-rcmode],[data-rcstep],[data-rcnode]");
+    if(!el)return;
+    const {rcmode,rcstep,rcnode}=el.dataset;
+    if(rcmode!=null){mode=+rcmode;selected=-1;}
+    if(rcstep!=null)step=+rcstep;
+    if(rcnode!=null)selected=selected===+rcnode?-1:+rcnode;
+    const key=rcmode!=null?"rcmode":rcstep!=null?"rcstep":"rcnode";
+    draw();
+    if(e.detail===0)panel.querySelector('button[data-'+key+'="'+el.dataset[key]+'"]').focus({preventScroll:true});
+  });
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -5734,6 +5786,7 @@ function renderDetail() {
     (["text-6.1-blocks","text-6.1-order","ex-6.1.4"].includes(r.id)?monotonePanel():"")+
     (listPensViews.has(r.id)?listPensPanel():"")+
     (atlasViews.has(r.id)?atlasPanel():"")+
+    (raceViews.has(r.id)?racePanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -5787,6 +5840,7 @@ function renderDetail() {
   if($("dominoPanel"))initDomino(r.id);
   if($("listPensPanel"))initListPens(r.id);
   if($("atlasPanel"))initAtlas(r.id);
+  if($("racePanel"))initRace(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

@@ -122,6 +122,23 @@ class SiteTests(unittest.TestCase):
                 self.assertLessEqual(len(pens), d)
             self.assertEqual({c for _, _, c in edges}, set(range(1, d+2)))
 
+    def test_maximum_degree_gap(self):
+        graphs = self.db["race"]
+        self.assertEqual(len(graphs), 2)
+        for mode, rows in enumerate(graphs):
+            self.assertEqual(len(rows), 4)
+            base = rows[0]["links"]
+            self.assertEqual(len(base), 3 if mode else 10)
+            for step, row in enumerate(rows):
+                edges = row["links"]
+                self.assertEqual(edges[:len(base)], base)
+                self.assertEqual(len(set(tuple(sorted(e)) for e in edges)), len(base)+2*step)
+                self.assertTrue(all(x == 0 and y != x for x, y in edges[len(base):]))
+                degree = [sum(i in pair for pair in edges) for i in range(10)]
+                self.assertEqual(row["degree"], degree)
+                self.assertEqual(degree[0], 2+2*step)
+                self.assertEqual(degree[0]-max(degree[1:]), 2*step-int(not mode and step > 0))
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

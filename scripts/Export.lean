@@ -789,6 +789,12 @@ def atlasData : Json :=
     ("plane",toJson [plane D2.pos D2.edge D2.ink,plane D3.pos D3.edge D3.ink,
       plane D4.pos D4.edge D4.ink,plane D5.pos D5.edge D5.ink])]
 
+open Xu.UGraph.DegreeRace.Demo in
+def raceData : Json :=
+  toJson ([false,true].map fun b => List.ofFn fun i : Fin 4 => Json.mkObj [
+    ("links",toJson ((links b i).map fun e => [e.1.val,e.2.val])),
+    ("degree",toJson (List.ofFn (score b i)))])
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -971,6 +977,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/colors.json") colorData.compress
   IO.FS.writeFile (dir ++ "/listPens.json") listPensData.compress
   IO.FS.writeFile (dir ++ "/atlas.json") atlasData.compress
+  IO.FS.writeFile (dir ++ "/race.json") raceData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress
