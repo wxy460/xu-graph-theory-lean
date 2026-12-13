@@ -805,6 +805,23 @@ def taitData : Json := Json.mkObj [
     ("faces",toJson (List.ofFn fun i => (c i).val)),
     ("lines",toJson (List.ofFn fun i => (induced c i).val+1))]))]
 
+open Xu.KempeAudit in
+def auditCase {n m : ℕ} (t : Trial (Fin n) (Fin m)) : Json :=
+  let nodes (v : Fin n) (l : List (Fin m)) := (reached t.edges v l).eraseDups.map Fin.val
+  let color (c : Fin n → Fin 4) := List.ofFn fun i => if i = t.u then 0 else (c i).val + 1
+  Json.mkObj [
+    ("points",toJson (List.ofFn t.points)),
+    ("edges",toJson (List.ofFn fun i => ((t.edges i).1.val,(t.edges i).2.val))),
+    ("center",toJson t.u.val),("neighbors",toJson (t.neighbors.map Fin.val)),
+    ("conflict",toJson t.conflict.val),
+    ("chains",toJson [nodes t.b t.br,nodes t.b t.bs,nodes t.a t.ar,nodes t.d t.ds,nodes t.d t.fresh]),
+    ("rows",toJson [color t.initial,color (change t.edges t.initial t.b t.r t.br),
+      color (change t.edges t.initial t.b t.s t.bs),color t.first,color t.both,color t.second,
+      List.ofFn fun i => (t.final i).val+1])]
+
+open Xu.KempeAudit in
+def auditData : Json := toJson [auditCase Soifer.trial,auditCase Heawood.trial,auditCase Fritsch.trial]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -989,6 +1006,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/atlas.json") atlasData.compress
   IO.FS.writeFile (dir ++ "/race.json") raceData.compress
   IO.FS.writeFile (dir ++ "/tait.json") taitData.compress
+  IO.FS.writeFile (dir ++ "/audit.json") auditData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

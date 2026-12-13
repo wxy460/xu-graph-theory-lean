@@ -2001,6 +2001,76 @@ function initTait(id){
   draw();
 }
 
+const auditViews=new Map([["text-6.3-heawood",1],["text-6.3-component",1],["text-6.3-interference",1],
+  ["def-6.3-p273-3",0],["def-6.3-p273-2",2],["problem-6.3.7",0]]);
+function auditPanel(){
+  return '<figure class="viz" id="auditPanel"><div class="vizBar" id="kaNames"></div>'+
+    '<div class="vizBar" id="kaSteps"></div><div id="kaWork"><div id="kaPlot" tabindex="0"></div>'+
+    '<div id="kaRead"><div id="kaTabs"></div><div id="kaRing"></div></div></div>'+
+    '<div id="kaStatus" aria-live="polite"></div><figcaption>图 6.16　圆内的数字表示颜色。'+
+    '选取一个顶点，查看换色前后的颜色。</figcaption></figure>';
+}
+function initAudit(id){
+  const names=["Soifer 图","Heawood 图","Fritsch 图"],pens=["#fff","#16558e","#943550","#14634f","#854600"];
+  const title=["初始染色","交换 1、4","交换 1、3","第一次换色","按原分支同时换色","重新找分支","完整的 4 染色"];
+  let index=auditViews.get(id),step=4,pick=-1,large=false;
+  function draw(){
+    const data=db.audit[index],{points,edges,neighbors,rows,chains,center,conflict}=data,c=rows[step];
+    const faulty=step===4,prev=step===5?rows[3]:rows[0];
+    const branch=step===0||step===6?[]:step===4?[chains[2],chains[3]]:[chains[[0,0,1,2,0,4][step]]];
+    const sub=["₁","₂","₃","₄","₅"],key=i=>neighbors.includes(i)?"u"+sub[neighbors.indexOf(i)]:
+      center===i?"u":i===edges[conflict][0]?"y":i===edges[conflict][1]?"x":"v"+(i+1);
+    const node=i=>'<b class="kaColor" style="background:'+pens[i]+'">'+(i||"–")+'</b>';
+    $("kaNames").innerHTML=names.map((s,i)=>pairButton("kaindex",i,s,index===i)).join("");
+    $("kaSteps").innerHTML=pairButton("kastep",-1,"上一步")+'<span>'+(step+1)+' / 7</span>'+
+      pairButton("kastep",1,"下一步")+pairButton("kazoom",0,large?"还原":"放大",large);
+    $("kaTabs").innerHTML=title.map((text,i)=>pairButton("kashow",i,text,step===i)).join("");
+    $("kaRing").innerHTML='<div>邻点的颜色</div><div>'+neighbors.map(i=>'<button data-kanode="'+i+
+      '" aria-pressed="'+(i===pick)+'">'+key(i)+node(c[i])+'</button>').join("")+'</div>';
+    const scale=560/Math.max(...points.flat()),p=points.map(([x,y])=>[x*scale+26,y*scale+26]),radius=index===1?14:22;
+    const height=Math.max(...p.map(([x,y])=>y))+26;
+    const bars=edges.map(([v,w],i)=>{
+      const chain=branch.findIndex(a=>a.includes(v)&&a.includes(w));
+      const error=faulty&&i===conflict;
+      const stroke=error?"#e33535":chain===0?"var(--accent)":chain===1?"var(--warn)":"var(--minor)";
+      return '<path d="M'+p[v].join(" ")+"L"+p[w].join(" ")+'" stroke="'+stroke+'" stroke-width="'+
+        (error?9:chain!==-1?6:2.3)+'" opacity="'+(chain===-1&&!error ? .65 : 1)+'"'+(error?' class="kaBad"':'')+'/>';
+    });
+    const dots=p.map(([x,y],i)=>{
+      const active=i===pick||faulty&&edges[conflict].includes(i);
+      return '<g data-kanode="'+i+'" transform="translate('+x+' '+y+')"><title>'+key(i)+'</title>'+
+        (active?'<circle r="'+(radius+4)+'" fill="none" stroke="'+(i===pick?"var(--accent)":"#e33535")+'" stroke-width="3"/>':"")+
+        '<circle r="'+radius+'" stroke="'+(c[i]?"var(--surface)":"#233e44")+'" stroke-width="2" fill="'+pens[c[i]]+'"/>'+
+        '<text fill="'+(c[i]?"white":"#143339")+'" y="'+(radius*.48)+'" style="font-size:'+radius*1.41+'px">'+(c[i]||"u")+'</text></g>';
+    });
+    $("kaPlot").classList.toggle("kaLarge",large);
+    $("kaPlot").innerHTML='<svg viewBox="0 0 612 '+height+'" role="img" aria-label="'+names[index]+'">'+bars.join("")+dots.join("")+'</svg>';
+    const info=["邻点用尽四种颜色。","只在含 u₂ 的分支中换色，仍未腾出颜色。",
+      "只在含 u₂ 的分支中换色，仍未腾出颜色。","在含 u₁ 的分支中交换 2、4，u₃ 仍用颜色 2。",
+      "按原染色确定两个分支并同时换色，红线所示边的两端均为颜色 2。",
+      "按第一次换色的结果，在含 u₃ 的新分支内交换 2、3。"+(index===1?"此时 u₅ 改用颜色 2，仍无法给 u 染色。":"此时可给 u 染颜色 2。"),
+      "这里另给出全图的一种正常点 4 染色。"];
+    $("kaStatus").classList.toggle("kaWarn",faulty);
+    $("kaStatus").innerHTML=(pick<0?"":'<div>顶点 '+key(pick)+'　'+node(prev[pick])+' → '+node(c[pick])+'</div>')+
+      (step===4?'<b>两端同色的边 xy</b>　':"")+info[step];
+  }
+  $("auditPanel").onclick=e=>{
+    const t=e.target.closest("button,[data-kanode]");if(!t)return;
+    const [k,s]=Object.entries(t.dataset)[0],v=+s,focused=t===document.activeElement;
+    if(k==="kaindex"){index=v;pick=-1;large=false;}
+    if(k==="kastep")step=(step+v+7)%7;
+    if(k==="kashow")step=v;
+    if(k==="kanode")pick=v===pick?-1:v;
+    if(k==="kazoom")large=!large;
+    draw();
+    if(k==="kazoom"){
+      const box=$("kaPlot");box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;
+    }
+    if(focused)$("auditPanel").querySelector('button[data-'+k+'="'+s+'"]')?.focus({preventScroll:true});
+  };
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -5856,6 +5926,7 @@ function renderDetail() {
     (atlasViews.has(r.id)?atlasPanel():"")+
     (raceViews.has(r.id)?racePanel():"")+
     (taitViews.has(r.id)?taitPanel():"")+
+    (auditViews.has(r.id)?auditPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -5911,6 +5982,7 @@ function renderDetail() {
   if($("atlasPanel"))initAtlas(r.id);
   if($("racePanel"))initRace(r.id);
   if($("taitPanel"))initTait(r.id);
+  if($("auditPanel"))initAudit(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

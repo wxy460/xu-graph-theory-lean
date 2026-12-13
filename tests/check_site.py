@@ -158,6 +158,42 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(sorted(c for (x, y, _, _), c in zip(edges, lines, strict=True)
                                         if i in (x, y)), [1, 2, 3])
 
+    def test_kempe_obstructions(self):
+        cases = self.db["audit"]
+        self.assertEqual([len(c["edges"]) for c in cases], [20, 69, 21])
+        for case in cases:
+            edges = case["edges"]
+            u = case["center"]
+            a, b, d, r, s = ring = case["neighbors"]
+            rows = case["rows"]
+            self.assertEqual({v for e in edges if u in e for v in e} - {u}, set(ring))
+            self.assertEqual([rows[0][x] for x in ring], [2, 1, 2, 4, 3])
+            for i, (x, y, src, dest) in enumerate([(b, r, 0, 1), (b, s, 0, 2), (a, r, 0, 3),
+                                                    (d, s, 0, 4), (d, s, 3, 5)]):
+                color = rows[src]
+                choices = {color[x], color[y]}
+                comp = {x}
+                while True:
+                    expand = {v for e in edges if comp.intersection(e) for v in e if color[v] in choices}
+                    if expand <= comp:
+                        break
+                    comp |= expand
+                self.assertCountEqual(case["chains"][i], comp)
+                nxt = rows[3].copy() if dest == 4 else color.copy()
+                for z in comp:
+                    nxt[z] = sum(choices) - color[z]
+                self.assertEqual(nxt, rows[dest])
+            self.assertTrue(set(case["chains"][2]).isdisjoint(case["chains"][3]))
+            for j, row in enumerate(rows):
+                self.assertEqual([i for i, (x, y) in enumerate(edges) if row[x] == row[y]],
+                                 [case["conflict"]] if j == 4 else [])
+                self.assertEqual(row[u], 2 if j == 6 else 0)
+                available = {1, 2, 3, 4} - {row[x] for x in ring}
+                if j <= 3 or j == 5 and len(row) == 25:
+                    self.assertFalse(available)
+                else:
+                    self.assertIn(2, available)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

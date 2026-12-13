@@ -1366,3 +1366,24 @@
 #taExplain{min-height:3.3em}
 @container(max-width:525px){#taWork{grid-template-columns:1fr;gap:9px}#taPlot svg{max-width:315px}#taEdgeKeys .vizBar{grid-template-columns:repeat(6,1fr);max-width:320px}#taExplain{min-height:0}}
 @container(max-width:335px){#taitPanel .vizBar button{font-size:12px;padding:5px}#taSteps,#taSide{font-size:13px}#taModes{gap:4px}#taEdgeKeys .vizBar{gap:3px}}
+#kaSteps{margin:10px auto 12px;font-size:14px}
+#kaWork{display:grid;grid-template-columns:minmax(0,1fr) 215px;align-items:center;gap:12px;max-width:780px;margin:0 auto}
+#kaPlot{overflow:auto;min-width:0;max-height:560px}
+#kaPlot svg{display:block;width:100%;margin:auto;max-width:550px}
+#kaPlot.kaLarge svg{width:680px;max-width:none}
+#kaPlot g{cursor:pointer}
+#kaPlot text{font-family:var(--mono);font-weight:600;text-anchor:middle}
+#kaTabs{display:flex;flex-direction:column;gap:4px}
+#kaTabs button{background:var(--side);color:var(--minor);border-radius:6px;font-size:14px}
+#kaTabs button[aria-pressed=true]{background:var(--accent);color:var(--surface);font-weight:600}
+#kaRing{text-align:center;margin-top:10px;color:var(--minor);font:14px/1.5 var(--mono)}
+#kaRing>div+div{display:flex;justify-content:center;gap:4px;margin-top:5px}
+#kaRing button{display:grid;justify-items:center;gap:3px;border-radius:5px;padding:4px;color:var(--ink)}
+#kaRing button[aria-pressed=true]{background:var(--gold);outline:1px solid var(--warn)}
+.kaColor{display:inline-grid;place-items:center;color:white;font:600 14px var(--mono);width:24px;height:24px;border-radius:50%}
+.kaColor[style*="fff"]{color:#17343c;border:1px solid}
+#kaStatus{margin:14px auto 0;border-radius:8px;background:var(--tint);color:var(--ink);text-align:center;font-size:14px;padding:9px}
+#kaStatus.kaWarn{background:var(--gold);color:var(--warn)}
+#kaStatus div{margin:0 auto 7px}
+@container(max-width:610px){#kaWork{grid-template-columns:1fr}#kaTabs{flex-direction:row;flex-wrap:wrap;justify-content:center}#kaTabs button{font-size:13px;padding:5px 7px}#kaRing{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}#kaRing>div+div{margin:0}#kaStatus{margin-top:8px}}
+@container(max-width:340px){#kaNames button,#kaTabs button{padding:5px;font-size:12px}#kaRing{gap:3px}}

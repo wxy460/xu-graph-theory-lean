@@ -1612,17 +1612,21 @@ text-6.3-dualcolors	6.3	270	补充		四色问题的点染色与面染色两种�
 def-6.3-p271-1	6.3	271	术语		构形			indexed
 def-6.3-p271-2	6.3	271	术语		不可免完备集			indexed
 text-6.3-figure613	6.3	271	补充		图 6.13 中完全图与轮的面色数	K₄ 和 W₆ 的面色数均为 4。一般地，对 n≥4，轮 Wₙ 的面色数在 n 为偶数时为 4，在 n 为奇数时为 3。	Xu.UGraph.Wheel.figure613 Xu.UGraph.Wheel.first_complete Xu.UGraph.Wheel.face_formula Xu.UGraph.Representation.SelfDual.chi Xu.UGraph.apex_chi Xu.UGraph.apex_paint Xu.UGraph.Iso.same_chi Xu.UGraph.Iso.coloring_iff	proved
+text-6.3-heawood	6.3	272	正文		图 6.16(b) 中的 Heawood 反例	图 6.16(b) 中，按原染色分别确定含 u₁ 的 2、4 双色分支和含 u₃ 的 2、3 双色分支。若在这两个分支内同时换色，虽能使 u 的邻点均不用颜色 2，但相邻的 x 与 y 均变为颜色 2。若第一次换色后重新确定第二个分支，再换色后 u₅ 改用颜色 2。	Xu.KempeAudit.Heawood.edges Xu.KempeAudit.Heawood.points Xu.KempeAudit.Heawood.trial Xu.KempeAudit.Heawood.geometry Xu.KempeAudit.Heawood.neighbors Xu.KempeAudit.Heawood.chains Xu.KempeAudit.Heawood.changes Xu.KempeAudit.Heawood.failure Xu.KempeAudit.Heawood.blocked_swaps Xu.KempeAudit.Heawood.recompute Xu.KempeAudit.Heawood.blocked	proved
+text-6.3-component	6.3	272	补充		如何核对图中的双色连通分支	每次从指定顶点出发，依次添加两端均为指定两色之一且至少有一个端点已到达的边。再检查两端均为指定两色之一的每条边，确认没有一条边恰有一个端点已到达。这样就得到完整的双色连通分支。	Xu.KempeAudit.member Xu.KempeAudit.reached Xu.KempeAudit.accepts Xu.KempeAudit.Valid Xu.KempeAudit.inside Xu.KempeAudit.exact_component Xu.KempeAudit.change Xu.KempeAudit.is_swap	proved
 def-6.3-p273-1	6.3	273	术语		可约构形			indexed
-def-6.3-p273-2	6.3	273	术语		Fritsch图			indexed
-def-6.3-p273-3	6.3	273	术语		Soifer图			indexed
+def-6.3-p273-2	6.3	273	术语		Fritsch图	图 6.16(c) 的 Fritsch 图有 9 个顶点、21 条边。取图中最下方的顶点为 u，先给其余 8 个顶点染色。	Xu.KempeAudit.Fritsch.edges Xu.KempeAudit.Fritsch.points Xu.KempeAudit.Fritsch.trial Xu.KempeAudit.Fritsch.geometry	defined
+def-6.3-p273-3	6.3	273	术语		Soifer图	图 6.16(a) 的 Soifer 图有 9 个顶点、20 条边。取正方形内部最上方的顶点为 u。	Xu.KempeAudit.Soifer.edges Xu.KempeAudit.Soifer.points Xu.KempeAudit.Soifer.trial Xu.KempeAudit.Soifer.geometry	defined
+text-6.3-interference	6.3	273	补充		先后两次换色时第二个双色分支的变化	两个双色分支即使没有公共顶点，仍可能有边连接它们。在这三个例子中，第一次换色会改变第二个双色分支。若按新染色重新确定第二个分支，再换色一定保持正常染色，但未必能给 u 腾出颜色。	Xu.KempeAudit.Trial Xu.KempeAudit.Trial.Ring Xu.KempeAudit.Trial.ring_neighbors Xu.KempeAudit.Trial.Chains Xu.KempeAudit.Trial.Changes Xu.KempeAudit.Trial.Obstruction Xu.KempeAudit.Trial.obstruction Xu.KempeAudit.Trial.no_single Xu.KempeAudit.separate Xu.KempeAudit.Trial.finish_ok	proved
 text-6.3-hamilton	6.3	274	补充		Tait 的 Hamilton 圈假设与 Tutte 的反例	若每个 3 正则 3 连通简单平面图均为 Hamilton 图，则由习题 6.2.6 和 6.3.6 可推出四色定理。但第 3 章中的 Tutte 图是这一假设的反例。	Xu.UGraph.Tait.HamiltonClaim Xu.UGraph.Tait.hamilton_implies_four Xu.Figure612.hamilton_claim_false	proved
 problem-6.3.1	6.3	274	习题	6.3.1	面 2 色可染与偶度顶点	平图无割边且面色数至多为 2，当且仅当每个顶点的度均为偶数。对偶图的全部边构成一个边割，恰好对应原图的全部边构成偶度子图。	Xu.UGraph.Representation.face_two Xu.UGraph.two_cut	proved
 problem-6.3.2	6.3	274	习题	6.3.2	三角剖分图的点染色与 3 正则平图的面染色			indexed
 problem-6.3.3	6.3	274	习题	6.3.3	Hamilton 平图的面 4 染色	Hamilton 平图的面色数至多为 4。给定一个 Hamilton 圈，圈上的边对应对偶图中的一个边割。不在圈上的边在对偶图中构成林，因而可用另一个边割覆盖。这两个边割给出所求的面染色。	Xu.UGraph.Hamiltonian.face_four Xu.UGraph.HamiltonEdges.four Xu.UGraph.HamiltonEdges.dual_forest	proved
 problem-6.3.4	6.3	274	习题	6.3.4	无割边的 3 正则简单平图的面染色	要证明每个平图的面色数至多为 4，只需对每个无割边的 3 正则简单平图证明这个结论。	Xu.UGraph.Tait.CubicFaces Xu.UGraph.Tait.cubic_faces Xu.UGraph.Tait.no_bridge	proved
-problem-6.3.5	6.3	275	习题	6.3.5	直线划分的区域只需两种颜色			indexed
+text-6.3-line	6.3	275	补充		有公共边界线段的两个不同区域恰由一条直线分隔	同一区域内各点在每条直线的同一侧。反之，若两点在每条直线的同一侧，则连接它们的线段不与任何直线相交，故两点在同一区域。若两个不同区域的公共边界上有两个不同的点，则分隔这两个区域的直线必须经过这两点，故恰有一条。	Xu.Arrangement.Line.cont Xu.Arrangement.Line.affine Xu.Arrangement.positive Xu.Arrangement.sign Xu.Arrangement.sign_mem Xu.Arrangement.one_cell Xu.Arrangement.on_line Xu.Arrangement.Neighbors.erase	proved
+problem-6.3.5	6.3	275	习题	6.3.5	直线划分的区域只需两种颜色	在平面上任作有限条直线，将它们的并集从平面中删去。余下的每个连通区域按它所在正半平面个数的奇偶性染色。有一段公共边界的两个区域异色。重合的直线只计一次。	Xu.Arrangement.Line Xu.Arrangement.Line.height Xu.Arrangement.Line.coordinates Xu.Arrangement.Line.unique Xu.Arrangement.lines Xu.Arrangement.Cell Xu.Arrangement.Neighbors Xu.Arrangement.paint Xu.Arrangement.finite Xu.Arrangement.arrangement Xu.Arrangement.two	proved
 problem-6.3.6	6.3	275	习题	6.3.6	四色问题与 Tait 猜想	四色问题的肯定回答等价于每个 3 正则 3 连通简单平面图的边色数均为 3。	Xu.UGraph.Tait.ThreeEdges Xu.UGraph.Tait.tait_three Xu.UGraph.Tait.restrict_three Xu.UGraph.Tait.three_to_two	proved
-problem-6.3.7	6.3	275	习题	6.3.7	Soifer 图与 Fritsch 图中的 Kempe 换色			indexed
+problem-6.3.7	6.3	275	习题	6.3.7	Soifer 图与 Fritsch 图中的 Kempe 换色	在 Soifer 图与 Fritsch 图中，均可给 G−u 作点 4 染色，使第 273 页按原染色确定两个双色分支再同时换色的做法失效。若第一次换色后重新确定第二个分支，则对图中所选的初始染色，两图都能给 u 染颜色 2。两图都是 Kempe 论证的反例。	Xu.KempeAudit.Soifer.failure Xu.KempeAudit.Fritsch.failure Xu.KempeAudit.Soifer.neighbors Xu.KempeAudit.Soifer.chains Xu.KempeAudit.Soifer.changes Xu.KempeAudit.Fritsch.neighbors Xu.KempeAudit.Fritsch.chains Xu.KempeAudit.Fritsch.changes Xu.KempeAudit.Soifer.blocked_swaps Xu.KempeAudit.Fritsch.blocked_swaps Xu.KempeAudit.Soifer.recompute Xu.KempeAudit.Fritsch.recompute Xu.KempeAudit.Soifer.success Xu.KempeAudit.Fritsch.success	proved
 problem-6.3.8	6.3	275	习题	6.3.8	四种构形组成的不可免完备集			indexed
 problem-6.3.9	6.3	275	习题	6.3.9	最小反例的连通度与三角剖分			indexed
 def-6.4-p275-1	6.4	275	术语		整数流			indexed

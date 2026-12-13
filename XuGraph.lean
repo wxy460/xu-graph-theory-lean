@@ -1001,6 +1001,7 @@ import XuGraph.Chapter05.TwoFactors
 import XuGraph.Chapter05.TwoOpt
 import XuGraph.Chapter05.UniversalVertices
 import XuGraph.Chapter05.WeightedBoard
+import XuGraph.Chapter06.Arrangement
 import XuGraph.Chapter06.AtlasBound
 import XuGraph.Chapter06.AtlasCards
 import XuGraph.Chapter06.AtlasExtend
@@ -1072,6 +1073,7 @@ import XuGraph.Chapter06.FirstCount
 import XuGraph.Chapter06.FirstLimit
 import XuGraph.Chapter06.FiveColor
 import XuGraph.Chapter06.FourCritical
+import XuGraph.Chapter06.Fritsch
 import XuGraph.Chapter06.GTMerge
 import XuGraph.Chapter06.GTSquare
 import XuGraph.Chapter06.GTStar
@@ -1084,6 +1086,7 @@ import XuGraph.Chapter06.GrotzschTheorem
 import XuGraph.Chapter06.HajosGraph
 import XuGraph.Chapter06.HajosObstruction
 import XuGraph.Chapter06.HamiltonFaces
+import XuGraph.Chapter06.Heawood
 import XuGraph.Chapter06.KYBoundary
 import XuGraph.Chapter06.KYCompress
 import XuGraph.Chapter06.KYCount
@@ -1093,6 +1096,7 @@ import XuGraph.Chapter06.KYObstacle
 import XuGraph.Chapter06.KYPotential
 import XuGraph.Chapter06.KYTriangle
 import XuGraph.Chapter06.Kempe
+import XuGraph.Chapter06.KempeAudit
 import XuGraph.Chapter06.KempeCrossing
 import XuGraph.Chapter06.KempeExample
 import XuGraph.Chapter06.LineBrooks
@@ -1119,12 +1123,15 @@ import XuGraph.Chapter06.PlaneFiveLists
 import XuGraph.Chapter06.PrescribedColors
 import XuGraph.Chapter06.RaceTables
 import XuGraph.Chapter06.RareMaximum
+import XuGraph.Chapter06.Recompute
 import XuGraph.Chapter06.RegularCut
 import XuGraph.Chapter06.RenameVertices
 import XuGraph.Chapter06.RoundPairs
 import XuGraph.Chapter06.SequentialColor
+import XuGraph.Chapter06.Simultaneous
 import XuGraph.Chapter06.SmallSupport
 import XuGraph.Chapter06.SmallTriangleFree
+import XuGraph.Chapter06.Soifer
 import XuGraph.Chapter06.SquareTable
 import XuGraph.Chapter06.StarOrder
 import XuGraph.Chapter06.SubdivisionCost
