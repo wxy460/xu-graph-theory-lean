@@ -32,6 +32,32 @@ class SiteTests(unittest.TestCase):
         self.assertIn("diagonalPanel", functions)
         self.assertCountEqual(functions, set(functions))
 
+    def test_list_coloring(self):
+        a = self.db["listPens"]
+        p = a["pairs"]
+        self.assertEqual(p[2:], [list(t) for t in itertools.product(*p[:2])])
+        self.assertEqual(len(a["cases"]), 9)
+        for c, (x, y) in zip(a["cases"], itertools.product(p[0]+[5], p[1]+[5]), strict=True):
+            self.assertEqual(c[:2], [x, y])
+            for i, row in enumerate(p[2:], 2):
+                self.assertEqual(c[i], next(z for z in row+[5] if z != x and z != y))
+        pens, chosen, order = a["pens"], a["chosen"], a["rank"]
+        self.assertEqual(len(pens), 9)
+        for i, row in enumerate(pens):
+            self.assertEqual(len(set(row)), 3)
+            self.assertIn(chosen[i], row)
+            self.assertEqual(order[i], (i//3+i%3)%3+1)
+            for j in range(i):
+                if i//3 == j//3 or i%3 == j%3:
+                    self.assertNotEqual(chosen[i], chosen[j])
+        for color, count in enumerate([3, 2, 1, 2, 1], 1):
+            match = [i for i, c in enumerate(chosen) if c == color]
+            self.assertEqual(len(match), count)
+            for i, row in enumerate(pens):
+                if color in row and chosen[i] > color:
+                    self.assertTrue(any(i//3 == j//3 and order[j] < order[i] or
+                                        i%3 == j%3 and order[j] > order[i] for j in match))
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

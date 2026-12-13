@@ -1612,6 +1612,109 @@ function initStable(id){
   draw();
 }
 
+const listPensViews=new Map([
+  ["problem-6.2.11",0],["text-6.2-quantifier",0],["text-6.2-twofour",0],
+  ["text-6.2-listbound",0],["text-6.2-slots",0],["text-6.2-kernel",1],
+  ["text-6.2-galvin",1],["text-6.2-prefer",1],["text-6.2-threepairs",1],
+  ["def-6.2-p268-1",0],["def-6.2-p268-2",1],["def-6.2-p268-3",0],
+  ["def-6.2-p268-4",1],["conj-6.2-list",1]
+]);
+function listPensPanel(){
+  return '<figure class="viz" id="listPensPanel"><div id="lpView" class="vizBar"></div>'+
+    '<div id="lpControls" class="vizBar"></div><div id="lpWork"><div id="lpPlot"></div><div id="lpGrid"></div></div>'+
+    '<div id="lpStatus" aria-live="polite"></div><figcaption id="lpNote"></figcaption></figure>';
+}
+function initListPens(id){
+  const data=db.listPens,ink=["var(--surface)","#046858","#a93f22","#334eb4","#853591","#906100"];
+  const names=["x₁","x₂","y₁","y₂","y₃","y₄"],group=["x₁","x₂","x₃","y₁","y₂","y₃"];
+  const v=e=>Math.floor(e/3),w=e=>e%3+3,tag=e=>group[v(e)]+group[w(e)];
+  let edge=listPensViews.get(id),size=2,choices=[0,0],round=1,pick=2,ranks=false;
+  const chip=(a,s="")=>'<b class="lpChip '+s+'" style="--lp:'+ink[a]+'">'+(a||"×")+'</b>';
+  const mark=(x,y,name,a,blocked=false)=>'<g transform="translate('+x+','+y+')">'+
+    '<circle r="21" stroke="'+(blocked?"var(--warn)":a?"var(--surface)":"var(--ink)")+
+    '" fill="'+(a?ink[a]:blocked?"var(--gold)":"var(--surface)")+'"/><text fill="'+(a?"white":"var(--ink)")+'">'+name+'</text></g>';
+  function vertex(){
+    $("lpControls").innerHTML='<span>每张列表的颜色数</span>'+[2,3].map(k=>pairButton("lpnum",k,k,k===size)).join("");
+    const lists=data.pairs.map(l=>size===3?l.concat(5):l),[a,b]=choices;
+    const c=size===3?data.cases[3*a+b]:[lists[0][a],lists[1][b]];
+    if(size===2) for(const row of lists.slice(2)) c.push(row.find(z=>z!==c[0]&&z!==c[1])||0);
+    const stop=c.indexOf(0);
+    let paths="",verts="",grid='<table><thead><tr><th></th><th>可选颜色</th><th>所选颜色</th></tr></thead><tbody>';
+    data.points.forEach(([x,y],i)=>{
+      if(i>=2) for(const [u,v] of data.points.slice(0,2))
+        paths+='<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="'+(i===stop?"var(--warn)":"var(--minor)")+
+          '" stroke-width="'+(i===stop?4:1.7)+'"/>';
+      verts+=mark(x,y,names[i],c[i],i===stop);
+      grid+='<tr'+(i===stop?' class="lpBlocked"':'')+'><th>'+names[i]+'</th><td>'+
+        lists[i].map((z,j)=>i>=2?chip(z,c[0]===z||c[1]===z?"lpOff":""):
+          '<button aria-label="'+names[i]+' · '+z+'" data-lpcolor="'+(3*i+j)+'" aria-pressed="'+
+          (choices[i]===j)+'">'+chip(z)+'</button>').join("")+'</td><td>'+chip(c[i])+'</td></tr>';
+    });
+    $("lpPlot").innerHTML='<svg viewBox="0 0 360 300" role="img" aria-label="K₂,₄">'+paths+verts+'</svg>';
+    $("lpGrid").innerHTML=grid+'</tbody></table>';
+    $("lpStatus").textContent=stop>=0?names[stop]+" 无色可选。所选的两种颜色恰好用尽了这个顶点的列表。":"所有顶点都能染色。";
+    $("lpNote").textContent="选择 x₁、x₂ 的颜色，查看 y₁ 至 y₄ 的列表中还有哪些颜色可用。划去的颜色已被邻点使用。";
+  }
+  const ready=e=>data.pens[e].includes(round)&&data.chosen[e]>=round;
+  const fav=e=>data.chosen.findIndex((col,f)=>col===round&&(
+    v(e)===v(f)&&data.rank[f]<data.rank[e]||w(e)===w(f)&&data.rank[f]>data.rank[e]));
+  function edges(){
+    $("lpControls").innerHTML=pairButton("lpround",(round+3)%5+1,"上一轮")+'<span>颜色 '+round+
+      ' / 5</span>'+pairButton("lpround",round%5+1,"下一轮")+pairButton("lprank",0,"按编号查看",ranks);
+    const pos=group.map((_,i)=>[i<3?42:318,40+(i%3)*110]);
+    let dim="",lit="",labels="",grid='<table><thead><tr><th></th>'+group.slice(3).map(n=>'<th>'+n+'</th>').join("")+
+      '</tr></thead><tbody>';
+    const lose=ready(pick)&&data.chosen[pick]!==round,win=lose?fav(pick):-1;
+    let count=0,used=0;
+    data.chosen.forEach((c,e)=>{
+      const live=c===round,[x,y]=pos[v(e)],[a,b]=pos[w(e)],row=e%3;
+      if(live)count++;
+      if(c<=round)used++;
+      let line='<path d="M'+x+' '+y+'L'+a+' '+b+'" stroke="'+
+        (c<=round?ink[c]:ready(e)?"var(--minor)":"var(--border)")+'" stroke-width="'+
+        (live?6:pick===e?4:c<round?3:1.7)+'"'+(c>round&&ready(e)?' stroke-dasharray="6 5"':'')+'/>';
+      if(live||e===pick)lit+=line;else dim+=line;
+      if(row===0)grid+='<tr><th>'+group[v(e)]+'</th>';
+      grid+='<td><button data-lpedge="'+e+'" aria-pressed="'+(pick===e)+'" aria-label="'+tag(e)+
+        '" class="'+(live?"lpNow":c<round?"lpPast":ready(e)?"lpReady":"")+(win===e?" lpWin":"")+'">'+
+        (ranks?'<strong>'+data.rank[e]+'</strong>':data.pens[e].map(t=>chip(t,
+          c<=round&&c===t?"lpWin":(c<=round||t<round)?"lpOff":"")).join(""))+'</button></td>';
+      if(row===2)grid+='</tr>';
+    });
+    pos.forEach(([x,y],i)=>{labels+=mark(x,y,group[i],0)});
+    $("lpPlot").innerHTML='<svg role="img" aria-label="K₃,₃" viewBox="0 0 360 300">'+dim+lit+labels+'</svg>';
+    $("lpGrid").innerHTML=grid+'</tbody></table><div class="lpKey">'+(ranks?"正常边染色的编号":
+      '<span>候选边</span><span>选入匹配</span><span>已染色</span>')+'</div>';
+    let why;
+    if(lose)why=tag(pick)+" → "+tag(win)+"　"+(v(pick)===v(win)?"左端点相同，编号较小者优先。":"右端点相同，编号较大者优先。");
+    else why=tag(pick)+"　"+(data.chosen[pick]===round?"选入匹配":data.chosen[pick]<round?"已染色":"这条边的列表中没有当前颜色。");
+    $("lpStatus").innerHTML='<div>选入匹配 '+count+' 条边　已染色 '+used+' / 9</div><div>'+why+'</div>';
+    $("lpNote").textContent="每个格子对应一条边。点选格子可查看这条边在本轮的选择依据。加粗的边构成本轮所选的匹配。候选边中未选的每条边都指向本轮所选的一条边。";
+  }
+  function draw(){
+    $("lpView").innerHTML=pairButton("lptype",0,"K₂,₄ · 点染色",!edge)+pairButton("lptype",1,"K₃,₃ · 边染色",edge===1);
+    edge?edges():vertex();
+  }
+  $("listPensPanel").onclick=e=>{
+    const el=e.target.closest("button");if(!el)return;
+    const d=el.dataset;
+    if("lptype" in d)edge=+d.lptype;
+    if("lpnum" in d){size=+d.lpnum;choices=choices.map(i=>i<size?i:0)}
+    if("lpcolor" in d)choices[Math.floor(+d.lpcolor/3)]=+d.lpcolor%3;
+    if("lpedge" in d)pick=+d.lpedge;
+    if("lprank" in d)ranks=!ranks;
+    if("lpround" in d){
+      round=+d.lpround;
+      pick=data.chosen.findIndex((c,e)=>ready(e)&&c>round);
+      if(pick<0)pick=data.chosen.indexOf(round);
+    }
+    draw();
+    const key=Object.keys(d)[0],focus=$("listPensPanel").querySelector('[data-'+key+'="'+d[key]+'"]');
+    if(focus)focus.focus({preventScroll:true});
+  };
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -5463,6 +5566,7 @@ function renderDetail() {
     (Object.hasOwn(boardViews,r.id)?dominoPanel():"")+
     (["text-6.1-kempe","text-6.1-figure66","text-6.1-swap","thm-6.1.4"].includes(r.id)?kempePanel():"")+
     (["text-6.1-blocks","text-6.1-order","ex-6.1.4"].includes(r.id)?monotonePanel():"")+
+    (listPensViews.has(r.id)?listPensPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -5514,6 +5618,7 @@ function renderDetail() {
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
   if($("dominoPanel"))initDomino(r.id);
+  if($("listPensPanel"))initListPens(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

@@ -1281,3 +1281,35 @@
 @container(max-width:414px){#totalPanel #totalGrid table:has(tr>td:nth-child(10)) button[data-paint]{width:min(30px,calc((100cqw - 48px)/12));font-size:13px}#totalGrid :is(th,td){min-width:12px}#totalGrid table{font-size:13px}}
 @container(max-width:326px){#totalPanel #totalGrid table:has(tr>td:nth-child(9)) button[data-paint]{width:min(30px,calc((100cqw - 43px)/8))}#totalPanel #totalGrid table:has(tr>td:nth-child(10)) button[data-paint]{width:calc((100cqw - 43px)/9);font-size:12px}#totalPanel #totalGrid table:has(tr>td:nth-child(13)) button[data-paint]{width:calc((100cqw - 43px)/12);font-size:11px}}
 @container(max-width:548px){#totalWork{grid-template-columns:minmax(0,1fr);gap:10px;margin:13px auto}#totalGraph svg{max-height:221px}#totalViews button{padding-inline:6px}#totalViews,#totalPaint{gap:5px}#totalResult{font-size:14px;padding:7px 3px}#totalPaint>span{flex-basis:100%}#totalPanel #totalPaint button[data-paint]:not([data-paint="0"]){width:27px}}
+#listPensPanel{text-align:center;font-size:14px}
+#lpNote{text-wrap:pretty}
+#lpControls{margin:12px auto}
+#lpWork{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:20px;max-width:820px;margin:13px auto}
+#lpPlot svg{width:100%;max-height:294px;display:block;margin:auto}
+#lpPlot text{font:600 21px system-ui;text-anchor:middle;dominant-baseline:central}
+#lpPlot circle{stroke-width:1.8}
+#lpGrid{container-type:inline-size}
+#lpGrid table{border-spacing:4px;margin:auto;font-size:15px;font-variant-numeric:tabular-nums}
+#lpGrid td,#lpGrid th{padding:0}
+#lpGrid th{font-weight:550;color:var(--minor);padding:0 6px;font-size:16px}
+#lpGrid thead th{font-size:14px}
+#lpGrid td{border-radius:6px;padding:4px 2px;white-space:nowrap}
+#lpGrid tr.lpBlocked td,#lpGrid tr.lpBlocked th{background:var(--gold);color:var(--warn)}
+.lpChip{display:inline-grid;place-items:center;width:25px;height:25px;font:550 14px system-ui;border-radius:5px;background:var(--lp);color:white;margin:0 2px}
+.lpChip.lpOff{background:var(--side);text-decoration:line-through 2px;color:var(--minor)}
+.lpChip[style*="surface"]{color:var(--warn);font-size:20px}
+#lpGrid button{padding:1px 0;border-radius:5px;box-sizing:border-box;color:var(--ink)}
+#lpGrid button[aria-pressed=true]{background:none;outline:2px solid var(--ink);outline-offset:1px}
+#lpGrid button[data-lpcolor] b{width:29px;height:29px}
+#lpGrid button[data-lpedge]{border:1px solid var(--border);background:var(--surface);border-radius:6px;width:clamp(68px,27cqw,100px);height:clamp(40px,14cqw,53px)}
+#lpGrid button[data-lpedge] .lpChip{width:clamp(18px,6.9cqw,25px);margin:0 1px}
+#lpGrid button.lpReady,.lpKey span:first-child{background:var(--gold);color:var(--warn)}
+#lpGrid button.lpNow,.lpKey span:nth-child(2){background:var(--tint);color:var(--accent);border-color:var(--accent)}
+#lpGrid button.lpPast,.lpKey span:last-child{background:var(--code)}
+#lpGrid button.lpWin{box-shadow:inset 0 0 0 2px var(--accent)}
+.lpKey{display:flex;gap:6px;justify-content:center;font-size:13px;margin-top:12px;color:var(--minor)}
+.lpKey span{padding:3px 6px;border-radius:4px}
+#lpStatus{background:var(--tint);border-radius:7px;padding:8px;color:var(--accent);text-wrap:balance;line-height:1.8}
+@media(prefers-color-scheme:dark){#lpPlot path[stroke^="#"]{filter:brightness(1.45)}}
+@container(max-width:315px){#lpGrid th{padding-inline:2px}#lpGrid table{border-spacing:2px}#lpGrid td{padding-inline:1px}#lpGrid button[data-lpedge]{width:26cqw}#lpGrid button[data-lpedge] .lpChip{font-size:12px;width:6.6cqw;height:22px}#lpControls button{font-size:13px;padding:5px}#lpControls{gap:4px}}
+@container(max-width:585px){#lpWork{grid-template-columns:minmax(0,1fr);gap:10px}#lpPlot svg{max-height:202px}#lpPlot text{font-size:22px}#lpGrid td{padding-block:2px}}

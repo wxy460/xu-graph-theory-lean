@@ -1068,6 +1068,14 @@ import XuGraph.Chapter06.Kempe
 import XuGraph.Chapter06.KempeCrossing
 import XuGraph.Chapter06.KempeExample
 import XuGraph.Chapter06.LineBrooks
+import XuGraph.Chapter06.ListExamples
+import XuGraph.Chapter06.ListGalvin
+import XuGraph.Chapter06.ListKernel
+import XuGraph.Chapter06.ListNumbers
+import XuGraph.Chapter06.ListPaint
+import XuGraph.Chapter06.ListReserve
+import XuGraph.Chapter06.ListSeparator
+import XuGraph.Chapter06.ListTotal
 import XuGraph.Chapter06.MinorColor
 import XuGraph.Chapter06.MonotoneBlocks
 import XuGraph.Chapter06.MonotonePaths
@@ -1075,6 +1083,8 @@ import XuGraph.Chapter06.OddIntersection
 import XuGraph.Chapter06.PentagonClones
 import XuGraph.Chapter06.PentagonFrame
 import XuGraph.Chapter06.PentagonPaint
+import XuGraph.Chapter06.PlaneBipLists
+import XuGraph.Chapter06.PlaneFiveLists
 import XuGraph.Chapter06.PrescribedColors
 import XuGraph.Chapter06.RegularCut
 import XuGraph.Chapter06.RoundPairs
@@ -1083,6 +1093,7 @@ import XuGraph.Chapter06.SmallTriangleFree
 import XuGraph.Chapter06.SquareTable
 import XuGraph.Chapter06.StarOrder
 import XuGraph.Chapter06.SubdivisionCost
+import XuGraph.Chapter06.Thomassen
 import XuGraph.Chapter06.Timetable
 import XuGraph.Chapter06.TotalBipartite
 import XuGraph.Chapter06.TotalBounds
