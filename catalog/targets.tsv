@@ -1015,20 +1015,31 @@ problem-4.3.11	4.3	185	习题	4.3.11	有向图的围长与点连通度	设 D 是
 problem-4.3.12	4.3	185	习题	4.3.12	有向图的阶、直径、连通度与最小出入度	设 D 是 ν 阶强连通简单有向图，ν≥2。以 d 表示直径，κ 表示点连通度，则 ν≥κ(d−3)+δ⁺+δ⁻+2。直径至少为 3 时，取有向距离为 d 的顶点对，按离起点的有向距离分层，各中间层都是分离集。单点无弧图是原题的反例，左端为 1，右端为 2。	Xu.DGraph.diameter_order Xu.DGraph.size_by_diameter Xu.DGraph.withinSteps Xu.DGraph.layer_size Xu.DGraph.first_layer Xu.DGraph.final_layer Xu.DGraph.cumulative Xu.DGraph.far_pair Xu.DGraph.incomplete_bound Xu.DGraph.complete_bound Xu.SingleVertex.D Xu.SingleVertex.exception	corrected
 problem-4.3.13	4.3	185	习题	4.3.13	保持边连通度下界的定向	(a) 若 G 有一个定向 D 使 λ(D)≥k，则 λ(G)≥2k。每个非平凡边割中，两个方向各有至少 k 条弧。(b) 若 λ(G)≥2，则 G 有强连通定向。(c) 若 G 是 Euler 图且 λ(G)≥2k，则存在满足 λ(D)≥k 的 Euler 定向。	Xu.UGraph.IsOrientation.twice Xu.UGraph.robbins Xu.UGraph.euler_orientation Xu.UGraph.IsOrientation.balanced_edge Xu.DGraph.underlying_cut_size	proved
 problem-4.3.14	4.3	185	习题	4.3.14	边不交支撑树的存在性	若 λ(G)≥2k，则 G 含 k 棵两两边不交的支撑树。将顶点集分为 r≥2 个非空部分，每一部分与其余部分之间都至少有 2k 条边。将这些边割的边数相加，连接不同部分的每条边正好计两次，故不同部分之间至少有 kr 条边，满足划分判据。	Xu.UGraph.edge_disjoint_trees Xu.UGraph.partition_of_lambda Xu.UGraph.partition_surplus Xu.UGraph.part_cuts	proved
-def-4.4-p185-1	4.4	185	术语		运输方案			indexed
-def-4.4-p186-1	4.4	186	术语		饱和路与非饱和路			indexed
-def-4.4-p186-2	4.4	186	术语		增广路			indexed
-def-4.4-p186-3	4.4	186	术语		增广路修正流			indexed
+def-4.4-p185-1	4.4	185	术语		运输方案	以产地为发点、销地为收点，用弧的容量表示各段的运输能力。运量为 v 的方案满足 v≥0、各弧上的流量不超过容量且非负，发点的净流出量和收点的净流入量均为 v，其他顶点的净流出量均为 0。	Xu.CapacityNetwork.TransportPlan Xu.CapacityNetwork.plan_iff Xu.CapacityNetwork.maximum_plan	defined
+def-4.4-p186-1	4.4	186	术语		饱和路与非饱和路	若路上至少有一条弧的可调整量为 0，则称该路为 f 饱和路。若每条弧的可调整量都为正，则称为 f 非饱和路。	Xu.CapacityNetwork.Saturated Xu.CapacityNetwork.OpenRoute Xu.CapacityNetwork.open_iff_not_saturated Xu.CapacityNetwork.saturated_iff	defined
+def-4.4-p186-2	4.4	186	术语		增广路	从发点到收点的 f 非饱和路称为 f 增广路。按教材对路的定义，内点互不相同。寻找增广路时，可以进一步要求所有顶点互不相同。	Xu.CapacityNetwork.Incrementing Xu.CapacityNetwork.incrementing_iff Xu.CapacityNetwork.exists_incrementing Xu.CapacityNetwork.Augmenting	defined
+def-4.4-p186-3	4.4	186	术语		增广路修正流	沿增广路 P 调整各条弧上的流量，调整量为 σ_P(y)，所得流称为修正流。它的流量比原来增加 σ_P(y)。	Xu.CapacityNetwork.augment Xu.CapacityNetwork.adjust Xu.CapacityNetwork.revised	defined
 ex-4.4.1	4.4	186	例	4.4.1	网络中的增广路			indexed
-def-4.4-p187-1	4.4	187	术语		标号法			indexed
-thm-4.4.1	4.4	187	定理	4.4.1	最大流与增广路			indexed
+eq-4.4.1	4.4	186	公式	4.4.1	沿增广路对各条弧的流量作修正	当 a∈P⁺ 时，f̃(a)=f(a)+σ_P(y)。当 a∈P⁻ 时，f̃(a)=f(a)−σ_P(y)。其余弧上 f̃(a)=f(a)。	Xu.CapacityNetwork.revised_formula Xu.CapacityNetwork.signs_disjoint Xu.CapacityNetwork.revised	proved
+text-4.4-signs	4.4	186	正文		路的正向弧集与反向弧集	取连接 x 与 u 的一条路 P，给定从 x 到 u 的行进方向。顺着弧的方向经过的弧构成 P⁺，逆着弧的方向经过的弧构成 P⁻。用弧的原编号和一个布尔值记录每一步，false 表示正向，true 表示反向。同一条弧不能重复使用。	Xu.DGraph.SignedPath Xu.DGraph.lift_signed Xu.DGraph.forget_signs Xu.CapacityNetwork.forward Xu.CapacityNetwork.backward Xu.CapacityNetwork.signs_disjoint	proved
+text-4.4-room	4.4	186	正文		各条弧的可调整量与路的可调整量	正向经过弧 a 时，σ(a)=c(a)−f(a)。反向经过时，σ(a)=f(a)。对非空路 P，σ_P(u) 是沿路各个 σ(a) 的最小值。它非负，且至少在一条弧上取到。	Xu.CapacityNetwork.residual Xu.CapacityNetwork.residual_nonneg Xu.CapacityNetwork.bottleneck Xu.CapacityNetwork.bottleneck_le Xu.CapacityNetwork.bottleneck_attained Xu.Marking.amount Xu.Marking.amount_min	proved
+def-4.4-p187-1	4.4	187	算法		标号法	给发点标号并将其放入队列。每次取出队首顶点，按顺序扫描与它关联的弧，若该弧上的可调整量为正且另一端点未标号，就把该邻点标号并加入队尾。若收点已标号，按前驱回溯增广路，修正流后重新标号。若队列已空且收点未标号，算法结束。	Xu.Marking.labels Xu.Marking.Pass Xu.Marking.Result Xu.Marking.run Xu.Marking.solve Xu.Marking.revise Xu.LabelQueue.seek	defined
+thm-4.4.1	4.4	187	定理	4.4.1	最大流与增广路	有限容量网络中的流 f 是最大流，当且仅当不存在 f 增广路。此时，从发点沿可调整量为正的弧所能到达的顶点组成一个最小割的发点侧。此处允许沿原弧的反向走。	Xu.CapacityNetwork.ford_fulkerson Xu.CapacityNetwork.exists_incrementing Xu.CapacityNetwork.revised Xu.CapacityNetwork.tight_cut Xu.CapacityNetwork.reachable_tight	proved
+text-4.4-stamp	4.4	187	正文		顶点的标号与前驱	发点的标号为 (−,∞)。其余已标号顶点的标号给出前驱 u、从 u 到该顶点时所用原弧的方向和可调整量。可调整量等于从发点到该顶点的标号路上各弧可调整量的最小值。	Xu.Marking.Stamp Xu.Marking.stamp Xu.Marking.source_stamp Xu.Marking.stamp_spec Xu.Marking.amount_cast	proved
+text-4.4-queue	4.4	187	正文		标号中顶点的三种状态与队列次序	顶点分为未标号、已标号待扫描、已扫描三类。按先进先出的顺序扫描，每个顶点至多入队一次。先扫描刚取出的顶点，再判断队列是否已空。	Xu.LabelQueue Xu.LabelQueue.Valid Xu.LabelQueue.Valid.push Xu.LabelQueue.Valid.examine_all Xu.LabelQueue.Valid.visit_one Xu.LabelQueue.Valid.run	proved
+text-4.4-shortest	4.4	187	正文		先标号先删去时得到最短增广路	先标号的顶点先出队。收点一经标号，所得增广路就是最短增广路。即使继续扫描，已标号顶点的前驱也不会改变。扫描结束后，用得到的层数证明不存在更短的增广路。	Xu.LabelQueue.Valid.potential Xu.LabelQueue.Valid.exact Xu.CapacityNetwork.Levels Xu.CapacityNetwork.Shortest Xu.CapacityNetwork.label_found Xu.CapacityNetwork.labelling Xu.CapacityNetwork.shortest_potential	proved
 ex-4.4.2	4.4	188	例	4.4.2	标号法示例			indexed
-thm-4.4.2	4.4	190	定理	4.4.2	标号法与最大流最小割			indexed
-problem-4.4.1	4.4	191	习题	4.4.1				indexed
-problem-4.4.2	4.4	191	习题	4.4.2				indexed
-problem-4.4.3	4.4	191	习题	4.4.3				indexed
-problem-4.4.4	4.4	191	习题	4.4.4				indexed
-problem-4.4.5	4.4	191	习题	4.4.5				indexed
+thm-4.4.2	4.4	190	定理	4.4.2	标号法与最大流最小割	整容量网络中，标号法停止时所得的流是最大流，已标号顶点集确定一个最小割。对于始终选择最短增广路的标号法，已证明即使容量为非负实数，从任意可行流出发也能在有限步内结束。	Xu.Marking.Correct Xu.Marking.solve_correct Xu.Marking.natural Xu.Marking.real_result Xu.CapacityNetwork.edmonds_karp Xu.CapacityNetwork.finish Xu.CapacityNetwork.marked_exact	proved
+text-4.4-increase	4.4	190	正文		增加最大运量必须提高哪些割的容量	只允许提高各条弧的容量。最大运量增加，当且仅当原网络的每个最小割中都至少有一条从发点侧指向收点侧的弧的容量增加。	Xu.CapacityNetwork.changeCapacity Xu.CapacityNetwork.updatedCut Xu.CapacityNetwork.increased_cut Xu.CapacityNetwork.improves_iff	proved
+text-4.4-integral	4.4	190	正文		整数流的增广次数与发点的出容量	整容量网络从整数流 f 出发，每次增广后仍是整数流，且流量至少增加 1。因此成功增广次数至多为发点的出容量减去初始流量。由零流出发即得书中的上界。任意初始流的终止性另由最短增广路证明。	Xu.CapacityNetwork.Iterates Xu.CapacityNetwork.integer_iterations Xu.CapacityNetwork.integer_bound Xu.CapacityNetwork.zero_bound Xu.Marking.correct_integral	proved
+text-4.4-potential	4.4	190	补充		最短增广路的长度不会减少	每次选择最短增广路时，相继两次增广所用的路长不会减少。取一次标号结束后的层数。沿最短增广路走，每一步层数都增加 1。修正流以后新出现的可用方向都使层数减少 1，因而原来的层数仍给出距离的下界。	Xu.DGraph.potential_bound Xu.DGraph.potential_step Xu.CapacityNetwork.levels_remain Xu.CapacityNetwork.shortest_nondecreasing	proved
+text-4.4-pairs	4.4	190	补充		同一条弧再次限制增广量时路长的变化	将路长按 1、2 为一组，3、4 为一组，依此类推。在同一组内，原图中的一条弧至多有一次限制增广量，正反两个方向合并计数。以原弧和路长组别组成有序对，每增广一次，仍有可能限制增广量的有序对至少减少一个。	Xu.CapacityNetwork.PossibleBottleneck Xu.CapacityNetwork.current_pair Xu.CapacityNetwork.later_pair Xu.CapacityNetwork.spent_pair Xu.CapacityNetwork.remainingPairs Xu.CapacityNetwork.remaining_decreases Xu.CapacityNetwork.shortest_count	proved
+text-4.4-unit	4.4	191	正文		用单位容量网络求弧连通度	若所有弧的容量都为 1，标号法求得的最大流量便等于局部弧连通度 λ(x,y)。对阶至少为 2 的有向图，取不同的 x、y 所得各值中的最小值，即为图的弧连通度。	Xu.CapacityNetwork.unit_value Xu.DGraph.edge_minimum Xu.Marking.natural	proved
+problem-4.4.1	4.4	191	习题	4.4.1	沿增广路修正流及其流量	按式 (4.4.1) 调整后，各弧上的流量仍在 0 与容量之间。路上各个内点的净流出量不变，发点净流出量增加 σ_P(y)，故 val f̃=val f+σ_P(y)。	Xu.CapacityNetwork.revised Xu.CapacityNetwork.revised_formula Xu.CapacityNetwork.augmentation Xu.CapacityNetwork.net_walk	proved
+problem-4.4.2	4.4	191	习题	4.4.2	求最大流和最小割			indexed
+problem-4.4.3	4.4	191	习题	4.4.3	两个产地与三个销地之间的运输方案			indexed
+problem-4.4.4	4.4	191	习题	4.4.4	有理数容量网络的标号法	各弧的容量与初始流量为非负有理数时，用有理数精确计算各次标号和修正量。所得流是最大流，结束时的已标号顶点集确定一个最小割。初始流可取零流。	Xu.Marking.rational Xu.Marking.rat_arithmetic Xu.Marking.slack_cast Xu.Marking.revision_cast Xu.Marking.solve_correct	proved
+problem-4.4.5	4.4	191	习题	4.4.5	最短增广路与标号法的复杂度	(a) 每次选择最短增广路，成功增广次数至多为 ε⌊ν/2⌋，从而不超过 νε/2。最后确认不存在增广路还需一次标号。(b) 用邻接表和按编号查表的计数模型，初始化、顶点标号与出队、扫描弧、回溯和更新各按所处理的表项计次，包括最后一次标号在内，操作总数至多为 15νε²。这里估计的是操作次数，未测量 Lean 程序的运行时间。	Xu.CapacityNetwork.edmonds_karp_bound Xu.CapacityNetwork.remaining_bound Xu.Marking.history_checked Xu.Marking.lists_count Xu.Marking.passCost Xu.Marking.pass_bound Xu.Marking.tableCost Xu.Marking.cost_bound	proved
 def-4.5-p192-1	4.5	192	术语		费用函数			indexed
 def-4.5-p192-2	4.5	192	术语		费用容量网络			indexed
 def-4.5-p192-3	4.5	192	术语		费用			indexed

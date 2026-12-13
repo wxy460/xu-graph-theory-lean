@@ -637,9 +637,11 @@ import XuGraph.Chapter03.WheelDual
 import XuGraph.Chapter03.Wheels
 import XuGraph.Chapter04.AdjacentPaths
 import XuGraph.Chapter04.Augment
+import XuGraph.Chapter04.AugmentationCount
 import XuGraph.Chapter04.BetweenTips
 import XuGraph.Chapter04.BipartiteCuts
 import XuGraph.Chapter04.BookFlows
+import XuGraph.Chapter04.BreadthSearch
 import XuGraph.Chapter04.CapacityCopies
 import XuGraph.Chapter04.CliqueCuts
 import XuGraph.Chapter04.CommonArcs
@@ -673,6 +675,7 @@ import XuGraph.Chapter04.Figure43
 import XuGraph.Chapter04.FlippedArcs
 import XuGraph.Chapter04.Flow
 import XuGraph.Chapter04.FlowIdentities
+import XuGraph.Chapter04.FlowIterations
 import XuGraph.Chapter04.FlowPaths
 import XuGraph.Chapter04.FlowRemainder
 import XuGraph.Chapter04.FlowTable
@@ -681,6 +684,11 @@ import XuGraph.Chapter04.GlobalConnectivity
 import XuGraph.Chapter04.GlobalCuts
 import XuGraph.Chapter04.GreedyPairs
 import XuGraph.Chapter04.IndexedCuts
+import XuGraph.Chapter04.LabelQueue
+import XuGraph.Chapter04.LabelScan
+import XuGraph.Chapter04.LabelValues
+import XuGraph.Chapter04.LabellingCost
+import XuGraph.Chapter04.LabellingMethod
 import XuGraph.Chapter04.LineConnectivity
 import XuGraph.Chapter04.LocalCuts
 import XuGraph.Chapter04.Mader
@@ -688,6 +696,7 @@ import XuGraph.Chapter04.MatchedCuts
 import XuGraph.Chapter04.MatchedDegrees
 import XuGraph.Chapter04.MaxFlow
 import XuGraph.Chapter04.MengerLine
+import XuGraph.Chapter04.NumericLabels
 import XuGraph.Chapter04.OppositeRoutes
 import XuGraph.Chapter04.OrderedDegrees
 import XuGraph.Chapter04.OrientationQuotas
@@ -709,7 +718,9 @@ import XuGraph.Chapter04.ReleasedEdges
 import XuGraph.Chapter04.RepresentativeCut
 import XuGraph.Chapter04.Representatives
 import XuGraph.Chapter04.Residual
+import XuGraph.Chapter04.ResidualLevels
 import XuGraph.Chapter04.RouteExamples
+import XuGraph.Chapter04.RouteSigns
 import XuGraph.Chapter04.SearchAway
 import XuGraph.Chapter04.SeparatedSides
 import XuGraph.Chapter04.SeparationExamples
@@ -718,11 +729,13 @@ import XuGraph.Chapter04.SharpConnectivity
 import XuGraph.Chapter04.ShortDiameter
 import XuGraph.Chapter04.ShortRoutes
 import XuGraph.Chapter04.Shortcut
+import XuGraph.Chapter04.ShortestAugment
 import XuGraph.Chapter04.SmallConnectivity
 import XuGraph.Chapter04.SplitCut
 import XuGraph.Chapter04.SplitFigures
 import XuGraph.Chapter04.StrongOrientation
 import XuGraph.Chapter04.TightShores
+import XuGraph.Chapter04.TransportPlans
 import XuGraph.Chapter04.TreePartition
 import XuGraph.Chapter04.TutteContraction
 import XuGraph.Chapter04.TwoCliques
