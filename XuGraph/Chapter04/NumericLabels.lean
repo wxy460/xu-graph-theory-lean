@@ -29,9 +29,11 @@ def amount (c f : E → R) : List (E × Bool) → R
   | [] => 0
   | a :: L => L.foldl (fun v b => min v (slack c f b)) (slack c f a)
 
-def revise [DecidableEq E] (c f : E → R) (L : List (E × Bool)) (e : E) :=
-  let b := amount c f L
+def adjust [DecidableEq E] (f : E → R) (L : List (E × Bool)) (b : R) (e : E) :=
   f e + (if (e,false) ∈ L then b else 0) - (if (e,true) ∈ L then b else 0)
+
+def revise [DecidableEq E] (c f : E → R) (L : List (E × Bool)) :=
+  adjust f L (amount c f L)
 
 def labels [Fintype V] [DecidableEq V] (D : DGraph V E) (s t : V)
     (out : V → List (E × Bool)) (c f : E → R) :=

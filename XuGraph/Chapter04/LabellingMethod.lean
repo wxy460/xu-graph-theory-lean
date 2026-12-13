@@ -17,13 +17,18 @@ def addPass (r : Result V E R) (p : Pass V E R) : Result V E R :=
 variable [Fintype V] [DecidableEq V] [DecidableEq E]
   [LinearOrder R] [Zero R] [Add R] [Sub R]
 
+@[noinline] def change (c f : E → R) (path : List (E × Bool)) : (E → R) × R :=
+  let b := amount c f path
+  (adjust f path b,b)
+
 def run (D : DGraph V E) (s t : V) (out : V → List (E × Bool)) (c : E → R) :
     ℕ → (E → R) → Result V E R
   | 0, f => ⟨⟨f,LabelQueue.initial s⟩,[]⟩
   | k+1, f =>
     let Q := labels D s t out c f
     if t ∈ Q.entries then
-      let g := revise c f (Q.trace t).reverse
+      let path := (Q.trace t).reverse
+      let g := (change c f path).1
       addPass (run D s t out c k g) ⟨f,Q⟩
     else ⟨⟨f,Q⟩,[]⟩
 

@@ -1361,6 +1361,130 @@ function initSeparator(id){
 }
 
 const packingViews=new Set(["thm-4.2.1","eq-4.2.1","eq-4.2.2","eq-4.2.3","text-4.2-figure43","text-4.2-support","def-4.2-p167-1","def-4.2-p167-2"]);
+const labelViews=new Set(["ex-4.4.1","ex-4.4.2","text-4.4-early","text-4.4-queue","text-4.4-stamp",
+  "text-4.4-table","text-4.4-backtrack","text-4.4-capacity","text-4.4-increase","def-4.4-p187-1",
+  "thm-4.4.1","thm-4.4.2","eq-4.4.1","problem-4.4.1","problem-4.4.2","problem-4.4.3"]);
+function labelPanel(){
+  return '<figure class="viz" id="labelPanel"><div class="vizBar" id="labelBar"><strong id="labelName"></strong>'+
+    '<button id="labelFirst">初始流</button><select id="labelPass" aria-label="选择标号轮次"></select>'+
+    '<button id="labelLast">最大流</button></div><div id="labelScroll"><div id="labelPlot"></div></div>'+
+    '<div id="labelReport" aria-live="polite"></div><div class="vizBar" id="labelNav">'+
+    '<button id="labelPrev">上一步</button><span id="labelIndex"></span><button id="labelNext">下一步</button><button id="labelZoom" aria-controls="labelScroll" aria-pressed="false">×2</button></div>'+
+    '<div class="vizBar" id="labelCompare"><button id="labelBook">先检查 u→y</button><button id="labelScan">按弧号扫描</button></div>'+
+    '<div id="labelQueue"></div><div id="labelStamps" class="vizBar" role="group" aria-label="已标号顶点及其标号"></div>'+
+    '<div id="labelPath"></div><details id="labelRows"><summary>各弧的流量与容量</summary><table></table></details>'+
+    '<figcaption id="labelInfo"></figcaption></figure>';
+}
+function initLabels(id){
+  const all=db.flows.labelling;
+  const key=id==="problem-4.4.3"?"cargo":id==="problem-4.4.2"?"small":
+    ["text-4.4-capacity","text-4.4-increase"].includes(id)?"wide":"start";
+  const {n,ends,c,passes}=all[key], cargo=key==="cargo", small=key==="small";
+  const names=cargo?["s","x₁","x₂","a","b","c","d","e","y₁","y₂","y₃","t"]:
+    small?["x","a","b","c","d","y"]:["x","r","z","s","u","w","t","y"];
+  const pts=cargo?[[36,275],[162,48],[162,502],[336,158],[336,392],[470,275],[604,158],[604,392],
+    [778,48],[778,275],[778,502],[904,275]]:small?[[38,184],[212,38],[212,330],[508,38],[508,330],[682,184]]:
+    [[35,198],[215,38],[245,198],[215,358],[505,38],[475,198],[505,358],[685,198]];
+  const bounds=cargo?"0 0 940 550":small?"0 0 720 368":"0 0 720 396";
+  const state=passes.flatMap((p,r)=>p.frames.map((q,k)=>({r,k,q})));
+  const endIndex=r=>state.findIndex(s=>s.r===r&&s.k===passes[r].frames.length-1);
+  const backward=["ex-4.4.1","eq-4.4.1","problem-4.4.1"].includes(id);
+  let at=small||cargo?state.length-1:id==="text-4.4-early"?0:endIndex(backward?1:0);
+  let book=true, target=null;
+  const selector=$("labelPass"), list=v=>v.map(i=>names[i]).join(", ")||"∅";
+  const edge=i=>ends[i].map(v=>names[v]).join("→");
+  selector.innerHTML=passes.map((p,i)=>'<option value="'+i+'">第 '+(i+1)+' 次标号</option>').join("");
+  function show(){
+    const {r,k}=state[at], p=passes[r], f=p.f;
+    const compare=key==="start"&&at===endIndex(0);
+    const q=compare&&book?all.table:state[at].q;
+    const {seen,todo,tags}=q, marked=[...seen,...todo], done=!todo.length;
+    const reached=!!tags[n-1], v=target??(reached?n-1:done?0:marked[marked.length-1]);
+    const path=[],route=[v];
+    for(let u=v;u!==0;){
+      const [prev,i,b]=tags[u];
+      path.unshift([i,b]);
+      route.unshift(prev);
+      u=prev;
+    }
+    const cross=ends.flatMap(([a,b],i)=>marked.includes(a)&&!marked.includes(b)?[i]:[]);
+    const val=ends.reduce((s,[a,b],i)=>s+f[i]*(Number(a===0)-Number(b===0)),0);
+    $("labelName").textContent=cargo?"习题 4.4.3":small?"习题 4.4.2":key==="wide"?"图 4.17 · 扩容":
+      r===0?"图 4.16":id==="ex-4.4.1"&&r===1?"图 4.15":"图 4.17";
+    selector.value=String(r);
+    $("labelFirst").disabled=$("labelPrev").disabled=at===0;
+    $("labelNext").disabled=$("labelLast").disabled=at===state.length-1;
+    $("labelIndex").textContent=(at+1)+" / "+state.length;
+    $("labelCompare").hidden=!compare;
+    $("labelBook").setAttribute("aria-pressed",String(book));
+    $("labelScan").setAttribute("aria-pressed",String(!book));
+    const lines=[],badges=[];
+    const style=i=>{
+      const step=path.find(s=>s[0]===i);
+      return step?(step[1]?"reverse":"along"):done&&cross.includes(i)?"cut":"";
+    };
+    ends.forEach(([a,b],i)=>{
+      const [x,y]=pts[a],[u,w]=pts[b],dx=u-x,dy=w-y,d=Math.hypot(dx,dy);
+      const t=cargo?[.54,.30,.23,.30,.54,.23,.45,.34,.46,.46,.46,.46,.42,.39,.19,.47,.40,.40,.47,.19,.38,.38,.45,.48,.45][i]:
+        small&&i===5?.35:!small&&[4,5,6,7].includes(i)?.30:.41;
+      const angle=Math.atan2(dy,dx)*180/Math.PI, tip=1-(cargo?39:34)/d;
+      const cl=style(i), label=f[i]+"/"+c[i], width=(cargo?13:11)*label.length+12, h=cargo?30:27;
+      lines.push('<g data-label-edge="'+i+'" class="'+cl+'"><title>'+edge(i)+'　'+label+'</title>'+
+        '<path d="M'+x+' '+y+' L'+u+' '+w+'"/><polygon points="-8,-5 7,0 -8,5" transform="translate('+
+        (x+tip*dx)+' '+(y+tip*dy)+') rotate('+angle+')"/></g>');
+      badges.push('<g class="badge '+cl+'" transform="translate('+(x+t*dx)+' '+(y+t*dy)+')">'+
+        '<rect x="'+(-width/2)+'" y="'+(-h/2)+'" rx="5" width="'+width+'" height="'+h+'"/><text>'+label+'</text></g>');
+    });
+    const nodes=pts.map(([x,y],i)=>{
+      const tag=tags[i],kind=seen.includes(i)?"已扫描":tag?"待扫描":"未标号";
+      return '<g transform="translate('+x+' '+y+')" class="stop '+(route.includes(i)&&path.length||done&&tag?"on":tag?"known":"")+
+        '"><title>'+names[i]+'　'+kind+'</title><circle r="'+(cargo?25:22)+'"/><text>'+names[i]+'</text></g>';
+    });
+    $("labelPlot").innerHTML='<svg viewBox="'+bounds+'" class="'+(cargo?"cargo":"")+'" role="img" aria-label="'+
+      $("labelName").textContent+'">'+lines.join("")+badges.join("")+nodes.join("")+'</svg>';
+    $("labelReport").innerHTML='<span>当前流量 <b>'+val+'</b></span><span>'+(done?'最小割容量 <b>'+
+      cross.reduce((k,i)=>k+c[i],0)+'</b>':reached?'增广量 <b>+'+p.gain+'</b>':'已扫描 '+seen.length+' / '+n)+'</span>';
+    $("labelQueue").innerHTML='<div>已扫描　'+list(seen)+'</div><div>待扫描　['+(todo.length?list(todo):'')+']</div>';
+    $("labelStamps").innerHTML=marked.map(i=>{
+      const [u,,b,a]=tags[i];
+      return '<button data-label="'+i+'" aria-pressed="'+(i===v)+'">'+names[i]+' '+(i===0?"(−,∞)":"("+names[u]+(b?"⁻":"⁺")+","+a+")")+'</button>';
+    }).join("");
+    $("labelStamps").querySelectorAll("button").forEach(el=>el.onclick=()=>{
+      target=+el.dataset.label;
+      show();
+      $("labelStamps").querySelector('[data-label="'+target+'"]').focus({preventScroll:true});
+    });
+    const summary=[];
+    if(path.length){
+      summary.push((v===n-1?"增广路":"标号路")+"　"+route.map(i=>names[i]).join(" → ")+"　可调整量 "+tags[v][3]);
+      summary.push(path.map(([i,b])=>edge(i)+(b?" 反向":" 正向")+" "+(b?f[i]:c[i]-f[i])).join("，"));
+    }
+    if(done){
+      summary.push("发点侧 {"+list(marked.slice().sort((a,b)=>a-b))+"}　割中的弧 "+cross.map(edge).join("、"));
+      if(cargo)summary.push("运出　x₁ "+f[20]+"，x₂ "+f[21]+"　收到　y₁ "+f[22]+"，y₂ "+f[23]+"，y₃ "+f[24]);
+    }
+    $("labelPath").innerHTML=summary.map(s=>'<div>'+s+'</div>').join("");
+    $("labelRows").querySelector("table").innerHTML="<thead><tr><th>原弧</th><th>流量</th><th>容量</th><th>正向</th><th>反向</th></tr></thead><tbody>"+
+      ends.map((_,i)=>'<tr class="'+style(i)+'"><td>'+edge(i)+'</td><td>'+f[i]+'</td><td>'+c[i]+'</td><td>'+(c[i]-f[i])+'</td><td>'+f[i]+'</td></tr>').join("")+"</tbody>";
+    $("labelInfo").textContent=(cargo?"添加的发点和收点分别为 s 和 t。":"")+(done?"队列已空，收点未标号。":"")+
+      "选取已标号的顶点，查看从发点到它的路。弧旁的数为流量与容量。虚线表示逆着原弧的方向走，箭头仍指向原弧的终点。";
+  }
+  function move(i){at=i;target=null;show();}
+  $("labelZoom").onclick=()=>{
+    const zoom=$("labelScroll").classList.toggle("zoom");
+    $("labelZoom").setAttribute("aria-pressed",String(zoom));
+    $("labelZoom").textContent=zoom?"还原":"×2";
+  };
+  $("labelPrev").onclick=()=>move(at-1);
+  $("labelNext").onclick=()=>move(at+1);
+  $("labelFirst").onclick=()=>move(0);
+  $("labelLast").onclick=()=>move(state.length-1);
+  $("labelBook").onclick=()=>{book=true;move(at);};
+  $("labelScan").onclick=()=>{book=false;move(at);};
+  selector.onchange=()=>move(endIndex(+selector.value));
+  show();
+}
+
 function flowPanel(){
   return '<figure class="viz" id="flowPanel"><div class="vizBar" id="flowModes"></div>'+
     '<div id="flowPlot"></div><div id="flowPaths"></div><div class="vizBar" id="flowCuts">'+
@@ -2822,6 +2946,7 @@ function renderDetail() {
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
+    (labelViews.has(r.id)?labelPanel():"")+
     (fanViews.has(r.id)?fanPanel():"")+
     (["ex-4.3.3","problem-4.3.8"].includes(r.id)?cubePanel():"")+
     (parameterViews.has(r.id)?parameterPanel():"")+
@@ -2853,6 +2978,7 @@ function renderDetail() {
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
+  if($("labelPanel"))initLabels(r.id);
   if($("fanPanel"))initFan(r.id);
   if($("cubePanel"))initCube();
   if($("parameterPanel"))initParameters(r.id);

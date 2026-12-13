@@ -478,7 +478,39 @@ def cubeData (n : Nat) : Json :=
     List.ofFn fun i => (verticesFor (word a) (word b) i).map encode)
 
 open Xu in
+def queueData {n m : ℕ} (T : FlowTable n m) (f : Fin m → ℕ)
+    (q : LabelQueue (Fin (n+2)) (Fin m × Bool)) : Json :=
+  let stamp v :=
+    match Marking.stamp T.graph T.limit f q v with
+    | .blank => Json.null
+    | .source => toJson ([] : List ℕ)
+    | .fromArc u e b k => toJson [u.val,e.val,b.toNat,k]
+  Json.mkObj [("seen",toJson (q.scanned.map Fin.val)),("todo",toJson (q.pending.map Fin.val)),
+    ("tags",Json.arr ((List.ofFn stamp).toArray))]
+
+open Xu in
+def labellingData {n m : ℕ} (T : FlowTable n m) (f : Fin m → ℕ) : Json :=
+  let pass (p : Marking.Pass (Fin (n+2)) (Fin m) ℕ) :=
+    let path := (p.marks.trace (FlowTable.sink n)).reverse
+    let scans := (List.range p.marks.scanned.length).map (T.frame p.flow)
+    Json.mkObj [("f",toJson (List.ofFn p.flow)),
+      ("path",toJson (path.map fun a => [a.1.val,a.2.toNat])),
+      ("gain",toJson (Marking.amount T.limit p.flow path)),
+      ("frames",Json.arr (((scans ++ [p.marks]).map (queueData T p.flow)).toArray))]
+  Json.mkObj [("n",toJson (n+2)),("ends",numberedPairs T.ends),("c",toJson (List.ofFn T.limit)),
+    ("passes",Json.arr (((T.passes f).map pass).toArray))]
+
+open Xu in
+def labellingExamples : Json := Json.mkObj [
+  ("start",labellingData Figure41.network Figure416.start),
+  ("table",queueData Figure41.network Figure416.start Figure416.stopAtY),
+  ("wide",labellingData Figure417.wide Figure41.f),
+  ("small",labellingData Problem442.T 0),
+  ("cargo",labellingData Problem443.T 0)]
+
+open Xu in
 def flowExamples : Json := Json.mkObj [
+  ("labelling",labellingExamples),
   ("book",flowData Figure41.network Figure41.f),
   ("exercise",flowData Problem411.network Problem411.f),
   ("unit",flowData Figure43.network Figure43.f),

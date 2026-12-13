@@ -26,6 +26,68 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_fifo_labelling(self):
+        cases = self.db["flows"]["labelling"]
+        for key, best, rounds in [("start", 8, 2), ("wide", 10, 1), ("small", 5, 2), ("cargo", 39, 10)]:
+            data = cases[key]
+            n, ends, cap = (data[k] for k in ("n", "ends", "c"))
+            self.assertEqual(len(data["passes"]), rounds + 1)
+            f = data["passes"][0]["f"].copy()
+            if key in ("small", "cargo"):
+                self.assertFalse(any(f))
+            for j, row in enumerate(data["passes"]):
+                self.assertEqual(row["f"], f)
+                balance = [0] * n
+                residual = [[] for _ in range(n)]
+                for i, (u, v) in enumerate(ends):
+                    self.assertTrue(0 <= f[i] <= cap[i])
+                    balance[u] += f[i]
+                    balance[v] -= f[i]
+                    if f[i] < cap[i]:
+                        residual[u].append((v, i, 0, cap[i] - f[i]))
+                    if f[i]:
+                        residual[v].append((u, i, 1, f[i]))
+                self.assertFalse(any(balance[1:-1]))
+                tags, seen, todo = [[]] + [None] * (n - 1), [], [0]
+                for k, frame in enumerate(row["frames"]):
+                    self.assertEqual(frame, dict(tags=tags, seen=seen, todo=todo))
+                    if tags[-1] or not todo:
+                        self.assertEqual(k + 1, len(row["frames"]))
+                        break
+                    u = todo.pop(0)
+                    seen.append(u)
+                    for v, i, back, room in residual[u]:
+                        if tags[v] is None:
+                            tags[v] = [u, i, back, min(tags[u][3], room) if u else room]
+                            todo.append(v)
+                else:
+                    self.fail(key)
+                if not todo:
+                    self.assertEqual(j, rounds)
+                    self.assertIsNone(tags[-1])
+                    self.assertEqual(row["path"], [])
+                    self.assertEqual(row["gain"], 0)
+                    self.assertEqual(balance[0], best)
+                    self.assertEqual(sum(cap[i] for i, (u, v) in enumerate(ends)
+                                         if u in seen and v not in seen), best)
+                else:
+                    v, path, gain = n - 1, [], tags[-1][3]
+                    self.assertGreater(gain, 0)
+                    while v:
+                        v, i, back, _ = tags[v]
+                        path.insert(0, [i, back])
+                        f[i] += gain * (1 - 2 * back)
+                    self.assertEqual(row["path"], path)
+                    self.assertEqual(row["gain"], gain)
+        table = cases["table"]
+        full = cases["start"]["passes"][0]["frames"][-1]
+        self.assertEqual(table["todo"], [5, 6, 7])
+        self.assertEqual(full["todo"], [5, 6, 2, 7])
+        self.assertEqual(full["tags"][2], [4, 5, 1, 1])
+        self.assertEqual(table["tags"], full["tags"][:2] + [None] + full["tags"][3:])
+        self.assertEqual(cases["wide"]["passes"][0]["f"], cases["start"]["passes"][-1]["f"])
+        self.assertEqual(cases["cargo"]["passes"][-1]["f"][20:], [23, 16, 6, 19, 14])
+
     def test_max_flow_and_cuts(self):
         for name, best, count, source_side in [("book", 8, 56, [0, 1]), ("exercise", 2, 16, [0, 1, 3])]:
             d = self.db["flows"][name]

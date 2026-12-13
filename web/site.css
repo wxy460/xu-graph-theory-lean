@@ -731,3 +731,43 @@
 #fanStats{text-align:center;color:var(--accent);background:var(--tint);padding:7px 10px;border-radius:6px;margin-top:12px;font-size:14px}
 @container(max-width:407px){#fanChoices button{padding:3px 5px;min-width:39px;font-size:14px}#fanPlot:not(.round) text{font-size:29px}}
 @container(max-width:330px){#fanChoices{display:grid;grid-template-columns:repeat(3,1fr)}#fanChoices button[data-choice="-1"]{grid-column:1/-1}#fanStats{font-size:13px}}
+#labelPlot{max-width:660px;margin:12px auto 10px}
+#labelPlot svg{display:block;width:100%;color:var(--minor)}
+#labelPlot path{fill:none;stroke:currentColor;stroke-width:2.35}
+#labelPlot polygon,#labelPlot text{fill:currentColor}
+#labelPlot g:is(.along,.cut){color:var(--accent)}
+#labelPlot g.reverse{color:var(--warn)}
+#labelPlot :is(.along,.cut,.reverse) path{stroke-width:5.5}
+#labelPlot .reverse path{stroke-dasharray:10 5}
+#labelPlot rect{fill:var(--surface)}
+#labelPlot :is(.along,.cut) rect,#labelPlot .known circle{fill:var(--tint)}
+#labelPlot .reverse rect{fill:var(--gold)}
+#labelPlot text{dominant-baseline:central;text-anchor:middle;font:650 19px system-ui}
+#labelPlot .cargo text{font-size:22px}
+#labelPlot .stop circle{fill:var(--surface);stroke:var(--minor);stroke-width:2.6}
+#labelPlot .stop.known circle{stroke:var(--accent);fill:var(--tint)}
+#labelPlot .stop text{font:italic 600 25px Georgia,serif;fill:var(--ink)}
+#labelPlot .stop.on circle{fill:var(--accent);stroke:var(--accent)}
+#labelPlot .stop.on text{fill:var(--surface)}
+#labelReport,#labelQueue{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 12px;font-variant-numeric:tabular-nums}
+#labelReport{border-radius:7px;background:var(--code);padding:7px 12px}
+#labelReport b{color:var(--accent)}
+#labelNav,#labelCompare,#labelStamps{margin-top:10px}
+#labelCompare[hidden]{display:none}
+#labelIndex{min-width:72px;text-align:center;font-variant-numeric:tabular-nums}
+#labelQueue,#labelPath,#labelRows{margin:10px auto 0;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+#labelQueue{justify-content:center;gap:0 22px}
+#labelQueue div:last-child{color:var(--accent)}
+#labelStamps button{padding:3px 7px;font-size:15px}
+#labelPath{text-align:center}
+#labelPath div:first-child{font-weight:600}
+#labelRows summary{cursor:pointer;color:var(--accent)}
+#labelRows table{width:100%;text-align:center;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#labelRows :is(th,td){border-bottom:1px solid var(--border);padding:2px}
+#labelRows :is(.along,.cut){color:var(--accent);background:var(--tint)}
+#labelRows .reverse{color:var(--warn);background:var(--gold)}
+@container(max-width:475px){#labelBar strong{width:100%;text-align:center}#labelPanel .vizBar :is(button,select){font-size:13px;padding:4px 6px}#labelReport{font-size:14px}#labelQueue{justify-content:flex-start}#labelRows{font-size:13px}}
+#labelScroll{overflow-x:auto}
+#labelScroll.zoom #labelPlot{width:200%;max-width:none}
+#labelZoom{font-variant-numeric:tabular-nums}
+@container(max-width:325px){#labelIndex{min-width:57px;font-size:13px}#labelNav{gap:4px}}

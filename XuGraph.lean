@@ -641,6 +641,7 @@ import XuGraph.Chapter04.AugmentationCount
 import XuGraph.Chapter04.BetweenTips
 import XuGraph.Chapter04.BipartiteCuts
 import XuGraph.Chapter04.BookFlows
+import XuGraph.Chapter04.BookLabels
 import XuGraph.Chapter04.BreadthSearch
 import XuGraph.Chapter04.CapacityCopies
 import XuGraph.Chapter04.CliqueCuts
@@ -686,6 +687,7 @@ import XuGraph.Chapter04.GreedyPairs
 import XuGraph.Chapter04.IndexedCuts
 import XuGraph.Chapter04.LabelQueue
 import XuGraph.Chapter04.LabelScan
+import XuGraph.Chapter04.LabelTables
 import XuGraph.Chapter04.LabelValues
 import XuGraph.Chapter04.LabellingCost
 import XuGraph.Chapter04.LabellingMethod
@@ -735,6 +737,7 @@ import XuGraph.Chapter04.SplitCut
 import XuGraph.Chapter04.SplitFigures
 import XuGraph.Chapter04.StrongOrientation
 import XuGraph.Chapter04.TightShores
+import XuGraph.Chapter04.TransportExercises
 import XuGraph.Chapter04.TransportPlans
 import XuGraph.Chapter04.TreePartition
 import XuGraph.Chapter04.TutteContraction
