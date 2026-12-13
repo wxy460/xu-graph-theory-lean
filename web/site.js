@@ -1,4 +1,5 @@
 "use strict";
+document.querySelectorAll("base[href]").forEach(base => base.removeAttribute("href"));
 const $ = id => document.getElementById(id);
 const db = JSON.parse($("data").textContent);
 const repo = "https://github.com/" + db.repo;
