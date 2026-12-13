@@ -974,6 +974,14 @@ def swapFamilyData : Json := Json.mkObj
     ("bubble",toJson (List.ofFn fun i => (bubbleOrder i).val)),
     ("masks",toJson (List.ofFn fun i => (select i).val))]
 
+open Xu.Replacement Xu.Replacement.Figure726 in
+def portNetData : Json := Json.mkObj
+  [("local",toJson (List.ofFn fun i => (Figure725.neighbors i).map Fin.val)),
+   ("dest",toJson (List.ofFn fun x => List.ofFn fun i => (dest x i).val)),
+   ("labels",toJson (List.ofFn fun x => List.ofFn fun i => (labels (x,i)).val)),
+   ("other",toJson (List.ofFn fun x => List.ofFn fun i =>
+     [(bridge (x,i)).1.val,(bridge (x,i)).2.val]))]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1187,6 +1195,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/swapShow.json") swapShowData.compress
   IO.FS.writeFile (dir ++ "/altNet.json") altNetData.compress
   IO.FS.writeFile (dir ++ "/swapFamily.json") swapFamilyData.compress
+  IO.FS.writeFile (dir ++ "/portNet.json") portNetData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

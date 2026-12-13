@@ -3746,6 +3746,100 @@ function initSwapFamily(id){
   draw();
 }
 
+const portNetViews=new Map([
+  ["def-7.4-p323-1",0],["text-7.4-labelling",0],["text-7.4-repladj",1],["text-7.4-replsize",1],
+  ["text-7.4-replconnected",1],["text-7.4-figure725",0],["text-7.4-figure726",1],
+  ["text-7.4-tetrahedron",2],["text-7.4-reclique",1]
+]);
+function portNetPanel(){
+  return '<figure id="portNetPanel" class="viz"><div class="vizBar" id="pnTabs"></div>'+
+    '<div class="vizBar" id="pnMode"></div><div id="pnPlot"></div>'+
+    '<div id="pnInfo" aria-live="polite"></div><div id="pnActions" class="vizBar"></div>'+
+    '<figcaption id="pnHelp"></figcaption></figure>';
+}
+function initPortNet(id){
+  const root=$("portNetPanel"),data=db.portNet,an=db.altNet,
+    btn=(k,i,t,a=null)=>'<button data-pn="'+k+'" data-i="'+i+'"'+(a===null?"":' aria-pressed="'+a+'"')+'>'+t+'</button>',
+    names=["x","y","z","u"],number=(x,i)=>3*x+i,across=a=>number(...data.other[Math.floor(a/3)][a%3]),
+    coords=[[237,43],[363,43],[300,135],[50,412],[176,412],[113,506],[300,233],[237,325],[363,325],[424,412],[487,506],[550,412]],
+    hubs=[[300,42],[55,445],[300,308],[545,445]],edges=Array.from({length:12},(_,i)=>i).filter(i=>i<across(i)),
+    tuple=a=>"("+names[Math.floor(a/3)]+","+a%3+")",index=a=>data.labels[Math.floor(a/3)][a%3],
+    digits=a=>an.large[index(a)].join(""),words=["(1,2,3)","(1,3,2)","(1,2)(3,4)"],
+    pos=(i,r)=>[230+r*Math.cos(Math.PI*i/3),210-r*Math.sin(Math.PI*i/3)];
+  let local=portNetViews.get(id)===0,show=portNetViews.get(id)===2?2:1,at=0,port=0;
+  function draw(){
+    const before=show===0,perm=show===2,x=Math.floor(at/3),other=across(at),y=Math.floor(other/3);
+    $("pnTabs").innerHTML=btn("tab",0,"图 7.25",local)+btn("tab",1,"图 7.26",!local);
+    $("pnMode").innerHTML=btn("mode",0,"替代前",before)+btn("mode",1,local?"替代后":"替代后 · 顶点编号",show===1)+
+      (local?"":btn("mode",2,"替代后 · 偶置换",perm));
+    let lines="",hot="",nodes="",text="",help="",controls="";
+    const line=([u,v],[r,s],active,cls="")=>{
+      const path='<line class="'+cls+'" x1="'+u+'" y1="'+v+'" x2="'+r+'" y2="'+s+'"/>';
+      if(active)hot+=path;else lines+=path;
+    };
+    const node=([u,v],s,i,sel,near,r=0)=>{
+      nodes+='<g transform="translate('+u+' '+v+')" class="'+(sel?"pnHere":near?"pnNear":"")+'"'+
+        (i===null?"":' role="button" tabindex="0" aria-label="顶点 '+s+'" aria-pressed="'+sel+'" data-pn="point" data-i="'+i+'"')+
+        '>'+(r?'<circle r="'+r+'"/>':'<rect x="-42" y="-22" width="84" height="44" rx="10"/>')+
+        '<text y="1">'+s+'</text></g>';
+    };
+    if(local){
+      data.local.forEach((ns,i)=>{
+        line(before?[230,210]:pos(i,122),pos(i,213),i===port,"pnLink");
+        if(!before)for(const j of ns)if(i<j)line(pos(i,122),pos(j,122),i===port||j===port);
+        node(pos(i,before?126:122),i,i,port===i,!before&&ns.includes(port),24);
+      });
+      if(before)node([230,210],"x",null,false,false,26);
+      text=before?"顶点 x　关联边编号 "+port:"顶点 (x,"+port+")　副本内的邻点 "+data.local[port].join("、")+"　度 5";
+      controls=data.local.map((_,i)=>btn("port",i,i,i===port)).join("");
+      help="选择一个编号，查看替代前后同一条边的位置。"+(before?"":"粗线标出与所选顶点关联的五条边。");
+    }else{
+      if(before){
+        for(const a of edges){
+          const b=across(a),from=hubs[Math.floor(a/3)],to=hubs[Math.floor(b/3)];
+          line(from,to,a===at||b===at);
+          for(const [c,m,n] of [[a,from,to],[b,to,from]]){
+            const len=Math.hypot(m[0]-n[0],m[1]-n[1]);
+            node(m.map((z,i)=>z+(n[i]-z)*78/len),c%3,c,c===at,c===other,16);
+          }
+        }
+        hubs.forEach((p,i)=>node(p,names[i],null,false,false,23));
+        text="边 "+names[x]+names[y]+"　在 "+names[x]+" 处编号为 "+at%3+"，在 "+names[y]+" 处编号为 "+other%3;
+        controls=edges.map(i=>btn("edge",i,names[Math.floor(i/3)]+names[Math.floor(across(i)/3)],at===i||other===i)).join("");
+        help="点选边两端的编号，可查看这条边在替代后连接哪两个顶点。";
+      }else{
+        const around=an.steps[index(at)].slice(0,3).map(j=>data.labels.flat().indexOf(j));
+        for(const a of edges)line(coords[a],coords[across(a)],a===at||across(a)===at,"pnLink");
+        coords.forEach((p,a)=>{
+          for(let j=a+1;j<3*(Math.floor(a/3)+1);j++)line(p,coords[j],a===at||j===at);
+          node(p,perm?digits(a):tuple(a),a,a===at,around.includes(a));
+        });
+        text="当前顶点 "+tuple(at)+" ↔ "+digits(at)+"　另一副本中的邻点 "+tuple(other)+" ↔ "+digits(other);
+        controls=around.map((i,j)=>btn("step",j,'<span>右乘 '+words[j]+'</span><b>'+tuple(i)+' ↔ '+digits(i)+'</b>')).join("");
+        help="点选一个顶点，可查看它的三个邻点和相应的偶置换。右乘 (1,2)(3,4) 可走到另一个三角形。";
+      }
+    }
+    $("pnPlot").innerHTML='<svg viewBox="0 0 '+(local?"460 420":before?"600 500":"600 550")+
+      '" role="group" aria-label="'+(local?"顶点 x 的关联边":before?"K₄ 的边和编号":"截顶四面体图")+'">'+lines+
+      '<g class="pnStrong">'+hot+'</g>'+nodes+'</svg>';
+    $("pnInfo").textContent=text;
+    $("pnActions").innerHTML=controls;
+    $("pnHelp").textContent=help;
+  }
+  function act(b){
+    const k=b.dataset.pn,i=+b.dataset.i;
+    if(k==="tab"){local=i===0;show=1}
+    if(k==="mode")show=i;
+    if(k==="port"||local&&k==="point")port=i;
+    if(k==="edge"||!local&&k==="point")at=i;
+    if(k==="step")at=data.labels.flat().indexOf(an.steps[index(at)][i]);
+    draw();root.querySelector('[data-pn="'+k+'"][data-i="'+i+'"]')?.focus({preventScroll:true});
+  }
+  root.addEventListener("click",e=>{const b=e.target.closest("[data-pn]");if(b)act(b)});
+  root.addEventListener("keydown",e=>{if(e.target.matches("g[data-pn]")&&["Enter"," "].includes(e.key)){e.preventDefault();act(e.target)}});
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -7623,6 +7717,7 @@ function renderDetail() {
     (swapShowViews.has(r.id)?swapShowPanel():"")+
     (altNetViews.has(r.id)?altNetPanel():"")+
     (swapFamilyViews.has(r.id)?swapFamilyPanel():"")+
+    (portNetViews.has(r.id)?portNetPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -7696,6 +7791,7 @@ function renderDetail() {
   if($("swapShowPanel"))initSwapShow(r.id);
   if($("altNetPanel"))initAltNet(r.id);
   if($("swapFamilyPanel"))initSwapFamily(r.id);
+  if($("portNetPanel"))initPortNet(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

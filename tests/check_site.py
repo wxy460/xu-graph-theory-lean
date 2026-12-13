@@ -684,6 +684,24 @@ class SiteTests(unittest.TestCase):
             return tuple((1,3,2,4)[p[i]-1] for i in (0,2,1,3))
         self.assertEqual({(conj(a),conj(b)) for a,b in rings[2]}, rings[3])
 
+    def test_replacement_product_ports_and_automorphisms(self):
+        d, an = self.db["portNet"], self.db["altNet"]
+        self.assertEqual(d["local"], [[j for j in range(6) if i%3 != j%3] for i in range(6)])
+        self.assertEqual(d["dest"], [[1,3,2],[0,2,3],[0,1,3],[2,1,0]])
+        self.assertCountEqual(sum(d["labels"], []), range(12))
+        links = set()
+        for x in range(4):
+            for i in range(3):
+                code = d["labels"][x][i]
+                y,j = d["other"][x][i]
+                self.assertEqual(y, d["dest"][x][i])
+                self.assertEqual(d["other"][y][j], [x,i])
+                self.assertEqual(d["labels"][y][j], an["steps"][code][2])
+                self.assertEqual(set(an["steps"][code][:2]), set(d["labels"][x])-{code})
+                for k in an["steps"][code][:3]:
+                    links.add(tuple(sorted([code,k])))
+        self.assertEqual(len(links),18)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

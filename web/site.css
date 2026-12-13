@@ -1800,3 +1800,20 @@
 #sfMoves button{font:14px/1.45 var(--mono)}
 #sfMoves b{display:block}
 #sfRead{font-weight:600;color:var(--accent)}
+#portNetPanel{font-size:14px;font-variant-numeric:tabular-nums;text-align:center}
+#portNetPanel button[aria-pressed=true]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+#pnMode,#pnActions{margin-top:8px}
+#pnPlot svg{display:block;width:100%;max-width:540px;margin:8px auto}
+#pnPlot [viewBox="0 0 460 420"]{max-width:395px}
+#pnPlot line{stroke:var(--minor);stroke-width:2}
+#pnPlot .pnStrong line{stroke:var(--accent);stroke-width:5}
+#pnPlot .pnStrong .pnLink{stroke:var(--warn)}
+#pnPlot :is(rect,circle){stroke:var(--minor);stroke-width:2;fill:var(--surface)}
+#pnPlot .pnNear :is(rect,circle){fill:var(--tint);stroke:var(--accent);stroke-width:3}
+#pnPlot .pnHere :is(rect,circle){fill:var(--accent);stroke:var(--accent)}
+#pnPlot text{font:600 24px var(--mono);text-anchor:middle;dominant-baseline:middle;fill:var(--ink);pointer-events:none}
+#pnPlot .pnHere text{fill:var(--surface)}
+#pnPlot g[role=button]{cursor:pointer;outline:none}
+#pnPlot g[role=button]:is(:hover,:focus-visible) :is(rect,circle){stroke:var(--warn);stroke-width:4}
+#pnActions :is(span,b){display:block;line-height:1.6}
+#pnActions b,#pnInfo{color:var(--accent);font-weight:600}
