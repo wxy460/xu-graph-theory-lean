@@ -1442,6 +1442,123 @@ function initDomino(id){
   $("dominoNet").onclick=()=>{net=true;draw();};
   draw();
 }
+function assignmentPanel(){
+  return '<figure class="viz" id="assignPanel"><div class="vizBar"><select aria-label="矩阵" id="assignCase">'+
+    ["图 5.16 与图 5.17","习题 5.4.3 的矩阵 W","习题 5.4.3 的矩阵 W′","习题 5.4.4","习题 5.4.5 的矩阵 A","习题 5.4.5 的矩阵 B"]
+      .map((t,i)=>'<option value="'+i+'">'+t+'</option>').join("")+
+    '</select><span class="vizBar" id="assignGoal"></span></div><div id="assignTabs" class="vizBar"></div>'+
+    '<div id="assignWork"><div id="assignBoard"></div><div id="assignGraph"></div></div>'+
+    '<div id="assignTools" class="vizBar"></div><div id="assignInfo" aria-live="polite"></div>'+
+    '<figcaption id="assignCaption"></figcaption></figure>';
+}
+function initAssignment(id){
+  const {cases,book}=db.matching.assignment,sel=$("assignCase"),tools=$("assignTools"),panel=$("assignPanel");
+  const idx=[0,1,2,3,4],xy=["x","y"].map(s=>i=>s+"₁₂₃₄₅"[i]),[X,Y]=xy;
+  let fig=({"problem-5.4.3":1,"problem-5.4.4":3,"problem-5.4.5":5,"text-5.4-support":5,"def-5.4-p245-1":4})[id]||0;
+  let goal=["ex-5.4.3","def-5.4-p240-1","eq-5.4.3","eq-5.4.4","thm-5.4.2"].includes(id)?1:0;
+  let view=fig===5&&id==="problem-5.4.5"||id==="def-5.4-p245-1"?2:
+    fig>0||["text-5.4-cases","text-5.4-several","text-5.4-orders","text-5.4-range"].includes(id)?1:0;
+  let turn=["ex-5.4.2","text-5.4-update","problem-5.4.1"].includes(id)?cases[0].maximum.findIndex(t=>t.alpha>0):0;
+  let opt=0,custom=idx.slice();
+  sel.value=fig;
+  const fmt=p=>"("+p.map(k=>k+1).join(", ")+")";
+  const match=(m,i,j)=>m.some(([x,y])=>x===i&&y===j);
+  const btn=(k,v,t,on)=>'<button data-'+k+'="'+v+'"'+(on===undefined?"":' aria-pressed="'+on+'"')+'>'+t+'</button>';
+  function choices(){
+    const c=cases[fig],paths=c[goal?"low":"high"],preferred=fig===0?book.slice(goal?2:0,goal?3:2):[];
+    return [...paths].sort((a,b)=>{
+      const rank=x=>preferred.findIndex(p=>fmt(p)===fmt(x));
+      return (rank(a)<0?5:rank(a))-(rank(b)<0?5:rank(b))||fmt(a).localeCompare(fmt(b));
+    });
+  }
+  function draw(){
+    const c=cases[fig],tr=c[goal?"minimum":"maximum"],opts=choices(),cur=tr[turn];
+    const p=view===2?custom:opts[opt],show=view===0,finished=turn===tr.length-1;
+    const M=show?cur.M:p.map((j,i)=>[i,j]),path=show?cur.path:[];
+    const val=(i,j)=>show&&goal?c.peak-c.board[i][j]:c.board[i][j];
+    const tight=(i,j)=>show&&val(i,j)===cur.x[i]+cur.y[j];
+    const at=(i,j)=>match(M,i,j),on=(i,j)=>match(path,i,j);
+    $("assignGoal").innerHTML=view===2?"":["最大权","最小权"].map((t,i)=>btn("goal",i,t,goal===i)).join("");
+    $("assignTabs").innerHTML=["逐步计算","全部最优解","自选对角线"].map((t,i)=>btn("view",i,t,i===view)).join("");
+    const tableHead=(a,b)=>'<th scope="'+b+'">'+a+'</th>';
+    const cell=(i,j)=>{
+      const cls=[tight(i,j)?"tight":"",at(i,j)?"chosen":"",on(i,j)?"changing":""].join(" ");
+      const number=view===2?'<button data-swap="'+(5*i+j)+'" aria-label="'+X(i)+' '+Y(j)+'　'+val(i,j)+
+        '" aria-pressed="'+at(i,j)+'">'+val(i,j)+'</button>':val(i,j);
+      return '<td class="'+cls+'">'+number+"</td>";
+    };
+    const matrix='<table aria-label="'+(goal&&show?"变换后的矩阵":"原矩阵")+'"><thead><tr><th>'+
+      (goal&&show?"W*":"W")+'</th>'+idx.map(j=>tableHead(Y(j),"col")).join("")+
+      (show?'<th scope="col" aria-label="行标号">ℓ</th>':"")+'</tr></thead><tbody>'+
+      idx.map(i=>"<tr>"+tableHead(X(i),"row")+idx.map(j=>cell(i,j)).join("")+
+        (show?'<td class="dual">'+cur.x[i]+'</td>':"")+"</tr>").join("")+
+      (show?'<tr><th scope="row" aria-label="列标号">ℓ</th>'+cur.y.map(v=>'<td class="dual">'+v+'</td>').join("")+"<td></td></tr>":"")+
+      "</tbody></table>";
+    $("assignBoard").innerHTML=matrix;
+    const pos=(i,t)=>[28+75*i,26+156*t],line=(i,j,cls)=>'<line class="'+cls+'" x1="'+pos(i,0)[0]+'" x2="'+pos(j,1)[0]+'" y1="26" y2="182"/>';
+    const base=idx.flatMap(i=>idx.filter(j=>tight(i,j)).map(j=>line(i,j,"edge"))).join("");
+    const lines=M.map(([i,j])=>line(i,j,on(i,j)?"old":"in")).join("")+
+      path.map(([i,j])=>at(i,j)?"":line(i,j,"new")).join("");
+    const vertices=xy.flatMap((f,t)=>idx.map(i=>'<g transform="translate('+pos(i,t)+')" class="'+
+      (show&&(t?cur.T:cur.S).includes(i)?"here":"")+'"><circle r="18"/><text>'+f(i)+'</text></g>')).join("");
+    $("assignGraph").innerHTML='<svg viewBox="0 0 356 208" role="img" aria-label="'+(show?"等子图":"匹配")+'">'+base+lines+vertices+'</svg>';
+    const score=M.reduce((a,[i,j])=>a+c.board[i][j],0),rows=[],hints=[];
+    if(show){
+      tools.innerHTML=btn("go","reset","重新开始")+btn("go","prev","上一步")+
+        '<span>第 '+(turn+1)+' 步，共 '+tr.length+' 步</span>'+btn("go","next",finished?"下一步":cur.alpha?"调整标号":"沿路换边");
+      tools.querySelector('[data-go="prev"]').disabled=turn===0;
+      tools.querySelector('[data-go="next"]').disabled=finished;
+      const total=cur.x.concat(cur.y).reduce((s,v)=>s+v,0);
+      rows.push((goal?"W* = "+c.peak+"J − W　　 ":"")+"标号之和　"+total);
+      if(cur.alpha){
+        rows.push("S = {"+cur.S.map(X).join(", ")+"}　 T = {"+cur.T.map(Y).join(", ")+"}　 α = "+cur.alpha);
+      }else if(!finished){
+        rows.push("增广路　"+X(path[0][0])+" — "+path.map(([i,j],k)=>k%2?X(i):Y(j)).join(" — "));
+        hints.push("虚线表示增广路中即将加入的边。");
+      }else{
+        const sol=idx.map(i=>M.find(([x])=>x===i)[1]);
+        rows.push("所选列　"+fmt(sol),(goal?"按原矩阵计算　5 × "+c.peak+" − "+total+" = ":"最大权　")+score);
+        hints.push("当前匹配共有 5 条边，权等于标号之和。");
+      }
+      hints.unshift("边框标出等子图中的边，底色标出当前匹配。");
+    }else{
+      rows.push("所选列　"+fmt(p)+"　 对角线的权　"+score);
+      if(view===1){
+        tools.innerHTML=opts.map((q,i)=>btn("option",i,i+1,i===opt)).join("");
+        const result=idx.map(i=>tr.at(-1).M.find(([x])=>x===i)[1]);
+        const marks=[];
+        if(!fig&&book.some(q=>fmt(p)===fmt(q)))marks.push("教材方案");
+        if(fmt(result)===fmt(p))marks.push("程序所得方案");
+        if(marks.length)rows.push(marks.join("　"));
+        hints.push("最优方案共 "+opts.length+" 个。");
+      }else{
+        tools.innerHTML=btn("custom","main","主对角线")+btn("custom","swap","交换前两行所选列");
+        hints.push("选取任一格，将这一行与占用该列的行交换所选的列。");
+      }
+      if(fig===5)rows.push(p.every((j,i)=>c.board[i][j]!==0)?"所选元素均非零":"所选元素中有零");
+    }
+    $("assignInfo").innerHTML=rows.map(r=>"<div>"+r+"</div>").join("");
+    $("assignCaption").textContent=hints.join("");
+  }
+  sel.onchange=()=>{fig=+sel.value;turn=opt=0;custom=idx.slice();draw();};
+  panel.onclick=e=>{
+    const b=e.target.closest("button");if(!b)return;
+    const [key,value]=Object.entries(b.dataset)[0];
+    const restore=document.activeElement===b;
+    if(key==="goal"){goal=+value;turn=opt=0;}
+    else if(key==="view"){view=+value;}
+    else if(key==="go")turn=value==="reset"?0:turn+(value==="next"?1:-1);
+    else if(key==="option")opt=+value;
+    else if(key==="custom")custom=value==="swap"?[1,0,2,3,4]:idx.slice();
+    else if(key==="swap"){
+      const a=Math.floor(+value/5),z=custom.indexOf(+value%5);
+      [custom[a],custom[z]]=[custom[z],custom[a]];
+    }
+    draw();
+    if(restore)panel.querySelector('[data-'+key+'="'+value+'"]')?.focus({preventScroll:true});
+  };
+  draw();
+}
 const matchViews={
   "def-5.3-p234-1":18,"text-5.3-maintain":18,"text-5.3-stop":18,"ex-5.3.1":18,
   "ex-5.3.2":19,"def-5.3-p231-3":19,"text-5.3-model":19,"thm-5.3.2":18,
@@ -4274,6 +4391,7 @@ function renderDetail() {
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
     (Object.hasOwn(boardViews,r.id)?dominoPanel():"")+
+    (r.section==="5.4"&&r.state!=="indexed"?assignmentPanel():"")+
     (Object.hasOwn(matchViews,r.id)?matchPanel():"")+
     (Object.hasOwn(descentViews,r.id)?descentPanel(descentViews[r.id]):"")+
     (levelViews.has(r.id)?levelPanel():"")+
@@ -4315,6 +4433,7 @@ function renderDetail() {
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
   if($("dominoPanel"))initDomino(r.id);
+  if($("assignPanel"))initAssignment(r.id);
   if($("matchPanel"))initMatch(r.id);
   if($("descentPanel"))initDescent(descentViews[r.id]);
   if($("levelPanel"))initLevels();

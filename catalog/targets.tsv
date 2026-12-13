@@ -1336,26 +1336,40 @@ problem-5.3.3	5.3	237	习题	5.3.3	将边集划分为大小相差至多 1 的匹
 problem-5.3.4	5.3	237	习题	5.3.4	匈牙利算法的复杂度与最大匹配	在按顶点、边和表项计次的模型下，匈牙利算法的复杂度为 O(νε²)，其中 ε≥1。将起点改为左部所有非饱和点，即可求任意 2 部图的最大匹配。	Xu.Hungarian.complexity Xu.Hungarian.run Xu.Hungarian.run_correct Xu.Hungarian.maximum Xu.Hungarian.matching_cover	proved
 problem-5.3.5	5.3	237	习题	5.3.5	用匈牙利算法求饱和所有最大度点的最大匹配	图 (a) 有完备匹配。图 (b) 没有完备匹配，最大匹配含 5 条边，程序得到的最大匹配饱和全部 3 度点 x₆、y₁、y₃。两图的初始匹配均取空集。	Xu.MatchTable.execute Xu.MatchTable.solves Xu.Hungarian.left Xu.Hungarian.exerciseA Xu.Hungarian.left_result Xu.Hungarian.right Xu.Hungarian.exerciseB Xu.Hungarian.right_result	proved
 problem-5.3.6	5.3	237	习题	5.3.6	将拉丁矩形补成拉丁方	题中 3×5 拉丁矩形可以再补两行成为 5 阶拉丁方。一般地，对任意 r≤n，每个 r×n 拉丁矩形都可以保留原有各行，补成一个 n 阶拉丁方。	Xu.LatinFive.initial Xu.LatinFive.rectangle Xu.LatinFive.solution Xu.LatinFive.valid Xu.ExtendsRows Xu.LatinRectangle.complete	proved
-def-5.4-p237-1	5.4	237	术语		最大权完备匹配			indexed
-def-5.4-p237-2	5.4	237	术语		最优安排问题			indexed
-def-5.4-p238-1	5.4	238	术语		可行标号			indexed
-def-5.4-p238-2	5.4	238	术语		平凡标号			indexed
-def-5.4-p238-3	5.4	238	术语		等子图			indexed
-ex-5.4.1	5.4	238	例	5.4.1	求加权完全 2 部图的等子图			indexed
-thm-5.4.1	5.4	238	定理	5.4.1	等子图上的完备匹配与最优性			indexed
-def-5.4-p239-1	5.4	239	算法		Kuhn–Munkres算法			indexed
-def-5.4-p240-1	5.4	240	术语		最小权完备匹配			indexed
-ex-5.4.2	5.4	240	例	5.4.2	Kuhn–Munkres 算法示例			indexed
-thm-5.4.2	5.4	240	定理	5.4.2	最小权与最大权匹配的转换			indexed
+def-5.4-p237-1	5.4	237	术语		最大权完备匹配	完全 2 部图 Kₙ,ₙ 的每条边 xᵢyⱼ 都有权 wᵢⱼ。完备匹配的权是所选 n 条边的权之和。所有完备匹配中权最大的称为最大权完备匹配。	Xu.Assignment.net Xu.Assignment.Perfect Xu.Assignment.weight Xu.Assignment.MaxWeight	defined
+def-5.4-p237-2	5.4	237	术语		最优安排问题	将 n 项工作一一分配给 n 名职员。若职员 i 从事工作 j 的效率为 wᵢⱼ，求使总效率最大的分配方案。	Xu.Assignment.Board Xu.Assignment.Optimal Xu.Assignment.optimum_iff	defined
+text-5.4-bijection	5.4	237	正文		最优人员安排与最大权完备匹配	每个安排都由一个置换 p 给出。职员 i 承担工作 p(i)，对应匹配边 xᵢyₚ₍ᵢ₎。每个完备匹配都能这样表示，且匹配的权恰为总效率。	Xu.Assignment.diagonal Xu.Assignment.diagonal_iff Xu.Assignment.Perfect.rep Xu.Assignment.diagonal_weight Xu.Assignment.optimum_iff	proved
+def-5.4-p238-1	5.4	238	术语		可行标号	给左、右两部顶点分别赋值 ℓ(xᵢ)、ℓ(yⱼ)。若对每一条边都有 ℓ(xᵢ)+ℓ(yⱼ)≥wᵢⱼ，则称 ℓ 为可行标号。	Xu.Assignment.Label Xu.Assignment.Feasible	defined
+def-5.4-p238-2	5.4	238	术语		平凡标号	各左部顶点的标号取权矩阵相应行的最大值，右部顶点的标号都取 0。这是一组可行标号。	Xu.Assignment.trivial Xu.Assignment.trivial_feasible	defined
+def-5.4-p238-3	5.4	238	术语		等子图	保留原图的所有顶点，只保留满足 ℓ(xᵢ)+ℓ(yⱼ)=wᵢⱼ 的边。所得支撑子图称为 ℓ 等子图。	Xu.Assignment.Tight Xu.Assignment.allowed Xu.Assignment.mem_allowed Xu.Assignment.neighbors	defined
+ex-5.4.1	5.4	238	例	5.4.1	求加权完全 2 部图的等子图	图 5.16(a) 中各行最大值依次为 5、2、4、1、3。平凡标号的等子图有 12 条边，恰为图 5.14(a)。点击下方的算法步骤，可以查看各次标号和等子图。	Xu.Assignment.Cases.original Xu.Assignment.Cases.firstLabel Xu.Assignment.Cases.figure516a Xu.Hungarian.fig514	proved
+thm-5.4.1	5.4	238	定理	5.4.1	等子图上的完备匹配与最优性	对加权完全 2 部图 Kₙ,ₙ，若 ℓ 是可行标号，且 ℓ 等子图含有完备匹配 M，则 M 是原图的最大权完备匹配。边权可以为负。	Xu.Assignment.maximum Xu.Assignment.bound Xu.Assignment.tight_sum	proved
+eq-5.4.1	5.4	238	公式	5.4.1	等子图中完备匹配的权等于标号之和	等子图中的完备匹配恰好覆盖每个顶点一次。把每条匹配边的权换成其两端点的标号之和，得到 w(M)=∑ᵥℓ(v)。	Xu.Assignment.total Xu.Assignment.Perfect.sum Xu.Assignment.tight_sum	proved
+eq-5.4.2	5.4	238	公式	5.4.2	完备匹配的权不超过可行标号之和	每条边的权至多等于两端点的标号之和。对任一完备匹配 M 求和得 w(M)≤∑ᵥℓ(v)。	Xu.Assignment.bound	proved
+def-5.4-p239-1	5.4	239	算法		Kuhn–Munkres算法	从可行标号出发，在等子图中用匈牙利算法寻找增广路。若找不到，调整标号后继续搜索。每次增广使匹配的边数增加 1，直到得到完备匹配。程序默认从平凡标号和空匹配开始。	Xu.Assignment.query Xu.Assignment.phase Xu.Assignment.optimize Xu.Assignment.fromLabel Xu.Assignment.kuhnMunkres Xu.Assignment.correct	defined
+text-5.4-update	5.4	239	正文		标号的调整量及新标号	在 S 到 Y∖T 的边中，取 ℓ(x)+ℓ(y)−w(xy) 的最小值 α。将 S 中每个顶点的标号减去 α，T 中每个顶点的标号增加 α。若 |S|=|T|+1，则所有标号之和恰减少 α。	Xu.Assignment.boundary Xu.Assignment.slack Xu.Assignment.alpha Xu.Assignment.shift Xu.Assignment.update Xu.Assignment.shift_total	proved
+text-5.4-tight	5.4	239	补充		用等子图刻画全部最优解	当 ℓ 等子图含有完备匹配时，原图中的一个完备匹配是最大权完备匹配，当且仅当它的每条边都在 ℓ 等子图中。	Xu.Assignment.optimal_tight	proved
+def-5.4-p240-1	5.4	240	术语		最小权完备匹配	在所有完备匹配中，权最小的称为最小权完备匹配。	Xu.Assignment.MinWeight	defined
+ex-5.4.2	5.4	240	例	5.4.2	Kuhn–Munkres 算法示例	图 5.16 中，取 S={x₁,x₃,x₄}、T={y₂,y₃}，有 α=1。调整后左部标号为 (4,2,3,0,3)，右部标号为 (0,1,1,0,0)，等子图恰为图 5.15(a)。依次给五名职员分配第 4、1、3、2、5 项工作，总效率为 14，达到最大值。	Xu.Assignment.Cases.bookTree Xu.Assignment.Cases.secondLabel Xu.Assignment.Cases.figure516d Xu.Assignment.Cases.bookMax Xu.Assignment.Cases.maxima	proved
+thm-5.4.2	5.4	240	定理	5.4.2	最小权与最大权匹配的转换	令 a 为权矩阵 W 的最大元素，W*=aJ−W，其中 J 为全 1 矩阵。W* 的最大权完备匹配恰好是 W 的最小权完备匹配。该等价关系对任意常数 a 都成立。	Xu.Assignment.transform Xu.Assignment.transform_weight Xu.Assignment.conversion Xu.Assignment.extremes Xu.Assignment.minimum	proved
+eq-5.4.3	5.4	240	公式	5.4.3	权矩阵变换前后同一个完备匹配的权	对每条边都有 w*(e)=a−w(e)。完备匹配 M 含 n 条边，故 w*(M)=na−w(M)。	Xu.Assignment.transform_weight	proved
+text-5.4-several	5.4	240	正文		图 5.16 中两个边不交的最大权完备匹配	例 5.4.2 的方案 (4,1,3,2,5) 与第 240 页注 (2) 中的方案 (3,5,2,1,4) 的总效率均为 14，且两个匹配没有公共边。	Xu.Assignment.Cases.bookMax Xu.Assignment.Cases.bookOther Xu.Assignment.Cases.maxima	proved
+text-5.4-trace	5.4	240	补充		保留原交错树的 Kuhn–Munkres 算法	调整标号后，已匹配的边和已记录的交错路仍在新的等子图中。保留这些路继续搜索，每次重新标号后，要么找到增广路，要么在再次调整标号之前至少增加一个已到达的右部顶点。	Xu.Assignment.keep_tree Xu.Assignment.new_edge Xu.Assignment.phase_correct Xu.Assignment.optimize_correct Xu.Assignment.fromLabel_correct	proved
 def-5.4-p241-1	5.4	241	术语		工作排序问题			indexed
-ex-5.4.3	5.4	241	例	5.4.3	最小权完备匹配的计算			indexed
+ex-5.4.3	5.4	241	例	5.4.3	最小权完备匹配的计算	在图 5.17 中，取 W*=5J−W，最优方案 (5,3,4,1,2) 在 W* 下的权为 21，在 W 下的权为 25−21=4，达到最小值。	Xu.Assignment.Cases.minLabel Xu.Assignment.Cases.bookMin Xu.Assignment.Cases.figure517	proved
 ex-5.4.4	5.4	241	例	5.4.4	机床的工作排序			indexed
-problem-5.4.1	5.4	245	习题	5.4.1				indexed
-problem-5.4.2	5.4	245	习题	5.4.2				indexed
-problem-5.4.3	5.4	245	习题	5.4.3				indexed
-problem-5.4.4	5.4	245	习题	5.4.4				indexed
-problem-5.4.5	5.4	245	习题	5.4.5				indexed
-problem-5.4.6	5.4	245	习题	5.4.6				indexed
+eq-5.4.4	5.4	241	公式	5.4.4	两个权矩阵的最优值之和	设 M* 为 W* 的一个最大权完备匹配，M′ 为 W 的一个最小权完备匹配。即使 M* 与 M′ 不同，也有 w*(M*)=na−w(M′)。	Xu.Assignment.extremes	proved
+text-5.4-range	5.4	241	正文		图 5.16 中任意完备匹配的权的范围	对图 5.16 中的权矩阵，任意完备匹配 M 都满足 4≤w(M)≤14，两个界都能取到。	Xu.Assignment.Cases.range_of_weights	proved
+text-5.4-cases	5.4	241	补充		同一图的其他最大权与最小权完备匹配	按行优先的顺序搜索等子图，从空匹配出发，程序给出的最大权方案为 (2,5,3,1,4)，最小权方案为 (5,3,4,2,1)。权为 14 的方案有 10 个，权为 4 的方案有 2 个。	Xu.Assignment.Cases.one_run Xu.Assignment.Cases.original_results	proved
+text-5.4-orders	5.4	245	补充		枚举对角线并计算最优解的个数	每个置换恰好出现一次。对 5 阶矩阵，程序检查全部 120 个置换，按权筛选对角线，并证明筛选结果的长度等于相应的对角线条数。	Xu.Assignment.orders Xu.Assignment.mem_orders Xu.Assignment.unique_orders Xu.Assignment.byValue Xu.Assignment.score_count Xu.Assignment.Cases.values	proved
+text-5.4-support	5.4	245	补充		矩阵 B 中不含零元素的对角线	取 B 的各行标号为 (0,2,0,−1,0)，各列标号为 (9,8,6,4,7)。每个元素都不大于所在行、列的标号之和，恰在元素非零时取等号。故一条对角线的权等于 35 当且仅当所选元素均非零。这样的对角线恰有 10 条。	Xu.Assignment.Cases.prices Xu.Assignment.Cases.support Xu.Assignment.Cases.nonzero_iff Xu.Assignment.Cases.nonzero_count	proved
+def-5.4-p245-1	5.4	245	术语		矩阵的对角线与对角线的权	在 n 阶方阵中选取 n 个元素，每行、每列恰取一个，组成一条对角线。对角线的权是所选元素之和。用置换 p 记录各行所选元素的列号。	Xu.Assignment.IsDiagonal Xu.Assignment.diagonal Xu.Assignment.score Xu.Assignment.diagonal_weight	defined
+problem-5.4.1	5.4	245	习题	5.4.1	调整标号后等子图中邻集的变化	在等子图中搜索受阻时，N(S)=T，|S|=|T|+1。从 S 到 Y∖T 的边均未取等号，故 α>0。调整后标号仍然可行，S 的新邻集严格包含 T。	Xu.Assignment.alpha_pos Xu.Assignment.feasible_update Xu.Assignment.equality_set Xu.Assignment.strict_growth Xu.Assignment.improve	proved
+problem-5.4.2	5.4	245	习题	5.4.2	Kuhn–Munkres 算法的正确性与复杂度	从空匹配出发，算法经 n 次增广得到最大权完备匹配，搜索中检查顶点集对 (S,T) 至多 n(2n+1) 次。每次检查按至多四遍矩阵扫描、两遍顶点标号扫描和一次判断计算，加上初始化，预留的操作次数不超过 23n⁴。这里按表项计次，未估计实数运算的位复杂度。	Xu.Assignment.phase_correct Xu.Assignment.optimize_correct Xu.Assignment.correct Xu.Assignment.scanBudget Xu.Assignment.polynomial	proved
+problem-5.4.3	5.4	245	习题	5.4.3	两个加权完全 2 部图的最大权与最小权完备匹配	对矩阵 W，最大权为 35，最小权为 18。对矩阵 W′，最大权为 19，最小权为 5。下方列出取到各极值的全部完备匹配。	Xu.Assignment.Cases.first Xu.Assignment.Cases.second Xu.Assignment.Cases.first_results Xu.Assignment.Cases.second_results	proved
+problem-5.4.4	5.4	245	习题	5.4.4	五名工人的最高与最低总效率	最高总效率为 20，唯一方案为 (1,4,3,5,2)。最低总效率为 5，共有 4 种方案，例如 (3,2,1,4,5)。括号内依次列出各工人所做工作的编号。	Xu.Assignment.Cases.workers Xu.Assignment.Cases.workers_results	proved
+problem-5.4.5	5.4	245	习题	5.4.5	矩阵的对角线及其权的极值	(a) A 中对角线的最大权和最小权分别为 47 和 30，B 中分别为 35 和 0。(b) 按题面定义，B 的主对角线权为 12，交换前两行所选的列后，权为 11。若限定所选元素均非零，则所有这样的对角线权都等于 35。	Xu.Assignment.Cases.A Xu.Assignment.Cases.B Xu.Assignment.Cases.A_results Xu.Assignment.Cases.B_results Xu.Assignment.Cases.different Xu.Assignment.Cases.nonzero_iff	corrected
+problem-5.4.6	5.4	245	习题	5.4.6	使调整机床的总时间最短的加工顺序			indexed
 def-5.5-p246-1	5.5	246	术语		货郎担问题			indexed
 def-5.5-p246-2	5.5	246	术语		货郎链			indexed
 def-5.5-p246-3	5.5	246	术语		最优链			indexed

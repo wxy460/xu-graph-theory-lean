@@ -870,6 +870,10 @@ import XuGraph.Chapter05.AlternatingComponents
 import XuGraph.Chapter05.AlternatingReach
 import XuGraph.Chapter05.AlternatingSets
 import XuGraph.Chapter05.Assignment
+import XuGraph.Chapter05.AssignmentBounds
+import XuGraph.Chapter05.AssignmentCases
+import XuGraph.Chapter05.AssignmentShift
+import XuGraph.Chapter05.AssignmentTree
 import XuGraph.Chapter05.AugmentMatch
 import XuGraph.Chapter05.BalanceClasses
 import XuGraph.Chapter05.Berge
@@ -889,12 +893,14 @@ import XuGraph.Chapter05.CubeMatching
 import XuGraph.Chapter05.CubicObstruction
 import XuGraph.Chapter05.CycleCover
 import XuGraph.Chapter05.Defect
+import XuGraph.Chapter05.DiagonalList
 import XuGraph.Chapter05.DifferenceChain
 import XuGraph.Chapter05.Dominating
 import XuGraph.Chapter05.DominationProduct
 import XuGraph.Chapter05.DominationSquare
 import XuGraph.Chapter05.Domino
 import XuGraph.Chapter05.EdgeCover
+import XuGraph.Chapter05.EqualityGraphs
 import XuGraph.Chapter05.EquitableMatchings
 import XuGraph.Chapter05.FactorPrinciples
 import XuGraph.Chapter05.Factors
@@ -918,6 +924,7 @@ import XuGraph.Chapter05.Konig
 import XuGraph.Chapter05.KonigHall
 import XuGraph.Chapter05.KonigNetwork
 import XuGraph.Chapter05.KonigReductions
+import XuGraph.Chapter05.KuhnMunkres
 import XuGraph.Chapter05.LatinFive
 import XuGraph.Chapter05.LatinRectangle
 import XuGraph.Chapter05.MatchTable
@@ -964,5 +971,6 @@ import XuGraph.Chapter05.TutteBarrier
 import XuGraph.Chapter05.TutteInduction
 import XuGraph.Chapter05.TwoFactors
 import XuGraph.Chapter05.UniversalVertices
+import XuGraph.Chapter05.WeightedBoard
 import XuGraph.Chapter06.Color
 import XuGraph.Chapter07.Cayley

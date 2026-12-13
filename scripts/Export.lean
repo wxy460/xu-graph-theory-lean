@@ -649,8 +649,40 @@ def matchingRecord {n l : ℕ} (B : MatchTable n n l) (M : Finset (Fin l)) (many
         fun p => (arcIds p.1,arcIds p.2)))]
   Json.mkObj [("graph",matchTable B),("many",toJson many),("log",toJson (r.log.map step))]
 
+open Xu.Assignment in
+def assignedEdges {n : ℕ} (M : Finset (Edge n)) :=
+  ((allEdges n).filter (· ∈ M)).map (fun e => (e.1.val,e.2.val))
+
+open Xu.Assignment in
+def assignmentRun {n} [NeZero n] (w : Board n ℤ) :=
+  let r := kuhnMunkres w
+  let step := fun M (u : Label n ℤ) (S T : Finset (Fin n)) P (a : ℤ) =>
+    Json.mkObj [("x",toJson (List.ofFn u.x)),("y",toJson (List.ofFn u.y)),
+      ("M",toJson (assignedEdges M)),("S",toJson (arcIds S)),("T",toJson (arcIds T)),
+      ("path",toJson (List.map (fun e : Edge n => (e.1.val,e.2.val)) P)),("alpha",toJson a)]
+  let series := r.log.flatMap (fun z => z.2.visits.map fun v =>
+    let D := v.2.state
+    step z.1 v.1 D.S D.T (v.2.path.getD []).reverse (if v.2.path.isSome then 0 else alpha w v.1 D))
+  toJson (series ++ [step r.answer r.price ∅ ∅ [] 0])
+
+open Xu.Assignment in
+def assignmentExample (w : Board 5 ℤ) :=
+  let a := Cases.peak w
+  let best := fun v => (byValue w (weight w (kuhnMunkres v).answer)).map
+    (fun p => List.ofFn fun i => (p i).val)
+  let swap := transform a w
+  Json.mkObj [("board",toJson (List.ofFn (fun i => List.ofFn (w i)))),
+    ("peak",toJson a),("maximum",assignmentRun w),("minimum",assignmentRun swap),
+    ("high",toJson (best w)),("low",toJson (best swap))]
+
+open Xu.Assignment.Cases in
+def assignmentData := Json.mkObj [
+  ("cases",toJson ([original,first,second,workers,A,B].map assignmentExample)),
+  ("book",toJson ([bookMax,bookOther,bookMin].map fun p => List.ofFn fun i => (p i).val))]
+
 open Xu in
 def matchingExamples : Json := Json.mkObj [
+  ("assignment",assignmentData),
   ("hungarian",Json.arr #[
     matchingRecord Hungarian.fig514 Hungarian.initial514 false,
     matchingRecord Hungarian.fig515 Hungarian.initial515 false,

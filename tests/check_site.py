@@ -26,6 +26,59 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_assignment_steps(self):
+        data = self.db["matching"]["assignment"]
+        results = [(4, 14), (18, 35), (5, 19), (5, 20), (30, 47), (0, 35)]
+        self.assertEqual(len(data["cases"]), 6)
+        for c, (lo, hi) in zip(data["cases"], results):
+            w, a = c["board"], c["peak"]
+            self.assertEqual(a, max(map(max, w)))
+            scores = {p: sum(w[i][j] for i, j in enumerate(p)) for p in itertools.permutations(range(5))}
+            self.assertEqual((min(scores.values()), max(scores.values())), (lo, hi))
+            for k, goal, key in [(lo, "minimum", "low"), (hi, "maximum", "high")]:
+                self.assertEqual(sorted(map(tuple, c[key])), sorted(p for p, z in scores.items() if z == k))
+                z = [[a-v if key == "low" else v for v in row] for row in w]
+                rows = c[goal]
+                x, y = list(map(max, z)), [0]*5
+                m = set()
+                for t in rows:
+                    self.assertEqual((x, y), (t["x"], t["y"]))
+                    self.assertEqual(sorted(m), sorted(map(tuple, t["M"])))
+                    self.assertTrue(all(len(set(v)) == len(m) for v in zip(*m)))
+                    slack = {(i, j): x[i]+y[j]-z[i][j] for i in range(5) for j in range(5)}
+                    self.assertGreaterEqual(min(slack.values()), 0)
+                    self.assertTrue(all(slack[e] == 0 for e in m))
+                    if t["alpha"]:
+                        s, b = set(t["S"]), set(t["T"])
+                        self.assertEqual(len(s), len(b)+1)
+                        self.assertEqual({j for (i, j), v in slack.items() if i in s and not v}, b)
+                        alpha = min(v for (i, j), v in slack.items() if i in s and j not in b)
+                        self.assertEqual(alpha, t["alpha"])
+                        for i in s:
+                            x[i] -= alpha
+                        for j in b:
+                            y[j] += alpha
+                    elif t["path"]:
+                        path = list(map(tuple, t["path"]))
+                        self.assertEqual(len(path) % 2, 1)
+                        self.assertEqual(len(set(path)), len(path))
+                        for i, e in enumerate(path):
+                            self.assertEqual(slack[e], 0)
+                            self.assertEqual(e in m, bool(i % 2))
+                            if i:
+                                self.assertEqual(path[i-1][i % 2], e[i % 2])
+                        m ^= set(path)
+                    else:
+                        self.assertIs(t, rows[-1])
+                self.assertEqual(len(m), 5)
+                self.assertEqual(sum(x)+sum(y), sum(z[i][j] for i, j in m))
+                self.assertEqual(sum(w[i][j] for i, j in m), k)
+        b = data["cases"][-1]
+        self.assertEqual(len(b["high"]), 10)
+        self.assertTrue(all(all(b["board"][i][j] for i, j in enumerate(p)) for p in b["high"]))
+        for i, p in enumerate(data["book"]):
+            self.assertIn(p, data["cases"][0]["low" if i == 2 else "high"])
+
     def test_hungarian_search(self):
         cases = self.db["matching"]["hungarian"]
         self.assertEqual(len(cases), 5)
