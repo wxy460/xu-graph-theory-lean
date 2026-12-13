@@ -1757,18 +1757,29 @@ problem-7.1.6	7.1	293	习题	7.1.6	与给定图同构的其他标号图的数目
 problem-7.1.7	7.1	293	习题	7.1.7	无向图的点群与边群何时同构	有限简单无向图的点群与导出的边群同构，当且仅当它没有孤立边，且至多有一个孤立点。两个不同顶点的关联边集相同，当且仅当它们都是孤立点，或是同一条孤立边的两个端点。	Xu.UGraph.edgeAction Xu.UGraph.Bare Xu.UGraph.LoneEdge Xu.UGraph.rows Xu.UGraph.same_rows_swap Xu.UGraph.edgeAction_iff_rows Xu.UGraph.rows_injective Xu.UGraph.point_edge_groups	proved
 problem-7.1.8	7.1	293	习题	7.1.8	自同构的置换矩阵与邻接矩阵的特征根	(a) 顶点置换为点自同构，当且仅当相应的置换矩阵与邻接矩阵可交换。(b) 若邻接矩阵的复特征根两两不同，则图的点自同构群为交换群。	Xu.perm_commute_iff Xu.DGraph.mem_pointGroup Xu.UGraph.mem_pointGroup Xu.Spectrum.permutation_commute Xu.DGraph.aut_abelian Xu.UGraph.aut_abelian	proved
 problem-7.1.9	7.1	293	习题	7.1.9	点同构、边同构与线图同构	除去三角形和星 K₁,₃ 这对例外，两个有限连通简单无向图点同构，当且仅当它们的线图同构，也当且仅当它们边同构。	Xu.UGraph.point_iff_line Xu.UGraph.edge_iff_line Xu.UGraph.point_iff_edge Xu.UGraph.StarCases.exceptional	proved
-def-7.2-p294-1	7.2	294	术语		点相似			indexed
-def-7.2-p294-2	7.2	294	术语		点可迁图	任取两个顶点，都存在自同构把前者映到后者。	Xu.LooplessRel.VertexTransitive	defined
-def-7.2-p294-3	7.2	294	术语		双可迁图			indexed
-def-7.2-p294-4	7.2	294	术语		循环有向图			indexed
-def-7.2-p294-5	7.2	294	术语		循环无向图			indexed
-ex-7.2.1	7.2	294	例	7.2.1	Petersen 图的点可迁性			indexed
-ex-7.2.2	7.2	294	例	7.2.2	循环图的点可迁性			indexed
-thm-7.2.1	7.2	295	定理	7.2.1	点可迁有向图的性质			indexed
-def-7.2-p296-1	7.2	296	术语		边相似			indexed
-def-7.2-p296-2	7.2	296	术语		边可迁有向图			indexed
+def-7.2-p294-1	7.2	294	术语		点相似	若有一个点自同构把顶点 x 映到顶点 y，则称 x 和 y 点相似。点相似是等价关系，各等价类就是点群的轨道。	Xu.PointSimilar Xu.pointOrbit Xu.point_equivalence Xu.orbit_eq Xu.orbits_partition	defined
+def-7.2-p294-2	7.2	294	术语		点可迁图	对任意两个顶点 x、y，都有一个点自同构将 x 映到 y。等价地说，所有顶点属于同一个点相似类。	Xu.PointTransitive Xu.DGraph.VertexTransitive Xu.UGraph.VertexTransitive Xu.LooplessRel.transitive_iff Xu.transitive_iff_orbit	defined
+def-7.2-p294-3	7.2	294	术语		双可迁图	恰有两个点相似类的图称为双可迁图。这里沿用教材术语。	Xu.BiTransitive Xu.BiTransitive.not_single	defined
+def-7.2-p294-4	7.2	294	术语		循环有向图	设 n≥2，S⊆{1,…,n−1}。以 0 至 n−1 为顶点，当且仅当 j−i 模 n 的余数属于 S 时连弧 i→j。每个顶点的出度与入度均为 |S|。	Xu.Circulant.directed Xu.Circulant.arc Xu.Circulant.simple Xu.Circulant.regular	defined
+def-7.2-p294-5	7.2	294	术语		循环无向图	设 n≥2，S⊆{1,…,⌊n/2⌋}。当且仅当 j−i 或 i−j 模 n 的余数属于 S 时连边 ij。若 n 为偶数且 n/2∈S，则这一步长在每个顶点只给出一条边。	Xu.Circulant.graph Xu.Circulant.undirected Xu.Circulant.adj Xu.Circulant.steps Xu.Circulant.graph_arcs Xu.Circulant.graph_regular	defined
+ex-7.2.1	7.2	294	例	7.2.1	Petersen 图的点可迁性	Petersen 图的补图是 K₅ 的线图。K₅ 是边可迁的，故它的线图点可迁。再取补图即得结论。下图可逐一查看 120 个点自同构。	Xu.Petersen.transitive Xu.Petersen.group_pairs Xu.UGraph.complete_edge_transitive Xu.UGraph.line_transitive	proved
+ex-7.2.2	7.2	294	例	7.2.2	循环图的点可迁性	循环有向图和按正负步长定义的循环无向图都是点可迁的。将每个顶点编号加上同一个数后模 n 取余，就得到点自同构。原书无向图的绝对差公式遗漏了反向步长。	Xu.Circulant.transitive Xu.Circulant.graph_transitive Xu.Circulant.translate Xu.Circulant.printed_three	corrected
+text-7.2-orbits	7.2	294	正文		点群在每个相似类上的作用	任一点相似类导出的子图都是点可迁的。将原图的点自同构限制到该点相似类即可。	Xu.orbit_transitive Xu.PointSimilar.trans Xu.PointTransitive.via	proved
+text-7.2-first	7.2	294	正文		有向圈、无向圈与完全图的步长集	只取步长 1 得有向圈。无向图取步长 ±1，n≥3 时得无向圈，n=2 时只得一条边，而教材中的 2 圈有两条重边。取遍允许的步长便得到完全图。	Xu.Circulant.unit_digraph Xu.Circulant.complete Xu.Circulant.unit_graph Xu.Circulant.complete_graph Xu.Circulant.doubled_pair	corrected
+text-7.2-figure75	7.2	294	正文		图 7.5 中的两个循环有向图	两图的步长集分别是 {1,2} 和 {1,5}，都是 2 正则强连通有向图。图 (b) 下方印作 G，按正文和箭头应读作 D。	Xu.Circulant.figure75 Xu.Circulant.regular Xu.Circulant.reaches_iff	proved
+text-7.2-abs	7.2	294	补充		按顶点编号的绝对差连边的反例	若按第 294 页的公式 |j−i|≡s (mod n)，取 n=3、S={1}，只有边 01、12。此图不是点可迁的。按 ±1 连边还应有边 02。	Xu.Circulant.printed Xu.Circulant.printed_three	corrected
+thm-7.2.1	7.2	295	定理	7.2.1	点可迁有向图的性质	有限简单点可迁有向图是正则图，删去任意一个顶点及其关联弧后所得的图都同构。按原书证明，(b) 中的子图须指 n−1 阶导出子图。	Xu.DGraph.vertex_regular Xu.DGraph.delete_transitive Xu.PointTransitive.deletions Xu.DGraph.noninduced_counter	corrected
+text-7.2-figure76	7.2	295	正文		图 7.6 中的两个循环无向图	两图分别是 G(8,±{1,4}) 与 G(8,±{1,3})。步长 4 与 −4 模 8 同余，故前一图每点的度为 3，后一图每点的度为 4。	Xu.Circulant.figure76 Xu.Circulant.graph_regular Xu.Circulant.graph_transitive	proved
+text-7.2-rotate	7.2	295	正文		轮换的幂与顶点的平移	轮换 π 将每个顶点编号加 1 后模 n 取余。将 π 施行 j−i 模 n 的余数次，便将 i 映到 j。下图由 Lean 计算 π 各次幂对应的顶点排列。	Xu.Circulant.rotation Xu.Circulant.shiftRow Xu.Circulant.shiftRow_get	proved
+text-7.2-figure77	7.2	295	正文		图 7.7 中出邻集的对应	若点自同构 θ 将 x 映到 y，则 θ 将 x 的出邻集一一映到 y 的出邻集，入邻集也一样。因而点相似的两个顶点出度相等，入度也相等。	Xu.DGraph.PointIso.neighbors Xu.DGraph.similar_degrees Xu.DGraph.out_eq_row Xu.DGraph.in_eq_row Xu.countRow_congr	proved
+def-7.2-p296-1	7.2	296	术语		边相似	若有一个点自同构将一条边映到另一条边，则称这两条边相似。有向边须起点映到起点、终点映到终点。无向边的两个端点不分先后。	Xu.DGraph.EdgeSimilar Xu.UGraph.EdgeSimilar Xu.DGraph.EdgeSimilar.equivalence Xu.UGraph.EdgeSimilar.equivalence	defined
+def-7.2-p296-2	7.2	296	术语		边可迁有向图	对任意两条弧，都有一个点自同构将第一条弧的起点和终点分别映到第二条弧的起点和终点。	Xu.DGraph.EdgeTransitive Xu.DGraph.EdgeSimilar.via Xu.DGraph.EdgeTransitive.map_arc	defined
 thm-7.2.2	7.2	296	定理	7.2.2	边可迁有向图的结构			indexed
-def-7.2-p297-1	7.2	297	术语		边可迁无向图			indexed
+text-7.2-delete	7.2	296	补充		删去一个顶点后能否再删边	有向三角形是点可迁的。删去一点后可保留剩下的一条弧，也可再删去它，所得两个二阶子图不同构。	Xu.DGraph.noninduced_counter Xu.DGraph.cycle_shift	corrected
+text-7.2-euler	7.2	296	正文		连通点可迁有向图的 Euler 回	有限连通简单点可迁有向图是 Euler 图。无向图中结论不一定成立，Petersen 图连通且点可迁，但各顶点的度均为 3。	Xu.DGraph.vertex_euler Xu.DGraph.vertex_balanced Xu.DGraph.vertex_strong Xu.Petersen.euler_counter	proved
+text-7.2-figure78	7.2	296	正文		图 7.8 中边相似的判据	在简单图中，两条边相似当且仅当有一个由点自同构导出的边置换将第一条边映到第二条边。	Xu.DGraph.EdgeSimilar.via Xu.DGraph.edgeAction_ends Xu.UGraph.EdgeSimilar.via	proved
+text-7.2-figure79	7.2	296	正文		图 7.9 中点可迁和边可迁的区别	图 D 是循环有向图 D(4,{1,2})，点可迁，但只有步长为 2 的弧有反向弧，故不是边可迁的。图 H 的两条弧可以互换，但公共起点不能映到任一终点，故边可迁而不是点可迁的。	Xu.DGraph.figure79_left Xu.DGraph.figure79_right Xu.DGraph.EdgeTransitive.opposite	proved
+def-7.2-p297-1	7.2	297	术语		边可迁无向图	对任意两条边，都有一个点自同构将第一条边的无序端点对映到第二条边的无序端点对。	Xu.UGraph.EdgeTransitive Xu.UGraph.EdgeSimilar.via	defined
 thm-7.2.3	7.2	297	定理	7.2.3	边可迁无向图的结构			indexed
 cor-7.2.3	7.2	297	推论	7.2.3	边可迁无向图的正则性与 2 部性			indexed
 def-7.2-p298-1	7.2	298	术语		对称无向图			indexed
@@ -1790,16 +1801,19 @@ thm-7.2.9	7.2	301	定理	7.2.9	强连通点可迁图的边连通度			indexed
 thm-7.2.10	7.2	302	定理	7.2.10	连通度与原子数			indexed
 cor-7.2.10.1	7.2	302	推论	7.2.10.1	点可迁有向图的连通度下界			indexed
 cor-7.2.10.2	7.2	303	推论	7.2.10.2	点可迁无向图的连通度下界			indexed
-problem-7.2.1	7.2	303	习题	7.2.1				indexed
-problem-7.2.2	7.2	303	习题	7.2.2				indexed
-problem-7.2.3	7.2	303	习题	7.2.3				indexed
-problem-7.2.4	7.2	303	习题	7.2.4				indexed
-problem-7.2.5	7.2	303	习题	7.2.5				indexed
-problem-7.2.6	7.2	303	习题	7.2.6				indexed
-problem-7.2.7	7.2	303	习题	7.2.7				indexed
+text-7.2-gcd	7.2	303	补充		循环有向图中两点之间有路的充要条件	令 d 为 n 和全部步长的最大公因数。顶点 x 能到达顶点 y 当且仅当 d 整除 y−x。取能从 0 到达的最小正整数编号，允许 n 也表示 0。用带余除法可证这个整数就是 d。	Xu.Circulant.divisor Xu.Circulant.reaches_iff Xu.Circulant.divisor_reachable Xu.Circulant.path_mod Xu.Circulant.divides_of_reaches	proved
+problem-7.2.1	7.2	303	习题	7.2.1	原子、连通度与图 7.9 的两个例子	已证 (b) 中图 7.9 的两个结论。(a) 中的原子与连通度结论另列在相应的定理和推论下。	Xu.DGraph.figure79_left Xu.DGraph.figure79_right	partial
+problem-7.2.2	7.2	303	习题	7.2.2	补图、线图和 Petersen 图的点可迁性	简单图点可迁当且仅当它的补图点可迁。若简单图边可迁，则它的线图点可迁。对 K₅ 的线图取补图，就得到点可迁的 Petersen 图。	Xu.LooplessRel.transitive_complement Xu.UGraph.line_transitive Xu.DGraph.line_transitive Xu.Petersen.transitive	proved
+problem-7.2.3	7.2	303	习题	7.2.3	点自同构下的原子与单点原子			indexed
+problem-7.2.4	7.2	303	习题	7.2.4	原子与最小分离集相交的有向图反例			indexed
+problem-7.2.5	7.2	303	习题	7.2.5	点可迁有向图的点连通度下界			indexed
+problem-7.2.6	7.2	303	习题	7.2.6	点可迁无向图的原子数与点连通度			indexed
+problem-7.2.7	7.2	303	习题	7.2.7	循环有向图的连通性、逆图与连通度	已证 (a) 至 (c)。循环有向图连通、强连通以及 n 和全部步长的最大公因数为 1 这三个条件等价。将顶点 i 映到 −i 模 n 的余数即可得到它与逆图的同构。(d)、(e) 的连通度结论待核验。	Xu.Circulant.connected Xu.Circulant.strong_iff_gcd Xu.Circulant.reverse Xu.Circulant.regular	partial
 def-7.2-p304-1	7.2	304	术语		λ原子			indexed
-problem-7.2.8	7.2	304	习题	7.2.8				indexed
-problem-7.2.9	7.2	304	习题	7.2.9				indexed
+text-7.2-extend	7.2	304	补充		由删点图的同构恢复与被删顶点关联的边	删去任一顶点后，剩下的边数相同，故无向图各点的度相等。再比较原图和删点图中各顶点的度，便可恢复被删顶点的邻集。所以删点图之间的任一个同构都能延拓为原图的自同构。	Xu.DeleteIso Xu.delete_iff_perm Xu.DeleteIso.deleted_sum Xu.DeleteIso.totals Xu.DeleteIso.restore Xu.DeleteIso.extend Xu.deletions_iff	proved
+text-7.2-three	7.2	304	补充		三阶传递竞赛图的三个删点图	三个顶点按编号从小到大连弧。删去任意一点都得到一条弧，三个顶点的出度分别为 2、1、0，故原图不是点可迁的。	Xu.LooplessRel.orderedThree Xu.LooplessRel.ordered_deletions	corrected
+problem-7.2.8	7.2	304	习题	7.2.8	删去任意一个顶点所得的图都同构	对有限简单无向图，点可迁等价于删去任意一个顶点所得的导出子图都同构。该结论也适用于每个顶点出度与入度相等的有限简单有向图。若不加这一条件，仅由这些导出子图都同构未必能推出有向图点可迁。	Xu.UGraph.transitive_iff_deletions Xu.DGraph.transitive_of_balanced Xu.LooplessRel.ordered_deletions Xu.DGraph.noninduced_counter	corrected
+problem-7.2.9	7.2	304	习题	7.2.9	λ 原子分解与边连通度			indexed
 def-7.3-p304-1	7.3	304	术语		Cayley图	取不含单位元的非空子集 S。群元素 x 到 y 有弧当且仅当 x⁻¹y ∈ S。此处不要求 S 生成整个群。	Xu.Generators Xu.cayley	defined
 text-7.3-symmetric	7.3	304	正文		逆封闭的生成集与对称有向图	若 S 对取逆封闭，则每一条弧都有反向弧。	Xu.cayley_symmetric	proved
 ex-7.3.1	7.3	305	例	7.3.1	循环图的 Cayley 表示			indexed

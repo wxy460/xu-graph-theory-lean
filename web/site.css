@@ -1450,3 +1450,27 @@
 #paInfo strong{color:var(--accent);font:600 16px var(--mono)}
 #petActPanel figcaption{max-width:44em;margin-inline:auto}
 @container(max-width:430px){#paPlots{grid-template-columns:1fr}#paPlots svg{max-width:225px}#paDots{max-width:290px}#paNav{font-size:13px;gap:5px}#paNav button,#paModes button{padding:5px 7px}}
+
+#cirStepsPanel{text-align:center}
+#csCases,#csJumps{max-width:620px;margin:auto}
+#csOptions:not(:empty),#csJumps:not(:empty),#csLabel{margin-block:10px}
+#csLabel,#csStatus{font:600 15px/1.7 var(--mono);overflow-wrap:anywhere}
+#csLabel span{display:inline-block;font:500 14px/1.6 system-ui}
+#csJumps button{min-width:33px;padding-inline:6px;font-family:var(--mono)}
+#csRings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:auto auto 10px;gap:14px;width:min(100%,610px)}
+#csRings svg{display:block;width:100%;max-width:295px;margin:auto}
+#csRings .csLine{color:var(--minor);opacity:.6}
+#csRings .csHot,#csLabel b,#csStatus b{color:var(--accent)}
+#csRings text{font:600 18px var(--mono);text-anchor:middle;fill:var(--ink)}
+#csRings .csCaption{font:600 17px var(--title)}
+.csSite{cursor:pointer}
+.csSite circle{stroke:var(--minor);stroke-width:1.75;fill:var(--surface)}
+.csNext circle{stroke:var(--accent);stroke-width:2.8;fill:var(--tint)}
+.csSelected circle{stroke:var(--accent);fill:var(--accent)}
+#csRings .csSelected text{fill:var(--surface)}
+.csRemoved circle{stroke:var(--warn);fill:var(--gold);stroke-dasharray:4 4}
+.csSite:is(:hover,:focus-visible) circle{stroke:var(--warn);stroke-width:3.5}
+#csStatus{font:500 14px/1.6 system-ui}
+.csMap{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:12px 0 7px}
+.csMap span{background:var(--tint);color:var(--accent);font:600 14px var(--mono);padding:4px 7px;border-radius:5px}
+@container(max-width:430px){#cirStepsPanel .vizBar{gap:5px}#cirStepsPanel .vizBar button{font-size:13px;padding:5px 6px}#csRings{gap:8px;grid-template-columns:1fr}#csRings svg{max-width:220px}#csLabel{font-size:14px}}

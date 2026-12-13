@@ -302,6 +302,33 @@ class SiteTests(unittest.TestCase):
                 for i in range(n):
                     self.assertEqual(image[i], (k + (i if k < n else -i)) % n)
 
+    def test_circulant_steps_and_deleted_vertices(self):
+        from math import gcd
+        data = self.db["cirSteps"]
+        self.assertEqual(data["ordered"], [[0, 1], [0, 2], [1, 2]])
+        self.assertEqual(data["fork"], [[0, 1], [0, 2]])
+        self.assertEqual(len(data["shifts"]), 11)
+        for n, table in enumerate(data["shifts"], 2):
+            self.assertEqual(table, [[(i + k) % n for i in range(n)] for k in range(n)])
+            for mask in range(1 << (n - 1)):
+                steps = [k for k in range(1, n) if mask >> (k - 1) & 1]
+                reach = {0}
+                queue = [0]
+                for x in queue:
+                    for k in steps:
+                        y = table[k][x]
+                        if y not in reach:
+                            reach.add(y)
+                            queue.append(y)
+                self.assertEqual(reach, set(range(0, n, gcd(n, *steps))))
+        self.assertEqual(data["cases"], [[8, 1, 2], [8, 1, 5], [8, 1, 4], [8, 1, 3],
+                                         [3, 1], [4, 1, 2], [8, 1, 3, 4], [8, 2, 4]])
+        for x, y in itertools.product(range(3), repeat=2):
+            f = dict(zip((v for v in range(3) if v != x), (v for v in range(3) if v != y)))
+            self.assertTrue(all(f[i] < f[j] for i, j in data["ordered"] if i != x and j != x))
+            f[x] = y
+            self.assertEqual(x == y, all(f[i] < f[j] for i, j in data["ordered"]))
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

@@ -855,6 +855,17 @@ def petActData : Json :=
       (List.range n).map fun i => (if flip then a+n-i else a+i) % n
   Json.mkObj [("pairs",toJson pairs),("acts",toJson acts),("rings",toJson rings)]
 
+open Xu.Circulant in
+def cirStepsData : Json :=
+  let shifts := (List.range 11).map fun i =>
+    (List.finRange (i+2)).map (shiftRow (i+2))
+  let cases := [[8,1,2],[8,1,5],[8,1,4],[8,1,3],[3,1],[4,1,2],[8,1,3,4],[8,2,4]]
+  let fork := (List.finRange 3).flatMap fun x =>
+    ((List.finRange 3).filter (fun y => decide (x = 0 ∧ y ≠ 0))).map fun y => [x.val,y.val]
+  let ordered := (List.finRange 3).flatMap fun x =>
+    ((List.finRange 3).filter (fun y => decide (x < y))).map fun y => [x.val,y.val]
+  Json.mkObj [("shifts",toJson shifts),("cases",toJson cases),("fork",toJson fork),("ordered",toJson ordered)]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1054,6 +1065,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/rimInk.json") rimInkData.compress
   IO.FS.writeFile (dir ++ "/inkFlow.json") inkFlowData.compress
   IO.FS.writeFile (dir ++ "/petAct.json") petActData.compress
+  IO.FS.writeFile (dir ++ "/cirSteps.json") cirStepsData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

@@ -2252,7 +2252,7 @@ function initInkFlow(id){
   draw();
 }
 
-const petActViews=new Map([["ex-7.1.2",0],["text-7.1-pairs",0],["text-7.1-line",0],
+const petActViews=new Map([["ex-7.2.1",0],["text-7.2-euler",0],["problem-7.2.2",0],["ex-7.1.2",0],["text-7.1-pairs",0],["text-7.1-line",0],
   ["ex-7.1.1",1],["text-7.1-ring",2],["def-7.1-p290-1",0],["def-7.1-p290-2",1]]);
 function petActPanel(){
   return '<figure id="petActPanel" class="viz"><div id="paModes" class="vizBar"></div>'+
@@ -2338,6 +2338,120 @@ function initPetAct(id){
   panel.addEventListener("click",e=>{const el=e.target.closest("[data-pa]");if(el)choose(el)});
   panel.addEventListener("keydown",e=>{if(e.target.matches("g.paSite")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();choose(e.target)}});
   draw();
+}
+
+const cirStepsViews=new Map([
+  ["def-7.2-p294-4",0],["def-7.2-p294-5",2],["ex-7.2.2",0],["text-7.2-first",4],
+  ["text-7.2-figure75",0],["text-7.2-figure76",2],["text-7.2-abs",4],["text-7.2-rotate",1],
+  ["thm-7.2.1",0],["text-7.2-figure77",0],["text-7.2-figure79",5],["text-7.2-gcd",7],
+  ["problem-7.2.7",7],["problem-7.2.8",8],["text-7.2-extend",2],["text-7.2-three",8],
+  ["problem-7.2.1",5],["text-7.2-figure715",6]]);
+function cirStepsPanel(){
+  return '<figure class="viz" id="cirStepsPanel"><div id="csCases" class="vizBar"></div>'+
+    '<div id="csOptions" class="vizBar"></div><div id="csJumps" class="vizBar"></div>'+
+    '<div id="csLabel"></div><div id="csRings"></div><div id="csActions" class="vizBar"></div>'+
+    '<div id="csStatus" aria-live="polite"></div><figcaption id="csHelp"></figcaption></figure>';
+}
+function initCirSteps(id){
+  const data=db.cirSteps,host=$("cirStepsPanel"),seq=n=>Array.from({length:n},(_,i)=>i),
+    gcd=(a,b)=>b?gcd(b,a%b):a,list=v=>"{"+v.join(", ")+"}",
+    cases=["图 7.5(a)","图 7.5(b)","图 7.6(a)","图 7.6(b)","三点路与三角形","图 7.9 D","图 7.15","D(8, {2, 4})","传递竞赛图","图 7.9 H"],
+    btn=(key,i,label,on)=>'<button data-cs="'+key+'" data-i="'+i+'" aria-pressed="'+on+'">'+label+'</button>';
+  let kind,n,dir,steps,src,dst,del,printed;
+  function preset(k){
+    kind=k;
+    const [order,...moves]=data.cases[k]||[3];
+    n=order;steps=moves;dir=![2,3,4,6].includes(k);src=k===9?1:0;dst=k===8?1:k===9?2:(n>4?3:1);
+    printed=k===4&&id!=="text-7.2-first";
+    del=k===8||(["thm-7.2.1","text-7.2-extend"].includes(id)&&k===cirStepsViews.get(id));
+  }
+  function graph(){
+    if(kind===8)return data.ordered;
+    if(kind===9)return data.fork;
+    const adj=(i,j)=>steps.some(k=>data.shifts[n-2][k][i]===j);
+    return seq(n).flatMap(i=>seq(n).filter(j=>dir?adj(i,j):i<j&&
+      (printed?steps.includes(j-i):adj(i,j)||adj(j,i))).map(j=>[i,j]));
+  }
+  function plot(side,edges,removed,selected,neigh,caption){
+    const r=n>=10?15:19,sites=seq(n).map(i=>{
+      const a=(i/n-.25)*2*Math.PI+(kind===9?-Math.PI/2:0);
+      return [150+118*Math.cos(a),145+118*Math.sin(a)];
+    });
+    let s='<svg viewBox="0 0 300 315" role="group" aria-label="'+caption+'">';
+    for(const [a,b] of edges){
+      if(removed&&(a===selected||b===selected))continue;
+      const hot=!removed&&(a===selected||(!dir&&b===selected)),
+        [x,y]=sites[a],[ex,ey]=sites[b],len=Math.hypot(ex-x,ey-y),u=(ex-x)/len,v=(ey-y)/len,
+        paired=dir&&edges.some(([i,j])=>a===j&&b===i),off=paired?5:0,
+        xx=ex-r*u-off*v,yy=ey-r*v+off*u;
+      s+='<g class="'+(hot?"csHot":"csLine")+'"><title>'+a+(dir?" → ":" − ")+b+'</title>'+
+        '<path stroke="currentColor" stroke-width="'+(hot?4:2)+'" d="M'+(x-off*v)+' '+(y+off*u)+'L'+xx+' '+yy+'"/>';
+      if(dir)s+='<path fill="currentColor" d="M'+xx+' '+yy+'l'+(-11*u+4.5*v)+' '+(-11*v-4.5*u)+'l'+(-9*v)+' '+(9*u)+'Z"/>';
+      s+='</g>';
+    }
+    sites.forEach(([x,y],i)=>{
+      const on=i===selected;
+      s+='<g transform="translate('+x+' '+y+')" class="csSite '+(on?(removed?"csRemoved":"csSelected"):neigh.includes(i)&&!removed?"csNext":"")+'" tabindex="0" role="button" aria-label="'+(side?"右图":"左图")+' '+i+'" aria-pressed="'+on+'" data-cs="side'+side+'" data-i="'+i+'">'+
+        '<circle r="'+r+'"/><text y="6">'+i+'</text></g>';
+    });
+    return s+'<text class="csCaption" x="150" y="304">'+caption+'</text></svg>';
+  }
+  function show(){
+    const order=kind===8,fork=kind===9,special=order||fork,counter=kind===4,
+      jumps=seq(dir?n-1:Math.floor(n/2)).map(i=>i+1),
+      nodes=seq(n),edges=graph(),d=steps.reduce(gcd,n),delta=(n+dst-src)%n,
+      out=i=>nodes.filter(j=>edges.some(([x,y])=>x===i&&y===j||(!dir&&x===j&&y===i))),
+      shift=data.shifts[n-2][delta],others=i=>nodes.filter(j=>j!==i),
+      image=order?nodes.map(i=>i===src?dst:others(dst)[others(src).indexOf(i)]):
+        fork?[0,2,1]:shift,
+      good=nodes.every(i=>out(i).every(j=>out(image[i]).includes(image[j]))),
+      reach=nodes.filter(i=>(i-src)%d===0);
+    $("csCases").innerHTML=cases.map((s,i)=>btn("case",i,s,i===kind)).join("");
+    $("csOptions").innerHTML=special?"":'<label>阶 <select id="csN">'+seq(11).map(i=>
+      '<option'+(i+2===n?' selected':'')+'>'+(i+2)+'</option>').join("")+'</select></label>'+
+      btn("type",1,"有向",dir)+btn("type",0,"无向",!dir);
+    $("csJumps").innerHTML=special?"":'<span>步长</span>'+jumps.map(i=>btn("step",i,i,steps.includes(i))).join("");
+    $("csLabel").innerHTML=order?"三阶传递竞赛图":fork?"图 7.9 H":
+      (printed?"|j−i| ∈ "+list(steps):(dir?"D(":"G(")+n+", "+(dir?"":"±")+list(steps)+")")+
+      (printed?"":'　<span>最大公因数 <b>'+d+'</b> · '+(d>1?(dir?"非":"不"):"")+(dir?"强连通":"连通")+'</span>');
+    $("csRings").innerHTML=[src,dst].map((p,i)=>plot(i,edges,del,p,out(p),
+      del?"删去 "+p:(dir?"出度":"度")+" d"+(dir?"⁺":"")+"("+p+") = "+out(p).length)).join("");
+    $("csActions").innerHTML=counter?btn("print",1,"按印刷公式",printed)+btn("print",0,"按正负步长",!printed):
+      fork?"":btn("delete",0,"原图",!del)+btn("delete",1,"删去一个顶点",del);
+    const pairs=nodes.filter(i=>!del||i!==src).map(i=>'<span>'+i+'→'+image[i]+'</span>').join("");
+    $("csStatus").innerHTML='<div class="csMap">'+pairs+'</div>'+
+      (order?(good?"恒等置换":del?"删点图同构，但此对应不能延拓为原图的自同构。":"两点出度不同，不能用点自同构将它们互换。"):
+      fork?"交换顶点 1 和 2，两条弧可以互换。":printed?(good?"这个置换保持邻接关系。":"这个置换没有保持邻接关系。"):
+      (del?"两幅删点图之间的这个同构可以延拓。":'π<sup>'+delta+'</sup>('+src+') = '+dst+'　可达的顶点 <b>'+list(reach)+'</b>'));
+    $("csHelp").textContent=fork?"公共起点 0 保持不动。点选顶点可查看它的像。":
+      (order?"点选两图中的顶点，按编号从小到大对应其余两点。":
+      (kind===5?"只有对角线上的弧有反向弧。":"")+"点选左图和右图的顶点，可以改变起点及其像。点选步长可将它加入或移出集合。");
+  }
+  function click(b){
+    const key=b.dataset.cs,i=+b.dataset.i;
+    if(key==="case")preset(i);
+    if(key==="step"||key==="type"){
+      printed=false;kind=-1;
+      if(key==="type"){dir=!!i;if(!dir)steps=steps.filter(x=>x<=n/2)}
+      else steps=steps.includes(i)?steps.filter(x=>x!==i):[...steps,i].sort((x,y)=>x-y);
+    }
+    if(key==="print")printed=!!i;
+    if(key==="delete")del=!!i;
+    if(key==="side0")src=i;
+    if(key==="side1")dst=i;
+    if(kind===9){if(key==="side1")src=[0,2,1][dst];dst=[0,2,1][src]}
+    show();
+    host.querySelector('[data-cs="'+key+'"][data-i="'+i+'"]')?.focus({preventScroll:true});
+  }
+  host.onclick=e=>{const b=e.target.closest("[data-cs]");if(b)click(b)};
+  host.onkeydown=e=>{if(e.target.matches("g[data-cs]")&&["Enter"," "].includes(e.key)){e.preventDefault();click(e.target)}};
+  host.onchange=e=>{
+    if(e.target.id!=="csN")return;
+    n=+e.target.value;kind=-1;printed=false;src%=n;dst%=n;
+    steps=steps.filter(k=>dir?k<n:2*k<=n);
+    show();$("csN").focus({preventScroll:true});
+  };
+  preset(cirStepsViews.get(id));show();
 }
 
 const totalViews=new Map([
@@ -6203,6 +6317,7 @@ function renderDetail() {
     (rimInkViews.has(r.id)?rimInkPanel():"")+
     (inkFlowViews.has(r.id)?inkFlowPanel():"")+
     (petActViews.has(r.id)?petActPanel():"")+
+    (cirStepsViews.has(r.id)?cirStepsPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -6262,6 +6377,7 @@ function renderDetail() {
   if($("rimInkPanel"))initRimInk(r.id);
   if($("inkFlowPanel"))initInkFlow(r.id);
   if($("petActPanel"))initPetAct(r.id);
+  if($("cirStepsPanel"))initCirSteps(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
