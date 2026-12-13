@@ -1729,3 +1729,23 @@
 .bcMark,#bcRead{color:var(--accent)}
 .bcTouch{color:var(--warn)}
 #bcMath{margin:6px auto;max-width:38em}
+#boxRingPanel{text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+#boxRingPanel button[aria-pressed=true]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+#brTabs,#brActions,#brResult,#brMath{margin-top:9px}
+#brResult{font-weight:600;color:var(--accent)}
+#brRoute,#brMath{font:14px/1.7 var(--mono);overflow-wrap:anywhere}
+#brRoute{max-width:38em;max-height:8em;overflow-y:auto;margin:7px auto;color:var(--minor)}
+#brGraph svg{width:100%;max-width:408px;margin:auto;display:block}
+#brGraph line{stroke:currentColor;stroke-width:2}
+#brGraph path{fill:currentColor}
+#brGraph .brBase{color:var(--minor);opacity:.68}
+#brGraph .brUsed,#brGraph .brCan{color:var(--accent)}
+#brGraph .brFinal{color:var(--warn)}
+#brGraph :is(.brFinal,.brCan,.brUsed) line{stroke-width:3.8}
+#brGraph circle{stroke:var(--minor);fill:var(--surface);stroke-width:1.7}
+#brGraph .brNode text{fill:var(--ink);dominant-baseline:middle;text-anchor:middle;font:600 17px var(--mono);pointer-events:none}
+#brGraph .brDest circle,#brGraph .brPast circle{fill:var(--tint);stroke:var(--accent);stroke-width:2.4}
+#brGraph .brNow circle{fill:var(--accent);stroke:var(--accent)}
+#brGraph .brNow text{fill:var(--surface)}
+#brGraph [role=button]{outline:none;cursor:pointer}
+#brGraph [role=button]:is(:hover,:focus-visible) circle{stroke-width:3;stroke:var(--warn)}

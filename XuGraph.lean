@@ -1247,12 +1247,14 @@ import XuGraph.Chapter07.BoxVertexLower
 import XuGraph.Chapter07.Cayley
 import XuGraph.Chapter07.CayleyAbelian
 import XuGraph.Chapter07.CayleyArcs
+import XuGraph.Chapter07.CayleyBinaryCube
 import XuGraph.Chapter07.CayleyColor
 import XuGraph.Chapter07.CayleyComplement
 import XuGraph.Chapter07.CayleyCyclic
 import XuGraph.Chapter07.CayleyDiff
 import XuGraph.Chapter07.CayleyDoubleCoset
 import XuGraph.Chapter07.CayleyEight
+import XuGraph.Chapter07.CayleyFamily
 import XuGraph.Chapter07.CayleyFour
 import XuGraph.Chapter07.CayleyFourAtoms
 import XuGraph.Chapter07.CayleyFrattini
@@ -1261,6 +1263,8 @@ import XuGraph.Chapter07.CayleyMinimal
 import XuGraph.Chapter07.CayleyMinimum
 import XuGraph.Chapter07.CayleyPetersen
 import XuGraph.Chapter07.CayleyPrimePowers
+import XuGraph.Chapter07.CayleyPrism
+import XuGraph.Chapter07.CayleyProduct
 import XuGraph.Chapter07.CayleyRegular
 import XuGraph.Chapter07.CayleyRepresentation
 import XuGraph.Chapter07.CayleySection
@@ -1335,6 +1339,9 @@ import XuGraph.Chapter07.PetersenTable
 import XuGraph.Chapter07.PointGroup
 import XuGraph.Chapter07.PointOrbits
 import XuGraph.Chapter07.PrintedFragments
+import XuGraph.Chapter07.PrismHamilton
+import XuGraph.Chapter07.PrismTables
+import XuGraph.Chapter07.PrismWalk
 import XuGraph.Chapter07.ProductAction
 import XuGraph.Chapter07.QuadraticFlags
 import XuGraph.Chapter07.QuadraticSeed

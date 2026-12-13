@@ -584,6 +584,27 @@ class SiteTests(unittest.TestCase):
         self.assertEqual((len(vertices), len(edges), len(cuts)), (16, 16, 8))
         self.assertEqual((demo["vertex"], demo["edge"]), (vertices, edges))
 
+    def test_prism_cayley_multiplication_and_tours(self):
+        self.assertEqual(len(self.db["boxRing"]), 8)
+        for n, record in enumerate(self.db["boxRing"], 3):
+            options = record["moves"]
+            self.assertEqual(len(options), 2*n)
+            for i, row in enumerate(options):
+                b, j = divmod(i, n)
+                self.assertEqual(row, [i, (1-b)*n+j, b*n+(j+1)%n, b*n+(j-1)%n])
+            for mode in ("directed", "undirected"):
+                p = record[mode]
+                self.assertCountEqual(p, range(2*n))
+                self.assertEqual(p[0], 0)
+                for i, j in zip(p, p[1:]):
+                    self.assertIn(j, options[i][1:(3 if mode == "directed" else 4)])
+                if mode == "directed":
+                    self.assertEqual(p, [(i%2)*n+i//2 if i%4<2 else (1-i%2)*n+i//2 for i in range(2*n)])
+                    self.assertEqual(options[p[-1]][2], (n%2)*n)
+                    self.assertEqual(0 in options[p[-1]][1:3], n%2 == 0)
+                else:
+                    self.assertIn(0, options[p[-1]][1:])
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

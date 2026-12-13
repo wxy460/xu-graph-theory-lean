@@ -3396,6 +3396,95 @@ function initBoxCut(id){
   draw();
 }
 
+const boxRingViews=new Map([
+  ["ex-7.4.2",0],["text-7.4-figure720",0],["text-7.4-oddprism",1],["text-7.4-prismwalk",1]
+]);
+function boxRingPanel(){
+  return '<figure class="viz" id="boxRingPanel"><div id="brMode" class="vizBar"></div>'+
+    '<div id="brTabs" class="vizBar"></div><div id="brMath"></div>'+
+    '<div id="brGraph"></div><div class="vizBar" id="brActions"></div>'+
+    '<div id="brResult" aria-live="polite"></div><div id="brRoute"></div>'+
+    '<figcaption id="brCaption"></figcaption></figure>';
+}
+function initBoxRing(id){
+  const root=$("boxRingPanel"),range=n=>Array.from({length:n},(_,i)=>i),
+    button=(key,num,t,active=null,off=false)=>'<button data-br="'+key+'" data-i="'+num+'"'+
+      (active===null?"":' aria-pressed="'+active+'"')+(off?" disabled":"")+'>'+t+'</button>',
+    tag=i=>String(Math.floor(i/n))+(i%n),pair=i=>"("+Math.floor(i/n)+","+(i%n)+")",
+    getIdx=()=>db.boxRing[n-3],route=()=>[...getIdx()[direct?"directed":"undirected"],direct&&n%2?n:0];
+  let n=5,direct=!!boxRingViews.get(id),auto=direct,path=[0],step=auto?10:0;
+  function draw(){
+    const choices=getIdx().moves,seq=auto?route().slice(0,step+1):path,
+      a=seq.at(-1),b=seq.at(-2),legal=choices[a].slice(1,direct?3:4),
+      dirs=["","10","01","0"+(n-1)],tips=["","换圈","顺时针","逆时针"],
+      name=i=>tips[i]+" "+dirs[i],action=b===undefined?0:choices[b].indexOf(a),
+      notes=seq.slice(1).map((v,i)=>[seq[i],v]),
+      part=(i,j)=>notes.some(([x,y])=>x===i&&y===j||!direct&&x===j&&y===i),
+      done=auto&&step===2*n;
+    $("brMode").innerHTML=button("direct",0,n===5?"图 7.20(a)　无向":"无向",!direct)+
+      button("direct",1,n===5?"图 7.20(b)　有向":"有向",direct)+
+      '<label>圈长 n <select id="brSize">'+range(8).map(i=>'<option'+(n===i+3?" selected":"")+'>'+(i+3)+'</option>').join("")+'</select></label>';
+    $("brTabs").innerHTML=button("auto",0,"逐步相加",!auto)+button("auto",1,"查看路线",auto);
+    $("brMath").textContent="S = {"+dirs.slice(1,direct?3:4).join(", ")+"}　　ℤ₂ × ℤ"+String(n).replace(/\d/g,i=>"₀₁₂₃₄₅₆₇₈₉"[i]);
+    const pt=i=>{
+      const t=2*Math.PI*(i%n)/n,r=i<n?150:84;
+      return [176+r*Math.sin(t),176-r*Math.cos(t)];
+    };
+    let svg='<svg viewBox="0 0 352 352" role="group" aria-label="两个圈的笛卡尔乘积">';
+    function link(i,j,both){
+      const [x,y]=pt(i),[u,v]=pt(j),len=Math.hypot(x-u,y-v),theta=Math.atan2(v-y,u-x)*180/Math.PI,
+        hit=part(i,j),hot=!auto&&((i===a&&legal.includes(j))||(!direct&&j===a&&legal.includes(i))),
+        last=b===i&&j===a||!direct&&i===a&&b===j,
+        cls=last?"brFinal":hit?"brUsed":hot?"brCan":"brBase",end=len-18;
+      svg+='<g class="'+cls+'" transform="translate('+x+' '+y+') rotate('+theta+')"><line x1="18" y1="'+(both?4:0)+'" x2="'+end+'" y2="'+(both?4:0)+'"/>';
+      if(direct)svg+='<path d="M0 0 L-8 -4 L-8 4 Z" transform="translate('+(end-1)+' '+(both?4:0)+')"/>';
+      svg+='</g>';
+    }
+    for(const [i,j,k] of choices){
+      if(direct||i<n)link(i,j,direct);
+      link(i,k,false);
+    }
+    for(const i of range(2*n)){
+      const active=i===a,visited=seq.includes(i),p=pt(i);
+      svg+='<g class="brNode '+(active?"brNow":!auto&&legal.includes(i)?"brDest":visited?"brPast":"")+'" '+
+        (auto?"":'role="button" data-br="pick" data-i="'+i+'" tabindex="0" aria-label="起点 '+tag(i)+'" aria-pressed="'+active+'" ')+
+        'transform="translate('+p.join(" ")+')"><circle r="17"/><text y="1">'+tag(i)+'</text></g>';
+    }
+    $("brGraph").innerHTML=svg+"</svg>";
+    $("brActions").innerHTML=(auto?"":legal.map((_,j)=>button("add",j+1,name(j+1))).join(""))+
+      button("back",0,"退一步",null,seq.length===1)+(auto?button("advance",0,"下一步",null,done)+button("finish",0,"走完",null,done):"")+button("reset",0,"从头开始");
+    $("brResult").textContent=(action?tag(b)+" + "+dirs[action]+" = "+tag(a):"起点 "+tag(a))+
+      "　　已走 "+(seq.length-1)+" 步　　已访问 "+new Set(seq).size+" 个顶点";
+    $("brRoute").textContent=seq.map(tag).join(" → ");
+    let note;
+    if(!auto)note="点选顶点可改变起点，点选步长可以继续走。第一坐标按模 2 计算，第二坐标按模 "+n+" 计算。";
+    else if(done)note=a===0?"经过全部顶点，回到起点。":"回到第一列时到达 "+pair(a)+"，与起点不同。两个有向圈的长度互素，没有 Hamilton 有向圈。";
+    else note=direct?"每到新的一列，先换圈，再顺时针走一步。":"先沿外圈走，再沿内圈反向走。";
+    $("brCaption").textContent=note;
+  }
+  function act(el){
+    const k=el.dataset.br,v=+el.dataset.i;
+    if(k==="direct"||k==="auto"){
+      if(k==="direct")direct=!!v;else auto=!!v;
+      path=[0];step=auto?2*n:0;
+    }
+    if(k==="pick")path=[v];
+    if(k==="add")path.push(getIdx().moves[path.at(-1)][v]);
+    if(k==="reset"){path=[path[0]];step=0}
+    if(k==="back"){if(auto)step--;else path.pop()}
+    if(k==="advance")step++;
+    if(k==="finish")step=2*n;
+    draw();
+    root.querySelector('[data-br="'+k+'"][data-i="'+v+'"]')?.focus({preventScroll:true});
+  }
+  root.addEventListener("change",e=>{
+    if(e.target.id==="brSize"){n=+e.target.value;path=[0];step=auto?2*n:0;draw();$("brSize").focus({preventScroll:true})}
+  });
+  root.addEventListener("click",e=>{const el=e.target.closest("[data-br]");if(el)act(el)});
+  root.addEventListener("keydown",e=>{if(e.target.matches("g[data-br]")&&["Enter"," "].includes(e.key)){e.preventDefault();act(e.target)}});
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -7269,6 +7358,7 @@ function renderDetail() {
     (vt6Views.has(r.id)?vt6Panel():"")+
     (boxDemoViews.has(r.id)?boxDemoPanel():"")+
     (boxCutViews.has(r.id)?boxCutPanel():"")+
+    (boxRingViews.has(r.id)?boxRingPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -7338,6 +7428,7 @@ function renderDetail() {
   if($("vt6Panel"))initVt6(r.id);
   if($("boxDemoPanel"))initBoxDemo(r.id);
   if($("boxCutPanel"))initBoxCut(r.id);
+  if($("boxRingPanel"))initBoxRing(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

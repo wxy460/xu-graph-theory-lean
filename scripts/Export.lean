@@ -952,6 +952,10 @@ def boxCutData : Json :=
       Json.arr #[toJson (selected k),toJson (border k),toJson (outer k),toJson (crossings k)])),
     ("vertex",toJson minVertex),("edge",toJson minEdge)]
 
+open Xu.Cayley.Direct in
+def boxRingData : Json := toJson ((List.range 8).map fun k =>
+  Json.mkObj [("moves",toJson (board k)),("undirected",toJson (around k)),("directed",toJson (snake k))])
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1161,6 +1165,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/vt6.json") vt6Data.compress
   IO.FS.writeFile (dir ++ "/boxDemo.json") boxDemoData.compress
   IO.FS.writeFile (dir ++ "/boxCut.json") boxCutData.compress
+  IO.FS.writeFile (dir ++ "/boxRing.json") boxRingData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress
