@@ -93,6 +93,7 @@ def export(names):
         audit = json.loads((Path(d) / "audit.json").read_text())
         rimInk = json.loads((Path(d) / "rimInk.json").read_text())
         inkFlow = json.loads((Path(d) / "inkFlow.json").read_text())
+        petAct = json.loads((Path(d) / "petAct.json").read_text())
         total_tables = json.loads((Path(d) / "totalTables.json").read_text())
         fan = json.loads((Path(d) / "fan.json").read_text())
         edge_colors = json.loads((Path(d) / "edgeColors.json").read_text())
@@ -129,7 +130,7 @@ def export(names):
     return result, dict(drawings=drawings, views=views, branches=branches, subdivision=subdivision, ramsey=ramsey, figure126=figure126,
                         networks=networks, tours=tours, matrices=matrices, powers=powers,
                         figure25=figure25, alkanes=alkanes, vectors=vectors, counts=counts, mst=mst,
-                        paths=paths, flows=flows, colors=colors, edgeColors=edge_colors, listPens=listPens, atlas=atlas, race=race, tait=tait, audit=audit, rimInk=rimInk, inkFlow=inkFlow, totalTables=total_tables, fan=fan, diagonals=diagonals, pathColors=path_colors, kempe=kempe, hajos=hajos, matching=matching, puzzles=puzzles, circuit=circuit, faces=faces, grids=grids, duals=duals, dmp=dmp)
+                        paths=paths, flows=flows, colors=colors, edgeColors=edge_colors, listPens=listPens, atlas=atlas, race=race, tait=tait, audit=audit, rimInk=rimInk, inkFlow=inkFlow, petAct=petAct, totalTables=total_tables, fan=fan, diagonals=diagonals, pathColors=path_colors, kempe=kempe, hajos=hajos, matching=matching, puzzles=puzzles, circuit=circuit, faces=faces, grids=grids, duals=duals, dmp=dmp)
 
 
 def validate_evidence(targets, decls):

@@ -1717,28 +1717,46 @@ problem-6.4.4	6.4	284	习题	6.4.4	模 2k 流中取奇数值的边	给定模 2k 
 problem-6.4.5	6.4	284	习题	6.4.5	用三个偶子图覆盖所有边	存在覆盖所有边的两个偶子图，当且仅当存在覆盖所有边的三个偶子图，且每条边至多被覆盖两次。从两个偶子图出发，取它们的对称差为第三个。从三个偶子图出发，分别将前两个的边集与第三个的边集取对称差。	Xu.UGraph.TwoEven Xu.UGraph.ThreeEven Xu.UGraph.two_even_three Xu.UGraph.four_three_even	proved
 problem-6.4.6	6.4	284	习题	6.3.6	8 流定理	印刷题号为 6.3.6，按所在节另记为 6.4.6。每个无割边连通图都有全非零 8 流。由下一题的 6 流定理，可使各边流量的绝对值不超过 5，因而也小于 8。	Xu.UGraph.eight_flow Xu.UGraph.six_flow Xu.UGraph.HasNZFlow.mono	proved
 problem-6.4.7	6.4	284	习题	6.3.7	6 流定理	印刷题号为 6.3.7，按所在节另记为 6.4.7。任一有限无割边图都有全非零 6 流，允许环、重边和多个连通分支。任意定向后，可给每条弧赋绝对值为 1 至 5 的整数，使每个顶点的净流出量为 0。	Xu.UGraph.six_flow Xu.UGraph.flow_iff_no_bridge Xu.DGraph.Six.exists_six Xu.DGraph.Six.pair Xu.DGraph.Six.solve	proved
-def-7.1-p288-1	7.1	288	术语		边同构映射			indexed
-def-7.1-p288-2	7.1	288	术语		导出的边同构			indexed
-lem-7.1	7.1	288	引理	7.1	点同构诱导边同构			indexed
-thm-7.1.1	7.1	289	定理	7.1.1	点同构和边同构			indexed
-def-7.1-p290-1	7.1	290	术语		自同构	简单图上保持邻接与非邻接关系的顶点置换。	Xu.LooplessRel.IsIso	defined
-def-7.1-p290-2	7.1	290	术语		自同构群	已给出全部自同构组成的置换集，封闭性与群结构待补。	Xu.LooplessRel.automorphisms	partial
-def-7.1-p290-3	7.1	290	术语		点群			indexed
-ex-7.1.1	7.1	290	例	7.1.1	无向圈的自同构群			indexed
-def-7.1-p291-1	7.1	291	术语		边自同构			indexed
-def-7.1-p291-2	7.1	291	术语		边自同构群			indexed
-thm-7.1.2	7.1	291	定理	7.1.2	补图的自同构群	对简单图，保持原图结构的顶点置换恰好也保持补图结构，故两者在同一置换群内有相同的自同构。	Xu.LooplessRel.complement_aut	proved
-ex-7.1.2	7.1	291	例	7.1.2	Petersen 图的自同构群			indexed
-thm-7.1.3	7.1	292	定理	7.1.3	点自同构群与边自同构群			indexed
-problem-7.1.1	7.1	293	习题	7.1.1				indexed
-problem-7.1.2	7.1	293	习题	7.1.2				indexed
-problem-7.1.3	7.1	293	习题	7.1.3				indexed
-problem-7.1.4	7.1	293	习题	7.1.4				indexed
-problem-7.1.5	7.1	293	习题	7.1.5				indexed
-problem-7.1.6	7.1	293	习题	7.1.6				indexed
-problem-7.1.7	7.1	293	习题	7.1.7				indexed
-problem-7.1.8	7.1	293	习题	7.1.8				indexed
-problem-7.1.9	7.1	293	习题	7.1.9				indexed
+def-7.1-p288-1	7.1	288	术语		边同构映射	对有向图，弧集间的双射须分别保持并反映三种关系，即起点相同、终点相同和前一弧的终点等于后一弧的起点。对无向图，只要求两条不同的边有公共端点当且仅当它们的像有公共端点。	Xu.DGraph.EdgeIso Xu.DGraph.EdgeIsomorphic Xu.UGraph.EdgeIso Xu.UGraph.EdgeIsomorphic	defined
+def-7.1-p288-2	7.1	288	术语		导出的边同构	点同构把每条边的两个端点映到相应的两个顶点。在简单图中，由这两个顶点唯一确定的边就是原边的像。	Xu.DGraph.Induced Xu.DGraph.derived Xu.UGraph.Induced Xu.UGraph.derived	defined
+lem-7.1	7.1	288	引理	7.1	点同构诱导边同构	简单有向图的每个点同构都唯一地导出一个边同构。简单无向图也有相应的结论。	Xu.DGraph.PointIso.induces Xu.DGraph.Induced.unique Xu.DGraph.derived_edge Xu.UGraph.induces Xu.UGraph.Induced.edge Xu.UGraph.Induced.unique	proved
+def-7.1-point	7.1	288	术语		点同构映射	两个简单图的顶点集之间的双射，保持邻接与非邻接关系。对有向图还须保持弧的方向。	Xu.DGraph.PointIso Xu.LooplessRel.IsIso Xu.DGraph.iso_iff Xu.UGraph.iso_iff	defined
+eq-7.1.1	7.1	288	公式	7.1.1	由两个端点的像确定弧的像	若 a 的起点为 x、终点为 y，则 θ*(a) 的起点为 θ(x)、终点为 θ(y)。无向边的端点不分先后。	Xu.DGraph.derived_ends Xu.UGraph.derived_ends	proved
+thm-7.1.1	7.1	289	定理	7.1.1	点同构和边同构	同构的两个有向图必边同构。反之，若两图均连通且各有至少一条弧，则每个边同构都由唯一的点同构导出。	Xu.DGraph.Isomorphic.edge Xu.DGraph.point_iff_edge Xu.DGraph.induced_by_unique_point	proved
+text-7.1-figure73	7.1	289	正文		图 7.3 中边同构而不点同构的两个有向图	一个有向图仅有一条弧及其两个端点，另一个多出一个孤立点。两图边同构，但顶点数不同，故非点同构。	Xu.DGraph.singleWithIsolate Xu.DGraph.figure73	proved
+text-7.1-figure74	7.1	289	正文		图 7.4 中各条弧的公共端点	同一点可能是多条弧的起点或终点。边同构将这些弧映到相应端点重合于同一点的弧，因此可由像弧的相应端点确定顶点的像。只要两个有向图都没有孤立点，便能唯一还原点同构。	Xu.DGraph.endpoint Xu.DGraph.EdgeIso.eq Xu.DGraph.endpoint_surjective Xu.DGraph.EdgeIso.lift Xu.DGraph.EdgeIso.unique_lift	proved
+def-7.1-p290-1	7.1	290	术语		自同构	简单图到自身的点同构。它是顶点集上保持邻接与非邻接关系的置换。	Xu.LooplessRel.IsIso Xu.DGraph.PointIso Xu.relGroup_mem	defined
+def-7.1-p290-2	7.1	290	术语		自同构群	以置换的合成为乘法，全部自同构构成顶点集的对称群的一个子群。乘积 αβ 在顶点 x 处的值为 α(β(x))。	Xu.relGroup Xu.LooplessRel.automorphisms Xu.LooplessRel.pointGroup_set Xu.relGroup_mul	defined
+def-7.1-p290-3	7.1	290	术语		点群	点群即点自同构群，记为 Aut(D)。同构的图有同构的点群，点同构 θ 将 α 变为 θαθ⁻¹。	Xu.DGraph.pointGroup Xu.UGraph.pointGroup Xu.LooplessRel.pointGroup Xu.relGroupIso Xu.DGraph.Iso.group Xu.UGraph.Iso.group	defined
+ex-7.1.1	7.1	290	例	7.1.1	无向圈的自同构群	当 n≥3 时，无向圈 Cₙ 的自同构恰有 n 个旋转和 n 个反射，构成 2n 阶二面体群。按模 n 编号，任意自同构将 i 映到 a+i 或 a−i，其中 a 是顶点 0 的像。	Xu.UGraph.Prism.rotate Xu.UGraph.Prism.reflect Xu.UGraph.Prism.all_actions Xu.UGraph.Prism.different Xu.UGraph.Prism.act Xu.UGraph.Prism.dihedralIso Xu.UGraph.Prism.order_ring	proved
+text-7.1-whitney	7.1	290	正文		无向图的边同构与三角形、三叶星这对例外	三角形和星 K₁,₃ 的任意两条不同的边都相邻，二者边同构，但分别有 3 个和 4 个顶点。对有限连通简单无向图，这是边同构却非点同构的唯一一对例外。	Xu.UGraph.StarCases.three Xu.UGraph.StarCases.fork Xu.UGraph.StarCases.exceptional Xu.UGraph.whitney_cases	proved
+text-7.1-complete	7.1	290	正文		完全图的自同构群	完全有向图或完全无向图的点群都是全对称群。任意两个不同顶点都相邻，故任意置换都保持邻接关系。	Xu.DGraph.completeGroupIso Xu.UGraph.completeGroupIso Xu.full_group_iff	proved
+text-7.1-ring	7.1	290	正文		有向圈的自同构群	沿有向圈依次把顶点编号为 0,…,n−1。每个自同构都将 i 映到 i+a（模 n），其中 a 是顶点 0 的像。故点群是 n 阶循环群。	Xu.DGraph.ring_arc Xu.DGraph.shift Xu.DGraph.shift_only Xu.DGraph.cyclicIso Xu.DGraph.cycle_group_order	proved
+def-7.1-p291-1	7.1	291	术语		边自同构	图到自身的边同构。对有向图须保持弧的起点和终点之间的对应关系。	Xu.DGraph.edgeAutomorphism Xu.UGraph.edgeAutomorphism Xu.DGraph.edgeAction_edge Xu.UGraph.edgeAction_edge	defined
+def-7.1-p291-2	7.1	291	术语		边自同构群	依照第 291 页，用 Aut*(D) 表示点群导出的边置换所成的群。对简单有向图，每个边自同构都可由点自同构导出，孤立点可保持不动。对无向图，须区分导出的边群与线图的点群。	Xu.DGraph.edgeGroup Xu.UGraph.edgeGroup Xu.DGraph.EdgeIso.extend Xu.DGraph.edgeGroup_iff	defined
+thm-7.1.2	7.1	291	定理	7.1.2	补图的自同构群	简单图与其补图有完全相同的点自同构群。顶点置换保持任意两个不同顶点间的邻接与非邻接关系，当且仅当它在补图中也保持这两种关系。	Xu.LooplessRel.complement_aut Xu.LooplessRel.complement_group Xu.DGraph.complement_group Xu.UGraph.complement_group	proved
+ex-7.1.2	7.1	291	例	7.1.2	Petersen 图的自同构群	Petersen 图的自同构群与五个元素的对称群同构，阶为 120。将它的顶点看作 K₅ 的十条边，两个顶点相邻当且仅当相应的两条边没有公共端点。	Xu.Petersen.complement_line Xu.Petersen.pairs_complete Xu.Petersen.pairs_connected Xu.Petersen.group_pairs Xu.Petersen.pointIso Xu.Petersen.aut_order	proved
+text-7.1-pairs	7.1	291	补充		五个顶点的置换如何作用在 Petersen 图上	把顶点记作无序对 {i,j}。对五个元素的任一置换 σ，将 {i,j} 映到 {σ(i),σ(j)}，便得到 Petersen 图的一个自同构。每个自同构都由唯一的 σ 给出。	Xu.Petersen.sites Xu.Petersen.pairEnds Xu.Petersen.pairEnds_spec Xu.Petersen.labelOf Xu.Petersen.labelOf_ends Xu.Petersen.move Xu.Petersen.move_spec Xu.Petersen.every_action	proved
+text-7.1-line	7.1	291	补充		由线图的自同构还原原图的自同构	对阶至少为 5 的有限连通简单无向图，其线图的每个自同构都由原图的唯一点自同构导出。对 K₅ 应用这一结论，即可求出 Petersen 图的自同构群。	Xu.UGraph.preserves_joints Xu.UGraph.line_lift Xu.UGraph.line_group Xu.UGraph.lineGroupIso	proved
+text-7.1-cube	7.1	291	正文		超立方体的自同构群	超立方体 Qₙ 的每个自同构都能唯一地表示为先置换 n 个坐标，再在各个坐标上分别施以 0 和 1 的置换。点群同构于半直积 Sym(2)ⁿ ⋊ Sym(n)，阶为 2ⁿn!。	Xu.CubeRoutes.reindex Xu.CubeRoutes.Signed Xu.CubeRoutes.onWord Xu.CubeRoutes.onWord_at Xu.CubeRoutes.action Xu.CubeRoutes.action_inj Xu.CubeRoutes.action_onto Xu.CubeRoutes.signedIso Xu.CubeRoutes.aut_order	proved
+text-7.1-dim	7.1	291	补充		由一个顶点及其所有邻点的像还原坐标变换	在 Qₙ 中，若把 x 的第 i 位翻转，就得到它的一个邻点。此邻点到 y 的距离比 x 到 y 的距离大，当且仅当 x、y 的第 i 位相同。自同构保持距离，因而由全零顶点及其各邻点的像即可确定所有顶点的像。	Xu.CubeRoutes.change_dim Xu.CubeRoutes.directions Xu.CubeRoutes.changed_aut Xu.CubeRoutes.farther Xu.CubeRoutes.switchBit Xu.CubeRoutes.switch_eq	proved
+text-7.1-opposite	7.1	291	补充		完全图 K₄ 中不能由点自同构导出的边自同构	在 K₄ 中，将每条边映到与它不相邻的另一条边，得到一个边自同构。它将与同一顶点关联的三条边映成三角形的三条边，因而不能由点自同构导出。	Xu.UGraph.StarCases.four Xu.UGraph.StarCases.four_complete Xu.UGraph.StarCases.opposite Xu.UGraph.StarCases.not_induced Xu.UGraph.StarCases.opposite_strict	proved
+thm-7.1.3	7.1	292	定理	7.1.3	点自同构群与边自同构群	有限简单有向图的点自同构群与边自同构群同构，当且仅当图中至多有一个孤立点。满同态若有非平凡的核，其像的阶就严格小于点群的阶。	Xu.DGraph.edgeAction_injective Xu.image_isomorphic_iff Xu.DGraph.point_edge_groups	proved
+eq-7.1.2	7.1	292	公式	7.1.2	从点群到边群的满同态	将点自同构 α 映到它导出的边自同构 α*，就得到从点群到边群的满同态。若 α、β 是点自同构，则 (αβ)*=α*β*。	Xu.DGraph.edgeAction Xu.DGraph.edgeAction_ends Xu.DGraph.edgeGroupMap Xu.DGraph.edgeGroupMap_laws	proved
+text-7.1-fixed	7.1	292	正文		点群到边群的同态核	从点群到边群的同态核恰由固定全部非孤立点的点自同构组成。若有两个不同的孤立点，互换它们而保持其余顶点不动，则所有弧都不变。	Xu.DGraph.Bare Xu.DGraph.bare_iff Xu.DGraph.bare_map Xu.DGraph.edgeAction_eq Xu.DGraph.edgeGroupMap_ker Xu.DGraph.exchange_bare	proved
+def-7.1-sum	7.1	293	术语		两个置换群的和	设 A、B 分别是两个不相交集合上的置换群。对每个 (α,β)∈A×B，在第一个集合上施行 α，在第二个集合上施行 β。所得置换构成的群称为 A 与 B 的和，与直积 A×B 同构。	Xu.permPair Xu.permPair_left Xu.permPair_right Xu.permSum Xu.permSumIso	defined
+text-7.1-reverse	7.1	293	补充		逆图、对称有向图与任意定向的区别	(b) 中 D 上方的箭头向右。若指逆图，或指无向图的对称有向图，点群都不变。若指对无向图任意定向，单边图的两个端点可以互换，定向后却只能保持不动，两个点群的阶分别为 2 和 1。	Xu.DGraph.reverse_group Xu.UGraph.symmetric_group Xu.DGraph.orientation_exception	proved
+text-7.1-relabel	7.1	293	补充		顶点重新标号与轨道计数	对顶点重新标号，相当于用全对称群作用在邻接关系上。图 D 的轨道由与 D 同构的全部标号图组成，稳定子群恰为 Aut(D)。	Xu.LooplessRel.rename_iff Xu.LooplessRel.copies_eq Xu.LooplessRel.stabilizer_eq Xu.LooplessRel.orbit_card	proved
+text-7.1-spectrum	7.1	293	补充		特征根互异时与同一矩阵可交换的矩阵	若复方阵 A 的特征根两两不同，则存在由其特征向量组成的一组基，且每个特征空间都是一维的。与 A 可交换的任一矩阵在这组基下都是对角矩阵，因而这些矩阵两两可交换。	Xu.Spectrum.simple_action Xu.Spectrum.commute_of_distinct	proved
+problem-7.1.1	7.1	293	习题	7.1.1	点同构下的出邻集与入邻集	有向图的点同构 θ 将 S 的出邻集映到 θ(S) 的出邻集，入邻集也有相同的性质。	Xu.DGraph.PointIso.neighbors Xu.DGraph.Iso.neighbors	proved
+problem-7.1.2	7.1	293	习题	7.1.2	图同构与邻接矩阵的置换相似	两个有限简单图同构，当且仅当其邻接矩阵置换相似，即对其中一个矩阵的行和列同时作同一置换可得另一个矩阵。	Xu.PermSimilar Xu.perm_similar_iff Xu.DGraph.iso_iff_similar Xu.UGraph.iso_iff_similar	proved
+problem-7.1.3	7.1	293	习题	7.1.3	自同构群的合成运算	恒等置换是自同构，两个自同构的合成及每个自同构的逆置换仍是自同构。结合律继承自映射的合成。	Xu.relGroup Xu.relGroup_mem Xu.relGroup_mul Xu.point_group_laws	proved
+problem-7.1.4	7.1	293	习题	7.1.4	补图、逆图与全体置换	补图、逆图与原图有相同的点群。对有限简单图，|Aut(D)|=ν! 当且仅当 D 是完全图或无边图。原题 (c) 遗漏了无边图，两个顶点的无弧图就是反例。	Xu.LooplessRel.complement_group Xu.DGraph.reverse_group Xu.UGraph.symmetric_group Xu.DGraph.empty_exception Xu.pair_perm Xu.full_card_iff Xu.DGraph.full_card Xu.UGraph.full_card	corrected
+problem-7.1.5	7.1	293	习题	7.1.5	不相交图的并、星和删去一条边的完全图	(a) 两个不相交且不同构的连通简单无向图，其并的点群等于两图点群之和。(b) 当 n≥2 时，星 K₁,ₙ 的点群为 Sym(1)+Sym(n)。若 n=1，两个端点还可互换。K₄ 删去一条边后，点群为 Sym(2)+Sym(2)。	Xu.UGraph.coproduct Xu.UGraph.coproduct_left Xu.UGraph.coproduct_right Xu.UGraph.component_const Xu.UGraph.keep_sides Xu.PermSum.split Xu.PermSum.group_eq Xu.UGraph.coproduct_group Xu.UGraph.star_group Xu.UGraph.single_star Xu.UGraph.fourMinus_adj Xu.UGraph.fourMinus_group	corrected
+problem-7.1.6	7.1	293	习题	7.1.6	与给定图同构的其他标号图的数目	在同一组 ν 个标号上，与简单图 D 同构的图共有 ν!/|Aut(D)| 个。若按题意只计不等于 D 的图，则应再减 1。	Xu.LooplessRel.rename Xu.LooplessRel.copies Xu.LooplessRel.labelled_count Xu.LooplessRel.other_copies Xu.LooplessRel.other_ne	corrected
+problem-7.1.7	7.1	293	习题	7.1.7	无向图的点群与边群何时同构	有限简单无向图的点群与导出的边群同构，当且仅当它没有孤立边，且至多有一个孤立点。两个不同顶点的关联边集相同，当且仅当它们都是孤立点，或是同一条孤立边的两个端点。	Xu.UGraph.edgeAction Xu.UGraph.Bare Xu.UGraph.LoneEdge Xu.UGraph.rows Xu.UGraph.same_rows_swap Xu.UGraph.edgeAction_iff_rows Xu.UGraph.rows_injective Xu.UGraph.point_edge_groups	proved
+problem-7.1.8	7.1	293	习题	7.1.8	自同构的置换矩阵与邻接矩阵的特征根	(a) 顶点置换为点自同构，当且仅当相应的置换矩阵与邻接矩阵可交换。(b) 若邻接矩阵的复特征根两两不同，则图的点自同构群为交换群。	Xu.perm_commute_iff Xu.DGraph.mem_pointGroup Xu.UGraph.mem_pointGroup Xu.Spectrum.permutation_commute Xu.DGraph.aut_abelian Xu.UGraph.aut_abelian	proved
+problem-7.1.9	7.1	293	习题	7.1.9	点同构、边同构与线图同构	除去三角形和星 K₁,₃ 这对例外，两个有限连通简单无向图点同构，当且仅当它们的线图同构，也当且仅当它们边同构。	Xu.UGraph.point_iff_line Xu.UGraph.edge_iff_line Xu.UGraph.point_iff_edge Xu.UGraph.StarCases.exceptional	proved
 def-7.2-p294-1	7.2	294	术语		点相似			indexed
 def-7.2-p294-2	7.2	294	术语		点可迁图	任取两个顶点，都存在自同构把前者映到后者。	Xu.LooplessRel.VertexTransitive	defined
 def-7.2-p294-3	7.2	294	术语		双可迁图			indexed

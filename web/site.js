@@ -2252,6 +2252,94 @@ function initInkFlow(id){
   draw();
 }
 
+const petActViews=new Map([["ex-7.1.2",0],["text-7.1-pairs",0],["text-7.1-line",0],
+  ["ex-7.1.1",1],["text-7.1-ring",2],["def-7.1-p290-1",0],["def-7.1-p290-2",1]]);
+function petActPanel(){
+  return '<figure id="petActPanel" class="viz"><div id="paModes" class="vizBar"></div>'+
+    '<div id="paNav" class="vizBar"></div><div id="paTable"></div><div id="paPlots"></div>'+
+    '<div id="paInfo" aria-live="polite"></div><div id="paDots" class="vizBar"></div><figcaption id="paHelp"></figcaption></figure>';
+}
+function initPetAct(id){
+  const d=db.petAct,panel=$("petActPanel"),seq=n=>Array.from({length:n},(_,i)=>i),
+    names=["Petersen 图","无向圈","有向圈"],full=d.acts.slice().sort((a,b)=>a.p.join("").localeCompare(b.p.join(""))),
+    same=(a,b)=>a.every((v,i)=>b[i]===v),
+    pair=i=>"{"+d.pairs[i].slice().sort().map(n=>n+1).join(", ")+"}",
+    perm=vs=>{let k=vs.slice(),order=1;while(!k.every((v,i)=>v===i)&&order<120){k=k.map(v=>vs[v]);order++}return order},
+    button=(key,value,text,on)=>'<button data-pa="'+key+'" data-v="'+value+'"'+(on===undefined?'':' aria-pressed="'+on+'"')+'>'+text+'</button>';
+  let mode=petActViews.get(id),n=7,idx=mode?1:24,pick=0,hold=-1;
+  const count=()=>mode===0?full.length:n*(mode===2?1:2);
+  const image=()=>mode===0?full[idx].image:d.rings[n-3][idx];
+  function plot(at,isImage){
+    const size=mode? n:10,unit=mode? n:5,radius=mode&&n<6?20:17,
+      pts=seq(size).map(i=>{
+        const a=i*2*Math.PI/unit-Math.PI/2,r=mode||i<5?116:55;
+        return [148+r*Math.cos(a),140+r*Math.sin(a)];
+      }),edges=mode?seq(n).map(i=>[i,(i+1)%n]):d.pairs.flatMap((a,i)=>d.pairs.flatMap((b,j)=>
+        i<j&&!a.some(x=>b.includes(x))?[[i,j]]:[])),near=new Set(),tag=(isImage?"顶点的像":"原顶点")+"  "+(at+1)+(mode?"":"   "+pair(at));
+    let out='<svg viewBox="0 0 296 314" role="group" aria-label="'+tag+'">';
+    for(const [i,j] of edges){
+      const hot=i===at||(mode!==2&&j===at),[x,y]=pts[i],[a,b]=pts[j],len=Math.hypot(a-x,b-y),u=(a-x)/len,v=(b-y)/len,
+        ex=a-u*radius,ey=b-v*radius;
+      if(hot)near.add(i===at?j:i);
+      out+='<g class="'+(hot?"paHot":"paLine")+'"><path d="M'+x+' '+y+'L'+ex+' '+ey+'" stroke="currentColor" stroke-width="'+(hot?4.2:2.1)+'"/>';
+      if(mode===2)out+='<path d="M'+ex+' '+ey+'l'+(-13*u+5*v)+' '+(-13*v-5*u)+'l'+(-10*v)+' '+(10*u)+'Z" fill="currentColor"/>';
+      out+='</g>';
+    }
+    pts.forEach(([x,y],i)=>{
+      const src=isImage?image().indexOf(i):i;
+      out+='<g class="paSite '+(i===at?"paPick":near.has(i)?"paNear":"")+'" role="button" tabindex="0" aria-label="'+(isImage?"像":"原顶点")+' '+(i+1)+'" aria-pressed="'+(i===at)+'" data-pa="pick" data-v="'+src+'" transform="translate('+x+' '+y+')">'+
+        '<title>'+(i+1)+(mode?'':'  '+pair(i))+'</title><circle r="'+radius+'"/><text y="6">'+(i+1)+'</text></g>';
+    });
+    return out+'<text x="148" y="305" class="paLegend">'+tag+'</text></svg>';
+  }
+  function draw(){
+    const img=image(),fixed=img.filter((v,i)=>v===i).map(i=>i+1),cycle=mode!==0;
+    $("paModes").innerHTML=names.map((s,i)=>button("mode",i,s,i===mode)).join("")+
+      (cycle?'<label>阶 <select id="paOrder">'+seq(8).map(i=>'<option'+(i+3===n?' selected':'')+'>'+(i+3)+'</option>').join("")+'</select></label>':"");
+    $("paNav").innerHTML=button("step",-1,"上一个")+'<span>第 '+(idx+1)+' 个，共 '+count()+' 个</span>'+button("step",1,"下一个")+
+      button("unit",0,"恒等置换")+button("inverse",0,"逆置换");
+    $("paTable").innerHTML=cycle?(mode===1?'<div class="vizBar">'+button("type",0,"旋转",idx<n)+button("type",1,"反射",idx>=n)+'</div>':"")+
+      '<strong>i ↦ '+(idx%n)+(idx<n?" + ":" − ")+'i　(mod '+n+')</strong>':
+      '<div class="paPerm"><span>i</span>'+seq(5).map(i=>'<span>'+(i+1)+'</span>').join("")+
+      '<span>σ(i)</span>'+full[idx].p.map((v,i)=>button("swap",i,v+1,hold===i)).join("")+'</div>';
+    $("paPlots").innerHTML=plot(pick,false)+plot(img[pick],true);
+    $("paInfo").innerHTML='<strong>'+(pick+1)+' → '+(img[pick]+1)+'</strong>　置换的阶 '+perm(img)+'　不动点 '+fixed.length;
+    $("paDots").innerHTML=img.map((v,i)=>button("pick",i,(i+1)+'→'+(v+1),pick===i)).join("");
+    $("paHelp").textContent=cycle?"顶点从 1 开始编号，公式中的 i 从 0 开始计数。点选任一顶点，查看它的像。"+(mode===2?"粗线表示从所选顶点出发的弧。":""):
+      "依次点选第二行的两个数，可交换它们的位置。点选原图中的顶点，可在另一幅图中查看它和各邻点的像。";
+  }
+  panel.addEventListener("change",e=>{
+    if(e.target.id!=="paOrder")return;
+    const rev=idx>=n,offset=idx%n;
+    n=+e.target.value;idx=offset%n+(rev?n:0);
+    pick%=n;draw();$("paOrder").focus({preventScroll:true});
+  });
+  function choose(el){
+    const key=el.dataset.pa,value=+el.dataset.v,old=hold;
+    hold=-1;
+    if(key==="mode"){mode=value;pick=0;idx=mode?1:24}
+    if(key==="step")idx=(idx+value+count())%count();
+    if(key==="unit")idx=0;
+    if(key==="type")idx=idx%n+value*n;
+    if(key==="inverse"){
+      const img=image(),inv=img.map((_,i)=>img.indexOf(i));
+      pick=img[pick];idx=mode?d.rings[n-3].findIndex(t=>same(t,inv)):full.findIndex(t=>same(t.image,inv));
+    }
+    if(key==="pick")pick=value;
+    if(key==="swap"){
+      if(old<0)hold=value;
+      else {const p=full[idx].p.slice();[p[old],p[value]]=[p[value],p[old]];idx=full.findIndex(t=>same(t.p,p))}
+    }
+    const group=el.closest("svg"),isImage=group&&group===group.parentNode.lastElementChild,
+      parent=group?(isImage?"#paPlots svg:last-child":"#paPlots svg:first-child"):"#"+el.parentNode.closest("[id]").id;
+    draw();
+    panel.querySelector(parent+' [data-pa="'+key+'"][data-v="'+value+'"]')?.focus({preventScroll:true});
+  }
+  panel.addEventListener("click",e=>{const el=e.target.closest("[data-pa]");if(el)choose(el)});
+  panel.addEventListener("keydown",e=>{if(e.target.matches("g.paSite")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();choose(e.target)}});
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -6114,6 +6202,7 @@ function renderDetail() {
     (auditViews.has(r.id)?auditPanel():"")+
     (rimInkViews.has(r.id)?rimInkPanel():"")+
     (inkFlowViews.has(r.id)?inkFlowPanel():"")+
+    (petActViews.has(r.id)?petActPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -6172,6 +6261,7 @@ function renderDetail() {
   if($("auditPanel"))initAudit(r.id);
   if($("rimInkPanel"))initRimInk(r.id);
   if($("inkFlowPanel"))initInkFlow(r.id);
+  if($("petActPanel"))initPetAct(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

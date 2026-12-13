@@ -275,6 +275,33 @@ class SiteTests(unittest.TestCase):
         counts = Counter(frozenset((a,b)) for p in faces for a,b in zip(p, p[1:]+p[:1]))
         self.assertEqual(counts, {frozenset(e[:2]):2 for e in d['arcs']})
 
+    def test_petersen_and_cycle_groups(self):
+        d = self.db["petAct"]
+        rows = d["acts"]
+        self.assertEqual(len(rows), 120)
+        self.assertEqual({tuple(row["p"]) for row in rows}, set(itertools.permutations(range(5))))
+        self.assertEqual(len({tuple(row["image"]) for row in rows}), 120)
+        pairs = [set(pair) for pair in d["pairs"]]
+        self.assertCountEqual(pairs, [set(s) for s in itertools.combinations(range(5), 2)])
+        edges = {(i, (i + 1) % 5) for i in range(5)}
+        edges.update((i, i + 5) for i in range(5))
+        edges.update((i + 5, (i + 2) % 5 + 5) for i in range(5))
+        links = edges | {(j, i) for i, j in edges}
+        for row in rows:
+            image = row["image"]
+            self.assertCountEqual(image, range(10))
+            self.assertEqual({(image[i], image[j]) for i, j in links}, links)
+            for i, target in enumerate(image):
+                self.assertEqual({row["p"][v] for v in pairs[i]}, pairs[target])
+        self.assertEqual(len(d["rings"]), 8)
+        for n, table in enumerate(d["rings"], 3):
+            self.assertEqual(len(table), 2 * n)
+            self.assertEqual(len(set(map(tuple, table))), 2 * n)
+            for k, image in enumerate(table):
+                self.assertCountEqual(image, range(n))
+                for i in range(n):
+                    self.assertEqual(image[i], (k + (i if k < n else -i)) % n)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

@@ -842,6 +842,19 @@ def inkFlowData : Json :=
     ("arcs",toJson (List.ofFn fun i => [((Xu.Grid.Flow.arcs i).1.val : ℤ),(Xu.Grid.Flow.arcs i).2.val,
       Xu.Grid.Flow.amount i]))]
 
+open Xu.Petersen in
+def petActData : Json :=
+  let idx := fun v : Site => v.2.val + if v.1 then 5 else 0
+  let acts := (List.finRange 5).permutations.map fun row =>
+    let p := fun i : Fin 5 => row[i.val]?.getD 0
+    Json.mkObj [("p",toJson (row.map Fin.val)),("image",toJson (sites.map (idx ∘ move p)))]
+  let pairs := sites.map fun v => [(pairEnds v).1.val,(pairEnds v).2.val]
+  let rings := (List.range 8).map fun t =>
+    let n := t+3
+    [false,true].flatMap fun flip => (List.range n).map fun a =>
+      (List.range n).map fun i => (if flip then a+n-i else a+i) % n
+  Json.mkObj [("pairs",toJson pairs),("acts",toJson acts),("rings",toJson rings)]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1040,6 +1053,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/audit.json") auditData.compress
   IO.FS.writeFile (dir ++ "/rimInk.json") rimInkData.compress
   IO.FS.writeFile (dir ++ "/inkFlow.json") inkFlowData.compress
+  IO.FS.writeFile (dir ++ "/petAct.json") petActData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress
