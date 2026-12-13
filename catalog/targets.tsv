@@ -1301,25 +1301,36 @@ problem-5.2.8	5.2	230	习题	5.2.8	两步可达的独立集	原题要求存在�
 problem-5.2.9	5.2	230	习题	5.2.9	α 临界图的简单性与点连通度	α 临界图是简单图。对任意边 xy，删去这条边后的图中有一个含 x、y 的最大独立集，大小为 α(G)+1。若连通的 α 临界图有割点，在割点两侧各选一条与它关联的边，利用对应的两个独立集就能导出矛盾。因此阶大于 2 的连通 α 临界图是 2 连通图。	Xu.UGraph.AlphaCritical.simple Xu.UGraph.AlphaCritical.witness Xu.UGraph.AlphaCritical.split Xu.UGraph.AlphaCritical.no_one Xu.UGraph.AlphaCritical.two	proved
 problem-5.2.10	5.2	230	习题	5.2.10	β 临界图与点覆盖数的上界	β 临界图恰好是 α 临界图。阶大于 2 的连通 β 临界图是 2 连通图。对任意连通无环无向图，β≤(ε+1)/2。取一棵支撑树的 2 部划分，对每条两端点在同一部内的边删去一个端点，便得到两个独立集（允许一部为空），由此估计 α，再用 α+β=ν。	Xu.UGraph.beta_iff_alpha Xu.UGraph.BetaCritical.two Xu.UGraph.avoid_internal Xu.UGraph.independence_internal Xu.UGraph.tree_independent_estimate Xu.UGraph.connected_cover_bound	proved
 problem-5.2.11	5.2	230	习题	5.2.11	控制数与独立数	无环无向图的控制数 γ 不超过独立数 α。若无孤立点，则任一极大独立集及其补集都是控制集，故 γ≤⌊ν/2⌋。这适用于阶至少为 2 的连通图。单点无边图连通，但 γ=1，原题第二个不等式不成立。	Xu.UGraph.domination_le_alpha Xu.UGraph.IndepOn.compl_dom Xu.UGraph.domination_half Xu.UGraph.connected_domination Xu.UGraph.one_point_domination Xu.UGraph.small_domination_exception	corrected
-def-5.3-p231-1	5.3	231	术语		交错路			indexed
-def-5.3-p231-2	5.3	231	术语		匹配的增广路			indexed
-def-5.3-p231-3	5.3	231	术语		人员安排问题			indexed
-lem-5.3	5.3	231	引理	5.3	两个匹配的对称差			indexed
-thm-5.3.1	5.3	232	定理	5.3.1	Berge 增广路定理			indexed
-thm-5.3.2	5.3	232	定理	5.3.2	2 部图中交错路的可达顶点集			indexed
-thm-5.3.3	5.3	233	定理	5.3.3	饱和所有最大度点的最大匹配			indexed
+def-5.3-p231-1	5.3	231	术语		交错路	给定两个互不相交的非空边集 M 和 M′。若一条路的边交替属于 M 和 M′，则称它为 (M,M′) 交错路。取 M′=E∖M 时称为 M 交错路。代码还允许空边集，以便从空匹配开始搜索。	Xu.Alternation.Run Xu.UGraph.BookAlternating Xu.UGraph.Alternating Xu.Alternation.Run.parity	defined
+def-5.3-p231-2	5.3	231	术语		匹配的增广路	设 M 为一个匹配。两个端点不同且都是 M 非饱和点的 M 交错路称为 M 增广路。首尾两边都不属于 M，因而路长为奇数。	Xu.UGraph.Augmenting Xu.UGraph.HasAugmentation Xu.UGraph.Augmenting.book Xu.UGraph.Augmenting.run Xu.UGraph.Augmenting.odd	defined
+def-5.3-p231-3	5.3	231	术语		人员安排问题	设有 n 个职员与 n 项工作，用关系 R 表示哪些职员能胜任哪些工作。能否在职员与工作之间建立一个双射，使每个职员都能胜任分配给他的工作？	Xu.Personnel.Feasible Xu.Personnel.roster Xu.Personnel.hall	defined
+lem-5.3	5.3	231	引理	5.3	两个匹配的对称差	两个匹配的对称差所确定的支撑子图，其每个连通分支都是孤立点、交错偶圈或两端点不同的交错路。各点的度至多为 2，且通过度为 2 的顶点时，两条边分属两个匹配。允许两条重边组成的 2 圈。	Xu.Alternation.Linked Xu.Alternation.Whole Xu.Alternation.Thin Xu.Alternation.thin_diff Xu.Alternation.Thin.through Xu.Alternation.phased Xu.Alternation.ComponentShape Xu.Alternation.components	proved
+text-5.3-model	5.3	231	正文		人员安排与完备匹配的对应	以职员和工作为两部。职员能胜任某项工作时，在相应两点间连边。两部非空时，存在符合要求的人员安排当且仅当这个 2 部图有完备匹配。	Xu.Personnel.graph Xu.Personnel.perfect_iff	proved
+thm-5.3.1	5.3	232	定理	5.3.1	Berge 增广路定理	有限无环无向图中的匹配 M 是最大匹配，当且仅当图中不存在 M 增广路。若另有一个边数较多的匹配，则两个匹配的对称差中必有一条 M 增广路。	Xu.UGraph.berge_augmenting Xu.UGraph.MaximumMatching.no_augmentation Xu.UGraph.Augmenting.increase Xu.Alternation.positive_trail	proved
+thm-5.3.2	5.3	232	定理	5.3.2	2 部图中交错路的可达顶点集	在 2 部图中，从 X 中的 M 非饱和点 x 沿 M 交错路可到达的顶点组成 Z，令 S=Z∩X，T=Z∩Y。则 T⊆N(S)。下列三条等价。(1) 不存在以 x 为端点的 M 增广路。(2) x 是 Z 中唯一的 M 非饱和点。(3) T=N(S) 且 |T|+1=|S|。事实上，不论是否存在增广路，都有 T=N(S)。	Xu.UGraph.Sides.Blocked Xu.UGraph.Sides.alternating_sets Xu.UGraph.Sides.neighbors_eq Xu.UGraph.Sides.blocked_unique Xu.UGraph.Sides.blocked_count	proved
+text-5.3-figure513	5.3	232	正文		图 5.13 中的对称差与增广路	匹配 M 与完备匹配 M* 都含有边 x₃y₁。取对称差后，x₃ 和 y₁ 成为孤立点。另两个分支分别是一个 4 圈和一条长为 3 的 M 增广路 x₅y₄x₂y₂。沿这条路调整 M，得到另一个完备匹配。	Xu.Figure513.table Xu.Figure513.M Xu.Figure513.N Xu.Figure513.original Xu.Figure513.open_part Xu.Figure513.closed_part Xu.Figure513.isolated Xu.Figure513.switch	proved
+text-5.3-toggle	5.3	232	正文		沿增广路取对称差	将匹配 M 与增广路 P 的边集取对称差，所得匹配恰好多一条边。原来的饱和点仍然饱和，新增的饱和点恰是 P 的两端点。	Xu.Chain.edgeSupport Xu.UGraph.switched Xu.Alternation.Run.switch Xu.Alternation.Run.at_vertex Xu.Alternation.Run.size Xu.UGraph.Augmenting.increase	proved
+text-5.3-parts	5.3	232	正文		从较大的匹配中找到增广路	若 |M|<|N|，则在 M 与 N 的对称差中，有一个连通分支中属于 N 的边比属于 M 的边多。该分支只能是首尾两边都属于 N 的交错路，两个端点均为 M 非饱和点。	Xu.Alternation.Whole.free_switch Xu.Alternation.Run.closed_even Xu.Alternation.positive_component Xu.Alternation.positive_trail	proved
+thm-5.3.3	5.3	233	定理	5.3.3	饱和所有最大度点的最大匹配	任一至少有一条边的有限 2 部图都有一个饱和全部最大度点的最大匹配。在所有最大匹配中，取一个使饱和的最大度点数最多的匹配即可。	Xu.UGraph.peak Xu.UGraph.PeakMatching Xu.UGraph.Sides.BestPeak Xu.UGraph.Sides.best_peak Xu.UGraph.Sides.peak_exists	proved
+text-5.3-sets	5.3	233	正文		交错路的方向与可达顶点集	将 M 中的边从 Y 指向 X，其余边从 X 指向 Y。由 x 可达的点恰好组成 Z，包括 x 本身。S 中除 x 以外的所有点与 T 中所有饱和点一一配对。	Xu.UGraph.Sides.Arrow Xu.UGraph.Sides.Z Xu.UGraph.Sides.Xfrom Xu.UGraph.Sides.Yfrom Xu.UGraph.Sides.reach_iff Xu.UGraph.Sides.augment_iff Xu.UGraph.Sides.reached_card	proved
+text-5.3-hall	5.3	233	正文		由交错路证明 Hall 定理	若每个 S⊆X 都满足 |N(S)|≥|S|，则最大匹配必饱和 X。否则，从 X 中的一个非饱和点出发，利用定理 5.3.1 和 5.3.2 就能找到一个满足 |N(S)|=|S|−1 的点集 S。	Xu.UGraph.Sides.hall_from_paths	proved
+text-5.3-count	5.3	233	正文		由最大度点构成的点集与邻集的大小	设 S 是 X 中由最大度点组成的点集，最大度 Δ>0。从 S 出发的边有 Δ|S| 条，均与 N(S) 中的点关联，故 Δ|S|≤Δ|N(S)|。这里按边号计数，允许重边。	Xu.UGraph.Sides.left_total Xu.UGraph.Sides.right_total Xu.UGraph.Sides.neighborhood_total Xu.UGraph.Sides.peak_hall	proved
 def-5.3-p234-1	5.3	234	算法		匈牙利算法			indexed
-cor-5.3.4	5.3	234	推论	5.3.4	2 部图的边集分解			indexed
+cor-5.3.4	5.3	234	推论	5.3.4	2 部图的边集分解	2 部图的边集可以划分为 Δ 个两两不交的匹配。每次删去一个饱和全部最大度点的最大匹配，最大度恰减少 1。无边图对应空划分。	Xu.UGraph.MatchingPartition Xu.UGraph.PeakMatching.remove Xu.UGraph.Sides.classes Xu.UGraph.Sides.partition Xu.UGraph.Sides.decompose	proved
 ex-5.3.1	5.3	234	例	5.3.1	匈牙利算法判定无完备匹配			indexed
+text-5.3-swap	5.3	234	正文		用偶长交错路改变饱和顶点	若 X 中的最大度点 x 未被最大匹配饱和，则存在从 x 到 X 中某个非最大度点 z 的偶长交错路。沿路换边后，匹配的边数不变，x 变为饱和点，z 变为非饱和点。	Xu.UGraph.Sides.even_path Xu.Alternation.Run.move Xu.UGraph.Sides.improve_peak	proved
 ex-5.3.2	5.3	235	例	5.3.2	匈牙利算法构造完备匹配			indexed
-problem-5.3.1	5.3	236	习题	5.3.1				indexed
-problem-5.3.2	5.3	236	习题	5.3.2				indexed
-def-5.3-p237-1	5.3	237	术语		拉丁方			indexed
-def-5.3-p237-2	5.3	237	术语		拉丁矩形			indexed
-problem-5.3.3	5.3	237	习题	5.3.3				indexed
-problem-5.3.4	5.3	237	习题	5.3.4				indexed
-problem-5.3.5	5.3	237	习题	5.3.5				indexed
-problem-5.3.6	5.3	237	习题	5.3.6				indexed
+problem-5.3.1	5.3	236	习题	5.3.1	林中完备匹配的唯一性	林至多有一个完备匹配。若有两个不同的完备匹配，则在它们的对称差中，每个非孤立点的度都是 2，故林中含有圈，矛盾。	Xu.UGraph.Forest.perfect_unique	proved
+problem-5.3.2	5.3	236	习题	5.3.2	两个不交匹配之间的调整	若 M 和 N 是两个不交的匹配，且 |M|>|N|，则存在两个不交的匹配 M′、N′，其并集仍是 M∪N，且 |M′|=|M|−1，|N′|=|N|+1。取 M∪N 中一个首尾两边都属于 M 的交错路连通分支，交换路上各边所属的匹配。	Xu.UGraph.exchange_free Xu.UGraph.exchange_matchings	proved
+def-5.3-p237-1	5.3	237	术语		拉丁方	当 r=s=n 时，拉丁矩形称为 n 阶拉丁方。此时每个元素在每一行和每一列中都恰好出现一次。	Xu.LatinSquare	defined
+def-5.3-p237-2	5.3	237	术语		拉丁矩形	用 n 元集中的元素填成 r×s 矩形，r≤n，s≤n。每一行内各元素互不相同，每一列内各元素也互不相同。	Xu.LatinRectangle	defined
+text-5.3-balance	5.3	237	补充		用交错路平衡各个匹配的边数	在所有划分中选取各组边数的平方和最小的一个。若两组边数相差至少 2，沿交错路调整后，较大的一组少一条边，较小的一组多一条边，平方和严格减小，矛盾。	Xu.UGraph.MatchingPartition.change_valid Xu.UGraph.MatchingPartition.minimize Xu.UGraph.MatchingPartition.total Xu.UGraph.MatchingPartition.interval	proved
+text-5.3-five	5.3	237	补充		习题 5.3.6(a) 中拉丁矩形的全部补法	每列尚缺两个数，可以任选一个填在第四行，另一个填在第五行。检查两行各自是否有重复的数，32 种填法中恰有 4 种成立。交换最后两行所得的拉丁方另计一种。	Xu.LatinFive.column_options Xu.LatinFive.choices Xu.LatinFive.candidates Xu.LatinFive.listed Xu.LatinFive.four	proved
+text-5.3-regular	5.3	237	补充		给拉丁矩形补上一行	当 r<n 时，每列还有 n−r 个可用元素，每个元素也恰好在 n−r 列中可以使用。把列和元素作为 2 部图的两部。由 Hall 定理可选出一个完备匹配，将每列匹配到的元素填入下一行。	Xu.LatinRectangle.regular_choice Xu.LatinRectangle.add_row	proved
+problem-5.3.3	5.3	237	习题	5.3.3	将边集划分为大小相差至多 1 的匹配	设 2 部图有 ε 条边，p≥Δ。若要求每个匹配非空，则恰在 p≤ε 时，可以把边集划分成 p 个匹配，每个匹配含 ⌊ε/p⌋ 或 ⌈ε/p⌉ 条边。原题取单边图和 p=2 即有反例。允许空组时，只要 p≥Δ 就能这样划分。p=0 时只讨论无边图的空划分。	Xu.UGraph.Equitable Xu.UGraph.Sides.equitable Xu.UGraph.MatchingPartition.necessary Xu.UGraph.Sides.equitable_iff Xu.UGraph.one_edge_exception	corrected
+problem-5.3.4	5.3	237	习题	5.3.4	匈牙利算法的复杂度与最大匹配			indexed
+problem-5.3.5	5.3	237	习题	5.3.5	用匈牙利算法求饱和所有最大度点的最大匹配			indexed
+problem-5.3.6	5.3	237	习题	5.3.6	将拉丁矩形补成拉丁方	题中 3×5 拉丁矩形可以再补两行成为 5 阶拉丁方。一般地，对任意 r≤n，每个 r×n 拉丁矩形都可以保留原有各行，补成一个 n 阶拉丁方。	Xu.LatinFive.initial Xu.LatinFive.rectangle Xu.LatinFive.solution Xu.LatinFive.valid Xu.ExtendsRows Xu.LatinRectangle.complete	proved
 def-5.4-p237-1	5.4	237	术语		最大权完备匹配			indexed
 def-5.4-p237-2	5.4	237	术语		最优安排问题			indexed
 def-5.4-p238-1	5.4	238	术语		可行标号			indexed

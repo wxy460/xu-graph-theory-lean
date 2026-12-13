@@ -967,6 +967,13 @@
 #levelResult{color:var(--warn);text-align:center;font-weight:600}
 @container(max-width:495px){#levelGrid{display:block}#levelPlot svg{max-width:258px}#levelList{grid-template-columns:1fr 1fr;gap:5px;font-size:13px;margin-top:9px}#levelList button{padding:4px;flex-wrap:wrap;justify-content:center;line-height:1.3;column-gap:9px;row-gap:3px}}
 @container(max-width:360px){#levelPanel .vizBar label{flex-basis:100%;text-align:center}#levelList button{flex-direction:column}}
+#matchPlot .latin{margin:12px auto;table-layout:fixed;width:100%;max-width:302px;border-spacing:3px;font:600 20px/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#matchPlot .latin td{text-align:center;border-radius:6px;background:var(--tint);padding:0}
+#matchPlot .latin tr:nth-child(-n+3) td{padding:7px 0}
+#matchPlot .latin tr:nth-child(4) td{border-top:6px solid var(--surface)}
+#matchPlot .latin button{color:var(--accent);background:var(--surface);border:1px solid var(--accent);border-radius:6px;width:100%;min-height:40px;padding:4px;font:inherit}
+#matchPlot .latin .duplicate{background:var(--gold);color:var(--warn);border-color:var(--warn)}
+#matchPlot .latin button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px currentColor}
 #matchPlot svg{display:block;width:100%;max-width:510px;max-height:370px;margin:12px auto}
 #matchPlot .medge{stroke:var(--minor);opacity:.28;stroke-width:1.8;fill:none}
 #matchPlot .medge.picked{stroke:var(--accent);opacity:1;stroke-width:5}

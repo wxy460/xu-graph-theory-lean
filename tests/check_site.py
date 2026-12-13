@@ -26,6 +26,34 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_matching_symmetric_difference(self):
+        d = self.db["matching"]["difference"]
+        edges = d["graph"]["edges"]
+        m, n = set(d["M"]), set(d["graph"]["matching"])
+        self.assertEqual([edges[i] for i in m & n], [[2, 0]])
+        self.assertEqual(m ^ n, set(d["path"] + d["cycle"]))
+        self.assertEqual([edges[i] for i in d["path"]], [[4, 3], [1, 3], [1, 1]])
+        self.assertEqual([edges[i] for i in d["cycle"]], [[0, 4], [3, 4], [3, 2], [0, 2]])
+        self.assertEqual(m ^ set(d["path"]), set(d["flipped"]))
+        for matching in [m, n, d["flipped"]]:
+            for j in (0, 1):
+                self.assertEqual(len({edges[i][j] for i in matching}), len(matching))
+        self.assertEqual(len(d["flipped"]), 5)
+
+    def test_latin_completions(self):
+        boards = self.db["matching"]["latin"]
+        given = [[1, 2, 3, 4, 5], [3, 4, 2, 5, 1], [5, 1, 4, 2, 3]]
+        alphabet = set(range(1, 6))
+        pairs = [list(alphabet - set(c)) for c in zip(*given)]
+        options = {tuple(zip(*columns)) for columns in itertools.product(*(
+            itertools.permutations(pair) for pair in pairs
+        )) if all(set(row) == alphabet for row in zip(*columns))}
+        self.assertEqual(len(boards), 4)
+        self.assertEqual(len(options), 4)
+        self.assertEqual({tuple(map(tuple, b[3:])) for b in boards}, options)
+        for board in boards:
+            self.assertEqual(board[:3], given)
+
     def test_distinct_sources(self):
         arcs = self.db["matching"]["twoArcs"]
         self.assertEqual(arcs, [[0, 1], [2, 3]])

@@ -1443,6 +1443,9 @@ function initDomino(id){
   draw();
 }
 const matchViews={
+  "def-5.3-p231-1":16,"def-5.3-p231-2":16,"lem-5.3":16,"thm-5.3.1":16,
+  "text-5.3-figure513":16,"text-5.3-toggle":16,"text-5.3-parts":16,"problem-5.3.2":16,
+  "def-5.3-p237-1":17,"def-5.3-p237-2":17,"problem-5.3.6":17,"text-5.3-five":17,"text-5.3-regular":17,
   "problem-5.2.8":14,"problem-5.2.11":15,"def-5.2-p230-1":15,"def-5.2-p230-2":15,
   "conj-5.2-vizing":15,"text-5.2-packing":15,"text-5.2-domination":15,"text-5.2-square":15,
   "def-5.2-p226-1":11,"def-5.2-p226-2":11,"def-5.2-p226-3":11,"def-5.2-p226-4":11,
@@ -1463,7 +1466,7 @@ const matchViews={
 };
 function matchPanel(){
   return '<figure class="viz" id="matchPanel"><div class="vizBar">'+
-    '<select id="matchFig" aria-label="图">'+["5.1(a)","5.1(b)","5.2","5.3","5.5","5.6","5.7(a)","5.7(b)","5.7(c)","Petersen 图","5.4 的例子","5.9","5.10 的例子","5.12 的例子","习题 5.2.8","C₄ □ C₄"].map((n,i)=>
+    '<select id="matchFig" aria-label="图">'+["5.1(a)","5.1(b)","5.2","5.3","5.5","5.6","5.7(a)","5.7(b)","5.7(c)","Petersen 图","5.4 的例子","5.9","5.10 的例子","5.12 的例子","习题 5.2.8","C₄ □ C₄","图 5.13","补成拉丁方"].map((n,i)=>
       '<option value="'+i+'">'+(i===9||i>13?n:"图 "+n)+'</option>').join("")+
     '</select><span class="vizBar" id="matchModes"></span></div>'+
     '<div id="matchPlot"></div><div class="vizBar" id="matchTools"></div>'+
@@ -1709,6 +1712,51 @@ function initMatch(id){
     info.innerHTML="<b>|M| = "+M.length+"　|M ∪ E′| = "+take.length+"</b><div>"+status+"</div>";
     caption.textContent="点选匹配以外的边，将它加入边集或从中删去。";
   }
+  function difference(){
+    const {graph,M,path,cycle,flipped}=data.difference,N=graph.matching;
+    const point=(i,j)=>[30+92*i,j?206:32],line=(i,cls)=>{
+      const [x,y]=graph.edges[i];
+      return segment(point(x,0),point(y,1),cls);
+    };
+    const name=i=>X(graph.edges[i][0])+Y(graph.edges[i][1]);
+    const run=ids=>ids.map((e,i)=>i%2?Y(graph.edges[e][1]):X(graph.edges[e][0]))
+      .concat(ids.length%2?Y(graph.edges[ids.at(-1)][1]):X(graph.edges[ids.at(-1)][0])).join(" — ");
+    const common=M.filter(e=>N.includes(e)),odd=path.filter(e=>M.includes(e)),fresh=path.filter(e=>!M.includes(e));
+    const bg=seq(graph.edges.length).map(i=>line(i,"")).join("");
+    const shown=mode===3?flipped:mode===2?path:mode===1?cycle.concat(path):[...new Set([...M,...N])];
+    const lines=shown.map(i=>mode===3?line(i,"picked"):
+      (M.includes(i)?line(i,"picked"):"")+(N.includes(i)?line(i,"other"):"")).join("");
+    const vertices=[X,Y].map((f,j)=>seq(5).map(i=>{
+      const on=shown.some(e=>graph.edges[e][j]===i);
+      return vertex(point(i,j),f(i),mode===2&&on?"neighbor":mode===1&&!on?"neighbor":
+        mode===3||mode===0&&!M.some(e=>graph.edges[e][j]===i)?"selected":"");
+    }).join("")).join("");
+    modes.innerHTML=["两个匹配","对称差","增广路","换边后"].map((t,i)=>button("mode",i,t,mode===i)).join("");
+    tools.innerHTML=mode===2?button("mode",3,"沿增广路换边"):"";
+    svg(428,238,(mode===1?"":bg)+lines+vertices);
+    info.className="";
+    info.innerHTML=["|M| = "+M.length+"　 |M*| = "+N.length+"<div>M ∩ M* = "+set(common.map(name))+"</div>",
+      "交错偶圈　"+run(cycle)+"<div>增广路　"+run(path)+"</div><div>孤立点　"+set(common.flatMap(i=>[X(graph.edges[i][0]),Y(graph.edges[i][1])]))+"</div>",
+      run(path)+"<div>删去 "+set(odd.map(name))+"　 加入 "+set(fresh.map(name))+"</div>",
+      "完备匹配　"+set(flipped.map(name))+"<div>|M △ E(P)| = "+M.length+" + 1 = "+flipped.length+"</div>"][mode];
+    caption.textContent=mode===3?"M △ E(P) = (M ∖ E(P)) ∪ (E(P) ∖ M)":
+      "粗实线表示 M 中的边，虚线表示 M* 中的边。"+(mode===0?"双色线表示两个匹配的公共边。":"");
+  }
+  function latin(){
+    const rows=data.latin[round].map((row,i)=>row.map((n,j)=>i<3||!chosen.has(j)?n:data.latin[round][7-i][j]));
+    const valid=data.latin.findIndex(m=>m[3].every((n,j)=>n===rows[3][j]));
+    modes.innerHTML=data.latin.map((_,i)=>button("latin",i,"补法 "+(i+1),i===valid)).join("");
+    plot.innerHTML='<table class="latin" aria-label="补成拉丁方"><tbody>'+rows.map((row,i)=>
+      "<tr>"+row.map((n,j)=>"<td>"+(i<3?n:
+        '<button data-pair="'+j+'" data-row="'+i+'" aria-label="'+n+'，交换第 '+(j+1)+' 列的两个数"'+
+        (row.indexOf(n)===row.lastIndexOf(n)?"":' class="duplicate"')+'>'+n+'</button>')+"</td>").join("")+"</tr>"
+    ).join("")+"</tbody></table>";
+    tools.innerHTML="";
+    info.className=valid===-1?"fail":"";
+    info.textContent=valid===-1?["第四行","第五行"].filter((_,i)=>new Set(rows[i+3]).size<5)
+      .map(t=>t+"有重复的数").join("，")+"。":"补法 "+(valid+1)+"　每一行、每一列都恰好出现 1 至 5 各一次。";
+    caption.textContent="点选最后两行中的任一格，可交换该列的两个数。底色标出了同一行中重复的数。";
+  }
   function twoArcs(){
     const E=data.twoArcs,V=seq(4),S=V.filter(i=>chosen.has(i));
     if(!chosen.has(round))round=S[0]??0;
@@ -1782,7 +1830,7 @@ function initMatch(id){
   function draw(){
     if(fig<4)hall();else if(fig===4)cubic();else if(fig===5)factors();else if(fig<9)covers();else if(fig===9)petersen();
     else if(fig===10)barrier();else if(fig===11)wheel();else if(fig===12)completion();else if(fig===13)longerCircle();
-    else if(fig===14)twoArcs();else torus();
+    else if(fig===14)twoArcs();else if(fig===15)torus();else if(fig===16)difference();else latin();
   }
   function reset(){
     pick=[1,1,1];
@@ -1799,7 +1847,7 @@ function initMatch(id){
       mode=0;
       chosen=new Set(data.wheel.sets[id==="def-5.2-p226-3"||id==="cor-5.2.1.2"?1:0]);
     }
-    if(fig===12)chosen.clear();
+    if(fig===12||fig===17)chosen.clear();
     if(fig>=13)mode=0;
     draw();
   }
@@ -1815,6 +1863,7 @@ function initMatch(id){
     if(!el)return;
     const d=el.dataset,key=Object.keys(d)[0],val=d[key];
     if(key==="mode")mode=+val;
+    else if(key==="latin"){round=+val;chosen.clear();}
     else if(key==="round")round=+val;
     else if(key==="choose")pick[Math.floor(+val/3)]=+val%3;
     else if(key==="order")round=+val;
@@ -1827,7 +1876,7 @@ function initMatch(id){
     }else if(chosen.has(+val))chosen.delete(+val);else chosen.add(+val);
     const restore=document.activeElement===el;
     draw();
-    if(restore)panel.querySelector(el.tagName+'[data-'+key+'="'+val+'"]')?.focus({preventScroll:true});
+    if(restore)panel.querySelector(el.tagName+'[data-'+key+'="'+val+'"]'+(key==="pair"?'[data-row="'+d.row+'"]':""))?.focus({preventScroll:true});
   };
   start();
 }
