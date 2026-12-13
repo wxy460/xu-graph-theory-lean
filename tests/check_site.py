@@ -83,6 +83,44 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(len(opt), 10)
         self.assertIn([0, 1, 2, 3], opt)
 
+    def test_connectivity_parameters(self):
+        data = self.db["flows"]
+        rows = data["parameters"]
+        expected = {(n, d, k, l) for n in range(1, 13) for d in range(n)
+                    for k in range(d+1) for l in range(k, d+1)
+                    if (k or not l) and (d < n // 2 or l == d)
+                    and k >= min(d, 2*d+2-n)}
+        self.assertEqual({tuple(r["values"]) for r in rows}, expected)
+        self.assertEqual(len(rows), len(expected))
+        self.assertEqual(data["figure412"], [[0, 5], [0, 6], [1, 6]])
+        for row in rows + [{"values": [10, 4, 2, 3], "links": data["figure412"]}]:
+            n, d, k, l = row["values"]
+            adj = [0] * n
+            for a, b in (list(itertools.combinations(range(d+1), 2))
+                         + list(itertools.combinations(range(d+1, n), 2)) + row["links"]):
+                self.assertTrue(0 <= a < b < n)
+                self.assertFalse(adj[a] & (1 << b))
+                adj[a] |= 1 << b
+                adj[b] |= 1 << a
+            low = min(ns.bit_count() for ns in adj)
+            vertex, edge = n-1, n-1
+            full = (1 << n)-1
+            for side in range(1, full+1):
+                if side != full and side & 1:
+                    edge = min(edge, sum((adj[i] & (full ^ side)).bit_count()
+                                         for i in range(n) if side >> i & 1))
+                if n - side.bit_count() < vertex:
+                    seen = side & -side
+                    todo = seen
+                    while todo:
+                        u = todo & -todo
+                        new = adj[u.bit_length()-1] & side & ~seen
+                        seen |= new
+                        todo = (todo ^ u) | new
+                    if seen != side:
+                        vertex = n - side.bit_count()
+            self.assertEqual((low, vertex, edge), (d, k, l), row)
+
     def test_shortest_deletion(self):
         graph = self.db["flows"]["shortcut"]
         edges = graph["ends"]

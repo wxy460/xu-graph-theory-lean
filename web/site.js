@@ -963,6 +963,115 @@ function initSplit(){
   option.onchange=removed.onchange=show;
   show();
 }
+const parameterViews=new Set(["text-4.3-figure412","text-4.3-realize","text-4.3-criteria","thm-4.3.1",
+  "cor-4.3.1.1","problem-4.3.3","problem-4.3.4","problem-4.3.5","problem-4.3.6"]);
+function parameterPanel(){
+  return '<figure class="viz" id="parameterPanel"><div class="vizBar" id="parameterTabs">'+
+    '<button data-family="0">图 4.12</button><button data-family="1">按参数构造</button></div>'+
+    '<div id="parameterInputs" class="vizBar">'+["阶 ν","最小度 δ","点连通度 κ","边连通度 λ"].map((s,i)=>
+      '<label>'+s+'<select id="param'+i+'"></select></label>').join("")+'</div>'+
+    '<div id="cliqueGraph"></div><div class="vizBar" id="witnessTabs">'+
+    ["最小分离集","最小边割","最小度顶点"].map((s,i)=>'<button data-witness="'+i+'">'+s+' <b></b></button>').join("")+
+    '</div><div id="witnessNav" class="vizBar"><button id="witnessPrev">上一个</button>'+
+    '<span id="witnessCount"></span><button id="witnessNext">下一个</button></div>'+
+    '<div id="witnessFact" aria-live="polite"></div><figcaption id="witnessNote"></figcaption></figure>';
+}
+function initParameters(id){
+  const dbRows=db.flows.parameters,book={values:[10,4,2,3],links:db.flows.figure412};
+  const inputs=[0,1,2,3].map(i=>$("param"+i));
+  const examples={"problem-4.3.3":[8,4,2,4],"problem-4.3.4":[7,4,3,4],"problem-4.3.5":[9,3,1,1]};
+  let wanted=examples[id]||book.values.slice(),custom=id.startsWith("problem-")||id==="text-4.3-criteria"||id==="text-4.3-realize";
+  let tab=id==="problem-4.3.5"?1:0,position=0,n,d,k,l,edges,vertices,items,degree;
+  const bit=(m,i)=>m>>i&1,showSet=L=>"{"+L.join(", ")+"}";
+  function inspect(){
+    const all=(1<<n)-1,adj=vertices.map(()=>0);
+    edges.forEach(([a,b])=>{adj[a]|=1<<b;adj[b]|=1<<a;});
+    degree=adj.map(m=>vertices.filter(i=>bit(m,i)).length);
+    const small=vertices.filter(i=>degree[i]===d),cuts=[],seps=[];
+    for(let m=0;m<all;m++){
+      if(k<n-1&&vertices.reduce((s,i)=>s+bit(m,i),0)===k){
+        const rest=all^m;
+        let seen=0,next=rest&-rest;
+        while(next){
+          const v=next&-next;
+          seen|=v;
+          next=(next|adj[31-Math.clz32(v)])&rest&~seen;
+        }
+        if(seen!==rest)seps.push(m);
+      }
+      if((m&1)&&edges.reduce((s,[x,y])=>s+(bit(m,x)^bit(m,y)),0)===l)cuts.push(m);
+    }
+    items=[seps,cuts,small];
+  }
+  function show(){
+    const list=items[tab],active=list[position],del=tab===0&&list.length?active:0;
+    const cross=([x,y])=>tab===1&&bit(active,x)!==bit(active,y);
+    $("witnessNav").hidden=list.length<2;
+    $("witnessCount").textContent="第 "+(position+1)+" 个，共 "+list.length+" 个";
+    $("witnessTabs").querySelectorAll("button").forEach((b,i)=>{
+      b.setAttribute("aria-pressed",String(i===tab));
+      b.querySelector("b").textContent=["κ="+k,"λ="+l,"δ="+d][i];
+    });
+    const split=d+1<n,span=split?682:326;
+    const point=i=>{
+      const side=i<=d, count=side?d+1:n-d-1, j=side?i:i-d-1;
+      const t=(2*j-1)*Math.PI/count,r=count===1?0:count===2?81:121;
+      return [(side?163:519)+(side?1:-1)*r*Math.cos(t),160+r*Math.sin(t)];
+    };
+    function edge(e){
+      const [u,v]=e,[a,b]=point(u),[c,f]=point(v);
+      const style=bit(del,u)||bit(del,v)?"removed":cross(e)?"divided":tab===2&&e.includes(active)?"incident":"";
+      return '<path class="'+style+'" d="M'+a+' '+b+'L'+c+' '+f+'"><title>'+u+'–'+v+'</title></path>';
+    }
+    function node(i){
+      const [a,b]=point(i),style=bit(del,i)?"removed":(tab===1&&bit(active,i))||(tab===2&&active===i)?"lit":"";
+      return '<g class="'+style+'" transform="translate('+a+' '+b+')"><title>'+i+'　d('+i+')='+degree[i]+
+        '</title><circle r="21"/><text>'+i+'</text></g>';
+    }
+    const svg='<svg viewBox="0 0 '+span+' 320" role="img" aria-label="ν='+n+'，δ='+d+'，κ='+k+'，λ='+l+'">'+
+      edges.map(edge).join("")+vertices.map(node).join("")+'</svg>';
+    $("cliqueGraph").classList.toggle("one",!split);
+    $("cliqueGraph").innerHTML=svg;
+    let fact="";
+    if(tab===0){
+      fact=k===n-1?"完全图没有分离集，按定义取 κ=ν−1。":k===0?"图已不连通，无需删点。":
+        "删去顶点　"+showSet(vertices.filter(i=>bit(del,i)));
+    }else if(tab===1){
+      fact=n===1?"平凡图的顶点集没有非空真子集，按定义取 λ=0。":
+        "两侧顶点　"+showSet(vertices.filter(i=>bit(active,i)))+"　"+showSet(vertices.filter(i=>!bit(active,i)))+
+        "<br>边割中的边　"+(l?edges.filter(cross).map(([x,y])=>x+"–"+y).join("、"):"∅");
+    }else fact="度为 "+d+" 的顶点　"+showSet(items[2])+"<br>d("+active+") = "+degree[active];
+    $("witnessFact").innerHTML=fact;
+    $("witnessNote").textContent=(tab===0&&del||tab===1&&l?"虚线表示删去的边。":"")+
+      (custom?"仅列出能与前面各项同时实现的参数。":"");
+  }
+  function choose(){
+    let remaining=dbRows;
+    inputs.forEach((sel,i)=>{
+      const values=[...new Set(remaining.map(r=>r.values[i]))];
+      if(!values.includes(wanted[i]))wanted[i]=values[0];
+      sel.innerHTML=values.map(x=>"<option>"+x+"</option>").join("");
+      sel.value=String(wanted[i]);
+      remaining=remaining.filter(r=>r.values[i]===wanted[i]);
+    });
+    const graph=custom?remaining[0]:book;
+    [n,d,k,l]=graph.values;
+    vertices=Array.from({length:n},(_,i)=>i);
+    edges=graph.links.slice();
+    for(let x=0;x<n;x++)for(let y=x+1;y<n;y++)if((x<=d)===(y<=d))edges.push([x,y]);
+    $("parameterInputs").hidden=!custom;
+    $("parameterTabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.family===+custom)));
+    inspect();position=0;show();
+  }
+  inputs.forEach((s,i)=>s.onchange=()=>{wanted[i]=+s.value;choose();});
+  $("parameterTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{custom=!!+b.dataset.family;choose();});
+  $("witnessTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=+b.dataset.witness;position=0;show();});
+  const move=t=>{const a=items[tab].length;if(a){position=(position+a+t)%a;show();}};
+  $("witnessPrev").onclick=()=>move(-1);
+  $("witnessNext").onclick=()=>move(1);
+  choose();
+}
+
 const shortcutViews=new Set(["lem-p175","text-4.2-remove","text-4.2-flip"]);
 function shortcutPanel(){
   return '<figure id="shortcutPanel" class="viz"><div class="vizBar" id="removalTabs"></div>'+
@@ -2501,6 +2610,10 @@ function declaration(n) {
     '<span>'+escapeHTML(d.axioms.join(" · ")||"无公理依赖")+'</span></details></section>';
 }
 const formula = {
+  "thm-4.3.1":"κ(D) ≤ λ(D) ≤ δ(D)",
+  "cor-4.3.1.1":"κ(G) ≤ λ(G) ≤ δ(G)",
+  "cor-4.3.1.2":"κ(G) ≤ λ(G) ≤ 5",
+  "ex-4.3.1":"d(D) ≤ 2　⇒　λ(D) = δ(D)",
   "thm-3.1.2":"∑<sub>f ∈ F(G)</sub> d<sub>G</sub>(f) = 2ε(G)",
   "thm-3.1.3":"ν − ε + φ = 2",
   "cor-3.1.3.1":"ν − ε + φ = 1 + ω",
@@ -2563,6 +2676,7 @@ function renderDetail() {
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
+    (parameterViews.has(r.id)?parameterPanel():"")+
     (shortcutViews.has(r.id)?shortcutPanel():"")+
     (separatorViews.has(r.id)?separatorPanel():"")+
     (contractionViews.has(r.id)?contractionPanel():"")+
@@ -2591,6 +2705,7 @@ function renderDetail() {
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
+  if($("parameterPanel"))initParameters(r.id);
   if($("shortcutPanel"))initShortcut();
   if($("separatorPanel"))initSeparator(r.id);
   if($("shrinkPanel"))initContraction();
