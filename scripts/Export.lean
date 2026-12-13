@@ -960,6 +960,13 @@ open Xu.Cayley.Swaps.Table in
 def swapShowData : Json := Json.mkObj
   [("pairs",toJson (List.ofFn fun i => [(edge i).1.val,(edge i).2.val])),("sets",toJson (List.ofFn fun m => (options m).map Fin.val)),("rows",toJson (List.ofFn row))]
 
+open Xu.Cayley.Alternating.Figure721 in
+def altNetData : Json := Json.mkObj
+  [("small",toJson (List.ofFn fun i => figures (small i))),
+   ("large",toJson (List.ofFn fun i => figures (name i))),
+   ("steps",toJson (List.ofFn fun i => List.ofFn fun j => (next i j).val)),
+   ("triangle",toJson (List.ofFn fun i : Fin 3 => [(i+1).val,(i+2).val]))]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1171,6 +1178,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/boxCut.json") boxCutData.compress
   IO.FS.writeFile (dir ++ "/boxRing.json") boxRingData.compress
   IO.FS.writeFile (dir ++ "/swapShow.json") swapShowData.compress
+  IO.FS.writeFile (dir ++ "/altNet.json") altNetData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

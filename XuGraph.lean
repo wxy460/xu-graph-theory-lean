@@ -1279,6 +1279,7 @@ import XuGraph.Chapter07.CayleySubgroups
 import XuGraph.Chapter07.CayleySylow
 import XuGraph.Chapter07.CayleyTriangle
 import XuGraph.Chapter07.CayleyTwoBlocks
+import XuGraph.Chapter07.CayleyUndirected
 import XuGraph.Chapter07.CayleyWalk
 import XuGraph.Chapter07.CayleyWatkins
 import XuGraph.Chapter07.Circulant
@@ -1298,6 +1299,13 @@ import XuGraph.Chapter07.EdgeCorrespondence
 import XuGraph.Chapter07.EdgeGroup
 import XuGraph.Chapter07.EdgeIsomorphism
 import XuGraph.Chapter07.EdgeOrbits
+import XuGraph.Chapter07.EvenDegrees
+import XuGraph.Chapter07.EvenFigure
+import XuGraph.Chapter07.EvenIntersection
+import XuGraph.Chapter07.EvenLabels
+import XuGraph.Chapter07.EvenNetworks
+import XuGraph.Chapter07.EvenProducts
+import XuGraph.Chapter07.EvenSteps
 import XuGraph.Chapter07.FlagReach
 import XuGraph.Chapter07.FlagSeeds
 import XuGraph.Chapter07.Folkman

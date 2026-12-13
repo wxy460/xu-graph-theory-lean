@@ -632,6 +632,27 @@ class SiteTests(unittest.TestCase):
                 meet = all(set(pairs[i]) & set(pairs[j]) for i, j in itertools.combinations(triple, 2))
                 self.assertEqual(equal and meet, bool(set.intersection(*(set(pairs[i]) for i in triple))))
 
+    def test_alternating_networks_and_steps(self):
+        data = self.db["altNet"]
+        for n, labels, table in [(3, data["small"], data["triangle"]), (4, data["large"], data["steps"])]:
+            even = [list(p) for p in itertools.permutations(range(1, n+1))
+                    if sum(a > b for a, b in itertools.combinations(p, 2)) % 2 == 0]
+            self.assertCountEqual(labels, even)
+            self.assertEqual(labels[0], list(range(1, n+1)))
+            self.assertEqual(len(table), len(labels))
+            gens = [[2,3,1], [3,1,2]] if n == 3 else [
+                [2,3,1,4], [3,1,2,4], [2,1,4,3], [2,4,3,1], [4,1,3,2]]
+            for i, p in enumerate(labels):
+                self.assertEqual([labels[k] for k in table[i]], [[p[j-1] for j in g] for g in gens])
+            for cols in ([[0,1]] if n == 3 else [[0,1,2], [0,1,3,4]]):
+                links = {(i, row[j]) for i, row in enumerate(table) for j in cols}
+                self.assertEqual(links, {(b,a) for a,b in links})
+                self.assertEqual(len(links), len(labels)*len(cols))
+                seen = {0}
+                for _ in labels:
+                    seen |= {b for a,b in links if a in seen}
+                self.assertEqual(len(seen), len(labels))
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

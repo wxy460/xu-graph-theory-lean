@@ -1766,3 +1766,20 @@
 #swTable th{color:var(--minor);font-weight:600}
 #swTable td{background:var(--tint)}
 @media(max-width:620px){#swBoards{grid-template-columns:1fr}#swBoards svg{max-width:208px}#swTable :is(td,th){font-size:12px;padding:5px 3px}}
+#altNetPanel{font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+#anModes button[aria-pressed=true]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+#anSummary,#anRead,#anActions{margin-top:9px}
+#anPlot svg{display:block;width:100%;margin:3px auto 9px}
+#anPlot .anSmall{max-width:300px}
+#anPlot .anBig{max-width:460px}
+#anPlot line{stroke:var(--minor);stroke-width:2}
+#anPlot .anActive line{stroke:var(--accent);stroke-width:4.6}
+#anPlot rect{stroke:var(--minor);stroke-width:1.7;fill:var(--surface)}
+#anPlot .anNear rect{fill:var(--tint);stroke:var(--accent);stroke-width:2.8}
+#anPlot .anCurrent rect{fill:var(--accent);stroke:var(--accent)}
+#anPlot text{text-anchor:middle;dominant-baseline:middle;fill:var(--ink);font:600 20px var(--mono);pointer-events:none}
+#anPlot .anCurrent text{fill:var(--surface)}
+#anPlot g[role=button]{cursor:pointer;outline:none}
+#anPlot g[role=button]:is(:hover,:focus-visible) rect{stroke:var(--warn);stroke-width:3.5}
+#anSteps :is(span,b){display:block;font:14px/1.5 var(--mono)}
+#anSteps b,#anRead{font-weight:600;color:var(--accent)}

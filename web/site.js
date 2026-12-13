@@ -3563,6 +3563,68 @@ function initSwapShow(id){
   draw();
 }
 
+const altNetViews=new Map([
+  ["def-7.4-p320-3",2],["def-7.4-p320-4",1],["def-7.4-p320-6",0],["def-7.4-p320-7",0],
+  ["ex-7.4.3",1],["ex-7.4.4",2],["text-7.4-figure721",1],["text-7.4-paired",1],["text-7.4-sharedsteps",2]
+]);
+function altNetPanel(){
+  return '<figure id="altNetPanel" class="viz"><div id="anModes" class="vizBar"></div>'+
+    '<div id="anSummary"></div><div id="anPlot"></div><div id="anSteps" class="vizBar"></div>'+
+    '<div id="anRead" aria-live="polite"></div><div id="anActions" class="vizBar"></div>'+
+    '<figcaption id="anCaption"></figcaption></figure>';
+}
+function initAltNet(id){
+  const el=$("altNetPanel"),{small,large,steps,triangle}=db.altNet,
+    layouts=[[[150,36],[40,191],[260,191]],
+      [[228,174],[164,256],[292,256],[228,105],[151,27],[305,27],[38,331],[137,331],[100,414],[418,331],[319,331],[356,414]],
+      [[228,103],[127,290],[329,290],[228,353],[127,424],[329,424],[329,27],[329,165],[418,228],[127,27],[127,165],[38,228]]],
+    ops=["(1 2 3)","(1 3 2)","(1 2)(3 4)","(1 2 4)","(1 4 2)"],
+    tabs=["AN₃ = AG₃","AN₄","AG₄"],keys=[[0,1],[0,1,2],[0,1,3,4]],
+    btn=(k,i,t,a=null,off=false)=>'<button data-an="'+k+'" data-i="'+i+'"'+
+      (a===null?"":' aria-pressed="'+a+'"')+(off?" disabled":"")+'>'+t+'</button>';
+  let mode=altNetViews.get(id),path=[0],last=null;
+  function draw(){
+    const table=mode?steps:triangle,labels=(mode?large:small).map(p=>p.join("")),
+      pos=layouts[mode],moves=keys[mode],cur=path.at(-1),nbrs=moves.map(j=>table[cur][j]);
+    $("anModes").innerHTML="图 7.21　"+tabs.map((s,i)=>btn("mode",i,s,i===mode)).join("");
+    $("anSummary").textContent="顶点数 "+pos.length+"　　边数 "+(pos.length*moves.length/2)+"　　度 "+moves.length;
+    let svg='<svg viewBox="0 0 '+(mode?'456 450':'300 225')+'" class="'+(mode?"anBig":"anSmall")+
+      '" role="group" aria-label="'+tabs[mode]+'">',hot="";
+    for(let i=0;i<pos.length;i++)for(const j of moves){
+      const h=table[i][j];if(h<=i)continue;
+      const edge='<line x1="'+pos[i][0]+'" x2="'+pos[h][0]+'" y1="'+pos[i][1]+'" y2="'+pos[h][1]+'"/>';
+      if(i===cur||h===cur)hot+=edge;else svg+=edge;
+    }
+    svg+='<g class="anActive">'+hot+'</g>';
+    pos.forEach(([x,y],i)=>{
+      const c=i===cur?"anCurrent":nbrs.includes(i)?"anNear":"";
+      svg+='<g role="button" data-an="start" data-i="'+i+'" tabindex="0" aria-label="起点 '+labels[i]+
+        '" aria-pressed="'+(i===cur)+'" class="'+c+'" transform="translate('+x+' '+y+')">'+
+        '<rect x="-31" y="-17" width="62" height="34" rx="7"/><text y="1">'+labels[i]+'</text></g>';
+    });
+    $("anPlot").innerHTML=svg+"</svg>";
+    $("anSteps").innerHTML=moves.map(j=>btn("move",j,'<span>'+ops[j]+'</span><b>→ '+labels[table[cur][j]]+'</b>')).join("");
+    $("anRead").textContent=(last===null?"当前顶点 "+labels[cur]:labels[path.at(-2)]+" · "+ops[last]+" = "+labels[cur])+
+      "　　已走 "+(path.length-1)+" 步";
+    $("anActions").innerHTML=btn("back",0,"退一步",null,path.length===1)+btn("one",0,"返回单位元");
+    $("anCaption").textContent="点选顶点可改变起点。粗线标出与当前顶点关联的边。选择一个生成元，右乘后沿相应的边走一步。"+
+      (mode?"切换 AN₄ 和 AG₄ 时，当前顶点仍表示同一个偶置换。":"两个生成元互为逆元。");
+  }
+  function act(t){
+    const k=t.dataset.an,i=+t.dataset.i;
+    last=null;
+    if(k==="mode"){path=[mode&&i?path.at(-1):0];mode=i}
+    if(k==="start")path=[i];
+    if(k==="one")path=[0];
+    if(k==="back")path.pop();
+    if(k==="move"){last=i;path.push((mode?steps:triangle)[path.at(-1)][i])}
+    draw();el.querySelector('[data-an="'+k+'"][data-i="'+i+'"]')?.focus({preventScroll:true});
+  }
+  el.addEventListener("click",e=>{const t=e.target.closest("[data-an]");if(t)act(t)});
+  el.addEventListener("keydown",e=>{if(e.target.matches("g[data-an]")&&["Enter"," "].includes(e.key)){e.preventDefault();act(e.target)}});
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -7438,6 +7500,7 @@ function renderDetail() {
     (boxCutViews.has(r.id)?boxCutPanel():"")+
     (boxRingViews.has(r.id)?boxRingPanel():"")+
     (swapShowViews.has(r.id)?swapShowPanel():"")+
+    (altNetViews.has(r.id)?altNetPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -7509,6 +7572,7 @@ function renderDetail() {
   if($("boxCutPanel"))initBoxCut(r.id);
   if($("boxRingPanel"))initBoxRing(r.id);
   if($("swapShowPanel"))initSwapShow(r.id);
+  if($("altNetPanel"))initAltNet(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
