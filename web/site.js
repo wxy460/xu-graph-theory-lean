@@ -2552,6 +2552,80 @@ function initSemi(id){
   reset(semiViews.get(id));show();
 }
 
+const atomViews=new Map([
+  ["def-7.2-p298-5","01"],["def-7.2-p298-6","34"],["def-7.2-p298-7","01"],
+  ["text-7.2-trimmed","0234"],["thm-7.2.5","0234"],["text-7.2-outside","0234"],
+  ["text-7.2-figure713","34"],["text-7.2-mincut","34"],["problem-7.2.4","01"],
+  ["text-7.2-atomtable","34"]]);
+function atomPanel(){
+  return '<figure class="viz" id="atomPanel"><div class="vizBar" id="atMode"></div>'+
+    '<div id="atPlot"></div><div id="atSets"></div><div class="vizBar" id="atStep"></div>'+
+    '<div class="vizBar" id="atPick"></div><div id="atVerdict" aria-live="polite"></div>'+
+    '<figcaption id="atHint"></figcaption></figure>';
+}
+function initAtom(id){
+  const host=$("atomPanel"),arcs=db.atom.arcs,points=[[32,106],[141,183],[141,29],[338,106],[216,106]],
+    rows=db.atom.sets.slice().sort((a,b)=>a.set.length-b.set.length||a.set.join("").localeCompare(b.set.join(""))),
+    key=l=>l.join(""),idx=s=>rows.findIndex(r=>key(r.set)===s),fmt=l=>l.length?"{"+l.join(", ")+"}":"∅",
+    yes=t=>t?"是":"不是",btn=(k,v,label,on)=>'<button data-at="'+k+'" data-v="'+v+'"'+
+      (on===undefined?"":' aria-pressed="'+on+'"')+'>'+label+'</button>';
+  let rev=false,cur=idx(atomViews.get(id));
+  function plot(f,n){
+    function arrow(a,b){
+      const [x,y]=points[a],[u,v]=points[b],deg=Math.atan2(v-y,u-x)*180/Math.PI,
+        w=Math.hypot(u-x,v-y),o=arcs.some(([s,t])=>s===b&&t===a)?5:0,
+        on=rev?!f.includes(a)&&f.includes(b):f.includes(a)&&!f.includes(b);
+      return '<g class="atArc'+(on?' atUse':'')+'" transform="translate('+x+' '+y+') rotate('+deg+') translate(0 '+o+')">'+
+        '<path d="M19 0 H'+(w-28)+'"/><path d="M'+(w-19)+' 0l-11 -5v10z"/></g>';
+    }
+    return '<svg viewBox="0 0 370 212" aria-label="习题 7.2.4">'+arcs.map(([a,b])=>arrow(a,b)).join("")+
+      points.map(([x,y],i)=>{
+        const inF=f.includes(i),dim=inF?f.length===1:f.length===4;
+        return '<g class="atNode '+(inF?"atF":n.includes(i)?"atN":"atO")+
+          '" role="button" aria-pressed="'+inF+'" aria-disabled="'+dim+'" data-at="node" data-v="'+i+
+          '" tabindex="0" transform="translate('+x+' '+y+')"><circle r="22" class="atTouch"/><circle r="17"/>'+
+          '<text y="6">'+i+'</text></g>';
+      }).join("")+'</svg>';
+  }
+  function draw(){
+    const f=rows[cur].set,n=rows[cur][rev?"in":"out"],r=points.map((_,i)=>i).filter(i=>!f.includes(i)&&!n.includes(i)),
+      cut=n.length===1&&(n[0]===1||n[0]===2),part=cut&&r.length>0,sign=rev?"负":"正",
+      role=rev?"内邻集":"外邻集",state=key(f);
+    $("atMode").innerHTML=btn("dir",0,"按外邻集",!rev)+btn("dir",1,"按内邻集",rev);
+    $("atPlot").innerHTML=plot(f,n);
+    $("atSets").innerHTML=[["F",f,"atF"],[role,n,"atN"],["外部",r,"atO"]].map(([tag,l,cls])=>
+      '<div class="'+cls+'"><span>'+tag+'</span><b>'+fmt(l)+'</b></div>').join("");
+    $("atStep").innerHTML=btn("move",-1,"上一个")+'<span>第 '+(cur+1)+' 个，共 '+rows.length+' 个</span>'+btn("move",1,"下一个");
+    $("atPick").innerHTML=[rev?"02":"01","34","0234"].map(s=>btn("pick",s,s==="0234"?"外部为空的反例":sign+"原子 "+fmt(rows[idx(s)].set),state===s)).join("");
+    const note=!cut?"邻集不是最小分离集。":!r.length?
+      (!rev&&state==="0234"?"按印刷定义，F 是正分片，却只含正原子 A 的一个顶点。":"若要求外部非空，这个点集就不是分片。"):
+      state==="34"?"这个点集既是正原子又是负原子。":!rev&&state==="01"?
+      "A={0,1} 与最小分离集 {1} 只有一个公共顶点。":"N⁻(F)={1}。";
+    $("atVerdict").innerHTML='<div><span>按印刷定义</span><b>'+yes(cut)+sign+'分片</b></div>'+
+      '<div><span>要求外部非空</span><b>'+yes(part)+sign+'分片</b></div><p>'+note+'</p>';
+    $("atHint").textContent=(rev?"加粗的弧从内邻集指向 F。":"加粗的弧从 F 指向它的外邻集。")+
+      "点选顶点可将它加入或移出 F，F 须保持为非空真子集。";
+  }
+  function act(el){
+    const {at,v}=el.dataset;
+    if(at==="dir")rev=!!(+v);
+    if(at==="move")cur=(cur+rows.length+(+v))%rows.length;
+    if(at==="pick")cur=idx(v);
+    if(at==="node"){
+      const f=rows[cur].set;
+      const next=idx(key(points.map((_,i)=>i).filter(i=>f.includes(i)!==(i===+v))));
+      if(next<0)return;
+      cur=next;
+    }
+    const keep=document.activeElement===el;
+    draw();
+    if(keep)host.querySelector('[data-at="'+at+'"][data-v="'+v+'"]')?.focus({preventScroll:true});
+  }
+  host.onclick=e=>{const el=e.target.closest("[data-at]");if(el)act(el)};
+  host.onkeydown=e=>{if(e.target.matches(".atNode")&&["Enter"," "].includes(e.key)){e.preventDefault();act(e.target)}};
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -6417,6 +6491,7 @@ function renderDetail() {
     (petActViews.has(r.id)?petActPanel():"")+
     (cirStepsViews.has(r.id)?cirStepsPanel():"")+
     (semiViews.has(r.id)?semiPanel():"")+
+    (atomViews.has(r.id)?atomPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -6478,6 +6553,7 @@ function renderDetail() {
   if($("petActPanel"))initPetAct(r.id);
   if($("cirStepsPanel"))initCirSteps(r.id);
   if($("semiPanel"))initSemi(r.id);
+  if($("atomPanel"))initAtom(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

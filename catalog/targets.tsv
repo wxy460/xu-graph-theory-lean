@@ -1789,9 +1789,9 @@ def-7.2-p298-1	7.2	298	术语		对称无向图	既点可迁又边可迁的无向
 def-7.2-p298-2	7.2	298	术语		半对称无向图	正则、边可迁而不点可迁的无向图。有限半对称简单图是偶阶 2 部图，两部顶点数相等，正则度为正且小于阶的一半。	Xu.UGraph.Semisymmetric Xu.UGraph.Semisymmetric.even_sparse Xu.UGraph.Semisymmetric.strict	defined
 def-7.2-p298-3	7.2	298	术语		Folkman图	图 7.12(a) 是 20 阶 4 正则半对称图。将 K₅ 中每个顶点复制两份，作为一部。另一部为 K₅ 的十条边。每个副本与原顶点关联的四条边相连。	Xu.Flags.folkGraph Xu.Flags.folkRel Xu.Flags.figure712_left Xu.Flags.table_iff Xu.Flags.all_pairs	defined
 def-7.2-p298-4	7.2	298	术语		Gray图	图 7.12(b) 是 54 阶 3 正则半对称图。取坐标均为 0、1 或 2 的 27 个点和经过这些点且平行于坐标轴的 27 条直线。点与经过它的直线相连。循环置换坐标和各坐标模 3 平移给出边可迁性。	Xu.Flags.Gray.graph Xu.Flags.Gray.onLine Xu.Flags.Gray.transitive Xu.Flags.Gray.action Xu.Flags.Gray.connected54 Xu.Flags.Gray.figure712_right Xu.Flags.triples_all Xu.Flags.grayRows_ok	defined
-def-7.2-p298-5	7.2	298	术语		分片			indexed
-def-7.2-p298-6	7.2	298	术语		κ原子			indexed
-def-7.2-p298-7	7.2	298	术语		κ原子数			indexed
+def-7.2-p298-5	7.2	298	术语		分片	设 D 是强连通有向图，F 是顶点集的非空真子集。第 298 页称外邻集 N⁺(F) 为 κ 分离集的 F 为正分片，内邻集给出负分片。为使定理 7.2.5 成立，正分片另要求外部 V∖(F∪N⁺(F)) 非空，负分片也加上相应条件。两种定义分别写入代码。	Xu.DGraph.PrintedPositive Xu.DGraph.PrintedNegative Xu.DGraph.PrintedFragment Xu.DGraph.PositiveFragment Xu.DGraph.NegativeFragment Xu.DGraph.Fragment Xu.DGraph.KSides Xu.DGraph.fringe Xu.DGraph.exterior Xu.DGraph.coe_fringe Xu.DGraph.coe_negative_fringe Xu.DGraph.positive_iff	defined
+def-7.2-p298-6	7.2	298	术语		κ原子	在所有正分片和负分片中，顶点数最少的分片称为 κ 原子。一个原子若是正分片，就称为正原子，若是负分片，就称为负原子。	Xu.DGraph.KAtom Xu.DGraph.PositiveAtom Xu.DGraph.NegativeAtom Xu.DGraph.atom_sign Xu.DGraph.Fragment.bound Xu.DGraph.PrintedAtom	defined
+def-7.2-p298-7	7.2	298	术语		κ原子数	一个 κ 原子中的顶点数，记为 a(D)。只在存在原子时使用这个数。若没有分片，代码中的自然数下确界为 0，不表示存在空原子。	Xu.DGraph.atomicNumber Xu.DGraph.Fragment.has_atom	defined
 text-7.2-boundary	7.2	298	正文		正则度恰为阶的一半的情形	若 d 正则简单 2 部图的阶为 2d，则两部各有 d 个顶点，每个顶点与另一部的所有顶点相邻。因此等号情形仍然点可迁。若 2d>ν，则 d 正则简单图不可能是 2 部图。半对称简单图必有 2d<ν。	Xu.UGraph.bipartite_degree_le Xu.UGraph.bipartite_half Xu.UGraph.EdgeTransitive.dense Xu.UGraph.Semisymmetric.strict	proved
 text-7.2-isolate	7.2	298	补充		推论 7.2.3 中的孤立点与零正则图	在三角形外添加一个孤立点，所得图边可迁、不正则，却不是 2 部图。正则度为正的奇阶图不可能是 2 部图。若正则度为零，三个孤立点组成的图既点可迁又边可迁，也是 2 部图。	Xu.UGraph.triangleIsolate Xu.UGraph.triangle_isolate Xu.UGraph.empty_odd Xu.UGraph.regular_zero_transitive Xu.UGraph.bipartite_order	corrected
 text-7.2-solids	7.2	298	正文		六边形、正二十面体图、正十二面体图与 Petersen 图	六边形是 2 部图，正二十面体图、正十二面体图和 Petersen 图都含有奇圈。这四个图都点可迁且边可迁。五种正多面体图的这两种可迁性还可由第 3.4 节的关联三元组对应直接推出。	Xu.UGraph.six_cycle Xu.UGraph.cycle_symmetric Xu.UGraph.Representation.Plato.symmetric Xu.UGraph.Representation.Plato.not_bipartite Xu.Solid.symmetric Xu.Solid.two_odd Xu.Petersen.send_ok Xu.Petersen.symmetric Xu.Petersen.not_bipartite	proved
@@ -1803,23 +1803,35 @@ text-7.2-multiples	7.2	298	补充		从一种阶数得到它的各个倍数	将�
 text-7.2-walks	7.2	298	补充		图 7.12(b) 中恰走四步可以到达的顶点数	在 Gray 图中，从点 (0,0,0) 出发，恰走四步可以到达 19 个点。从第一条坐标轴出发，恰走四步可以到达 23 条直线。这里允许重复经过顶点和边。因而不存在将该点映到该直线的自同构。	Xu.Flags.Through Xu.Flags.four_equal Xu.Flags.Gray.point_ball Xu.Flags.Gray.line_ball	proved
 text-7.2-many	7.2	298	正文		任意大阶数的 3 正则半对称图	按本页的定义，半对称图不要求连通。将 n 份 Gray 图作不交并，得到 54n 阶 3 正则半对称图。不同正整数 n 给出两两不同构的图。当 n>1 时所得图不连通。	Xu.Flags.copies Xu.Flags.flags_copies Xu.Flags.through_copies Xu.Flags.Gray.cubic Xu.Flags.Gray.unbounded	proved
 text-7.2-least	7.2	298	正文		3 正则半对称图的最小阶	3 正则半对称简单图的阶至少为 54。Gray 图达到了这个阶数。这里只将下界写成 Lean 命题，尚未证明不存在阶更小的例子。	Xu.Flags.Gray.Minimum	stated
-thm-7.2.4	7.2	299	定理	7.2.4	自同构与正原子			indexed
-thm-7.2.5	7.2	299	定理	7.2.5	正原子与正分片			indexed
-cor-7.2.5	7.2	300	推论	7.2.5	连通无向图的原子			indexed
-thm-7.2.6	7.2	300	定理	7.2.6	不同原子的互不相交性			indexed
-ex-7.2.3	7.2	300	例	7.2.3	正原子内部的局部连通度			indexed
-thm-7.2.7	7.2	300	定理	7.2.7	点可迁图的原子分解			indexed
-cor-7.2.7	7.2	301	推论	7.2.7	素阶点可迁图的连通度			indexed
-thm-7.2.8	7.2	301	定理	7.2.8	强连通边可迁图的连通度			indexed
+text-7.2-atomsize	7.2	298	正文		原子数的上下界与取 1 的充要条件	设 D 是 ν 阶非完全强连通简单有向图。则 1≤a(D) 且 2a(D)+κ(D)≤ν。又有 a(D)=1 当且仅当 κ(D)=λ(D)=δ(D)。这里 δ(D) 取最小出度和最小入度中较小者。	Xu.DGraph.atomic_bounds Xu.DGraph.Fragment.degree_bound Xu.DGraph.fringe_one Xu.DGraph.singleton_out Xu.DGraph.min_attained Xu.DGraph.atomic_eq_one	proved
+text-7.2-atomstrong	7.2	298	正文		原子的存在性与导出子图的强连通性	每个有限非完全强连通简单有向图都有 κ 原子，每个 κ 原子导出的子图都强连通。若正原子 A 的非空真子集 C 没有弧指向 A∖C，则 C 本身就是正分片，与 A 的最小性矛盾。	Xu.DGraph.has_atom Xu.DGraph.induce_strong_iff Xu.DGraph.PositiveAtom.cross Xu.DGraph.PositiveAtom.induced_strong Xu.DGraph.induced_reverse Xu.DGraph.KAtom.induced_strong	proved
+text-7.2-trimmed	7.2	298	补充		增加外部非空的条件是否改变原子	按印刷定义，若正分片 F 的外部为空，则 F 是分离集的补集。删去该分离集后，可将 F 分成两个非空部分，使第一部分没有弧指向第二部分。第一部分就是更小的正分片。因此增加外部非空的条件不改变原子，也不改变原子的正负之分。	Xu.DGraph.PrintedPositive.trim Xu.DGraph.PrintedPositive.lower Xu.DGraph.PrintedNegative.lower Xu.DGraph.printed_atom_iff Xu.DGraph.printed_positive_atom Xu.DGraph.printed_negative_atom	proved
+thm-7.2.4	7.2	299	定理	7.2.4	自同构与正原子	强连通有向图的任一点自同构都把正原子映到正原子，把负原子映到负原子。点自同构将一个点集的外邻集映到其像的外邻集，且保持各点集的大小。	Xu.DGraph.KSides.move Xu.DGraph.move_fringe Xu.DGraph.PositiveAtom.move Xu.DGraph.NegativeAtom.move	proved
+thm-7.2.5	7.2	299	定理	7.2.5	正原子与正分片	设 A 是强连通有向图的正原子，F 是外部非空的正分片。则 A∩F 非空当且仅当 A⊆F。若 A∩F 非空，则两分片的外部也相交，A∩F 仍是正分片。由 A 的最小性，A∩F=A。印刷定义未要求 F 的外部非空，下图给出反例。	Xu.DGraph.KSides.meet_gap Xu.DGraph.KSides.intersects Xu.DGraph.KSides.uncross Xu.DGraph.PositiveAtom.meet Xu.DGraph.NegativeAtom.meet Xu.AtomExample.printed_exception	corrected
+text-7.2-onesided	7.2	299	正文		有正原子而没有负原子的有向图	在 n 阶完全有向图外增加一个顶点 u，其中 n≥3。从每个原顶点向 u 连弧，从 u 向其中 n−2 个原顶点连弧。所得图的点连通度为 n−2，唯一的正原子为 {u}，没有负原子。逆图恰好相反。代码用 0 表示 u，用 1、2 表示 u 不能直接到达的两点。	Xu.OneSided.graph Xu.OneSided.arc Xu.OneSided.classify Xu.OneSided.kappa Xu.OneSided.strong Xu.OneSided.atomic Xu.OneSided.positive Xu.OneSided.unique Xu.OneSided.no_negative Xu.OneSided.opposite	proved
+text-7.2-reverse	7.2	299	正文		逆图中的正负分片和原子	取逆图不改变点连通度、κ 分离集和原子数。原图的正分片恰好是逆图的负分片，负分片恰好是逆图的正分片。原子也有同样的对应关系。	Xu.DGraph.reverse_strong Xu.DGraph.gap_reverse Xu.DGraph.reverse_vertex Xu.DGraph.KSides.rev Xu.DGraph.reverse_separator Xu.DGraph.reverse_positive Xu.DGraph.reverse_negative Xu.DGraph.reverse_fragment Xu.DGraph.reverse_atomic Xu.DGraph.reverse_atom	proved
+text-7.2-symmetricfrag	7.2	299	正文		无向图的分片与原子	将无向图的每条边换成两条方向相反的弧。此时外邻集与内邻集相同，分片与原子均不分正负。	Xu.UGraph.Fragment Xu.UGraph.KAtom Xu.UGraph.atomicNumber Xu.UGraph.swap_sides Xu.UGraph.fragment_positive Xu.UGraph.atom_positive Xu.UGraph.atom_separator	defined
+text-7.2-outside	7.2	299	补充		分片的外部为空时的反例	取 A={0,1}，F={0,2,3,4}。A 是正原子，F 的外邻集 {1} 是最小分离集。按第 298 页的定义，F 是正分片。此时 A∩F={0}，但 A 不包含于 F。图 7.13 中的 R 在此例中为空，证明中用到的不等式 |R|≥|A| 不成立。	Xu.AtomExample.D Xu.AtomExample.simple Xu.AtomExample.strong Xu.AtomExample.sides Xu.AtomExample.fringes Xu.AtomExample.empty_exterior Xu.AtomExample.printed_exception	corrected
+text-7.2-figure713	7.2	299	正文		图 7.13 中两个正分片的交与两侧邻集的大小	设 A、F 是两个正分片，外部分别为 H、R。从 A∩F 没有弧指向 H∪R，从 A∪F 也没有弧指向 H∩R。因此 |N⁺(A∩F)|+|N⁻(H∩R)|≤2κ。若 A 是正原子，则它的每个非空真子集的外邻集都至少含 κ+1 个顶点。	Xu.DGraph.gap_exterior Xu.DGraph.KSides.exterior_eq Xu.DGraph.KSides.card Xu.DGraph.no_arcs_bound Xu.DGraph.KSides.count_meet Xu.DGraph.KSides.figure713 Xu.DGraph.PositiveAtom.proper_subset	proved
+cor-7.2.5	7.2	300	推论	7.2.5	连通无向图的原子	设 A 是连通无向图的原子，S 是最小分离集。若 A 与 S 相交，则 A⊆S。反过来，A 非空，故 A⊆S 时二者相交。	Xu.UGraph.KAtom.separator Xu.UGraph.KAtom.contacts	proved
+thm-7.2.6	7.2	300	定理	7.2.6	不同原子的互不相交性	强连通有向图中，两个不同的正原子互不相交，两个不同的负原子也互不相交。连通无向图中任意两个不同的原子互不相交。	Xu.DGraph.PositiveAtom.disjoint Xu.DGraph.NegativeAtom.disjoint Xu.UGraph.KAtom.disjoint	proved
+ex-7.2.3	7.2	300	例	7.2.3	正原子内部的局部连通度	设 A 是强连通有向图 D 的正原子，x、y 是 A 中两个不同的顶点。若没有弧 x→y，则 ζ_D(x,y)≥κ(D)+1。否则由点形式 Menger 定理可找到一个最小分离集，使相应正分片含 x 而不含 y，与定理 7.2.5 矛盾。	Xu.DGraph.PositiveAtom.separation Xu.DGraph.PositiveAtom.local_bound	proved
+thm-7.2.7	7.2	300	定理	7.2.7	点可迁图的原子分解	设 D 是点可迁的强连通简单有向图，A 是正原子。则 D[A] 点可迁，所有正原子构成顶点集的一个划分，至少有两部分，且每一部分导出的子图都与 D[A] 同构。负原子也有同样的结论。	Xu.OrbitPartition Xu.OrbitPartition.unique Xu.OrbitPartition.incidence Xu.OrbitPartition.induced Xu.OrbitPartition.induced_iso Xu.OrbitPartition.induced_transitive Xu.DGraph.PositiveAtom.partition Xu.DGraph.NegativeAtom.partition Xu.DGraph.PositiveAtom.decomposition	proved
+text-7.2-mincut	7.2	300	补充		从最小分离集得到两个分片	设 S 是强连通有向图的 κ 分离集。取不在 S 中的两点 x、y，使删去 S 后从 x 不能到达 y。此时从 x 能到达的顶点构成正分片，其余未删去的顶点构成负分片。	Xu.DGraph.gap_separates Xu.DGraph.KSides.separator Xu.DGraph.separator_sides Xu.DGraph.KSeparator.sides	proved
+cor-7.2.7	7.2	301	推论	7.2.7	素阶点可迁图的连通度	素数阶点可迁强连通简单有向图满足 κ=λ=δ。若图不完全，原子的顶点数是图的阶的真因数，只能为 1。完全图直接由连通度公式得到结论。	Xu.OrbitPartition.prime Xu.DGraph.KAtom.prime Xu.DGraph.max_vertex_of_singletons Xu.DGraph.prime_connectivity	proved
+thm-7.2.8	7.2	301	定理	7.2.8	强连通边可迁图的连通度	强连通边可迁简单有向图满足 κ=λ=δ。若一个原子至少含两个顶点，则有一条内部弧和一条离开该原子的弧。将前一条弧映到后一条弧的自同构把原子映到与它相交的另一个同号原子，与定理 7.2.6 矛盾。	Xu.DGraph.EdgeTransitive.singleton Xu.DGraph.KAtom.edge_singleton Xu.DGraph.edge_maximum	proved
 thm-7.2.9	7.2	301	定理	7.2.9	强连通点可迁图的边连通度			indexed
+text-7.2-stabilizer	7.2	301	正文		保持原子的自同构及其在原子上的限制	设 Σ 为将 A 映到自身的点自同构所成的群，Π 为其中逐点固定 A 的子群。限制到 A 上得到同态，其核恰为 Π。由此得到从 Σ/Π 到 Aut(D[A]) 的单射同态。第 301 页此处印为 Aut(D)，限制映射直接给出的目标群应为 Aut(D[A])。	Xu.OrbitPartition.stabilizer Xu.OrbitPartition.stabilizer_iff Xu.OrbitPartition.restriction Xu.OrbitPartition.restriction_kernel Xu.OrbitPartition.embedQuotient Xu.OrbitPartition.embed_injective Xu.OrbitPartition.acts	corrected
+text-7.2-divide	7.2	301	补充		原子的顶点数整除图的阶	取一个 κ 原子 A。点可迁性保证每个顶点都属于一个与 A 同号的原子，同号的不同原子互不相交且大小相同。若共有 k 个这样的原子，则 k≥2 且 ν=k|A|。	Xu.OrbitPartition.parts Xu.OrbitPartition.covers Xu.OrbitPartition.pairwise Xu.OrbitPartition.order Xu.OrbitPartition.many Xu.DGraph.KAtom.divides	proved
 thm-7.2.10	7.2	302	定理	7.2.10	连通度与原子数			indexed
 cor-7.2.10.1	7.2	302	推论	7.2.10.1	点可迁有向图的连通度下界			indexed
 cor-7.2.10.2	7.2	303	推论	7.2.10.2	点可迁无向图的连通度下界			indexed
 text-7.2-gcd	7.2	303	补充		循环有向图中两点之间有路的充要条件	令 d 为 n 和全部步长的最大公因数。顶点 x 能到达顶点 y 当且仅当 d 整除 y−x。取能从 0 到达的最小正整数编号，允许 n 也表示 0。用带余除法可证这个整数就是 d。	Xu.Circulant.divisor Xu.Circulant.reaches_iff Xu.Circulant.divisor_reachable Xu.Circulant.path_mod Xu.Circulant.divides_of_reaches	proved
+text-7.2-atomtable	7.2	303	补充		五阶有向图顶点集的全部非空真子集	图中有两个最小分离集 {1} 和 {2}。加上外部非空的条件后，正分片只有 {0,1} 和 {3,4}，负分片只有 {0,2} 和 {3,4}。这些分片都是原子，{3,4} 既是正原子又是负原子。	Xu.AtomExample.allArcs Xu.AtomExample.vertices Xu.AtomExample.border Xu.AtomExample.border_iff Xu.AtomExample.listing Xu.AtomExample.table Xu.AtomExample.cuts Xu.AtomExample.positive Xu.AtomExample.negative Xu.AtomExample.all_atoms	proved
 problem-7.2.1	7.2	303	习题	7.2.1	原子、连通度与图 7.9 的两个例子	已证 (b) 中图 7.9 的两个结论。(a) 中的原子与连通度结论另列在相应的定理和推论下。	Xu.DGraph.figure79_left Xu.DGraph.figure79_right	partial
 problem-7.2.2	7.2	303	习题	7.2.2	补图、线图和 Petersen 图的点可迁性	简单图点可迁当且仅当它的补图点可迁。若简单图边可迁，则它的线图点可迁。对 K₅ 的线图取补图，就得到点可迁的 Petersen 图。	Xu.LooplessRel.transitive_complement Xu.UGraph.line_transitive Xu.DGraph.line_transitive Xu.Petersen.transitive	proved
-problem-7.2.3	7.2	303	习题	7.2.3	点自同构下的原子与单点原子			indexed
-problem-7.2.4	7.2	303	习题	7.2.4	原子与最小分离集相交的有向图反例			indexed
+problem-7.2.3	7.2	303	习题	7.2.3	点自同构下的原子与单点原子	设 A 是点可迁强连通简单有向图 D 的正原子或负原子。任一点自同构都将 A 映到同号原子。又有 |A|=1 当且仅当 κ(D)=λ(D)=δ(D)。两个结论都不需要点可迁条件。	Xu.DGraph.PositiveAtom.move Xu.DGraph.NegativeAtom.move Xu.DGraph.KAtom.singleton_iff	proved
+problem-7.2.4	7.2	303	习题	7.2.4	原子与最小分离集相交的有向图反例	下图是 5 阶强连通简单有向图，κ=1，a=2。A={0,1} 是正原子，S={1} 是最小分离集。A 与 S 相交，却不包含于 S，故推论 7.2.5 不能直接推广到有向图。	Xu.AtomExample.D Xu.AtomExample.simple Xu.AtomExample.strong Xu.AtomExample.kappa Xu.AtomExample.degree Xu.AtomExample.atomic Xu.AtomExample.atoms Xu.AtomExample.cut Xu.AtomExample.directed_exception	proved
 problem-7.2.5	7.2	303	习题	7.2.5	点可迁有向图的点连通度下界			indexed
 problem-7.2.6	7.2	303	习题	7.2.6	点可迁无向图的原子数与点连通度			indexed
 problem-7.2.7	7.2	303	习题	7.2.7	循环有向图的连通性、逆图与连通度	已证 (a) 至 (c)。循环有向图连通、强连通以及 n 和全部步长的最大公因数为 1 这三个条件等价。将顶点 i 映到 −i 模 n 的余数即可得到它与逆图的同构。(d)、(e) 的连通度结论待核验。	Xu.Circulant.connected Xu.Circulant.strong_iff_gcd Xu.Circulant.reverse Xu.Circulant.regular	partial

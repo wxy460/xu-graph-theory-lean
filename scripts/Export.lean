@@ -881,6 +881,13 @@ def semiData : Json :=
     ("pairs",toJson (edges.map fun (i,j) => (i.val,j.val))),("folk",toJson tbl),
     ("triples",toJson tri),("gray",toJson grayRows),("prism",toJson prism),("isolate",toJson isolate)]
 
+open Xu.AtomExample in
+def atomData : Json :=
+  let showSet := fun l : List (Fin 5) => toJson (l.map Fin.val)
+  let sets := vertices.map fun l => Json.mkObj [("set",showSet l),
+    ("out",showSet (border false l)),("in",showSet (border true l))]
+  Json.mkObj [("arcs",toJson (allArcs.map fun (a,b) => [a.val,b.val])),("sets",toJson sets)]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1082,6 +1089,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/petAct.json") petActData.compress
   IO.FS.writeFile (dir ++ "/cirSteps.json") cirStepsData.compress
   IO.FS.writeFile (dir ++ "/semi.json") semiData.compress
+  IO.FS.writeFile (dir ++ "/atom.json") atomData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

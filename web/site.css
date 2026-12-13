@@ -1504,3 +1504,33 @@
 #seList button{font:500 13px var(--mono);padding:5px 7px}
 #semiPanel figcaption{max-width:44em;margin:auto}
 @container(max-width:430px){#semiPanel .vizBar button{padding:5px 7px;font-size:13px}#seChoices label,#seChoices select{font-size:13px}#seSteps{gap:4px}#seList button{font-size:12px}}
+#atomPanel{text-align:center}
+#atPlot svg{width:100%;max-width:420px;display:block;margin:9px auto}
+#atPlot .atArc{color:var(--minor);opacity:.68}
+#atPlot .atArc.atUse{color:var(--accent);opacity:1}
+#atPlot .atArc path:first-child{stroke:currentColor;stroke-width:1.65}
+#atPlot .atUse path:first-child{stroke-width:4}
+#atPlot .atArc path:last-child{fill:currentColor}
+#atPlot .atNode{cursor:pointer;outline:none}
+#atPlot .atNode[aria-disabled=true]{cursor:default}
+#atPlot .atNode circle{fill:var(--surface);stroke:var(--minor);stroke-width:1.7}
+#atPlot .atNode circle.atTouch{fill:transparent;stroke:none}
+#atPlot text{fill:var(--ink);text-anchor:middle;font:600 18px var(--mono)}
+#atPlot .atNode.atF circle:last-of-type,#atSets .atF{fill:var(--accent);stroke:var(--accent);background:var(--accent);color:var(--surface)}
+#atPlot .atF text{fill:var(--surface)}
+#atPlot .atNode.atN circle:last-of-type,#atSets .atN{fill:var(--gold);stroke:var(--warn);background:var(--gold);color:var(--warn)}
+#atPlot .atN text{fill:var(--warn)}
+#atPlot .atNode:is(:hover,:focus-visible) circle.atTouch{stroke:var(--accent);stroke-width:2;stroke-dasharray:4 3}
+#atSets,#atVerdict{display:grid;gap:5px;margin:10px auto 12px;max-width:510px;grid-template-columns:repeat(3,1fr)}
+#atSets>div{border-radius:6px;background:var(--side);padding:5px 3px}
+#atSets span,#atVerdict span{font-size:13px}
+#atSets b,#atVerdict b{display:block;font-size:14px}
+#atSets b{font-family:var(--mono);overflow-wrap:anywhere}
+#atStep span{font-size:13px;font-variant-numeric:tabular-nums}
+#atPick{margin-top:8px}
+#atVerdict{grid-template-columns:repeat(2,1fr);border-top:1px solid var(--border);padding-top:9px;margin-bottom:0}
+#atVerdict>div:first-child{border-right:1px solid var(--border)}
+#atVerdict b{font-size:16px;color:var(--accent)}
+#atVerdict p{grid-column:1/-1;margin:4px 0 0;font-size:14px}
+#atomPanel figcaption{max-width:38em;text-wrap:balance;margin:8px auto 0}
+@container(max-width:420px){#atomPanel .vizBar button{padding:4px 6px;font-size:13px}#atSets b{font-size:12px;letter-spacing:-.05em;word-spacing:-.34em}#atSets span,#atVerdict span{font-size:12px}#atVerdict b{font-size:14px}}

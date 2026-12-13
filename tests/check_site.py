@@ -360,6 +360,37 @@ class SiteTests(unittest.TestCase):
                         self.assertEqual(len(layer), 19 if start < m else 23)
                 self.assertEqual(len(layer), m)
 
+    def test_five_vertex_fragment_example(self):
+        data = self.db["atom"]
+        universe = set(range(5))
+        arcs = {tuple(e) for e in data["arcs"]}
+        self.assertEqual((len(arcs), len(data["sets"])), (11, 30))
+        self.assertEqual({tuple(z["set"]) for z in data["sets"]},
+                         {t for n in range(1, 5) for t in itertools.combinations(range(5), n)})
+        cuts = set()
+        for i in universe:
+            active = universe - {i}
+            for j in active:
+                reached = {j}
+                for _ in range(3):
+                    reached |= {y for x, y in arcs if x in reached and y in active}
+                if active != reached:
+                    cuts.add(i)
+        self.assertEqual(cuts, {1, 2})
+        for key, edges, expected in [("out", arcs, {(0, 1), (3, 4)}),
+                                     ("in", {(b, a) for a, b in arcs}, {(0, 2), (3, 4)})]:
+            fragments, printed = set(), set()
+            for row in data["sets"]:
+                part = set(row["set"])
+                border = {b for a, b in edges if a in part} - part
+                self.assertEqual(row[key], sorted(border))
+                if len(border) == 1 and border <= cuts:
+                    printed.add(tuple(row["set"]))
+                    if universe - part - border:
+                        fragments.add(tuple(row["set"]))
+            self.assertEqual(fragments, expected)
+            self.assertEqual(printed - fragments, {(0, 2, 3, 4), (0, 1, 3, 4)})
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]
