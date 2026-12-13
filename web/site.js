@@ -2689,6 +2689,103 @@ function initPairCut(id){
   draw();
 }
 
+const cayViews=new Map([
+  ...["def-7.3-p304-1","text-7.3-sets","ex-7.3.3","lem-7.3","text-7.3-figure716","thm-7.3.1",
+    "def-7.3-p306-1","def-7.3-p306-2","text-7.3-word","def-7.3-p307-1","def-7.3-p307-2",
+    "text-7.3-multiply","thm-7.3.2","thm-7.3.3","eq-7.3.1","eq-7.3.2","eq-7.3.3","eq-7.3.4",
+    "text-7.3-iso","text-7.3-group","problem-7.3.2"].map(k=>[k,0]),
+  ["text-7.3-turn",1],["problem-7.3.6",2]]);
+function cayPanel(){
+  return '<figure class="viz" id="cayPanel"><div id="cyModes" class="vizBar"></div><div id="cyLeft" class="vizBar"></div>'+
+    '<div id="cyPair"></div><div id="cySteps" class="vizBar"></div><div id="cyInfo" aria-live="polite"></div>'+
+    '<div id="cyGrid"></div><figcaption id="cyHint"></figcaption></figure>';
+}
+function initCay(id){
+  const {mul,spin,pairs}=db.cay,host=$("cayPanel"),six=mul[0],g=i=>"g"+"₀₁₂₃₄₅"[i],
+    buttons=(k,a,on)=>a.map((t,i)=>'<button data-cy="'+k+'" data-n="'+i+'" aria-pressed="'+(i===on)+'">'+t+'</button>').join(""),
+    glyph=["(1)","(1 2)","(1 2 3)","(1 3 2)","(2 3)","(1 3)"],
+    pos=[[156,124],[156,26],[204,205],[108,205],[25,256],[287,256]];
+  let mode=cayViews.get(id),start=mode===1?1:2,left=mode===1?6:1,word=mode===1?[2]:[2,1],pick=0;
+  function sixPlot(title,route){
+    const end=route.at(-1);
+    let svg='<svg role="group" viewBox="0 0 312 284" aria-label="'+title+'">';
+    for(const a of six)for(const k of mode?[2]:[1,2]){
+      const b=mul[a][k],[x,y]=pos[a],[u,v]=pos[b],d=Math.hypot(u-x,v-y),dx=(u-x)/d,dy=(v-y)/d,
+        offset=k===1?7:0,cx=x-offset*dy,cy=y+offset*dx,ex=u-offset*dy-20*dx,ey=v+offset*dx-20*dy,
+        hot=route.some((t,i)=>t===a&&route[i+1]===b),mid=(d/2-2),h=k===1?-15:-12;
+      svg+='<g class="cyArc cyK'+k+(hot?" cyActive":"")+'"><title>'+g(a)+' · '+g(k)+' = '+g(b)+'</title>'+
+        '<path stroke="currentColor" stroke-width="'+(hot?4:1.7)+'" d="M'+cx+','+cy+'L'+ex+','+ey+'"/>'+
+        '<path fill="currentColor" d="M'+ex+','+ey+'l'+(-10*dx+4.8*dy)+','+(-10*dy-4.8*dx)+'l'+(-9.6*dy)+','+(9.6*dx)+'Z"/>'+
+        '<text x="'+(x+mid*dx-h*dy)+'" y="'+(y+mid*dy+h*dx+5)+'">'+k+'</text></g>';
+    }
+    pos.forEach(([x,y],i)=>{
+      const kind=i===end?" cyEnd":route.includes(i)?" cyVia":"";
+      svg+='<g class="cyNode'+kind+'" data-cy="'+(title==="原图"?"node":"image")+'" data-n="'+i+'" tabindex="0" role="button" aria-label="'+
+        g(i)+' = '+glyph[i]+'" transform="translate('+x+' '+y+')"><title>'+g(i)+' = '+glyph[i]+'</title><circle r="19"/><text y="6">'+g(i)+
+        '</text>'+(i===route[0]?'<circle r="23" class="cyRing"/>':"")+'</g>';
+    });
+    return '<div><b>'+title+'</b>'+svg+'</svg><div class="cyTrace">'+route.map(g).join(" → ")+'</div></div>';
+  }
+  function eight(){
+    const name=i=>pairs[i].join(""),delta=i=>[(pairs[i][0]-pairs[pick][0]+4)%4,(pairs[i][1]-pairs[pick][1]+2)%2].join(""),
+      near=db.pairCut.edges.filter(t=>t.includes(pick)).map(t=>t.find(i=>i!==pick)).sort((a,b)=>a-b),
+      xy=pairs.map((_,i)=>[148+121*Math.sin(i*Math.PI/4),148-121*Math.cos(i*Math.PI/4)]);
+    $("cyPair").innerHTML=["循环图","对应的群元素"].map((title,k)=>{
+      let s='<div><b>'+title+'</b><svg role="group" viewBox="0 0 296 296" aria-label="'+title+'">';
+      for(const [x,y] of db.pairCut.edges){
+        const hit=x===pick||y===pick;
+        s+='<path stroke="'+(hit?"var(--accent)":"var(--border)")+'" stroke-width="'+(hit?3.2:1.6)+'" d="M'+xy[x]+'L'+xy[y]+'"/>';
+      }
+      xy.forEach(([x,y],i)=>{
+        s+='<g role="button" tabindex="0" class="cyNode'+(i===pick?" cyEnd":near.includes(i)?" cyVia":"")+
+          '" data-cy="pair" data-n="'+i+'" aria-label="'+i+' ↔ '+name(i)+'" transform="translate('+x+' '+y+')">'+
+          '<circle r="20"/><text y="6">'+(k?name(i):i)+'</text></g>';
+      });
+      return s+'</svg></div>';
+    }).join("");
+    $("cyInfo").innerHTML='<b>'+pick+' ↔ '+name(pick)+'</b><table><tbody>'+
+      [["邻点",String],["对应的群元素",name],["与所选顶点的差",delta]].map(([title,f])=>
+        '<tr><th>'+title+'</th>'+near.map(i=>'<td>'+f(i)+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+    $("cyHint").textContent="点选任一顶点，查看五个邻点与 S 中五个元素的对应。";
+  }
+  function draw(){
+    if(mode===2){eight();return}
+    const perm=left===6?spin:mul[left],route=[start];
+    for(const k of word)route.push(mul[route.at(-1)][k]);
+    $("cyModes").innerHTML='<b>图 7.16</b>'+buttons("mode",["S = {g₁, g₂}","T = {g₂}"],mode);
+    $("cyLeft").innerHTML='<span>左乘</span>'+buttons("left",six.map(g).concat(mode?["只转动外圈"]:[]),left);
+    $("cyPair").innerHTML=sixPlot("原图",route)+sixPlot("置换后",route.map(i=>perm[i]));
+    $("cySteps").innerHTML=(mode?"":'<button data-cy="a">右乘 g₁</button>')+'<button data-cy="b">右乘 g₂</button>'+
+      '<button data-cy="pop"'+(word.length?"":" disabled")+'>退一步</button><button data-cy="clear">从头开始</button>'+
+      (mode?"":'<button data-cy="book">教材中的路</button>');
+    $("cyInfo").innerHTML='<div>当前顶点　<b>'+g(route.at(-1))+' ↦ '+g(perm[route.at(-1)])+'</b></div>'+
+      '<div>可达顶点　'+(mode?[start,mul[start][2],mul[start][3]]:six).map(g).join("、")+'</div>'+
+      (left===6?"<div>外圈上的三个顶点依次移动一步，内圈不动。</div>":
+        '<div>'+g(left)+' = '+glyph[left]+'　'+g(left)+' · '+g(start)+' = '+g(perm[start])+'</div>');
+    $("cyGrid").innerHTML='<details'+($("cyGrid").querySelector("details[open]")?" open":"")+'><summary>置换乘法表</summary>'+
+      '<table><thead><tr><th>·</th>'+six.map(i=>'<th>'+g(i)+'</th>').join("")+'</tr></thead><tbody>'+
+      mul.map((row,i)=>'<tr><th>'+g(i)+'</th>'+row.map((v,j)=>'<td'+(i===left&&j===start?' class="cyProd"':"")+'>'+g(v)+'</td>').join("")+'</tr>').join("")+
+      '</tbody></table>先施行列置换，再施行行置换。</details>';
+    $("cyHint").textContent="点选顶点可改变起点。按右乘的次序逐步延长有向链，两图中相应的弧颜色相同。";
+  }
+  function use(el){
+    const k=el.dataset.cy,i=+el.dataset.n,focus=document.activeElement===el,side=el.closest("#cyPair>div")?.previousElementSibling?1:0;
+    if(k==="mode"){mode=i;left=i?6:1;start=i?1:2;word=i?[2]:[2,1]}
+    if(k==="left")left=i;
+    if(k==="pair")pick=i;
+    if(k==="node"||k==="image"){start=k==="node"?i:(left===6?spin:mul[left]).indexOf(i);word=[]}
+    if(k==="pop")word.pop();
+    if(k==="clear")word=[];
+    if(k==="book"){left=1;start=2;word=[2,1]}
+    if(k==="a"||k==="b")word.push(k==="a"?1:2);
+    draw();
+    if(focus)host.querySelectorAll('[data-cy="'+k+'"]'+(Number.isInteger(i)?'[data-n="'+i+'"]':""))[k==="pair"?side:0]?.focus({preventScroll:true});
+  }
+  host.onclick=e=>{const b=e.target.closest("[data-cy]");if(b)use(b)};
+  host.onkeydown=e=>{if(e.target.matches("g[data-cy]")&&[" ","Enter"].includes(e.key)){e.preventDefault();use(e.target)}};
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -6556,6 +6653,7 @@ function renderDetail() {
     (semiViews.has(r.id)?semiPanel():"")+
     (atomViews.has(r.id)?atomPanel():"")+
     (pairCutViews.has(r.id)?pairCutPanel():"")+
+    (cayViews.has(r.id)?cayPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -6619,6 +6717,7 @@ function renderDetail() {
   if($("semiPanel"))initSemi(r.id);
   if($("atomPanel"))initAtom(r.id);
   if($("pairCutPanel"))initPairCut(r.id);
+  if($("cayPanel"))initCay(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

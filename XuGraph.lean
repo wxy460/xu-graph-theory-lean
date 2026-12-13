@@ -1222,6 +1222,13 @@ import XuGraph.Chapter07.AtomOrbits
 import XuGraph.Chapter07.AtomTable
 import XuGraph.Chapter07.BipartiteAction
 import XuGraph.Chapter07.Cayley
+import XuGraph.Chapter07.CayleyArcs
+import XuGraph.Chapter07.CayleyColor
+import XuGraph.Chapter07.CayleyCyclic
+import XuGraph.Chapter07.CayleyDiff
+import XuGraph.Chapter07.CayleyEight
+import XuGraph.Chapter07.CayleySix
+import XuGraph.Chapter07.CayleyWalk
 import XuGraph.Chapter07.Circulant
 import XuGraph.Chapter07.CirculantConnectivity
 import XuGraph.Chapter07.CirculantExamples

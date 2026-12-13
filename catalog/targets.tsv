@@ -1856,30 +1856,43 @@ text-7.2-lmap	7.2	304	补充		点自同构作用下的最小割与 λ 原子	点
 text-7.2-lpartition	7.2	304	补充		正负 λ 原子的划分与导出子图	强连通点可迁简单有向图中，若存在 λ 正原子，则全体 λ 正原子构成顶点集的一个划分，且各自的导出子图两两同构，均为点可迁图。λ 负原子的结论相同。	Xu.DGraph.PositiveLAtom.partition Xu.DGraph.NegativeLAtom.partition Xu.DGraph.PositiveLAtom.decomposition Xu.DGraph.NegativeLAtom.decomposition	proved
 problem-7.2.8	7.2	304	习题	7.2.8	删去任意一个顶点所得的图都同构	对有限简单无向图，点可迁等价于删去任意一个顶点所得的导出子图都同构。该结论也适用于每个顶点出度与入度相等的有限简单有向图。若不加这一条件，仅由这些导出子图都同构未必能推出有向图点可迁。	Xu.UGraph.transitive_iff_deletions Xu.DGraph.transitive_of_balanced Xu.LooplessRel.ordered_deletions Xu.DGraph.noninduced_counter	corrected
 problem-7.2.9	7.2	304	习题	7.2.9	λ 原子分解与边连通度	不同的 λ 正原子互不相交，λ 负原子也有同样性质。点可迁时，同号 λ 原子构成顶点集的划分，且各自的导出子图点可迁。对强连通简单有向图，边可迁或点可迁均可推出 λ=δ。	Xu.DGraph.PositiveLAtom.disjoint Xu.DGraph.NegativeLAtom.disjoint Xu.DGraph.PositiveLAtom.decomposition Xu.DGraph.NegativeLAtom.decomposition Xu.DGraph.LAtom.edge_singleton Xu.DGraph.PositiveLAtom.single_maximal Xu.DGraph.edge_transitive_lambda Xu.DGraph.vertex_max_edge	proved
-def-7.3-p304-1	7.3	304	术语		Cayley图	取不含单位元的非空子集 S。群元素 x 到 y 有弧当且仅当 x⁻¹y ∈ S。此处不要求 S 生成整个群。	Xu.Generators Xu.cayley	defined
-text-7.3-symmetric	7.3	304	正文		逆封闭的生成集与对称有向图	若 S 对取逆封闭，则每一条弧都有反向弧。	Xu.cayley_symmetric	proved
-ex-7.3.1	7.3	305	例	7.3.1	循环图的 Cayley 表示			indexed
-ex-7.3.2	7.3	305	例	7.3.2	对称差图与超立方体的 Cayley 表示			indexed
-ex-7.3.3	7.3	305	例	7.3.3	对称群的 Cayley 图			indexed
-lem-7.3	7.3	305	引理	7.3	有向链与生成元的乘积			indexed
-def-7.3-p306-1	7.3	306	术语		Cayley色图			indexed
-thm-7.3.1	7.3	306	定理	7.3.1	Cayley 图的强连通性			indexed
-def-7.3-p307-1	7.3	307	术语		保色自同构			indexed
-def-7.3-p307-2	7.3	307	术语		保色自同构群			indexed
-thm-7.3.2	7.3	307	定理	7.3.2	Cayley 色图的保色自同构群			indexed
-thm-7.3.3	7.3	308	定理	7.3.3	Cayley 图的点可迁性	Cayley 图是点可迁的。给定 x 和 y，左乘 yx⁻¹ 可把 x 映到 y，且对任意两顶点 u、v 都保持 u⁻¹v 不变。证明对无限群也成立。	Xu.cayley_left Xu.cayley_transitive	proved
+def-7.3-p304-1	7.3	304	术语		Cayley图	设 Γ 为非平凡有限群，S 为 Γ 中不含单位元的非空子集。以群元素为顶点，从 x 到 y 有弧当且仅当 x⁻¹y∈S。这里不要求 S 生成整个群。	Xu.Generators Xu.cayley Xu.Cayley.digraph Xu.Cayley.arc Xu.Cayley.relation	defined
+text-7.3-symmetric	7.3	304	正文		逆封闭子集与对称有向图	令 S⁻¹={s⁻¹ | s∈S}。Cayley 图中每条弧都有反向弧当且仅当 S⁻¹=S。此时可把每一对反向弧换成一条无向边。	Xu.cayley_symmetric Xu.Cayley.invSet Xu.Cayley.symmetric_iff Xu.Cayley.graph Xu.Cayley.undirected Xu.Cayley.adj	proved
+text-7.3-sets	7.3	304	正文		Cayley 图中各点的出邻集、入邻集和正则性	顶点 x 的出邻集为 {xs | s∈S}，入邻集为 {xs⁻¹ | s∈S}。因 S 不含单位元，所得图是简单图。由消去律，每个顶点的出度和入度均为 |S|。	Xu.Cayley.no_parallel Xu.Cayley.simple Xu.Cayley.right_step Xu.Cayley.outgoing Xu.Cayley.incoming Xu.Cayley.regular	proved
+ex-7.3.1	7.3	305	例	7.3.1	循环图的 Cayley 表示	循环有向图与循环无向图都是模 n 加法群上的 Cayley 图。取步长 1，n=2 时得到一对反向弧。n≥3 时，步长 1 给出有向圈，步长 ±1 给出无向圈。	Xu.Cayley.addSteps Xu.Cayley.add_arc Xu.Cayley.add_closed Xu.Cayley.cyclic_iso Xu.Cayley.cyclic_graph Xu.Cayley.unit_edges Xu.Cayley.unit_pair	proved
+ex-7.3.2	7.3	305	例	7.3.2	对称差图与超立方体的 Cayley 表示	以 n 元集的全体子集为群，对称差为群运算。取所有 k 元子集构成 S，其中 1≤k≤n，所得图即 H(n,k)。取 k=1 即得超立方体 Qₙ。	Xu.Cayley.Difference.steps Xu.Cayley.Difference.nonempty Xu.Cayley.Difference.not_one Xu.Cayley.Difference.inverse Xu.Cayley.Difference.is_diff Xu.Cayley.Difference.cubeCayley	proved
+ex-7.3.3	7.3	305	例	7.3.3	对称群的 Cayley 图	在三元对称群中取 g₁=(1 2)、g₂=(1 2 3)。取 S={g₁,g₂} 时，所得 Cayley 图强连通。取 T={g₂} 时，得到两个互不相交的有向三角形。	Xu.Cayley.Six.numbering Xu.Cayley.Six.inputs Xu.Cayley.Six.strong Xu.Cayley.Six.split Xu.Cayley.Six.gen Xu.Cayley.Six.not_gen	proved
+lem-7.3	7.3	305	引理	7.3	有向链与生成元的乘积	从 x₀ 到 xₘ 有长为 m 的有向链，当且仅当存在 s₁,…,sₘ∈S，使 xₘ=x₀s₁⋯sₘ。第 i 步从 xᵢ₋₁ 走到 xᵢ=xᵢ₋₁sᵢ。允许重复经过顶点和弧。	Xu.Cayley.labels Xu.Cayley.labels_mem Xu.Cayley.factors Xu.Cayley.from_factors Xu.Cayley.walk_iff	proved
+def-7.3-p306-1	7.3	306	术语		Cayley色图	用 S 中的元素给弧着色，弧 x→y 的颜色为 x⁻¹y。图 7.16 中用下标 k 表示颜色 gₖ。	Xu.Cayley.color Xu.Cayley.color_eq	defined
+def-7.3-p306-2	7.3	306	术语		群的图表示	当 S 是 Γ 的生成集时，称 Cayley 图 C_Γ(S) 为群 Γ 的图表示。	Xu.Cayley.Generates Xu.Cayley.strong_iff	defined
+thm-7.3.1	7.3	306	定理	7.3.1	Cayley 图的强连通性	有限群 Γ 的 Cayley 图强连通当且仅当 S 生成 Γ。从 x 可达 y 当且仅当 x⁻¹y 属于 S 生成的子群。群有限时，S 中每个元素的逆元都是它的非负整数次幂。	Xu.Cayley.reaches_iff Xu.Cayley.reachable Xu.Cayley.strong_iff Xu.Cayley.connected_iff	proved
+text-7.3-figure716	7.3	306	正文		图 7.16 中两个 Cayley 图的弧和标号	依次将恒等置换、(1 2)、(1 2 3)、(1 3 2)、(2 3)、(1 3) 记作 g₀ 至 g₅。弧 gᵢ→gⱼ 的标号为 k，当且仅当 gᵢgₖ=gⱼ。置换相乘时先施行右边的置换。	Xu.Cayley.Six.element Xu.Cayley.Six.mulA Xu.Cayley.Six.mulB Xu.Cayley.Six.table Xu.Cayley.Six.figure716 Xu.Cayley.Six.mul_eq	proved
+text-7.3-word	7.3	306	正文		从 g₂ 到 g₄ 的有向路与置换的乘积	图 7.16 的左图中，从 g₂ 出发，先沿标号为 2 的弧走到 g₃，再沿标号为 1 的弧走到 g₄。因此 g₄=g₂g₂g₁。	Xu.Cayley.Six.example_word	proved
+def-7.3-p307-1	7.3	307	术语		保色自同构	逐弧保持颜色的点自同构。顶点置换 σ 是保色自同构，当且仅当对所有 x∈Γ、s∈S 都有 σ(xs)=σ(x)s。	Xu.Cayley.Preserves Xu.Cayley.preserves_iff	defined
+def-7.3-p307-2	7.3	307	术语		保色自同构群	全体保色自同构在置换合成下构成的群，是 Cayley 图点群的子群。	Xu.Cayley.colorGroup Xu.Cayley.asSubgroup Xu.Cayley.color_le	defined
+thm-7.3.2	7.3	307	定理	7.3.2	Cayley 色图的保色自同构群	在有限群 Γ 中，若 S 生成 Γ，则 Cayley 色图的保色自同构群恰好是左乘群 φ(Γ)，因而与 Γ 同构。	Xu.Cayley.color_group_eq Xu.Cayley.colorIso	proved
+eq-7.3.1	7.3	307	公式	7.3.1	由群元素确定的左乘置换	左乘 gᵢ 得到置换 φᵢ，将每个 gⱼ 映到 gᵢgⱼ。其逆置换为左乘 gᵢ⁻¹。	Xu.Cayley.phi Xu.Cayley.phi_apply	proved
+eq-7.3.2	7.3	307	公式	7.3.2	全部左乘置换构成的群	全部左乘置换构成群 φ(Γ)。若两个左乘置换相同，比较单位元的像即可知两个群元素相同。	Xu.Cayley.leftGroup Xu.Cayley.phi_inj	proved
+eq-7.3.3	7.3	307	公式	7.3.3	左乘置换保持弧的颜色	对任意子集 S，左乘置换均保色。由结合律，g(xs)=(gx)s。	Xu.Cayley.left_color	proved
+text-7.3-multiply	7.3	307	正文		图 7.16 中左乘对换得到的保色自同构	图 7.16 中把每个 gᵢ 映到 g₁gᵢ，得到一个保色自同构。若 gᵢgₖ=gⱼ，则 (g₁gᵢ)gₖ=g₁gⱼ。	Xu.Cayley.Six.example_phi Xu.Cayley.Six.translated	proved
+text-7.3-turn	7.3	307	补充		未生成全群时保色自同构群可严格大于左乘群	在图 7.16 的右图中，固定含 g₀ 的有向三角形，将另一有向三角形沿弧的方向转动一步，仍保持每条弧的颜色。这个置换固定单位元却不是恒等置换，故不能由左乘得到。	Xu.Cayley.Six.spin Xu.Cayley.Six.turn Xu.Cayley.Six.turn_apply Xu.Cayley.Six.turn_color Xu.Cayley.Six.turn_not_left Xu.Cayley.Six.larger	proved
+thm-7.3.3	7.3	308	定理	7.3.3	Cayley 图的点可迁性	每个 Cayley 图都是点可迁的。给定 x 和 y，恰有一个左乘置换把 x 映到 y，即左乘 yx⁻¹。这里不要求 S 生成全群。	Xu.cayley_left Xu.cayley_transitive Xu.Cayley.translate Xu.Cayley.transitive Xu.Cayley.graph_transitive Xu.Cayley.unique_move	proved
+eq-7.3.4	7.3	308	公式	7.3.4	保色自同构必为左乘置换	若 S 生成有限群 Γ，则从单位元可达每个顶点。沿有向链反复使用 σ(xs)=σ(x)s，得到 σ(x)=σ(1)x，因此每个保色自同构都是左乘置换。	Xu.Cayley.on_reachable Xu.Cayley.color_left	proved
+text-7.3-iso	7.3	308	正文		左乘群与原群的同构	将群元素映到相应的左乘置换，给出 Γ 到 φ(Γ) 的同构。先左乘 h 再左乘 g，等于左乘 gh。	Xu.Cayley.leftIso Xu.Cayley.leftIso_apply Xu.Cayley.phi_mul	proved
+text-7.3-group	7.3	308	正文		有限群作为简单有向图点群的子群	任意有限群 Γ 都与某个简单有向图点群的一个子群同构。取不含单位元的子集 S，左乘群便是这样的子群。平凡群可取空集。	Xu.Cayley.regularSubgroup Xu.Cayley.regularIso Xu.Cayley.simple	proved
+text-7.3-transit	7.3	308	正文		循环图、对称差图和超立方体的点可迁性	循环有向图、循环无向图、H(n,k) 和超立方体都是点可迁图。第 308 页此处所引的定理应为 7.3.3。	Xu.Circulant.transitive Xu.Circulant.graph_transitive Xu.Cayley.Difference.diff_transitive Xu.Cayley.Difference.cube_transitive	proved
 def-7.3-p309-1	7.3	309	术语		Frucht图			indexed
 thm-7.3.4	7.3	309	定理	7.3.4	Frucht 定理			indexed
-problem-7.3.1	7.3	310	习题	7.3.1				indexed
-problem-7.3.2	7.3	310	习题	7.3.2				indexed
-problem-7.3.3	7.3	310	习题	7.3.3				indexed
-problem-7.3.4	7.3	310	习题	7.3.4				indexed
-problem-7.3.5	7.3	310	习题	7.3.5				indexed
-problem-7.3.6	7.3	310	习题	7.3.6				indexed
-problem-7.3.7	7.3	310	习题	7.3.7				indexed
-problem-7.3.8	7.3	310	习题	7.3.8				indexed
-problem-7.3.9	7.3	310	习题	7.3.9				indexed
-problem-7.3.10	7.3	310	习题	7.3.10				indexed
+problem-7.3.1	7.3	310	习题	7.3.1	Cayley 图的逆图、对称性与连弧的另一种约定	(a) 逆图是关于 S⁻¹ 的 Cayley 图。(b) 若 S⁻¹=S，则图对称。(c) 改用 xy⁻¹∈S 作为从 x 到 y 连弧的条件，所得图与原图同构，同构映射将每个元素映为其逆元。	Xu.Cayley.mem_invSet Xu.Cayley.reversed Xu.Cayley.reverse_iso Xu.Cayley.symmetric_iff Xu.Cayley.leftDigraph Xu.Cayley.left_arc Xu.Cayley.left_iso	proved
+problem-7.3.2	7.3	310	习题	7.3.2	保色自同构群与左乘群	全体保色自同构包含恒等置换，且在合成和取逆下封闭。式 (7.3.1) 中的各个映射都是置换，式 (7.3.2) 中的集合是左乘同态的像，因而成群。	Xu.Cayley.colorGroup Xu.Cayley.color_le Xu.Cayley.phi Xu.Cayley.leftGroup Xu.Cayley.leftIso	proved
+problem-7.3.3	7.3	310	习题	7.3.3	四元对称群的 Cayley 图、Frucht 图和正负原子			indexed
+problem-7.3.4	7.3	310	习题	7.3.4	Frucht 图的阶和边数			indexed
+problem-7.3.5	7.3	310	习题	7.3.5	Abel 群的 Cayley 图中的正原子与负原子			indexed
+problem-7.3.6	7.3	310	习题	7.3.6	循环图 G(8,±{1,3,4}) 的另一种 Cayley 图表示	将循环图 G(8,±{1,3,4}) 的顶点 0 至 7 依次映到 ℤ₄×ℤ₂ 中的 00、10、01、11、20、30、21、31，便得到与以 {10,11,20,30,31} 为生成集的 Cayley 图之间的同构。	Xu.Cayley.Eight.moves Xu.Cayley.Eight.closed Xu.Cayley.Eight.decoding Xu.Cayley.Eight.all_pairs Xu.Cayley.Eight.isomorphic	proved
+problem-7.3.7	7.3	310	习题	7.3.7	画出四元对称群的 Cayley 图			indexed
+problem-7.3.8	7.3	310	习题	7.3.8	Petersen 图不是 Cayley 图			indexed
+problem-7.3.9	7.3	310	习题	7.3.9	含单位元的原子与子群			indexed
+problem-7.3.10	7.3	310	习题	7.3.10	极小生成集与 Cayley 图的点连通度			indexed
 thm-7.4.1	7.4	313	定理	7.4.1	笛卡尔乘积与 Hamilton 性			indexed
 prop-7.4.1	7.4	314	命题	7.4.1	有向图笛卡尔乘积的分离集			indexed
 thm-7.4.2	7.4	315	定理	7.4.2	笛卡尔乘积的点连通度			indexed

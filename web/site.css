@@ -1557,3 +1557,30 @@
 #pcInfo{font-variant-numeric:tabular-nums;line-height:1.9}
 #pcInfo p{margin:.3em 0}
 #pcChoices button{font-family:var(--mono)}
+
+#cayPanel{container-type:inline-size}
+#cayPanel .vizBar:empty,#cyGrid:empty{display:none}
+#cyPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center;margin:10px auto}
+#cyPair>div{padding:6px 0;border:1px solid var(--border);border-radius:8px;min-width:0}
+#cyPair svg{display:block;width:100%;max-width:352px;margin:0 auto}
+#cyPair .cyArc{opacity:.68}
+#cyPair .cyK1{color:var(--warn)}
+#cyPair .cyK2{color:var(--accent)}
+#cyPair .cyActive{opacity:1}
+#cyPair .cyArc text{font:600 15px var(--mono);text-anchor:middle;fill:currentColor;stroke:var(--surface);stroke-width:3;paint-order:stroke}
+#cyPair .cyNode{cursor:pointer;outline:none}
+#cyPair .cyNode circle{fill:var(--surface);stroke:var(--minor);stroke-width:1.7}
+#cyPair .cyNode text{font:600 18px var(--mono);text-anchor:middle;fill:var(--ink)}
+#cyPair .cyVia circle{fill:var(--tint);stroke:var(--accent)}
+#cyPair .cyEnd circle{fill:var(--accent);stroke:var(--accent)}
+#cyPair .cyEnd text{fill:var(--surface)}
+#cyPair .cyNode .cyRing{fill:none;stroke:var(--warn);stroke-width:2}
+#cyPair .cyNode:is(:hover,:focus-visible) circle:first-of-type{stroke:var(--warn);stroke-width:3}
+#cyPair .cyTrace{color:var(--accent);font-weight:600;overflow-wrap:anywhere;padding:0 5px}
+#cyInfo,#cyGrid{text-align:center;margin:9px auto;overflow-wrap:anywhere}
+#cayPanel table{border-collapse:collapse;font:14px var(--mono);margin:6px auto}
+#cayPanel :is(th,td){border:1px solid var(--border);text-align:center;padding:6px 9px}
+#cayPanel th{background:var(--side);color:var(--minor)}
+#cayPanel .cyProd{background:var(--accent);color:var(--surface)}
+#cyGrid summary{cursor:pointer;color:var(--accent);width:fit-content;margin:auto}
+@container(max-width:495px){#cyPair{grid-template-columns:1fr}#cyPair svg{max-width:295px}#cayPanel :is(th,td){padding:5px 4px;font-size:13px}#cayPanel .vizBar{gap:4px}#cayPanel .vizBar button{padding:5px 6px;font-size:13px}}

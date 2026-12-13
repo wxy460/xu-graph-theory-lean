@@ -898,6 +898,14 @@ def pairCutData : Json :=
       let a : Fin 8 := ⟨x.val,by omega⟩
       Json.mkObj [("pair",toJson (pick (mates a))),("near",toJson (pick (opposite a))) ]))]
 
+open Xu.Cayley in
+def cayData : Json :=
+  let l := List.finRange 6
+  Json.mkObj [("mul",toJson (l.map fun i => l.map fun j => (Six.mul i j).val)),
+    ("spin",toJson (l.map fun i => (Six.spin i).val)),
+    ("perms",toJson (l.map fun i => (List.finRange 3).map fun j => (Six.element i j).val)),
+    ("pairs",toJson ((List.finRange 8).map fun i => [(Eight.code i).1.val,(Eight.code i).2.val]))]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1101,6 +1109,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/semi.json") semiData.compress
   IO.FS.writeFile (dir ++ "/atom.json") atomData.compress
   IO.FS.writeFile (dir ++ "/pairCut.json") pairCutData.compress
+  IO.FS.writeFile (dir ++ "/cay.json") cayData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

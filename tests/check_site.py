@@ -418,6 +418,24 @@ class SiteTests(unittest.TestCase):
             for x in pair:
                 self.assertEqual(sum(x in e and bool(set(e).intersection(near)) for e in graph), 4)
 
+    def test_cayley_colors_and_abelian_labels(self):
+        data = self.db["cay"]
+        perms, mul, spin = (data[k] for k in ("perms", "mul", "spin"))
+        self.assertEqual(set(map(tuple, perms)), set(itertools.permutations(range(3))))
+        self.assertEqual(spin, [0, 4, 2, 3, 5, 1])
+        self.assertNotIn(spin, mul)
+        for i, a in enumerate(perms):
+            for j, b in enumerate(perms):
+                self.assertEqual(perms[mul[i][j]], [a[k] for k in b])
+                for step in (1, 2):
+                    self.assertEqual(mul[i][mul[j][step]], mul[mul[i][j]][step])
+            self.assertEqual(spin[mul[i][2]], mul[spin[i]][2])
+        labels = data["pairs"]
+        self.assertEqual(set(map(tuple, labels)), set(itertools.product(range(4), range(2))))
+        self.assertEqual(self.db["pairCut"]["edges"], [[i, j] for i, (a, b) in enumerate(labels)
+            for j, (x, y) in enumerate(labels) if i < j and
+            ((x-a) % 4, (y-b) % 2) in {(1, 0), (1, 1), (2, 0), (3, 0), (3, 1)}])
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]
