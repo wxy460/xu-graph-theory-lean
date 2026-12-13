@@ -303,9 +303,19 @@ def rimData {n m k : ℕ} (E : Fin m → Fin n × Fin n) (P : Fin n → Xu.Grid.
   (gridData E P).setObjVal! "rims" (toJson ((List.finRange k).map fun i =>
     (R i).route.map fun z => (z.1.val,z.2.val)))
 
+def solidData {n m k : ℕ} (E : Fin m → Fin n × Fin n) (P : Fin n → Xu.Grid.Point)
+    (R : Fin k → Xu.Rim (Fin n) (Fin m)) (X : Fin n → Xu.Space.Golden.Point) : Json :=
+  (rimData E P R).setObjVal! "xyz" (toJson ((List.finRange n).map fun i =>
+    [(X i).1,(X i).2.1,(X i).2.2]))
+
 open Xu.Grid in
 def grids : Json :=
   Json.mkObj [("isolate",gridData isolateE isolateP),
+    ("tetrahedron",solidData polyTetrahedronE polyTetrahedronP polyTetrahedronRims polyTetrahedronX),
+    ("cube",solidData polyCubeE polyCubeP polyCubeRims polyCubeX),
+    ("regularOctahedron",solidData polyOctahedronE polyOctahedronP polyOctahedronRims polyOctahedronX),
+    ("dodecahedron",solidData polyDodecahedronE polyDodecahedronP polyDodecahedronRims polyDodecahedronX),
+    ("icosahedron",solidData polyIcosahedronE polyIcosahedronP polyIcosahedronRims polyIcosahedronX),
     ("fig32",gridData fig32E fig32P (some fig32Source)),
     ("fig34",gridData fig34E fig34P (some fig34Source)),
     ("fig35",gridData fig35E fig35P (some fig35Source)),

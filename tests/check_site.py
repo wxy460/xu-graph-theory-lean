@@ -26,6 +26,34 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_regular_solids(self):
+        shapes = [("tetrahedron", 4, 6, 4, 3, 3), ("cube", 8, 12, 6, 4, 3),
+                  ("regularOctahedron", 6, 12, 8, 3, 4), ("dodecahedron", 20, 30, 12, 5, 3),
+                  ("icosahedron", 12, 30, 20, 3, 5)]
+        phi = (1 + 5 ** .5) / 2
+        for name, v, e, f, h, k in shapes:
+            g = self.db["grids"][name]
+            coords = [[a+b*phi for a, b in row] for row in g["xyz"]]
+            self.assertEqual((len(coords), len(g["edges"]), len(g["rims"])), (v, e, f))
+            self.assertEqual(len(g["points"]), v)
+            self.assertEqual([sum(i in t for t in g["edges"]) for i in range(v)], [k]*v)
+            distances = {(i, j): round(sum((x-y)**2 for x, y in zip(coords[i], coords[j])), 8)
+                         for i, j in itertools.combinations(range(v), 2)}
+            shortest = min(distances.values())
+            self.assertGreater(shortest, 0)
+            self.assertEqual({tuple(sorted(t)) for t in g["edges"]},
+                             {p for p, d in distances.items() if d == shortest})
+            for rim in g["rims"]:
+                corner = {t[1] for t in rim}
+                self.assertEqual(len(corner), h)
+                normal = [sum(coords[i][j] for i in corner) for j in range(3)]
+                heights = [round(sum(x*y for x, y in zip(pt, normal)), 8) for pt in coords]
+                self.assertEqual({i for i in range(v) if heights[i] == max(heights)}, corner)
+            if name == "tetrahedron":
+                stretched = [(x, y, 2*z) for x, y, z in coords]
+                self.assertEqual({sum((x-y)**2 for x, y in zip(stretched[i], stretched[j]))
+                                  for i, j in g["edges"]}, {8, 20})
+
     def test_pentagon_permutations(self):
         perms = self.db["duals"]["permutations"]
         self.assertEqual(len(perms), 120)
@@ -220,7 +248,9 @@ class SiteTests(unittest.TestCase):
         drawings = self.db["grids"]
         for key, counts in [("grinberg", {5: 21, 8: 3, 9: 1}), ("tutte", {4: 6, 5: 15, 9: 1, 10: 3}),
                             ("fragment", {4: 2, 5: 5, 9: 1}), ("augmented", {3: 1, 4: 2, 5: 5, 8: 1}),
-                            ("prism", {4: 5, 5: 11, 7: 2, 8: 2, 9: 1})]:
+                            ("prism", {4: 5, 5: 11, 7: 2, 8: 2, 9: 1}), ("tetrahedron", {3: 4}),
+                            ("cube", {4: 6}), ("regularOctahedron", {3: 8}), ("dodecahedron", {5: 12}),
+                            ("icosahedron", {3: 20})]:
             grid = drawings[key]
             edges, pts, rims = grid["edges"], grid["points"], grid["rims"]
             self.assertEqual(len(pts) + len(rims), 2 + len(edges))

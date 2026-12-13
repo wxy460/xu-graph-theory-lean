@@ -278,6 +278,155 @@ function initRims(modes,id){
   }
   draw();
 }
+const solids={tetrahedron:"正四面体",cube:"立方体",regularOctahedron:"正八面体",
+  dodecahedron:"正十二面体",icosahedron:"正二十面体",stretched:"拉长的四面体"};
+function solidPanel(){
+  return '<figure class="viz" id="solidPanel"><div class="vizBar"><select id="solidChoice" aria-label="空间图形">'+
+    Object.entries(solids).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join("")+
+    '</select><label>选择面 <select id="solidFace"></select></label><button id="solidReset" type="button">复位</button></div>'+
+    '<div id="solidCount"></div><div class="drawingPair" id="solidPlots"><div><b>空间图形</b>'+
+    '<svg id="solidXYZ" role="group" tabindex="0" aria-label="空间图形" viewBox="0 0 320 320"></svg></div>'+
+    '<div><b>平图</b><svg id="solidFlat" role="group" aria-label="平图" viewBox="0 0 320 320"></svg></div></div>'+
+    '<div class="vizBar"><button type="button" id="changeV">换顶点</button><button type="button" id="changeE">换棱</button>'+
+    '<button type="button" id="changeF">换面</button><button type="button" id="lookAt">转到所选面</button></div>'+
+    '<div id="solidFlag" aria-live="polite"></div><figcaption>点选平图中的顶点或棱，在空间图形中查看对应位置。拖动空间图形可旋转视角，也可用方向键旋转。</figcaption></figure>';
+}
+function initSolid(id){
+  const pick=$("solidChoice"),face=$("solidFace"),space=$("solidXYZ"),flat=$("solidFlat");
+  const phi=(1+Math.sqrt(5))/2,minus=(a,b)=>a.map((x,i)=>x-b[i]);
+  const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),unit=a=>a.map(v=>v/Math.hypot(...a));
+  const cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u];
+  const pos=([x,y])=>x.toFixed(2)+","+y.toFixed(2);
+  const label=(k,i)=>k+String(i).replace(/\d/g,m=>"₀₁₂₃₄₅₆₇₈₉"[m]);
+  let coords,xy,normals,edges,rims,outer,edgeFaces,f,e,v,yaw,pitch,drag=null;
+  function rotate([x,y,z]){
+    const a=x*Math.cos(yaw)+z*Math.sin(yaw),c=z*Math.cos(yaw)-x*Math.sin(yaw);
+    return [a,y*Math.cos(pitch)-c*Math.sin(pitch),y*Math.sin(pitch)+c*Math.cos(pitch)];
+  }
+  function path(points,i){return "M"+pos(points[edges[i][0]])+"L"+pos(points[edges[i][1]]);}
+  function border(points,j){return rims[j].map(([,x],i)=>(i?"L":"M")+pos(points[x])).join("")+"Z";}
+  function drawSpace(){
+    const pts=coords.map(rotate).map(([x,y])=>[160+139*x,160-139*y]),ns=normals.map(rotate);
+    const visible=i=>edgeFaces[i].some(j=>ns[j][2]>1e-7);
+    let svg=ns.map(([x,y,z],j)=>{
+      if(z<=1e-7)return "";
+      const light=Math.max(0,-.32*x+.57*y+.72*z);
+      return '<path data-plane="'+j+'" d="'+border(pts,j)+'" fill="var(--surface)"/>'+
+        '<path data-plane="'+j+'" d="'+border(pts,j)+'" fill="var(--accent)" fill-opacity="'+
+        (j===f ? .63 : .09+.27*(1-light))+'"/>';
+    }).join("");
+    const lined=edges.map((_,i)=>i).sort((a,b)=>Number(visible(a))-Number(visible(b)));
+    for(const i of lined)svg+='<path class="wire'+(visible(i)?'':' hiddenWire')+'" d="'+path(pts,i)+'"/>';
+    for(const [i] of rims[f])svg+='<path class="rim'+(visible(i)?'':' hiddenWire')+'" d="'+path(pts,i)+'"/>';
+    svg+='<path class="selectedRod'+(visible(e)?'':' hiddenWire')+'" d="'+path(pts,e)+'"/>';
+    const [x,y]=pts[v];
+    const dx=x>254?-17:17,dy=y<45?19:-15;
+    space.innerHTML=svg+'<circle class="markedVertex" cx="'+x+'" cy="'+y+'" r="6"/>'+
+      '<text class="pinNumber" x="'+(x+dx)+'" y="'+(y+dy)+'">'+v+'</text>';
+  }
+  function look(tilt=0){
+    const [x,y,z]=normals[f];
+    yaw=Math.atan2(-x,z)+tilt;pitch=Math.atan2(y,Math.hypot(x,z))-tilt*.74;
+    drawSpace();
+  }
+  function draw(){
+    const active=flat.contains(document.activeElement)?document.activeElement.id:null;
+    face.value=String(f);
+    const chosen=new Set(rims[f].map(([i])=>i)),sites=new Set(rims[f].map(([,x])=>x));
+    const focus=f===outer?"M2 2H318V318H2Z":"";
+    const svg='<path class="faceArea" fill-rule="evenodd" d="'+focus+border(xy,f)+'"/>'+
+      edges.map((_,i)=>'<g id="flatE'+i+'" role="button" aria-label="'+label("e",i)+'" tabindex="0" '+
+        'data-rod="'+i+'" aria-pressed="'+(e===i)+'"><path class="wire '+(i===e?'selectedRod':chosen.has(i)?'rim':'')+
+        '" d="'+path(xy,i)+'"/><path class="hit" d="'+path(xy,i)+'"/></g>').join("")+
+      xy.map(([x,y],i)=>'<g transform="translate('+x+' '+y+')" tabindex="0" role="button" id="flatV'+i+
+        '" data-corner="'+i+'" class="corner'+(sites.has(i)?' active':'')+'" aria-label="顶点 '+i+
+        '" aria-pressed="'+(i===v)+'"><circle r="8.7"/><text y=".5">'+i+'</text></g>').join("");
+    flat.innerHTML=svg;
+    flat.querySelectorAll("g").forEach(g=>{
+      g.onclick=()=>{
+        if(g.hasAttribute("data-rod")){
+          e=+g.dataset.rod;
+          if(!edgeFaces[e].includes(f))f=edgeFaces[e][0];
+          if(!edges[e].includes(v))v=edges[e][0];
+        }else{
+          v=+g.dataset.corner;
+          if(!sites.has(v))f=rims.findIndex(r=>r.some(t=>t[1]===v));
+          if(!edges[e].includes(v))e=rims[f].find(([j])=>edges[j].includes(v))[0];
+        }
+        draw();look(.36);
+      };
+      g.onkeydown=k=>{if(k.key==="Enter"||k.key===" "){k.preventDefault();g.onclick();}};
+    });
+    if(active)$(active).focus({preventScroll:true});
+    const r=rims[f].map(t=>t[1]),[a,b]=edges[e];
+    $("solidFlag").textContent="顶点 "+v+"　·　"+label("e",e)+" ("+a+", "+b+")　·　"+label("f",f)+
+      (f===outer?"（外部面）":"")+"　("+r.concat(r[0]).join(", ")+")";
+    drawSpace();
+  }
+  function choose(j){
+    f=j;
+    if(!edgeFaces[e]?.includes(f))e=rims[f][0][0];
+    if(!edges[e].includes(v))v=edges[e][0];
+    draw();
+  }
+  function load(){
+    const stretch=pick.value==="stretched",data=db.grids[stretch?"tetrahedron":pick.value];
+    ({edges,rims}=data);
+    const raw=data.xyz.map(row=>row.map(([a,b],j)=>(a+b*phi)*(stretch&&j===2?2:1)));
+    coords=raw.map(unit);
+    normals=rims.map(r=>{
+      const [p,q,t]=r.map(([,x])=>coords[x]);
+      const n=unit(cross(minus(q,p),minus(t,p)));
+      return dot(n,p)>0?n:n.map(x=>-x);
+    });
+    edgeFaces=edges.map((_,i)=>rims.map((_,j)=>j).filter(j=>rims[j].some(s=>s[0]===i)));
+    const bounds=[0,1].map(j=>{const a=data.points.map(p=>p[j]);return [Math.min(...a),Math.max(...a)]});
+    const scale=279/Math.max(...bounds.map(([a,b])=>b-a));
+    xy=data.points.map(p=>p.map((x,i)=>160+(x-(bounds[i][0]+bounds[i][1])/2)*scale*(i?-1:1)));
+    const areas=rims.map(r=>Math.abs(r.reduce((a,[,x],i)=>{
+      const y=r[(i+1)%r.length][1];
+      return a+xy[x][0]*xy[y][1]-xy[x][1]*xy[y][0];
+    },0)));
+    outer=areas.indexOf(Math.max(...areas));
+    face.innerHTML=rims.map((_,i)=>'<option value="'+i+'">'+label("f",i)+(i===outer?"（外部面）":"")+'</option>').join("");
+    $("solidCount").innerHTML="<span>V = "+xy.length+"　E = "+edges.length+"　F = "+rims.length+"</span>"+
+      "<span>面度 "+rims[0].length+"　顶点度 "+edgeFaces.length*2/xy.length+"</span>"+
+      (stretch?"<div>棱长的平方有两个取值，分别为 8 和 20。</div>":"");
+    e=-1;v=-1;choose(outer===0?1:0);look(.38);
+  }
+  pick.value=id==="text-3.4-literal"?"stretched":id==="eq-3.4.8"?"icosahedron":"dodecahedron";
+  pick.onchange=load;
+  face.onchange=()=>{choose(+face.value);look(.35)};
+  $("changeV").onclick=()=>{v=edges[e].find(x=>x!==v);draw()};
+  $("changeE").onclick=()=>{e=rims[f].find(([i])=>i!==e&&edges[i].includes(v))[0];draw()};
+  $("changeF").onclick=()=>{choose(edgeFaces[e].find(j=>j!==f));look(.35)};
+  $("lookAt").onclick=()=>look();
+  $("solidReset").onclick=load;
+  space.onpointerdown=k=>{
+    if(drag||k.button!==0)return;
+    drag={id:k.pointerId,x:k.clientX,y:k.clientY,yaw,pitch,face:k.target.getAttribute("data-plane")};
+    space.setPointerCapture(k.pointerId);
+  };
+  space.onpointermove=k=>{
+    if(drag?.id!==k.pointerId)return;
+    yaw=drag.yaw+(k.clientX-drag.x)*.013;
+    pitch=drag.pitch+(k.clientY-drag.y)*.013;
+    drawSpace();
+  };
+  space.onpointerup=k=>{
+    if(drag?.id!==k.pointerId)return;
+    if(drag.face!==null&&Math.hypot(k.clientX-drag.x,k.clientY-drag.y)<5)choose(+drag.face);
+    drag=null;
+  };
+  space.onlostpointercapture=space.onpointercancel=()=>{drag=null};
+  space.onkeydown=k=>{
+    if(k.metaKey||k.ctrlKey||k.altKey)return;
+    const change={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k.key];
+    if(!change)return;
+    k.preventDefault();yaw+=change[0]*.18;pitch+=change[1]*.18;drawSpace();
+  };
+  load();
+}
 function prismPanel(){
   return '<figure class="viz" id="prismPanel"><div class="vizBar"><button id="permPrev" type="button">上一个</button>'+
     '<label>五边形的置换 <select id="permPick"></select></label><button id="permNext" type="button">下一个</button></div>'+
@@ -1959,6 +2108,8 @@ function renderDetail() {
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     (r.id==="problem-2.1.8"?moleculePanel():"")+
+    (["thm-3.4.2","text-3.4-figure325","text-3.4-flags","text-3.4-rigid","text-3.4-literal",
+      "eq-3.4.8","text-3.4-cases","def-3.4-p151-1","def-3.4-p151-2"].includes(r.id)?solidPanel():"")+
     (["problem-3.2.10","text-3.2-pentagon","def-3.2-p146-3"].includes(r.id)?prismPanel():"")+
     (r.id==="text-3.2-split5"?portsPanel():"")+
     (dualViews[r.id]?dualPanel(dualViews[r.id]):"")+
@@ -1980,6 +2131,7 @@ function renderDetail() {
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
+  if($("solidPanel"))initSolid(r.id);
   if($("prismPanel"))initPrism();
   if($("portsPanel"))initPorts();
   if($("dualPanel"))initDual(dualViews[r.id]);
@@ -2094,7 +2246,7 @@ $("version").href=repo+"/tree/"+rev;
 window.addEventListener("hashchange",navigate);
 window.addEventListener("popstate",navigate);
 window.addEventListener("keydown",e=>{
-  if($("info").open)return;
+  if(e.defaultPrevented||$("info").open)return;
   if(e.key==="Escape" && $("layout").classList.contains("browse")) {
     if(!filtered.length){resetFilters();filter()}
     $("layout").classList.remove("browse");
