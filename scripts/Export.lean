@@ -591,6 +591,13 @@ def tilingExamples : Json := Json.mkObj [
     tileData 608 608 Tutte26.pieces, tileData 503 503 Wilson25.pieces]),
   ("seeds",Json.arr #[tileData 820 504 Sprague.SeedA.pieces, tileData 820 504 Sprague.SeedB.pieces,
     tileData 154 154 Sprague.SeedC.pieces, tileData 253 253 Sprague.SeedD.pieces]),
+  ("lines",Json.arr #[
+    Json.mkObj [("ends",treeArcs Figure431.D),("p",toJson (List.ofFn Figure431.potential)),
+      ("amounts",toJson (List.ofFn Figure431.flow)),("order",toJson (List.range 9))],
+    Json.mkObj [("ends",treeArcs MatrixExamples.six),("p",toJson (List.ofFn Figure432.potential)),
+      ("amounts",toJson (List.ofFn Figure432.g)),
+      ("order",toJson (List.ofFn fun i => (Figure432.number i).val)),
+      ("K",matrixRows Figure432.K),("C",matrixRows Figure214.C)]]),
   ("counts",toJson [Tiling.table42, Tiling.table43])]
 
 open Xu in

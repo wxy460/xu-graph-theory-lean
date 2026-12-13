@@ -911,3 +911,30 @@
 .tileCounts td,.tileCounts th{padding:5px 8px;border:1px solid var(--border)}
 .tileCounts th{background:var(--tint);color:var(--accent)}
 @container(max-width:360px){#tilePanel .vizBar :is(select,button){font-size:13px;padding:5px 6px}}
+.withNet #tileBoth{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
+#tilePlot,#tileNet{width:100%;min-width:0}
+#tileNet svg{width:100%;display:block;max-width:446px;margin:auto;color:var(--minor)}
+#tileNet text{font:650 21px system-ui;text-anchor:middle;dominant-baseline:central;fill:currentColor}
+#tileNet path{stroke:currentColor;stroke-width:3;fill:none}
+#tileNet polygon{fill:currentColor}
+#tileNet circle{stroke:currentColor;stroke-width:2.5;fill:var(--surface)}
+#tileNet rect{fill:var(--surface)}
+#tileNet .pole{color:var(--ink)}
+#tileNet .pole text:first-of-type{font:italic 650 23px Georgia,serif}
+#tileNet .pole text:last-of-type{fill:var(--accent);font-size:18px}
+#tileNet [data-current],#tileMatrix td[data-current]{cursor:pointer}
+#tileNet .now,#tileNet [data-current]:hover,#tileInfo{color:var(--warn)}
+#tileNet .now circle,#tileNet .now rect,#tileNet [data-current]:hover rect{fill:var(--gold)}
+#tileNet .now path,#tileNet [data-current]:hover path{stroke-width:6}
+#tileInfo{text-align:center;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;margin:5px auto 10px}
+#tileEq{margin-top:8px;color:var(--minor);font-size:13px}
+#tileEq summary{cursor:pointer;color:var(--accent);font-size:14px}
+#tileMatrix{overflow:auto}
+#tileMatrix table{border-collapse:collapse;text-align:center;margin:8px auto;color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+#tileMatrix :is(td,th){padding:1px 3px;min-width:34px}
+#tileMatrix tr>*:last-child{border-left:1px solid var(--minor);font-weight:600}
+#tileMatrix .divider{border-top:1px solid var(--minor)}
+#tileMatrix .now,#tileMatrix td[data-current]:hover{background:var(--gold);color:var(--warn)}
+#tileMatrix .now button{color:inherit}
+@container(max-width:602px){.withNet #tileBoth{display:block}#tileNet svg{max-width:345px}}
+@container(max-width:445px){#tileMatrix table{font-size:13px;width:100%}#tileMatrix :is(td,th){min-width:22px;padding:1px}#tileMatrix button{padding:3px 0}}

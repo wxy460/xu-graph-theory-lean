@@ -45,6 +45,30 @@ class SiteTests(unittest.TestCase):
         self.assertEqual([p[0] for p in data["counts"][0]], list(range(9, 19)))
         self.assertEqual([p[0] for p in data["counts"][1]], list(range(21, 32)))
 
+    def test_rectangle_currents(self):
+        data = self.db["flows"]["tiling"]
+        for j, line in enumerate(data["lines"]):
+            rect = data["figures"][0 if j else 2]
+            f, p, edges = line["amounts"], line["p"], line["ends"]
+            n = j+1
+            self.assertEqual(sorted(line["order"]), list(range(9)))
+            self.assertEqual(sum(f[i] for i, (v, _) in enumerate(edges) if v == 0), n*rect["w"])
+            for i, (_, y, s) in zip(line["order"], rect["pieces"]):
+                a, b = edges[i]
+                self.assertEqual((p[a], p[b], f[i]), (n*(rect["h"]-y), n*(rect["h"]-y-s), n*s))
+            incidence = [[(1 if a == i else 0) - (1 if b == i else 0)
+                          for a, b in edges] for i in range(6)]
+            for i, row in enumerate(incidence):
+                net = sum(t*u for t, u in zip(row, f))
+                self.assertEqual(net, n*rect["w"]*(1 if i == 0 else -1 if p[i] == 0 else 0))
+            if j:
+                self.assertEqual(line["K"], [incidence[i] for i in [0, 1, 5, 3, 4]])
+                self.assertEqual(len(line["C"]), 4)
+                for row in line["C"]:
+                    self.assertEqual(sum(t*u for t, u in zip(row, f)), 0)
+                    for r in incidence:
+                        self.assertEqual(sum(t*u for t, u in zip(row, r)), 0)
+
     def test_fleury_choices(self):
         data = self.db["flows"]["post"]["fleury"]
         edges, steps = data["ends"], data["steps"]

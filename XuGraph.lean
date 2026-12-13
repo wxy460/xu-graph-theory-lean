@@ -669,6 +669,7 @@ import XuGraph.Chapter04.CostUpdates
 import XuGraph.Chapter04.CubeConnectivity
 import XuGraph.Chapter04.CubePaths
 import XuGraph.Chapter04.CubeRotation
+import XuGraph.Chapter04.CurrentSystem
 import XuGraph.Chapter04.CutFamilies
 import XuGraph.Chapter04.CutValue
 import XuGraph.Chapter04.CycleSigns
@@ -694,6 +695,7 @@ import XuGraph.Chapter04.Fans
 import XuGraph.Chapter04.FastTransport
 import XuGraph.Chapter04.Figure412
 import XuGraph.Chapter04.Figure43
+import XuGraph.Chapter04.Figure432
 import XuGraph.Chapter04.FinitePhases
 import XuGraph.Chapter04.FleuryCuts
 import XuGraph.Chapter04.FleuryExample
@@ -765,6 +767,7 @@ import XuGraph.Chapter04.PricePerturbation
 import XuGraph.Chapter04.QuotaRounding
 import XuGraph.Chapter04.RealizationBounds
 import XuGraph.Chapter04.RealizeParameters
+import XuGraph.Chapter04.RectangleFlows
 import XuGraph.Chapter04.RegularPartner
 import XuGraph.Chapter04.ReleasedEdges
 import XuGraph.Chapter04.RepresentativeCut
@@ -801,11 +804,15 @@ import XuGraph.Chapter04.TightPrices
 import XuGraph.Chapter04.TightShores
 import XuGraph.Chapter04.TileAssembly
 import XuGraph.Chapter04.TileAvoidance
+import XuGraph.Chapter04.TileBalance
 import XuGraph.Chapter04.TileCertificate
 import XuGraph.Chapter04.TileCorners
 import XuGraph.Chapter04.TileCounts
+import XuGraph.Chapter04.TileDiagram
+import XuGraph.Chapter04.TileExceptions
 import XuGraph.Chapter04.TileFigures
 import XuGraph.Chapter04.TileIntervals
+import XuGraph.Chapter04.TileLines
 import XuGraph.Chapter04.TilePanels
 import XuGraph.Chapter04.TileScales
 import XuGraph.Chapter04.TileSeparation

@@ -1369,6 +1369,10 @@ const tileViews={
   "text-4.7-figure429":0,"text-4.7-figure430":1,"text-4.7-figure431":2,"text-4.7-minimum":1,
   "text-4.7-sprague55":3,"text-4.7-tutte26":4,"text-4.7-wilson25":5,
   "text-4.7-seeds":6,"text-4.7-scales":10,"text-4.7-pool":10,"text-4.7-sprague":10,
+  "def-4.7-p205-1":2,"def-4.7-p206-1":2,"def-4.7-p206-2":11,"text-4.7-current":2,
+  "eq-4.7.1":2,"eq-4.7.2":11,"eq-4.7.3":11,"eq-4.7.4":11,"eq-4.7.5":11,
+  "text-4.7-matrix":11,"text-4.7-cramer":11,"text-4.7-unique":11,"text-4.7-figure432":11,
+  "text-4.7-double":11,"ex-4.7":11,"problem-4.7.1":2,"problem-4.7.2":11,
   "text-4.7-dehn":2,"problem-4.7.3":10,"problem-4.7.5":2
 };
 function tileTable(id){
@@ -1380,14 +1384,17 @@ function tileTable(id){
 function tilePanel(){
   const labels=["图 4.29 · 33 × 32","图 4.30 · 112 × 112","图 4.31(a) · 69 × 61","Sprague · 55 阶",
     "Tutte · 26 阶","Wilson · 25 阶","820 × 504 · 14 阶","820 × 504 · 16 阶","154 × 154 · 22 阶",
-    "253 × 253 · 24 阶","逐步拼接"];
+    "253 × 253 · 24 阶","逐步拼接","图 4.32(b) · 66 × 64"];
   return '<figure id="tilePanel" class="viz"><div class="vizBar"><select id="tileFigure" aria-label="选择剖分">'+
     labels.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join("")+'</select>'+
-    '<button id="tileZoom" aria-pressed="false">放大选中部分</button></div>'+
+    '<button id="tileZoom" aria-pressed="false">放大选中部分</button><button id="tileMode">弧号</button></div>'+
     '<div id="tileSteps" class="vizBar"><button id="tilePrev">上一步</button><b id="tileStep"></b>'+
-    '<button id="tileNext">下一步</button></div><div id="tilePlot"></div><div class="vizBar">'+
+    '<button id="tileNext">下一步</button></div><div id="tileBoth"><div id="tilePlot"></div><div id="tileNet"></div></div>'+
+    '<div id="tileInfo"></div><div class="vizBar">'+
     '<button id="tileBefore">上一个</button><select id="tileIndex" aria-label="按边长选择"></select>'+
     '<button id="tileAfter">下一个</button></div><div id="tileRead" aria-live="polite"></div>'+
+    '<details id="tileEq"><summary>系数矩阵与右端项</summary><div id="tileMatrix"></div>'+
+    '横线以上为删去收点所在行的关联矩阵 K，以下为基本圈矩阵 C。选中一列可查看对应的弧。</details>'+
     '<figcaption id="tileHint"></figcaption></figure>';
 }
 function tileAssembly(seeds,n){
@@ -1406,11 +1413,59 @@ function tileAssembly(seeds,n){
   return {w:W+H,h:W+H,d,pieces:a.concat([[W,0,H],[0,H,W]],move(flip(b),W,H))};
 }
 function initTiles(id){
-  const {figures,seeds}=db.flows.tiling;
+  const {figures,seeds,lines}=db.flows.tiling;
   const sel=$("tileFigure"),idx=$("tileIndex"),plot=$("tilePlot");
   const gcd=(a,b)=>b?gcd(b,a%b):a;
   let n=1,zoom=false,tiling,sorted;
   sel.value=String(tileViews[id]);
+  const panel=$("tilePanel"),net=$("tileNet"),eq=$("tileEq");
+  const sub=i=>"₁₂₃₄₅₆₇₈₉"[i];
+  let numbers=false;
+  function diagram(i){
+    const b=+sel.value===11,data=+sel.value===2?lines[0]:b?lines[1]:null;
+    panel.classList.toggle("withNet",!!data);
+    net.hidden=$("tileInfo").hidden=$("tileMode").hidden=!data;
+    eq.hidden=!b;
+    if(!data)return;
+    const {order,ends,amounts,p}=data,e=order[i],[u,v]=ends[e];
+    const name=j=>b?"x"+sub(j):["x","x₁","x₂","x₃","x₄","y"][j];
+    const pts=b?[[228,38],[52,154],[98,354],[231,211],[403,154],[360,354]]:
+      [[228,38],[50,209],[222,148],[406,195],[257,262],[228,365]];
+    const arc=([a,c],j)=>{
+      const [x,y]=pts[a],[m,k]=pts[c],d=Math.hypot(m-x,k-y),dx=(m-x)/d,dy=(k-y)/d;
+      const ix=m-29*dx,iy=k-29*dy,mx=(x+m)/2,my=(y+k)/2;
+      return '<g data-current="'+j+'" class="'+(j===e?"now":"")+'"><title>a'+sub(j)+' · '+name(a)+' → '+name(c)+' · '+amounts[j]+'</title>'+
+        '<path d="M'+x+' '+y+'L'+ix+' '+iy+'"/><polygon points="'+[[ix,iy],[ix-14*dx-6*dy,iy-14*dy+6*dx],[ix-14*dx+6*dy,iy-14*dy-6*dx]].join(" ")+'"/>'+
+        '<rect x="'+(mx-17)+'" y="'+(my-16)+'" width="34" height="32" rx="8"/>'+
+        '<text x="'+mx+'" y="'+my+'">'+(numbers?"a"+sub(j):amounts[j])+'</text></g>';
+    };
+    const vertex=([x,y],j)=>'<g class="pole '+(j===u||j===v?"now":"")+'"><circle cx="'+x+'" cy="'+y+'" r="28"/>'+
+      '<text x="'+x+'" y="'+(y-10)+'">'+name(j)+'</text><text x="'+x+'" y="'+(y+11)+'">'+p[j]+'</text></g>';
+    net.innerHTML='<svg viewBox="0 0 460 403" role="img" aria-label="图 '+(b?"4.32(b)":"4.31(c)")+'">'+
+      ends.map(arc).join("")+pts.map(vertex).join("")+'</svg>';
+    $("tileMode").textContent=numbers?"流量":"弧号";
+    $("tileInfo").textContent="a"+sub(e)+"　"+name(u)+" → "+name(v)+"　"+p[u]+" − "+p[v]+" = "+amounts[e];
+    if(b){
+      const row=(cells,j)=>'<tr'+(j===5?' class="divider"':'')+'><th scope="row">'+
+        (j<5?name([0,1,5,3,4][j]):"C"+sub(j-5))+'</th>'+cells.map((t,a)=>
+        '<td data-current="'+a+'" class="'+(a===e?"now":"")+'">'+(t<0?"−1":t)+'</td>').join("")+'<td>'+(j===0?66:0)+'</td></tr>';
+      $("tileMatrix").innerHTML='<table><thead><tr><th></th>'+order.map((_,a)=>
+        '<th scope="col" class="'+(a===e?"now":"")+'"><button data-current="'+a+'">a'+sub(a)+'</button></th>').join("")+
+        '<th>σ</th></tr></thead><tbody>'+[...data.K,...data.C].map(row).join("")+'</tbody></table>';
+    }
+    $("tileHint").textContent+="顶点旁的数字表示高度。点选一条弧或一个小正方形，即可查看两者的对应关系。";
+  }
+  function choose(e){
+    const t=e.target.closest("[data-current]");
+    if(!t)return;
+    const list=lines[+sel.value===2?0:1].order;
+    idx.value=String(list.indexOf(+t.dataset.current));
+    show();
+    if(t.tagName==="BUTTON")eq.querySelector('button[data-current="'+t.dataset.current+'"]').focus({preventScroll:true});
+  }
+  net.onclick=eq.onclick=choose;
+  $("tileMode").onclick=()=>{numbers=!numbers;show();};
+
   function show(){
     const {w,h,pieces,d=1}=tiling,i=+idx.value,[x,y,s]=pieces[i];
     const val=(a,b=d)=>a%b===0?String(a/b):(a/gcd(a,b))+"/"+(b/gcd(a,b));
@@ -1437,10 +1492,12 @@ function initTiles(id){
     $("tileRead").innerHTML=metrics.map(([k,v])=>'<span>'+k+' <b>'+v+'</b></span>').join("");
     $("tileHint").textContent=(+sel.value===10?"上方和下方各有一个矩形，分别补上一个正方形。为了便于比较，图中保留了缩放为单位正方形之前的尺寸。":"")+
       "左上角为原点，横坐标向右增大，纵坐标向下增大。点选正方形查看边长和位置。";
+    diagram(i);
   }
   function load(){
     const i=+sel.value;
-    tiling=i===10?tileAssembly(seeds,n):[...figures,...seeds][i];
+    tiling=i===10?tileAssembly(seeds,n):i===11?{w:66,h:64,pieces:figures[0].pieces.map(p=>p.map(v=>2*v))}:[...figures,...seeds][i];
+    eq.open=i===11&&(id.startsWith("eq-")||id==="ex-4.7");
     $("tileSteps").hidden=i!==10;
     $("tileStep").textContent="第 "+n+" 步";
     $("tilePrev").disabled=n===0;
