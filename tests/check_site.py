@@ -558,6 +558,32 @@ class SiteTests(unittest.TestCase):
                 i = steps[i]
             self.assertFalse(i == 0 and len(visited) == 6)
 
+    def test_cartesian_layer_counts(self):
+        demo = self.db["boxCut"]
+        table = demo["sets"]
+        self.assertEqual(len(table), 254)
+        vertices, edges, cuts = [], [], set()
+        for k, (inside, border, rest, cross) in enumerate(table, 1):
+            self.assertEqual(inside, [i for i in range(8) if k & (1 << i)])
+            expected = {(i, j) for i in inside for j in range(8) if j not in inside and
+                        (i % 4 == j % 4 or (i // 4 == j // 4 and (i-j) % 4 in (1, 3)))}
+            self.assertCountEqual(map(tuple, cross), expected)
+            self.assertCountEqual(border, {j for i, j in expected})
+            self.assertEqual(rest, sorted(set(range(8))-set(inside)-set(border)))
+            if rest:
+                self.assertGreaterEqual(len(border), 3)
+                if len(border) == 3:
+                    vertices.append(k)
+                    cuts.add(tuple(sorted(border)))
+            self.assertGreaterEqual(len(cross), 3)
+            if len(cross) == 3:
+                edges.append(k)
+            if k == 228:
+                self.assertEqual((inside, sorted(border), rest), ([2, 5, 6, 7], [1, 3, 4], [0]))
+                self.assertEqual([sum(i//4 == y for i in border) for y in [0, 1]], [2, 1])
+        self.assertEqual((len(vertices), len(edges), len(cuts)), (16, 16, 8))
+        self.assertEqual((demo["vertex"], demo["edge"]), (vertices, edges))
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

@@ -3307,6 +3307,95 @@ function initBoxDemo(id){
   draw();
 }
 
+const boxCutViews=new Map([
+  ...["prop-7.4.1","text-7.4-slices","text-7.4-figure719","eq-7.4.1","eq-7.4.2","eq-7.4.3","eq-7.4.4","eq-7.4.7"].map(k=>[k,0]),
+  ...["eq-7.4.6","text-7.4-counter","thm-7.4.2","cor-7.4.2","text-7.4-profiles"].map(k=>[k,1]),
+  ...["text-7.4-cuts","thm-7.4.3","cor-7.4.3","problem-7.4.4"].map(k=>[k,2])]);
+function boxCutPanel(){
+  return '<figure class="viz" id="boxCutPanel"><div class="vizBar" id="bcModes"></div>'+
+    '<div class="vizBar" id="bcSet"></div><div class="vizBar" id="bcPage"></div>'+
+    '<div id="bcLegend"></div><div id="bcGraph"></div><div id="bcRead" aria-live="polite"></div>'+
+    '<div id="bcLayers"></div><div id="bcMath"></div><figcaption>点选顶点，将它加入或移出 H。每条边代表两条反向弧。</figcaption></figure>';
+}
+function initBoxCut(id){
+  const root=$("boxCutPanel"),data=db.boxCut,all=data.sets.map((_,i)=>i+1),
+    points=[0,1,2,3,4,5,6,7],links=points.flatMap(i=>[[i,i%4===3?i-3:i+1],...(i<4?[[i,i+4]]:[])]),
+    x=i=>i%4,y=i=>i>>2,tag=i=>"("+x(i)+","+y(i)+")",sub=i=>"₀₁₂₃"[i],
+    set=a=>a.length?"{"+a.map(tag).join(", ")+"}":"∅",
+    button=(k,v,t,active=null)=>'<button data-bc="'+k+'" data-v="'+v+'"'+(active===null?"":' aria-pressed="'+active+'"')+'>'+t+'</button>',
+    pos=i=>[39+94*x(i),173-110*y(i)],start=boxCutViews.get(id);
+  let mode=start,k=[1,228,1][start],scope=mode;
+  function draw(){
+    const [a,b,c,d]=data.sets[k-1],choices=[all,data.vertex,data.edge][scope],idx=choices.indexOf(k),
+      has=i=>a.includes(i),part=i=>has(i)?"H":b.includes(i)?"S":"T",
+      f=[0,1,2,3].find(j=>a.some(i=>x(i)===j)&&!a.some(i=>x(i)===(j+1)%4)),g=(f+1)%4,
+      cross=(i,j)=>has(i)!==has(j),show=mode===0&&f!==undefined,
+      sample=show?a.filter(i=>x(i)===f):[],first=i=>sample.some(t=>t===i||g+4*y(t)===i),
+      sizes=(fn,n)=>Array.from({length:n},(_,t)=>b.filter(i=>fn(i)===t).length),
+      sx=sizes(x,4),sy=sizes(y,2);
+    $("bcModes").innerHTML=["图 7.19 的计数方法","式 (7.4.6) 的反例","边割计数"].map((t,i)=>button("mode",i,t,i===mode)).join("");
+    $("bcSet").innerHTML=["全部点集","最小分离集","最小边割"].map((t,i)=>button("scope",i,t,i===scope)).join("")+
+      button("rev",0,"取补集")+button("reset",0,"恢复");
+    $("bcPage").innerHTML=button("move",-1,"上一个")+'<label>第 <select id="bcIndex" aria-label="点集序号">'+
+      choices.map((t,i)=>'<option value="'+t+'"'+(i===idx?" selected":"")+'>'+(i+1)+'</option>').join("")+
+      '</select> 个，共 '+choices.length+' 个</label>'+button("move",1,"下一个");
+    $("bcLegend").innerHTML='<span class="bcMark">H　'+a.length+'</span><span class="bcTouch">外邻集 S　'+b.length+
+      '</span><span>外部 H′　'+c.length+'</span><span>出弧　'+d.length+'</span>';
+    let svg='<svg viewBox="0 0 360 236" role="group" aria-label="四边形与单边图的笛卡尔乘积">';
+    for(const [i,j] of links){
+      const [px,py]=pos(i),[qx,qy]=pos(j),wrap=Math.abs(i-j)===3,t=y(i)?-6:242,
+        style=mode===2&&cross(i,j)?"bcCross":show&&first(i)&&first(j)&&x(i)!==x(j)?"bcActive":has(i)&&has(j)?"bcInner":"bcLine";
+      svg+='<path class="'+style+'" d="M'+px+' '+py+(wrap?' C'+px+' '+t+' '+qx+' '+t+' ':' L')+qx+' '+qy+'"/>';
+    }
+    points.forEach(i=>{
+      const [px,py]=pos(i),key=part(i),disabled=[0,255].includes(k^(1<<i));
+      svg+='<g class="bc'+key+'" data-bc="node" data-v="'+i+'" role="button" aria-pressed="'+has(i)+'" aria-disabled="'+disabled+
+        '" aria-label="'+tag(i)+' '+(key==="T"?"H′":key)+'" tabindex="0" transform="translate('+px+','+py+')"><circle r="26"/>'+
+        '<text y="1">'+tag(i)+'</text></g>';
+    });
+    $("bcGraph").innerHTML=svg+"</svg>";
+    const layer=(fn,j)=>a.filter(i=>fn(i)===j).length,
+      table=(fn,items,title)=>'<table><thead><tr><th>'+title+'</th><th>|H|</th><th>|S|</th><th>|H′|</th></tr></thead><tbody>'+
+        items.map((n,j)=>'<tr'+(mode===1&&fn===y&&n<2&&layer(fn,j)&&c.length&&f!==undefined?' class="bcSmall"':"")+'><th>'+
+          (fn===y?"y":"x")+" = "+j+'</th><td>'+layer(fn,j)+'</td><td>'+n+'</td><td>'+c.filter(i=>fn(i)===j).length+'</td></tr>').join("")+'</tbody></table>';
+    $("bcLayers").innerHTML=table(x,sx,"固定 x")+table(y,sy,"固定 y");
+    $("bcRead").textContent="H = "+set(a);
+    let note=c.length?(b.length===3?"S 是最小分离集。":"S = "+set(b)):"外部为空，删去外邻集后只剩 H。";
+    if(mode===0&&show){
+      note="x = "+f+"，x′ = "+g+"。加粗的边连接 Gₓ 和 Fₓ 中第二坐标相同的点。"+
+        "|Gₓ| = |Fₓ| = "+sample.length+"，|Sₓ| + |Sₓ′| = "+sx[f]+" + "+sx[g]+" ≥ δ₂⁺ + 1 = 2。";
+    }else if(mode===1&&f!==undefined&&c.length){
+      const u=sy.findIndex((n,j)=>n<2&&layer(y,j));
+      if(u!==-1)note+=" y = "+u+" 这一层没有 H′ 中的顶点，|S"+sub(u)+"| = "+sy[u]+" < κ₁ = 2。";
+    }else if(mode===2){
+      note="虚线表示割中的边。沿第一坐标有 "+d.filter(([i,j])=>x(i)!==x(j)).length+" 条，沿第二坐标有 "+
+        d.filter(([i,j])=>y(i)!==y(j)).length+" 条。"+(d.length===3?"这是最小边割。":"最小边割只有 3 条边。");
+    }
+    $("bcMath").textContent=note;
+  }
+  function act(el){
+    if(el.getAttribute("aria-disabled")==="true")return;
+    const cmd=el.dataset.bc,v=+el.dataset.v;
+    if(cmd==="mode"||cmd==="reset"){if(cmd==="mode")mode=v;scope=mode;k=[1,228,1][mode]}
+    if(cmd==="scope"){
+      scope=v;
+      if(v)mode=v;
+      const r=[all,data.vertex,data.edge][scope];if(!r.includes(k))k=r[0];
+    }
+    if(cmd==="node"||cmd==="rev"){
+      k=cmd==="node"?k^(1<<v):255-k;
+      if(![all,data.vertex,data.edge][scope].includes(k))scope=0;
+    }
+    if(cmd==="move"){const r=[all,data.vertex,data.edge][scope];k=r[(r.indexOf(k)+r.length+v)%r.length]}
+    draw();
+    root.querySelector('[data-bc="'+cmd+'"][data-v="'+v+'"]')?.focus({preventScroll:true});
+  }
+  root.addEventListener("click",e=>{const z=e.target.closest("[data-bc]");if(z)act(z)});
+  root.addEventListener("keydown",e=>{if(e.target.matches("g[data-bc]")&&["Enter"," "].includes(e.key)){e.preventDefault();act(e.target)}});
+  root.addEventListener("change",e=>{if(e.target.id==="bcIndex"){k=+e.target.value;draw();$("bcIndex").focus({preventScroll:true})}});
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -7179,6 +7268,7 @@ function renderDetail() {
     (involViews.has(r.id)?involPanel():"")+
     (vt6Views.has(r.id)?vt6Panel():"")+
     (boxDemoViews.has(r.id)?boxDemoPanel():"")+
+    (boxCutViews.has(r.id)?boxCutPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -7247,6 +7337,7 @@ function renderDetail() {
   if($("involPanel"))initInvol(r.id);
   if($("vt6Panel"))initVt6(r.id);
   if($("boxDemoPanel"))initBoxDemo(r.id);
+  if($("boxCutPanel"))initBoxCut(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

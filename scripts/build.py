@@ -103,6 +103,7 @@ def export(names):
         invol = json.loads((Path(d) / "invol.json").read_text())
         vt6 = json.loads((Path(d) / "vt6.json").read_text())
         boxDemo = json.loads((Path(d) / "boxDemo.json").read_text())
+        boxCut = json.loads((Path(d) / "boxCut.json").read_text())
         total_tables = json.loads((Path(d) / "totalTables.json").read_text())
         fan = json.loads((Path(d) / "fan.json").read_text())
         edge_colors = json.loads((Path(d) / "edgeColors.json").read_text())
@@ -139,7 +140,7 @@ def export(names):
     return result, dict(drawings=drawings, views=views, branches=branches, subdivision=subdivision, ramsey=ramsey, figure126=figure126,
                         networks=networks, tours=tours, matrices=matrices, powers=powers,
                         figure25=figure25, alkanes=alkanes, vectors=vectors, counts=counts, mst=mst,
-                        paths=paths, flows=flows, colors=colors, edgeColors=edge_colors, listPens=listPens, atlas=atlas, race=race, tait=tait, audit=audit, rimInk=rimInk, inkFlow=inkFlow, petAct=petAct, cirSteps=cirSteps, semi=semi, atom=atom, pairCut=pairCut, cay=cay, fr=fr, invol=invol, vt6=vt6, boxDemo=boxDemo, totalTables=total_tables, fan=fan, diagonals=diagonals, pathColors=path_colors, kempe=kempe, hajos=hajos, matching=matching, puzzles=puzzles, circuit=circuit, faces=faces, grids=grids, duals=duals, dmp=dmp)
+                        paths=paths, flows=flows, colors=colors, edgeColors=edge_colors, listPens=listPens, atlas=atlas, race=race, tait=tait, audit=audit, rimInk=rimInk, inkFlow=inkFlow, petAct=petAct, cirSteps=cirSteps, semi=semi, atom=atom, pairCut=pairCut, cay=cay, fr=fr, invol=invol, vt6=vt6, boxDemo=boxDemo, boxCut=boxCut, totalTables=total_tables, fan=fan, diagonals=diagonals, pathColors=path_colors, kempe=kempe, hajos=hajos, matching=matching, puzzles=puzzles, circuit=circuit, faces=faces, grids=grids, duals=duals, dmp=dmp)
 
 
 def validate_evidence(targets, decls):
