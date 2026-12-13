@@ -2786,6 +2786,176 @@ function initCay(id){
   draw();
 }
 
+const frViews=new Map([
+  ["def-7.3-p309-1",[0,1]],["text-7.3-figure717",[0,1]],["thm-7.3.4",[0,1]],
+  ["text-7.3-levels",[0,1]],["text-7.3-length",[0,1]],["text-7.3-extension",[0,1]],
+  ["text-7.3-reflection",[2,0]],["problem-7.3.3",[1,2]],["problem-7.3.4",[0,1]],
+  ["text-7.3-perm4",[1,0]],["text-7.3-fourcut",[1,2]],["text-7.3-foursign",[1,3]],
+  ["problem-7.3.7",[1,0]]]);
+function frPanel(){
+  return '<figure id="frPanel" class="viz"><div id="frExamples" class="vizBar"></div><div id="frModes" class="vizBar"></div>'+
+    '<div id="frChoices" class="vizBar"></div><div id="frScroll"><div id="frPlot"></div></div>'+
+    '<div id="frFocus"></div><div id="frRead" aria-live="polite"></div>'+
+    '<figcaption id="frGuide"></figcaption><details id="frTable"><summary>置换表</summary><div></div></details></figure>';
+}
+function initFr(id){
+  const host=$("frPanel"),{next,perms,lengths,reflect}=db.fr,
+    positions=[[[380,302],[380,45],[501,503],[259,503],[47,626],[713,626]],[[159,36],[601,36],[141,141],[724,159],[206,206],[36,159],[310,249],[724,601],[619,141],[601,724],[36,601],[141,619],[450,249],[249,310],[554,206],[511,310],[159,724],[619,619],[206,554],[249,450],[310,511],[511,450],[554,554],[450,511]]],
+    vectors=[[[0,0,21.45,18],[24.25,-14,24.25,-14],[0,0,28,0],[-24.25,-14,-24.25,-14],[0,0,-26.31,9.58],[0,28,0,28],[0,0,4.86,-27.57],[24.25,14,24.25,14],[0,0,-14,-24.25],[0,28,0,28],[0,0,-14,24.25],[-24.25,14,24.25,-14]],[[0,0,0,-14],[13.79,2.43,13.79,2.43],[-4.1,11.28,-2.43,13.79],[0,0,7,-12.12],[9.9,-9.9,9.9,-9.9],[3.62,13.52,3.62,13.52],[0,0,-13.52,3.62],[-2.43,-13.79,9,10.72],[12.69,-5.92,5.92,-12.69],[0,0,14,0],[-2.43,13.79,-2.43,13.79],[-11.28,-4.1,-13.79,-2.43],[0,0,-9.9,9.9],[-4.79,13.16,-7,12.12],[-3.62,13.52,-2.08,11.82],[0,0,-12.12,-7],[-9.9,-9.9,-9.9,-9.9],[13.52,-3.62,13.52,-3.62],[0,0,0,-14],[3.62,13.52,1.22,-13.95],[-2.43,-13.79,-3.62,-13.52],[0,0,12.12,7],[9.9,9.9,9.9,9.9],[-13.52,3.62,-13.52,3.62],[0,0,-3.62,-13.52],[13.79,-2.43,-10.72,9],[5.92,12.69,12.69,5.92],[0,0,7,-12.12],[-13.79,-2.43,-13.79,-2.43],[4.1,-11.28,2.43,-13.79],[0,0,-14,0],[2.43,-13.79,2.43,-13.79],[11.28,4.1,5.92,12.69],[0,0,3.62,13.52],[-13.79,2.43,10.72,-9],[-5.92,-12.69,-12.69,-5.92],[0,0,0,14],[4.79,13.16,2.08,11.82],[3.62,13.52,3.62,13.52],[0,0,14,0],[-10.39,6,-2.72,10.14],[13.79,2.43,13.52,-3.62],[0,0,-9.9,-9.9],[11.82,2.08,-13.95,-1.22],[-8.03,11.47,-11.82,-2.08],[0,0,14,0],[-13.52,3.62,3.59,-9.87],[13.79,-2.43,13.52,-3.62],[0,0,-7,12.12],[-9.9,9.9,-9.9,9.9],[-3.62,-13.52,-3.62,-13.52],[0,0,13.52,-3.62],[2.43,13.79,-9,-10.72],[-12.69,5.92,-5.92,12.69],[0,0,9.9,9.9],[13.16,4.79,12.12,7],[8.03,-11.47,11.82,2.08],[0,0,-14,0],[13.52,-3.62,-13.95,-1.22],[-13.79,2.43,-13.52,3.62],[0,0,0,-14],[6,10.39,10.14,2.72],[2.43,-13.79,-3.62,-13.52],[0,0,-14,0],[-13.16,4.79,-11.82,2.08],[-13.79,-2.43,-12.12,7],[0,0,9.9,-9.9],[-2.08,11.82,1.22,-13.95],[-11.47,-8.03,2.08,-11.82],[0,0,0,14],[-3.62,-13.52,9.87,3.59],[2.43,13.79,3.62,13.52]]],
+    colors=["var(--accent)","var(--warn)","var(--keyword)"],
+    options=(key,names,sel)=>names.map((s,i)=>'<button data-fr="'+key+'" data-n="'+i+'" aria-pressed="'+(i===sel)+'">'+s+'</button>').join(""),
+    act=(key,label)=>'<button data-fr="'+key+'">'+label+'</button>',
+    groupList=["图 7.17","四元对称群","单个生成元"],
+    label=i=>type===1?String(i):"g"+"₀₁₂₃₄₅"[i],
+    selected=()=>type===1?["a","b","ab"]:["1","2"],
+    cycles=p=>{
+      let s="",seen=new Set();
+      p.forEach((v,i)=>{
+        if(v===i||seen.has(i))return;
+        let a=i,l=[];
+        do{l.push(a+1);seen.add(a);a=p[a]}while(a!==i);
+        s+="("+l.join(" ")+")";
+      });
+      return s||"e";
+    },
+    site=(xy,index,text,caption,cls,rad,fs,key="site")=>'<g class="frSite '+cls+'" transform="translate('+xy.join(" ")+
+      ')" data-fr="'+key+'" data-n="'+index+'" role="button" tabindex="0" aria-label="'+caption+'"><title>'+caption+
+      '</title><circle r="'+rad+'"/><text style="font-size:'+fs+'px" y="'+(fs*.34)+'">'+text+'</text></g>',
+    path=(a,b,w)=>'<path d="M'+a+'L'+b+'" fill="none" stroke="currentColor" stroke-width="'+w+'"/>',
+    dot=(p,r)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="currentColor"/>',
+    shifted=(p,vec,n=1)=>p.map((v,i)=>v+vec[i]*n);
+  let [type,mode]=frViews.get(id),x=type?0:1,k=type?0:1,solo=false,zoom=1,mirror=0;
+  function triangle(){
+    const xy=reflect.map((_,i)=>{
+      const a=(3*Math.floor(i/4)+Math.min(2,i%4)-.5)*2*Math.PI/9,r=i%4===3?178:121;
+      return [207+r*Math.sin(a),207-r*Math.cos(a)];
+    });
+    let s='<svg viewBox="0 0 414 414" role="group" aria-label="一个生成元"><path d="M207,14V400" stroke="var(--minor)" stroke-width="1.6" stroke-dasharray="5 5"/>';
+    xy.forEach((pt,i)=>{
+      if(i%4===3)return;
+      s+=path(pt,xy[(i+(i%4===2?2:1))%12],2.2);
+      if(i%4===2)s+=path(pt,xy[i+1],2.2);
+    });
+    xy.forEach((pt,i)=>{
+      s+=site(pt,i,i,i+" ↦ "+reflect[i],(i%4===0?"frOld ":"")+(i===mirror?"frChosen":i===reflect[mirror]?"frImage":""),19,16,"mirror");
+    });
+    $("frPlot").innerHTML=s+'</svg>';
+    $("frModes").innerHTML="";
+    $("frChoices").innerHTML='<span>顶点数　12</span><span>边数　12</span>';
+    $("frFocus").innerHTML="";
+    $("frRead").innerHTML='<b>反射　'+mirror+' ↦ '+reflect[mirror]+'</b><div>原顶点　0、4、8</div><div>原顶点的像　'+
+      [0,4,8].map(i=>reflect[i]).join("、")+'</div>';
+    $("frGuide").textContent="沿虚线反射后，原顶点与部分新增顶点互换。点选顶点，查看它在反射下的像。";
+    $("frTable").hidden=true;
+    $("frPlot").style.width="100%";
+  }
+  function replacement(a,b,k){
+    const [l,r]=lengths[k],ends=[[34,121],[165,121],[336,121],[467,121]];
+    let s='<svg viewBox="0 0 501 172" role="img" aria-label="'+label(a)+' → '+label(b)+'"><g color="'+colors[k]+'">';
+    ends.slice(1).forEach((v,i)=>{s+=path(ends[i],v,3.3)});
+    [l,r].forEach((n,i)=>{
+      const p=ends[i+1],w=[i?18:-18,-19];
+      for(let j=0;j<n;j++)s+=path(shifted(p,w,j),shifted(p,w,j+1),2.6)+dot(shifted(p,w,j+1),5.1);
+      s+='<text x="'+(p[0]+(i?-31:31))+'" y="65" class="frMeasure">'+n+'</text>';
+    });
+    ends.forEach((p,i)=>{
+      s+=dot(p,i===0||i===3?11:7)+'<text x="'+p[0]+'" y="157">'+[label(a),"u","u′",label(b)][i]+'</text>';
+    });
+    return s+'</g></svg>';
+  }
+  function expansion(a,b,k,ix,hot){
+    const [x1,y1]=a,[x2,y2]=b,dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy),
+      r=k===0?(type?-11:-20):k===1?0:type?-18:-4,
+      t=type?Math.min(.36,Math.max(.34,49/d)):Math.min(.39,Math.max(.29,49/d)),
+      pos=z=>[x1+dx*z-dy*r/d,y1+dy*z+dx*r/d],pts=[pos(t),pos(1-t)],v=vectors[type][ix],
+      rad=type?3.1:6,w=hot?(type?4:5):(type?1.65:2.8);
+    let s=path(a,pts[0],w)+path(pts[0],pts[1],w)+path(pts[1],b,w);
+    pts.forEach((p,i)=>{
+      const step=v.slice(2*i,2*i+2);
+      s+=dot(p,rad);
+      for(let j=1;j<=lengths[k][i];j++)s+=path(shifted(p,step,j-1),shifted(p,step,j),w)+dot(shifted(p,step,j),rad);
+    });
+    return s;
+  }
+  function arrow(a,b,j,hot){
+    const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),u=dx/d,v=dy/d,
+      r=j===0?(type?-8:-11):0,l=type?24:34,base=[a[0]-v*r,a[1]+u*r],tip=[b[0]-v*r-u*l,b[1]+u*r-v*l],
+      m=type?15:21,h=m*.44;
+    return path(base,tip,hot?(type?6:8):(type?3.1:4.3))+'<path fill="currentColor" d="M'+tip+'l'+(-m*u+h*v)+','+(-m*v-h*u)+
+      'l'+(-2*h*v)+','+(2*h*u)+'Z"/>';
+  }
+  function draw(){
+    $("frExamples").innerHTML=options("group",groupList,type);
+    if(type===2){triangle();return}
+    const xy=positions[type],labels=selected(),a=type===1?next:db.cay.mul.map(r=>r.slice(1,3)),N=a.length,M=a[0].length,
+      groups=type?perms:db.cay.perms,y=a[x][k],A=[x,a[x][0]].sort((a,b)=>a-b),cut=mode>1,
+      hit=(i,j)=>mode===2?A.includes(i)&&!A.includes(j):A.includes(j)&&!A.includes(i),
+      near=[],blobs=[],expanded=mode===1,
+      size=expanded?N*(2*M*M+M+1):N,edges=expanded?2*N*M*(M+1):N*M;
+    $("frModes").innerHTML=options("mode",["Cayley 图","Frucht 图"].concat(type?["外邻集","内邻集"]:[]),mode);
+    $("frChoices").innerHTML=(cut?act("other","换一个正原子"):
+      '<span>弧的颜色</span>'+options("color",labels,k)+act("toggle",solo?"全部弧":"只看一种颜色"))+
+      act("zoom",zoom===1?"放大":zoom===2?"缩小":"还原");
+    a.forEach((row,i)=>row.forEach((j,c)=>{
+      if(!cut&&solo&&c!==k)return;
+      const hot=cut?hit(i,j):x===i&&c===k,p=xy[i],q=xy[j];
+      if(cut&&hot)near.push(mode===2?j:i);
+      blobs.push([hot,'<g class="frLink'+(hot?" frPrimary":"")+'" data-color="'+c+'" data-start="'+i+'" data-end="'+j+
+        '" style="color:'+colors[c]+';opacity:'+(hot?1:cut?.14:.64)+'"><title>'+label(i)+' → '+label(j)+
+        ' · '+labels[c]+'</title>'+(expanded?expansion(p,q,c,i*M+c,hot):arrow(p,q,c,hot))+'</g>']);
+    }));
+    const T=Array.from(new Set(near)).sort((a,b)=>a-b);
+    let svg='<svg viewBox="0 0 760 '+(type?760:738)+'" role="group" aria-label="'+(expanded?"Frucht":"Cayley")+
+      ' · '+groupList[type]+'">'+blobs.sort((a,b)=>a[0]-b[0]).map(d=>d[1]).join("");
+    xy.forEach((p,i)=>{
+      const mark=(cut?A.includes(i):i===x)?"frChosen":(cut?T.includes(i):i===y)?"frImage":"";
+      svg+=site(p,i,label(i),label(i)+" = "+cycles(groups[i]),mark,type?21:31,type?22:30);
+    });
+    $("frPlot").style.width=(zoom*100)+"%";
+    $("frPlot").innerHTML=svg+'</svg>';
+    const counts='<div class="frCounts"><span>顶点数　'+size+'</span><span>'+(expanded?"边数":"弧数")+'　'+edges+'</span></div>';
+    $("frFocus").innerHTML=cut?"":'<div class="vizBar">'+act("prev","前一条")+'<b>'+label(x)+' → '+label(y)+
+      '　'+labels[k]+'</b>'+act("next","后一条")+'</div>'+(expanded?replacement(x,y,k):"");
+    $("frRead").innerHTML=(cut?'<div>正原子　<b>{'+A.join(", ")+'}</b></div><div>'+(mode===2?"外邻集":"内邻集")+
+      '　<b>{'+T.join(", ")+'}</b></div>':'<div>'+label(x)+' = '+cycles(groups[x])+'　'+label(y)+' = '+cycles(groups[y])+'</div>'+
+      (expanded?'<p>从 u 和 u′ 分别接出长为 '+lengths[k][0]+' 和 '+lengths[k][1]+' 的路。</p>':""))+counts;
+    $("frGuide").textContent=(cut?(mode===2?"加粗的弧从所选原子指向外邻集。":"加粗的弧从内邻集指向所选原子。"):
+      "选择一个原顶点，再选择从它出发的一条弧。"+(expanded?"粗线标出替换这条弧时用到的边。":"")+(solo?"其余各边未画出。":""))+
+      (type?"圆内为置换编号。按从右到左的顺序施行置换。":"");
+    $("frTable").hidden=false;
+    $("frTable").lastElementChild.innerHTML='<table><thead><tr><th>x</th><th>置换</th>'+labels.map(l=>'<th>'+l+'</th>').join("")+
+      '</tr></thead><tbody>'+a.map((row,i)=>'<tr class="'+(i===x?"frCurrent":"")+'"><th>'+label(i)+'</th><td>'+cycles(groups[i])+
+      '</td>'+row.map((t,c)=>'<td><button data-fr="cell" data-n="'+(i*M+c)+'" aria-pressed="'+
+        (i===x&&c===k&&!cut)+'">'+label(t)+'</button></td>').join("")+'</tr>').join("")+'</tbody></table>';
+  }
+  function use(el){
+    const name=el.dataset.fr,num=+el.dataset.n,focus=document.activeElement===el,M=type?3:2,N=type?24:6;
+    if(name==="group"){type=num;mode=type===0?1:0;x=type?0:1;k=type?0:1;solo=false;zoom=1;mirror=0}
+    if(name==="mode"){mode=num;solo=false}
+    if(name==="color")k=num;
+    if(name==="site")x=num;
+    if(name==="mirror")mirror=num;
+    if(name==="cell"){x=Math.floor(num/M);k=num%M;if(mode>1)mode=0}
+    if(name==="toggle")solo=!solo;
+    if(name==="other"){const first=Math.min(x,next[x][0]);x=next.findIndex((r,i)=>i>first&&i<r[0]);if(x<0)x=0}
+    if(name==="prev"||name==="next"){
+      const nextArc=(x*M+k+(name==="prev"?-1:1)+N*M)%(N*M);
+      x=Math.floor(nextArc/M);k=nextArc%M;
+    }
+    if(name==="zoom")zoom=zoom===1?2:1;
+    draw();
+    if(zoom>1&&name!=="mirror"){
+      const range=$("frScroll"),node=$("frPlot").querySelector(".frChosen").getBoundingClientRect(),box=range.getBoundingClientRect();
+      range.scrollLeft+=node.left+node.width/2-box.left-box.width/2;
+      range.scrollTop+=node.top+node.height/2-box.top-box.height/2;
+    }
+    if(focus)host.querySelector('[data-fr="'+name+'"]'+(Number.isInteger(num)?'[data-n="'+num+'"]':""))?.focus({preventScroll:true});
+  }
+  host.onclick=e=>{const el=e.target.closest("[data-fr]");if(el)use(el)};
+  host.onkeydown=e=>{if(e.target.matches("g[data-fr]")&&[" ","Enter"].includes(e.key)){e.preventDefault();use(e.target)}};
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -6654,6 +6824,7 @@ function renderDetail() {
     (atomViews.has(r.id)?atomPanel():"")+
     (pairCutViews.has(r.id)?pairCutPanel():"")+
     (cayViews.has(r.id)?cayPanel():"")+
+    (frViews.has(r.id)?frPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -6718,6 +6889,7 @@ function renderDetail() {
   if($("atomPanel"))initAtom(r.id);
   if($("pairCutPanel"))initPairCut(r.id);
   if($("cayPanel"))initCay(r.id);
+  if($("frPanel"))initFr(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

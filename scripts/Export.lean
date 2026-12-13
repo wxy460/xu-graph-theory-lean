@@ -906,6 +906,24 @@ def cayData : Json :=
     ("perms",toJson (l.map fun i => (List.finRange 3).map fun j => (Six.element i j).val)),
     ("pairs",toJson ((List.finRange 8).map fun i => [(Eight.code i).1.val,(Eight.code i).2.val]))]
 
+open Xu.Cayley Xu.Cayley.Frucht in
+def frData : Json :=
+  let s := List.finRange 24
+  let ar : {m : ℕ} → Fin m → List Nat := fun i => [len i false,len i true]
+  let t := fun _ : Fin 1 => Triangle.a
+  let tag : Point Triangle.C 1 → Nat := fun p =>
+    match p with
+    | .site x => 4*x.toAdd.val
+    | .arm x _ b j _ => 4*x.toAdd.val+1+b.toNat+j
+  let reflectionData := (List.finRange 3).flatMap fun i =>
+    let x := Multiplicative.ofAdd i
+    ([.site x,center x 0 false,center x 0 true,.arm x 0 true 1 (by decide)] :
+      List (Point Triangle.C 1)).map (fun v => tag (reflect t v))
+  Json.mkObj [("perms",toJson (s.map fun i => (List.finRange 4).map fun k => (Four.element i k).val)),
+    ("next",toJson (s.map fun i => (List.finRange 3).map fun k => (four_target i k).val)),
+    ("lengths",toJson ((List.finRange 3).map ar)),
+    ("reflect",toJson reflectionData)]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1110,6 +1128,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/atom.json") atomData.compress
   IO.FS.writeFile (dir ++ "/pairCut.json") pairCutData.compress
   IO.FS.writeFile (dir ++ "/cay.json") cayData.compress
+  IO.FS.writeFile (dir ++ "/fr.json") frData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

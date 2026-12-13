@@ -436,6 +436,30 @@ class SiteTests(unittest.TestCase):
             for j, (x, y) in enumerate(labels) if i < j and
             ((x-a) % 4, (y-b) % 2) in {(1, 0), (1, 1), (2, 0), (3, 0), (3, 1)}])
 
+    def test_frucht_lengths_and_atoms(self):
+        data = self.db["fr"]
+        perms, nxt = data["perms"], data["next"]
+        self.assertEqual(set(map(tuple, perms)), set(itertools.permutations(range(4))))
+        self.assertEqual(perms[:4], [[0, 1, 2, 3], [1, 0, 2, 3], [2, 1, 3, 0], [2, 0, 3, 1]])
+        self.assertEqual(data["lengths"], [[0, 1], [2, 3], [4, 5]])
+        for i, row in enumerate(nxt):
+            for j, dest in enumerate(row, 1):
+                self.assertEqual(perms[dest], [perms[i][k] for k in perms[j]])
+            pair = {i, row[0]}
+            out = {v for u in pair for v in nxt[u]} - pair
+            incoming = {u for u, r in enumerate(nxt) if pair.intersection(r)} - pair
+            self.assertEqual(len(out), 2)
+            self.assertEqual(len(incoming), 4)
+        for count, hues, vertices, edges in [(6, 2, 66, 72), (24, 3, 528, 576)]:
+            self.assertEqual(count * (1 + sum(sum(p)+2 for p in data["lengths"][:hues])), vertices)
+            self.assertEqual(vertices + count*(hues-1), edges)
+        ref = data["reflect"]
+        self.assertEqual([ref[i] for i in (0, 4, 8)], [1, 9, 5])
+        self.assertEqual([ref[i] for i in ref], list(range(12)))
+        links = {(v, (v + (2 if v%4 == 2 else 1)) % 12) for v in range(12) if v%4 != 3}
+        links |= {(i, i+1) for i in (2, 6, 10)}
+        self.assertEqual({frozenset(e) for e in links}, {frozenset((ref[u], ref[v])) for u, v in links})
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]
