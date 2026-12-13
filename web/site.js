@@ -963,6 +963,57 @@ function initSplit(){
   option.onchange=removed.onchange=show;
   show();
 }
+const contractionViews=new Set(["text-3.1-figure36","text-3.1-shrink","thm-3.1.5"]);
+function contractionPanel(){
+  return '<figure class="viz" id="shrinkPanel"><div class="vizBar" id="shrinkChoices"></div>'+
+    '<div id="shrinkPlots"></div><div id="shrinkStats" aria-live="polite"></div>'+
+    '<figcaption>点选 x 的邻点，可切换要收缩的边。粗线表示所选边，同色的两条边合并后保留一条。p 表示合并后的顶点。'+
+    ' <a href="#text-3.1-figure35">图 3.5 的两种画法 ↗</a></figcaption></figure>';
+}
+function initContraction(){
+  const original=db.grids.fig34, data=original.contractions, labels=["z₁","z₂","z₃","x","y"];
+  const tabs=$("shrinkChoices"), plots=$("shrinkPlots");
+  tabs.innerHTML='<strong>图 3.6</strong><span>选择要收缩的边</span>'+[...data].reverse().map(([v])=>
+    '<button type="button" data-end="'+v+'">x'+labels[v]+'</button>').join("");
+  function show(v,focus=false){
+    const [common,f]=data.find(([u])=>u===v)[1];
+    tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.end===v)));
+    const reduced=common.length===3?db.grids.fig36five:db.grids.fig36six, merged=f[v];
+    const point=([x,y])=>[146+12*x,211-13*y];
+    function graph(after){
+      const g=after?reduced:original, pts=g.points.map(point);
+      const label=u=>after?(u===merged?"p":labels[f.indexOf(u)]):labels[u];
+      const marks=after?[merged]:[3,v], neighbors=after?common.map(i=>f[i]):common;
+      const line=([a,b])=>{
+        const pick=marks.includes(a)&&marks.includes(b);
+        const i=neighbors.indexOf(marks.includes(a)?b:marks.includes(b)?a:-1);
+        return '<path class="'+(pick?"picked":i<0?"":"pair pair"+i)+'" d="M'+pts[a]+'L'+pts[b]+'"/>';
+      };
+      const node=([x,y],u)=>{
+        const use=!after&&u!==3;
+        return '<g transform="translate('+x+' '+y+')" class="'+(marks.includes(u)?"active":"")+'"'+
+          (use?' role="button" tabindex="0" data-neighbor="'+u+'" aria-label="x'+labels[u]+
+            '" aria-pressed="'+(u===v)+'"':'')+'><circle r="14"/><text>'+label(u)+'</text></g>';
+      };
+      const caption=(after?"收缩后":"收缩前")+"　"+pts.length+" 个顶点，"+g.edges.length+" 条边";
+      return '<div><svg viewBox="0 0 292 237" role="'+(after?"img":"group")+'" aria-label="'+caption+'">'+
+        g.edges.map(line).join("")+pts.map(node).join("")+'</svg>'+caption+'</div>';
+    }
+    plots.innerHTML=graph(false)+graph(true);
+    plots.querySelectorAll("[data-neighbor]").forEach(el=>{
+      el.onclick=()=>show(+el.dataset.neighbor);
+      el.onkeydown=e=>{
+        if(e.key==="Enter"||e.key===" "){e.preventDefault();show(+el.dataset.neighbor,true);}
+      };
+    });
+    if(focus)plots.querySelector('[data-neighbor="'+v+'"]').focus({preventScroll:true});
+    $("shrinkStats").innerHTML='<span>公共邻点　'+common.map((i,k)=>'<b class="pair'+k+'">'+labels[i]+'</b>').join("、")+
+      '</span><span>9 − 1 − '+common.length+' = '+reduced.edges.length+'</span><strong>'+
+      (reduced.edges.length===6?"仍是极大平面图":"不是极大平面图")+'</strong>';
+  }
+  tabs.querySelectorAll("button").forEach(b=>b.onclick=()=>show(+b.dataset.end));
+  show(4);
+}
 const gridViews={
   "def-3.1-p135-1":["grinberg"],"ex-3.1.1":["grinberg"],"eq-3.1.9":["grinberg"],
   "text-3.1-peripheral":["grinberg","augmented"],"def-3.1-p135-4":taitModes,
@@ -975,7 +1026,7 @@ const gridViews={
   "def-3.1-p139-2":sheetModes,"problem-3.1.17":sheetModes,"problem-3.1.9":["octahedron"],
   "text-3.1-figure32":["fig32"],"text-3.1-figure34":["fig34"],"text-3.1-figure35":["fig35"],
   "text-3.1-figure37":["herschel"],"text-1.8-herschel":["herschel"],"text-3.1-triangles":["isolate"],
-  "def-3.1-p131-2":["fig34"],"thm-3.1.4":["fig34"],"def-3.1-p132-1":["fig35"],"thm-3.1.5":["fig35"],
+  "def-3.1-p131-2":["fig34"],"thm-3.1.4":["fig34"],"def-3.1-p132-1":["fig35"],
   "problem-3.1.8":["primal","otherLayer"],"problem-3.1.11":["left","right"]
 };
 function gridPanel(){
@@ -2249,6 +2300,7 @@ function renderDetail() {
     (diamondViews.has(r.id)?diamondPanel():"")+
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
+    (contractionViews.has(r.id)?contractionPanel():"")+
     (gridViews[r.id]?gridPanel():"")+
     (faceViews.has(r.id)?facePanel():"")+
     (r.section==="2.6"&&+r.page<=124?circuitPanel():"")+
@@ -2273,6 +2325,7 @@ function renderDetail() {
   if($("diamondPanel"))initDiamond();
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
+  if($("shrinkPanel"))initContraction();
   if($("gridPanel"))initGrid(gridViews[r.id],r.id);
   if($("facePanel"))initFaces();
   if($("circuitPanel"))initCircuit(r.id);

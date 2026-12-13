@@ -562,3 +562,23 @@
 #dmpPins{background:var(--tint);padding:9px 5px;text-align:center;font:14px/1.65 system-ui;overflow-wrap:anywhere;border-radius:8px;margin:12px auto 5px}
 #dmpPins .dmpMissing{color:var(--warn)}
 @container (max-width:460px){#dmpSelect{flex-basis:90%;max-width:210px}#dmpPanel .vizBar:first-child{max-width:235px;margin:auto}#dmpPair{gap:4px}#dmpPair svg{max-width:260px}#dmpPanel .vizBar label{font-size:14px}}
+
+#shrinkChoices{gap:6px 10px}
+#shrinkChoices strong{margin-right:auto}
+#shrinkPlots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,224px),1fr));gap:14px;margin:10px 0 16px;color:var(--minor);font-size:13px;text-align:center}
+#shrinkPlots svg{display:block;width:100%;max-width:320px;margin:auto}
+#shrinkPlots path{fill:none;stroke:var(--minor);stroke-width:1.8}
+#shrinkPlots .picked{stroke:var(--ink);stroke-width:5}
+#shrinkPlots .pair{stroke:currentColor;stroke-width:3}
+#shrinkPanel .pair0{color:var(--accent)}
+#shrinkPanel .pair1{color:var(--warn)}
+#shrinkPanel .pair2{color:var(--keyword)}
+#shrinkPlots circle{stroke:var(--ink);stroke-width:1.6;fill:var(--surface)}
+#shrinkPlots text{fill:var(--ink);font:600 16px system-ui;text-anchor:middle;dominant-baseline:central}
+#shrinkPlots .active circle{fill:var(--ink)}
+#shrinkPlots .active text{fill:var(--surface)}
+#shrinkPlots [data-neighbor]{cursor:pointer;outline:none}
+#shrinkPlots [data-neighbor]:is(:hover,:focus-visible) circle{stroke:var(--accent);stroke-width:4}
+#shrinkStats{display:flex;gap:4px 12px;justify-content:space-between;flex-wrap:wrap;background:var(--code);border-radius:7px;padding:9px 12px;font-size:14px}
+#shrinkStats b{font-size:16px}
+#shrinkPanel a{text-decoration:underline;text-underline-offset:.2em}

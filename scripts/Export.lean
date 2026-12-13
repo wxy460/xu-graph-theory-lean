@@ -317,7 +317,12 @@ def grids : Json :=
     ("dodecahedron",solidData polyDodecahedronE polyDodecahedronP polyDodecahedronRims polyDodecahedronX),
     ("icosahedron",solidData polyIcosahedronE polyIcosahedronP polyIcosahedronRims polyIcosahedronX),
     ("fig32",gridData fig32E fig32P (some fig32Source)),
-    ("fig34",gridData fig34E fig34P (some fig34Source)),
+    ("fig34",(gridData fig34E fig34P (some fig34Source)).setObjVal! "contractions"
+      (toJson ((List.finRange 4).map fun i =>
+        ((Xu.Figure36.target i).val,(Xu.Figure36.shared i).map Fin.val,
+          (List.finRange 5).map fun j => (Xu.Figure36.merge i j).val)))),
+    ("fig36five",gridData Xu.Figure36.five Xu.Figure36.pos),
+    ("fig36six",gridData Xu.Figure36.six Xu.Figure36.pos),
     ("fig35",gridData fig35E fig35P (some fig35Source)),
     ("left",gridData leftE leftP (some leftSource)),
     ("right",gridData rightE rightP (some rightSource)),

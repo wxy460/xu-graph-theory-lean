@@ -288,6 +288,22 @@ class SiteTests(unittest.TestCase):
             actual = [sorted([view["nodes"][i], view["nodes"][j]]) for i, j in view["edges"]]
             self.assertEqual(sorted(edges+[[2, 3], [6, 9]]), sorted(actual))
 
+    def test_figure36_contractions(self):
+        data = self.db["grids"]
+        source = data["fig34"]
+        adj = [{v for edge in source["edges"] if u in edge for v in edge if v != u}
+               for u in range(5)]
+        self.assertEqual([t for t, _ in source["contractions"]], sorted(adj[3]))
+        for t, (common, f) in source["contractions"]:
+            self.assertEqual(common, sorted(adj[3] & adj[t]))
+            self.assertEqual(f[t], f[3])
+            self.assertEqual(sorted(set(f)), list(range(4)))
+            projected = {tuple(sorted((f[u], f[v]))) for u, v in source["edges"] if f[u] != f[v]}
+            self.assertEqual(len(projected), 9 - 1 - len(common))
+            expected = data["fig36five" if t in (0, 1) else "fig36six"]
+            self.assertEqual(sorted(projected), list(map(tuple, expected["edges"])))
+            self.assertEqual(expected["points"], [source["points"][v] for v in (0, 1, 2, 4)])
+
     def test_straight_drawings(self):
         data = self.db["grids"]
         self.assertEqual((len(data["left"]["edges"]), len(data["right"]["edges"])), (15, 21))
