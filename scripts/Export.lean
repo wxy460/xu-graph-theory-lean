@@ -924,6 +924,13 @@ def frData : Json :=
     ("lengths",toJson ((List.finRange 3).map ar)),
     ("reflect",toJson reflectionData)]
 
+open Xu.UGraph.TwoFours in
+def involData : Json :=
+  let es := (List.finRange 6).map fun i => [(pair i).1.val,(pair i).2.val]
+  let diffs := (List.finRange 2).flatMap fun b => (List.finRange 6).filterMap fun i =>
+    if (b,i) ∈ steps then some [b.val,i.val] else none
+  Json.mkObj [("edges",toJson es),("steps",toJson diffs)]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1129,6 +1136,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/pairCut.json") pairCutData.compress
   IO.FS.writeFile (dir ++ "/cay.json") cayData.compress
   IO.FS.writeFile (dir ++ "/fr.json") frData.compress
+  IO.FS.writeFile (dir ++ "/invol.json") involData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

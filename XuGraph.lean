@@ -1231,10 +1231,15 @@ import XuGraph.Chapter07.CayleyEight
 import XuGraph.Chapter07.CayleyFour
 import XuGraph.Chapter07.CayleyFourAtoms
 import XuGraph.Chapter07.CayleyMinimal
+import XuGraph.Chapter07.CayleyPetersen
+import XuGraph.Chapter07.CayleyRegular
+import XuGraph.Chapter07.CayleyRepresentation
 import XuGraph.Chapter07.CayleySix
 import XuGraph.Chapter07.CayleySubgroups
 import XuGraph.Chapter07.CayleyTriangle
+import XuGraph.Chapter07.CayleyTwoBlocks
 import XuGraph.Chapter07.CayleyWalk
+import XuGraph.Chapter07.CayleyWatkins
 import XuGraph.Chapter07.Circulant
 import XuGraph.Chapter07.CirculantConnectivity
 import XuGraph.Chapter07.CirculantExamples

@@ -1617,3 +1617,28 @@
 #frTable .frCurrent{background:var(--tint)}
 #frTable summary{cursor:pointer;color:var(--accent);margin:auto;width:fit-content}
 @container(max-width:480px){#frPanel .vizBar{gap:4px}#frPanel .vizBar button{font-size:13px;padding:5px 6px}#frTable th,#frTable td{padding:2px;font-size:12px}#frTable button{min-width:28px}#frPanel #frRead{font-size:13px}#frScroll{max-height:105cqw}}
+
+#involPanel{text-align:center}
+#ivNav,#ivTypes,#ivPerm,#ivDots{margin-top:9px}
+#ivNav,#ivRead{font-size:14px;font-variant-numeric:tabular-nums}
+#ivPerm,#ivRead strong{font:600 17px var(--mono);color:var(--accent)}
+#ivPlots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,635px);margin:18px auto 7px}
+#ivPlots svg{width:100%;max-width:311px;margin:auto;display:block;overflow:visible}
+#ivPlots text{font:600 16px var(--mono);text-anchor:middle;fill:var(--ink);pointer-events:none}
+#ivPlots svg>text:first-child{font:600 17px var(--title)}
+#ivPlots .ivSide{fill:var(--minor);font-weight:500}
+#ivPlots path{fill:none;stroke-linecap:round}
+.ivHot{stroke:var(--accent);stroke-width:4.5}
+.ivLine{stroke:var(--minor);stroke-width:2;opacity:.7}
+.ivDash{stroke:var(--warn);stroke-width:2.5;stroke-dasharray:6 6}
+.ivTarget{stroke:transparent;stroke-width:21}
+.ivNode,.ivLink{cursor:pointer;outline:none}
+.ivNode circle,.ivLink circle{stroke:var(--minor);fill:var(--surface);stroke-width:1.5}
+.ivNode.ivPick circle,.ivLink.ivPick circle,.ivSite{fill:var(--accent);stroke:var(--accent)}
+#ivPlots .ivPick text{fill:var(--surface)}
+#ivPlots .ivRim{stroke-width:2.2;stroke:var(--warn);fill:var(--gold)}
+.ivOpp circle{stroke:var(--warn);fill:var(--gold);stroke-width:2}
+.ivNext circle{stroke:var(--accent);fill:var(--tint);stroke-width:2}
+#ivPlots g[data-iv]:is(:hover,:focus-visible) circle{stroke:var(--warn);stroke-width:3}
+#ivDots button{font:500 14px var(--mono)}
+@container(max-width:460px){#ivPlots{grid-template-columns:1fr;gap:12px}#ivPlots svg{max-width:242px}#ivTypes,#ivDots{gap:4px}#ivTypes button,#ivNav button,#ivDots button{padding:6px 7px;font-size:13px}}

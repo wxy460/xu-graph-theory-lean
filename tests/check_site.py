@@ -460,6 +460,29 @@ class SiteTests(unittest.TestCase):
         links |= {(i, i+1) for i in (2, 6, 10)}
         self.assertEqual({frozenset(e) for e in links}, {frozenset((ref[u], ref[v])) for u, v in links})
 
+    def test_fixed_pairs_and_disconnected_line_graph(self):
+        rows = self.db["petAct"]["acts"]
+        from collections import Counter
+        histogram = Counter()
+        for row in rows:
+            p, image = row["p"], row["image"]
+            if p == list(range(5)) or any(p[j] != i for i, j in enumerate(p)):
+                continue
+            fixed = [i for i, v in enumerate(image) if i == v]
+            swaps = [i for i, j in enumerate(p) if i < j]
+            histogram[len(swaps), len(fixed)] += 1
+            for i in swaps:
+                self.assertIn({i, p[i]}, [set(self.db["petAct"]["pairs"][v]) for v in fixed])
+        self.assertEqual(histogram, {(1, 4): 10, (2, 2): 15})
+        table = self.db["invol"]
+        self.assertCountEqual([tuple(sorted(e)) for e in table["edges"]], list(itertools.combinations(range(4), 2)))
+        self.assertEqual(table["steps"], [[0, 1], [0, 2], [0, 4], [0, 5]])
+        for x, y in itertools.product(range(12), repeat=2):
+            a, i = divmod(x, 6)
+            b, j = divmod(y, 6)
+            meet = a == b and i != j and not set(table["edges"][i]).isdisjoint(table["edges"][j])
+            self.assertEqual(meet, [(b - a) % 2, (j - i) % 6] in table["steps"])
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

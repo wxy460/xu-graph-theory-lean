@@ -2956,6 +2956,114 @@ function initFr(id){
   draw();
 }
 
+const involViews=new Map([["problem-7.3.8",0],["text-7.3-free",0],["text-7.3-watkins",1],
+  ["text-7.3-odd",1],["text-7.3-blocks",1],["text-7.3-regular",0]]);
+function involPanel(){
+  return '<figure id="involPanel" class="viz"><div id="ivModes" class="vizBar"></div>'+
+    '<div id="ivTypes" class="vizBar"></div><div id="ivNav" class="vizBar"></div>'+
+    '<div id="ivPerm"></div><div id="ivPlots"></div><div id="ivRead" aria-live="polite"></div>'+
+    '<div id="ivDots" class="vizBar"></div><figcaption id="ivHelp"></figcaption></figure>';
+}
+function initInvol(id){
+  const panel=$("involPanel"),d=db.invol,pet=db.petAct,seq=n=>Array.from({length:n},(_,i)=>i),
+    rows=pet.acts.filter(({p})=>p.every((j,i)=>p[j]===i)&&p.some((j,i)=>i!==j)).map(a=>({
+      ...a,swaps:a.p.flatMap((j,i)=>i<j?["("+(i+1)+" "+(j+1)+")"]:[])
+    })).sort((a,b)=>a.swaps.length-b.swaps.length||a.swaps.join("").localeCompare(b.swaps.join(""))),
+    pair=i=>"{"+pet.pairs[i].slice().sort().map(x=>x+1).join(", ")+"}",
+    point=(x,y,r,i,n)=>[x+r*Math.sin(2*Math.PI*i/n),y-r*Math.cos(2*Math.PI*i/n)],
+    btn=(k,v,t,on)=>'<button data-iv="'+k+'" data-v="'+v+'"'+(on===undefined?"":' aria-pressed="'+on+'"')+'>'+t+'</button>',
+    hit=(k,v,label,on)=>'role="button" tabindex="0" data-iv="'+k+'" data-v="'+v+'" aria-label="'+label+'" aria-pressed="'+on+'"',
+    path=(a,b,c)=>'<path class="'+c+'" d="M'+a.join(" ")+' L'+b.join(" ")+'"/>',
+    svg=(s,h=317)=>'<svg role="group" aria-label="'+s+'" viewBox="0 0 310 '+h+'"><text x="155" y="18">'+s+'</text>',
+    tuple=i=>"("+Math.floor(i/6)+", "+i%6+")";
+  const swapped=a=>pet.pairs.findIndex(([i,j])=>a.p[i]===j&&a.p[j]===i);
+  let mode=involViews.get(id),type=0,index=0,pick=swapped(rows[0]),edge=0;
+  const choices=()=>rows.filter(r=>!type||r.swaps.length===type);
+  function petPlot(a,after){
+    const pts=seq(10).map(i=>point(155,175,i<5?120:59,i,5));
+    let s=svg(after?"置换后":"原图");
+    pet.pairs.forEach((vs,i)=>pet.pairs.forEach((ws,j)=>{
+      if(i<j&&!vs.some(x=>ws.includes(x)))s+=path(pts[i],pts[j],i===pick||j===pick?"ivHot":"ivLine");
+    }));
+    pts.forEach(([x,y],i)=>{
+      const v=after?a.image[i]:i,fixed=a.image[i]===i;
+      s+='<g transform="translate('+x+' '+y+')" class="ivNode'+(pick===i?" ivPick":"")+(fixed?" ivFixed":"")+'" '+
+        hit(after?"img":"node",i,pair(v),pick===i)+'><title>'+pair(v)+'</title>'+
+        (fixed?'<circle r="24" class="ivRim"/>':'')+'<circle r="19"/><text y="5">'+
+        pet.pairs[v].slice().sort().map(x=>x+1).join(",")+'</text></g>';
+    });
+    return s+"</svg>";
+  }
+  function blocks(right){
+    let s=svg(right?"线图的顶点":"原图的边",420);
+    for(let b=0;b<2;b++){
+      const y=127+197*b,active=Math.floor(edge/6)===b,
+        pts=right?seq(6).map(i=>point(155,y,79,i,6)):[...seq(3).map(i=>point(155,y+18,105,i,3)),[155,y+18]],
+        ne=d.steps.map(t=>(edge+t[1])%6);
+      if(right){
+        seq(6).forEach(i=>seq(6).forEach(j=>{
+          if(i<j&&d.steps.some(t=>t[1]===j-i))
+            s+=path(pts[i],pts[j],active&&(edge%6===i||edge%6===j)?"ivHot":"ivLine");
+        }));
+        pts.forEach(([x,z],i)=>{
+          const k=6*b+i;
+          s+='<g transform="translate('+x+' '+z+')" class="ivNode '+(k===edge?"ivPick":active?(ne.includes(i)?"ivNext":"ivOpp"):"")+'" '+
+            hit("link",k,tuple(k),edge===k)+'><circle r="16"/><text y="5">'+i+'</text></g>';
+        });
+      }else{
+        d.edges.forEach(([u,v],i)=>{
+          const k=6*b+i,a=pts[u],c=pts[v],mid=a.map((x,j)=>(x+c[j])/2),opp=active&&!ne.includes(i)&&k!==edge;
+          s+='<g class="ivLink '+(k===edge?"ivPick":opp?"ivOpp":"")+'" '+hit("edge",k,tuple(k),edge===k)+'>'+
+            path(a,c,k===edge?"ivHot":opp?"ivDash":"ivLine")+path(a,c,"ivTarget")+
+            '<circle cx="'+mid[0]+'" cy="'+mid[1]+'" r="14"/><text x="'+mid[0]+'" y="'+(mid[1]+5)+'">'+i+'</text></g>';
+        });
+        for(const [x,z] of pts)s+='<circle class="ivSite" cx="'+x+'" cy="'+z+'" r="5"/>';
+      }
+      s+='<text class="ivSide" x="17" y="'+(y+6)+'">'+b+'</text>';
+    }
+    return s+"</svg>";
+  }
+  function draw(){
+    $("ivModes").innerHTML=["Petersen 图","两个 K₄"].map((t,i)=>btn("mode",i,t,mode===i)).join("");
+    $("ivTypes").hidden=!!mode;$("ivPerm").hidden=!!mode;
+    if(!mode){
+      const all=choices(),a=all[index],fix=seq(10).filter(i=>i===a.image[i]);
+      $("ivTypes").innerHTML=["全部","一个对换","两个不交对换"].map((t,i)=>btn("kind",i,t,type===i)).join("");
+      $("ivNav").innerHTML=btn("move",-1,"上一个")+'<span>第 '+(index+1)+' 个，共 '+all.length+' 个</span>'+btn("move",1,"下一个");
+      $("ivPerm").textContent="σ = "+a.swaps.join(" ");
+      $("ivPlots").innerHTML=petPlot(a,false)+petPlot(a,true);
+      $("ivRead").innerHTML='<strong>'+pair(pick)+' ↦ '+pair(a.image[pick])+'</strong><br>'+
+        (a.image[pick]===pick?(pet.pairs[pick].every(x=>a.p[x]===x)?"该无序对的两个元素都不动。":"该无序对的两个元素互换。"):"")+
+        '不动点 '+fix.length;
+      $("ivDots").innerHTML=fix.map(i=>btn("fix",i,pair(i),i===pick)).join("");
+      $("ivHelp").textContent="点选一个顶点，查看相应无序对在置换下的像。双圈标出不动点。";
+    }else{
+      $("ivNav").innerHTML="所在分支 "+[0,1].map(i=>btn("block",i,i,Math.floor(edge/6)===i)).join("");
+      $("ivPlots").innerHTML=blocks(false)+blocks(true);
+      $("ivRead").innerHTML='<strong>'+tuple(edge)+'</strong>　对边 '+tuple(Math.floor(edge/6)*6+(edge+3)%6)+
+        '<br>相邻的四条边';
+      $("ivDots").innerHTML=d.steps.map(([b,j])=>Math.floor(edge/6)*6+(edge+j)%6).map(i=>btn("next",i,tuple(i))).join("");
+      $("ivHelp").textContent="点选原图中的边或线图中的点，查看它们的对应关系。虚线表示所选边的对边。";
+    }
+  }
+  function choose(el){
+    const key=el.dataset.iv,v=+el.dataset.v;
+    if(key==="mode")mode=v;
+    if(key==="kind"){type=v;index=0}
+    if(key==="move")index=(index+v+choices().length)%choices().length;
+    if(key==="kind"||key==="move")pick=swapped(choices()[index]);
+    if(["fix","node","img"].includes(key))pick=v;
+    if(["link","edge","next"].includes(key))edge=v;
+    if(key==="block")edge=v*6+edge%6;
+    draw();
+    const target=panel.querySelector('[data-iv="'+key+'"][data-v="'+v+'"]')||panel.querySelector('[data-iv="link"][data-v="'+edge+'"]');
+    target?.focus({preventScroll:true});
+  }
+  panel.addEventListener("click",e=>{const el=e.target.closest("[data-iv]");if(el)choose(el)});
+  panel.addEventListener("keydown",e=>{if(e.target.matches("g[data-iv]")&&["Enter"," "].includes(e.key)){e.preventDefault();choose(e.target)}});
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -6825,6 +6933,7 @@ function renderDetail() {
     (pairCutViews.has(r.id)?pairCutPanel():"")+
     (cayViews.has(r.id)?cayPanel():"")+
     (frViews.has(r.id)?frPanel():"")+
+    (involViews.has(r.id)?involPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -6890,6 +6999,7 @@ function renderDetail() {
   if($("pairCutPanel"))initPairCut(r.id);
   if($("cayPanel"))initCay(r.id);
   if($("frPanel"))initFr(r.id);
+  if($("involPanel"))initInvol(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
