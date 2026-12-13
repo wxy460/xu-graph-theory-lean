@@ -1774,21 +1774,35 @@ text-7.2-rotate	7.2	295	正文		轮换的幂与顶点的平移	轮换 π 将每�
 text-7.2-figure77	7.2	295	正文		图 7.7 中出邻集的对应	若点自同构 θ 将 x 映到 y，则 θ 将 x 的出邻集一一映到 y 的出邻集，入邻集也一样。因而点相似的两个顶点出度相等，入度也相等。	Xu.DGraph.PointIso.neighbors Xu.DGraph.similar_degrees Xu.DGraph.out_eq_row Xu.DGraph.in_eq_row Xu.countRow_congr	proved
 def-7.2-p296-1	7.2	296	术语		边相似	若有一个点自同构将一条边映到另一条边，则称这两条边相似。有向边须起点映到起点、终点映到终点。无向边的两个端点不分先后。	Xu.DGraph.EdgeSimilar Xu.UGraph.EdgeSimilar Xu.DGraph.EdgeSimilar.equivalence Xu.UGraph.EdgeSimilar.equivalence	defined
 def-7.2-p296-2	7.2	296	术语		边可迁有向图	对任意两条弧，都有一个点自同构将第一条弧的起点和终点分别映到第二条弧的起点和终点。	Xu.DGraph.EdgeTransitive Xu.DGraph.EdgeSimilar.via Xu.DGraph.EdgeTransitive.map_arc	defined
-thm-7.2.2	7.2	296	定理	7.2.2	边可迁有向图的结构			indexed
+thm-7.2.2	7.2	296	定理	7.2.2	边可迁有向图的结构	无孤立点的边可迁有向图或者点可迁，或者是 2 部图，且所有弧都从同一部指向另一部。强连通的边可迁有向图一定点可迁。	Xu.DGraph.EdgeTransitive.alternative Xu.DGraph.EdgeTransitive.strong	proved
 text-7.2-delete	7.2	296	补充		删去一个顶点后能否再删边	有向三角形是点可迁的。删去一点后可保留剩下的一条弧，也可再删去它，所得两个二阶子图不同构。	Xu.DGraph.noninduced_counter Xu.DGraph.cycle_shift	corrected
 text-7.2-euler	7.2	296	正文		连通点可迁有向图的 Euler 回	有限连通简单点可迁有向图是 Euler 图。无向图中结论不一定成立，Petersen 图连通且点可迁，但各顶点的度均为 3。	Xu.DGraph.vertex_euler Xu.DGraph.vertex_balanced Xu.DGraph.vertex_strong Xu.Petersen.euler_counter	proved
 text-7.2-figure78	7.2	296	正文		图 7.8 中边相似的判据	在简单图中，两条边相似当且仅当有一个由点自同构导出的边置换将第一条边映到第二条边。	Xu.DGraph.EdgeSimilar.via Xu.DGraph.edgeAction_ends Xu.UGraph.EdgeSimilar.via	proved
 text-7.2-figure79	7.2	296	正文		图 7.9 中点可迁和边可迁的区别	图 D 是循环有向图 D(4,{1,2})，点可迁，但只有步长为 2 的弧有反向弧，故不是边可迁的。图 H 的两条弧可以互换，但公共起点不能映到任一终点，故边可迁而不是点可迁的。	Xu.DGraph.figure79_left Xu.DGraph.figure79_right Xu.DGraph.EdgeTransitive.opposite	proved
 def-7.2-p297-1	7.2	297	术语		边可迁无向图	对任意两条边，都有一个点自同构将第一条边的无序端点对映到第二条边的无序端点对。	Xu.UGraph.EdgeTransitive Xu.UGraph.EdgeSimilar.via	defined
-thm-7.2.3	7.2	297	定理	7.2.3	边可迁无向图的结构			indexed
-cor-7.2.3	7.2	297	推论	7.2.3	边可迁无向图的正则性与 2 部性			indexed
-def-7.2-p298-1	7.2	298	术语		对称无向图			indexed
-def-7.2-p298-2	7.2	298	术语		半对称无向图			indexed
-def-7.2-p298-3	7.2	298	术语		Folkman图			indexed
-def-7.2-p298-4	7.2	298	术语		Gray图			indexed
+thm-7.2.3	7.2	297	定理	7.2.3	边可迁无向图的结构	无孤立点的边可迁无向图若不点可迁，则恰有两个点相似类，且它们构成一个 2 部划分。两类分别是任取一条边的两个端点所在的点相似类。	Xu.UGraph.EdgeTransitive.map_pair Xu.UGraph.EdgeTransitive.two_orbits Xu.UGraph.EdgeTransitive.alternative	proved
+cor-7.2.3	7.2	297	推论	7.2.3	边可迁无向图的正则性与 2 部性	设 G 是 ν 阶边可迁简单无向图。(a) 若 G 无孤立点且不正则，则 G 是 2 部图。(b) 若 ν 为奇数且 G 正则，则 G 点可迁。(c) 若 G 是 d 正则图且 2d≥ν，则 G 点可迁。原文 (a) 须沿用定理 7.2.3 的无孤立点条件。	Xu.UGraph.EdgeTransitive.nonregular Xu.UGraph.EdgeTransitive.odd Xu.UGraph.EdgeTransitive.half Xu.UGraph.triangle_isolate	corrected
+text-7.2-figure710	7.2	297	正文		图 7.10 中起点集与终点集的交	设 V₁ 和 V₂ 分别为所有弧的起点集和终点集。边可迁性保证 V₁ 中任意两点相似，V₂ 中任意两点也相似。若无孤立点且 V₁ 与 V₂ 有公共顶点 z，则每个顶点都与 z 相似。	Xu.DGraph.TailSet Xu.DGraph.HeadSet Xu.DGraph.endpoints_cover Xu.DGraph.EdgeTransitive.tails Xu.DGraph.EdgeTransitive.heads Xu.DGraph.EdgeTransitive.overlap	proved
+text-7.2-complete	7.2	297	正文		完全图和两部顶点数相等的完全 2 部图的两种可迁性	完全图和两部顶点数相等的完全 2 部图都既点可迁又边可迁。两部顶点数不等时，完全 2 部图仍然边可迁。	Xu.UGraph.complete_transitive Xu.UGraph.complete_pair_edge Xu.UGraph.biclique_symmetric	proved
+text-7.2-figure711	7.2	297	正文		图 7.11 中的三角柱图和三点路	三角柱图 K₃ □ K₂ 点可迁。两个三角形中每条边的两端点有公共邻点，连接两个三角形的三条边的两端点却没有公共邻点，故不边可迁。三点路的两条边可以互换，但中间顶点不能映到端点。	Xu.UGraph.prism711 Xu.UGraph.prism_rule Xu.UGraph.VertexTransitive.cartesian Xu.UGraph.figure711_left Xu.UGraph.figure711_right	proved
+def-7.2-p298-1	7.2	298	术语		对称无向图	既点可迁又边可迁的无向图。这里无向边的两个端点不分先后。	Xu.UGraph.SymmetricGraph	defined
+def-7.2-p298-2	7.2	298	术语		半对称无向图	正则、边可迁而不点可迁的无向图。有限半对称简单图是偶阶 2 部图，两部顶点数相等，正则度为正且小于阶的一半。	Xu.UGraph.Semisymmetric Xu.UGraph.Semisymmetric.even_sparse Xu.UGraph.Semisymmetric.strict	defined
+def-7.2-p298-3	7.2	298	术语		Folkman图	图 7.12(a) 是 20 阶 4 正则半对称图。将 K₅ 中每个顶点复制两份，作为一部。另一部为 K₅ 的十条边。每个副本与原顶点关联的四条边相连。	Xu.Flags.folkGraph Xu.Flags.folkRel Xu.Flags.figure712_left Xu.Flags.table_iff Xu.Flags.all_pairs	defined
+def-7.2-p298-4	7.2	298	术语		Gray图	图 7.12(b) 是 54 阶 3 正则半对称图。取坐标均为 0、1 或 2 的 27 个点和经过这些点且平行于坐标轴的 27 条直线。点与经过它的直线相连。循环置换坐标和各坐标模 3 平移给出边可迁性。	Xu.Flags.Gray.graph Xu.Flags.Gray.onLine Xu.Flags.Gray.transitive Xu.Flags.Gray.action Xu.Flags.Gray.connected54 Xu.Flags.Gray.figure712_right Xu.Flags.triples_all Xu.Flags.grayRows_ok	defined
 def-7.2-p298-5	7.2	298	术语		分片			indexed
 def-7.2-p298-6	7.2	298	术语		κ原子			indexed
 def-7.2-p298-7	7.2	298	术语		κ原子数			indexed
+text-7.2-boundary	7.2	298	正文		正则度恰为阶的一半的情形	若 d 正则简单 2 部图的阶为 2d，则两部各有 d 个顶点，每个顶点与另一部的所有顶点相邻。因此等号情形仍然点可迁。若 2d>ν，则 d 正则简单图不可能是 2 部图。半对称简单图必有 2d<ν。	Xu.UGraph.bipartite_degree_le Xu.UGraph.bipartite_half Xu.UGraph.EdgeTransitive.dense Xu.UGraph.Semisymmetric.strict	proved
+text-7.2-isolate	7.2	298	补充		推论 7.2.3 中的孤立点与零正则图	在三角形外添加一个孤立点，所得图边可迁、不正则，却不是 2 部图。正则度为正的奇阶图不可能是 2 部图。若正则度为零，三个孤立点组成的图既点可迁又边可迁，也是 2 部图。	Xu.UGraph.triangleIsolate Xu.UGraph.triangle_isolate Xu.UGraph.empty_odd Xu.UGraph.regular_zero_transitive Xu.UGraph.bipartite_order	corrected
+text-7.2-solids	7.2	298	正文		六边形、正二十面体图、正十二面体图与 Petersen 图	六边形是 2 部图，正二十面体图、正十二面体图和 Petersen 图都含有奇圈。这四个图都点可迁且边可迁。五种正多面体图的这两种可迁性还可由第 3.4 节的关联三元组对应直接推出。	Xu.UGraph.six_cycle Xu.UGraph.cycle_symmetric Xu.UGraph.Representation.Plato.symmetric Xu.UGraph.Representation.Plato.not_bipartite Xu.Solid.symmetric Xu.Solid.two_odd Xu.Petersen.send_ok Xu.Petersen.symmetric Xu.Petersen.not_bipartite	proved
+text-7.2-folkman	7.2	298	正文		任意 m≥5 时构造 4m 阶半对称图	对每个整数 m≥5，都存在 4m 阶连通半对称简单无向图。每个这样的 m 都有一个因数为 6、8、9 或不小于 5 的素数。先对这些因数分别构造，再把两部的各个顶点按同一倍数复制。	Xu.Flags.HasSemi Xu.Flags.folkman Xu.Flags.all_multiples Xu.Flags.small_product Xu.Flags.AllMultiples.of_dvd	proved
+text-7.2-seeds	7.2	298	补充		从四个 4 正则图得到半对称图	分别从 K₅、完全 3 部图 K₂,₂,₂、K₄,₄ 和 K₃ □ K₃ 出发，取顶点与边的关联关系，再将顶点所在的一部复制两份，便得到阶分别为 20、24、32 和 36 的连通半对称图。	Xu.Flags.incidence Xu.Flags.incidence_seed Xu.Flags.incidence_transitive Xu.Flags.parts_paired Xu.Flags.rook_paired Xu.Flags.seed5 Xu.Flags.seed6 Xu.Flags.seed8 Xu.Flags.seed9	proved
+text-7.2-square	7.2	298	补充		用模素数的平方剩余构造半对称图	设 p≥5 为素数。将模 p 的每个数 x 复制两份作为一部，另一部由数对 (y,±1) 组成。若 x≠y，按 x−y 是否为平方剩余，将 x 的两个副本都与 (y,1) 或 (y,−1) 相连。任一非零斜率的仿射变换都给出自同构，所得图为 p−1 正则图。	Xu.Flags.Quadratic.block Xu.Flags.Quadratic.transitive Xu.Flags.Quadratic.degree Xu.Flags.Quadratic.distinct Xu.Flags.Quadratic.close Xu.Flags.Quadratic.seed	proved
+text-7.2-twins	7.2	298	补充		由相同邻集的顶点数区分两部	把关联关系看成一个 0-1 矩阵，各列两两不同。将每一行复制为 2ℓ 行，每一列复制为 ℓ 列。每个行顶点至少与包括自身在内的 2ℓ 个顶点有相同的邻集，每个列顶点只与包括自身在内的 ℓ 个顶点有相同的邻集。因此不存在将一部顶点映到另一部的自同构。	Xu.Flags.diagram Xu.Flags.Transitive.edge Xu.Flags.Distinct Xu.Flags.right_twins Xu.Flags.not_transitive	proved
+text-7.2-multiples	7.2	298	补充		从一种阶数得到它的各个倍数	将构造出的 4m 阶图的每个顶点复制为 ℓ 份。原来相邻两顶点的各份之间都连边。所得图的阶与正则度都增至原来的 ℓ 倍，仍然连通且半对称。	Xu.Flags.Seed Xu.Flags.Seed.width Xu.Flags.expand Xu.Flags.Transitive.expand Xu.Flags.Seed.expanded Xu.Flags.Seed.all	proved
+text-7.2-walks	7.2	298	补充		图 7.12(b) 中恰走四步可以到达的顶点数	在 Gray 图中，从点 (0,0,0) 出发，恰走四步可以到达 19 个点。从第一条坐标轴出发，恰走四步可以到达 23 条直线。这里允许重复经过顶点和边。因而不存在将该点映到该直线的自同构。	Xu.Flags.Through Xu.Flags.four_equal Xu.Flags.Gray.point_ball Xu.Flags.Gray.line_ball	proved
+text-7.2-many	7.2	298	正文		任意大阶数的 3 正则半对称图	按本页的定义，半对称图不要求连通。将 n 份 Gray 图作不交并，得到 54n 阶 3 正则半对称图。不同正整数 n 给出两两不同构的图。当 n>1 时所得图不连通。	Xu.Flags.copies Xu.Flags.flags_copies Xu.Flags.through_copies Xu.Flags.Gray.cubic Xu.Flags.Gray.unbounded	proved
+text-7.2-least	7.2	298	正文		3 正则半对称图的最小阶	3 正则半对称简单图的阶至少为 54。Gray 图达到了这个阶数。这里只将下界写成 Lean 命题，尚未证明不存在阶更小的例子。	Xu.Flags.Gray.Minimum	stated
 thm-7.2.4	7.2	299	定理	7.2.4	自同构与正原子			indexed
 thm-7.2.5	7.2	299	定理	7.2.5	正原子与正分片			indexed
 cor-7.2.5	7.2	300	推论	7.2.5	连通无向图的原子			indexed

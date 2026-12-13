@@ -866,6 +866,21 @@ def cirStepsData : Json :=
     ((List.finRange 3).filter (fun y => decide (x < y))).map fun y => [x.val,y.val]
   Json.mkObj [("shifts",toJson shifts),("cases",toJson cases),("fork",toJson fork),("ordered",toJson ordered)]
 
+open Xu.Flags in
+def semiData : Json :=
+  let pts := (List.finRange 5).flatMap fun i => [false,true].map fun b => (i,b)
+  let edges := (List.finRange 5).flatMap fun i =>
+    ((List.finRange 5).filter (fun j => i < j)).map fun j => (i,j)
+  let tbl := pts.map fun x => edges.map fun (i,j) => decide (folkInc x i j)
+  let tri := triples.map fun (i,j,k) => [i.val,j.val,k.val]
+  let sites := [false,true].flatMap fun b => (List.finRange 3).map fun i => (i,b)
+  let prism := sites.map fun v => sites.map fun w => decide (∃ e, Xu.UGraph.prism711.ends e = s(v,w))
+  let three := [some (0 : Fin 3),some 1,some 2,none]
+  let isolate := three.map fun v => three.map fun w => decide (∃ e, Xu.UGraph.triangleIsolate.ends e = s(v,w))
+  Json.mkObj [("points",toJson (pts.map fun (i,b) => (i.val,b))),
+    ("pairs",toJson (edges.map fun (i,j) => (i.val,j.val))),("folk",toJson tbl),
+    ("triples",toJson tri),("gray",toJson grayRows),("prism",toJson prism),("isolate",toJson isolate)]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1066,6 +1081,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/inkFlow.json") inkFlowData.compress
   IO.FS.writeFile (dir ++ "/petAct.json") petActData.compress
   IO.FS.writeFile (dir ++ "/cirSteps.json") cirStepsData.compress
+  IO.FS.writeFile (dir ++ "/semi.json") semiData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

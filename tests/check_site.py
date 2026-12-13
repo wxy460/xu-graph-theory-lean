@@ -329,6 +329,37 @@ class SiteTests(unittest.TestCase):
             f[x] = y
             self.assertEqual(x == y, all(f[i] < f[j] for i, j in data["ordered"]))
 
+    def test_semisymmetry_and_four_step_walks(self):
+        data = self.db["semi"]
+        self.assertEqual(data["prism"], [[(i % 3 == j % 3) != (i // 3 == j // 3)
+                                         for j in range(6)] for i in range(6)])
+        self.assertEqual(data["isolate"], [[i != j and max(i, j) < 3 for j in range(4)] for i in range(4)])
+        pts = list(itertools.product(range(5), [False, True]))
+        pairs = list(itertools.combinations(range(5), 2))
+        self.assertEqual(data["points"], [list(p) for p in pts])
+        self.assertEqual(data["pairs"], [list(p) for p in pairs])
+        self.assertEqual(data["folk"], [[i in e for e in pairs] for i, _ in pts])
+        grid = list(itertools.product(range(3), repeat=3))
+        self.assertEqual(data["triples"], [list(t) for t in grid])
+        self.assertEqual(data["gray"], [[v[(k + 1) % 3] == a and v[(k + 2) % 3] == b
+                                        for k, a, b in grid] for v in grid])
+        for key, degree in (("folk", 4), ("gray", 3)):
+            t = data[key]
+            m = len(t)
+            edges = [{m + j for j, h in enumerate(row) if h} for row in t]
+            edges += [{i for i, h in enumerate(col) if h} for col in zip(*t)]
+            if key == "folk":
+                self.assertEqual(len(set(map(frozenset, edges[:m]))), 5)
+                self.assertEqual(len(set(map(frozenset, edges[m:]))), 10)
+            for start, row in enumerate(edges):
+                self.assertEqual(len(row), degree)
+                layer = {start}
+                for k in range(1, 7):
+                    layer = {y for x in layer for y in edges[x]}
+                    if key == "gray" and k == 4:
+                        self.assertEqual(len(layer), 19 if start < m else 23)
+                self.assertEqual(len(layer), m)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

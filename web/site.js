@@ -2454,6 +2454,103 @@ function initCirSteps(id){
   preset(cirStepsViews.get(id));show();
 }
 
+const semiViews=new Map([
+  ["text-7.2-figure711",0],["thm-7.2.3",1],["cor-7.2.3",2],["text-7.2-isolate",2],
+  ["def-7.2-p298-2",3],["def-7.2-p298-3",3],["def-7.2-p298-4",4],
+  ["text-7.2-folkman",3],["text-7.2-seeds",3],["text-7.2-twins",3],
+  ["text-7.2-walks",4],["text-7.2-many",4],["text-7.2-least",4]]);
+function semiPanel(){
+  return '<figure class="viz" id="semiPanel"><div class="vizBar" id="seCases"></div>'+
+    '<div id="seMeta"></div><div id="seChoices" class="vizBar"></div>'+
+    '<div id="sePlot"></div><div id="seSteps" class="vizBar"></div>'+
+    '<div id="seInfo" aria-live="polite"></div><figcaption id="seCap"></figcaption></figure>';
+}
+function initSemi(id){
+  const host=$("semiPanel"),s=db.semi,range=n=>Array.from({length:n},(_,i)=>i),
+    labels=["图 7.11(a)","图 7.11(b)","三角形与孤立点","Folkman 图","Gray 图"],
+    button=(k,i,name,on)=>'<button data-se="'+k+'" data-i="'+i+'" aria-pressed="'+on+'">'+name+'</button>',
+    tri=t=>"("+t.join(",")+")",letter=i=>"ABCDE"[i];
+  let kind,source,step,adj,names,n;
+  function reset(k){
+    kind=k;source=k===2?3:0;step=k===4?4:1;
+    if(k<3){
+      const a=k===0?s.prism:k===2?s.isolate:[[0,1,1],[1,0,0],[1,0,0]];
+      n=a.length;adj=a.map(row=>range(n).filter(i=>row[i]));names=range(n).map(String);
+    }else{
+      const a=k===3?s.folk:s.gray,m=a.length;
+      n=2*m;adj=range(n).map(()=>[]);
+      a.forEach((r,i)=>r.forEach((v,j)=>{if(v){adj[i].push(j+m);adj[j+m].push(i)}}));
+      names=k===3?s.points.map(([i,b])=>letter(i)+(b?"₂":"₁")).concat(s.pairs.map(([a,b])=>letter(a)+letter(b))):
+        s.triples.map(t=>"点 "+tri(t)).concat(s.triples.map(([i,b,c])=>{
+          const v=["∗","∗","∗"];v[(i+1)%3]=b;v[(i+2)%3]=c;return "直线 "+tri(v);
+        }));
+    }
+  }
+  function show(){
+    const gray=kind===4,folk=kind===3,order=range(n);
+    let hit=[source];
+    for(let i=0;i<step;i++)hit=Array.from(new Set(hit.flatMap(j=>adj[j]))).sort((a,b)=>a-b);
+    const state=i=>(i===source?" seStart":"")+(hit.includes(i)?" seHit":""),
+      attrs=i=>' data-se="node" data-i="'+i+'" role="button" tabindex="0" aria-pressed="'+(source===i)+
+        '" aria-label="'+names[i]+'"><title>'+names[i]+'</title>',
+      W=gray?400:folk?340:326,H=gray?400:folk?445:217;
+    $("seCases").innerHTML=labels.map((t,i)=>button("case",i,t,kind===i)).join("");
+    $("seMeta").textContent=["三角柱图","三点路","", "图 7.12(a)","图 7.12(b)"][kind]+
+      "　顶点数 "+n+"　边数 "+adj.reduce((c,r)=>c+r.length,0)/2;
+    $("seChoices").innerHTML='<button data-se="move" data-i="-1">上一个</button>'+
+      '<label>起点 <select id="seSelect">'+names.map((t,i)=>'<option value="'+i+'" '+(i===source?"selected":"")+'>'+t+'</option>').join("")+
+      '</select></label><button data-se="move" data-i="1">下一个</button>';
+    const coords=gray?s.triples.map(([x,y,z])=>[108+130*x-38*y,292-130*z+38*y]):
+      folk?order.map(i=>[i<10?55:285,29+43*(i%10)]):
+      [[[42,25],[42,192],[124,108],[284,25],[284,192],[202,108]],[[60,108],[255,30],[255,186]],[[72,36],[32,181],[182,181],[282,108]]][kind];
+    let svg='<svg class="'+(gray?"seGrid":folk?"seFolk":"seSmall")+'" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+labels[kind]+'">';
+    if(gray){
+      const lines=order.slice(27).sort((a,b)=>Number(hit.includes(a))-Number(hit.includes(b))||Number(a===source)-Number(b===source));
+      for(const i of lines){
+        const r=adj[i],d='M'+coords[r[0]].join(" ")+'L'+coords[r[2]].join(" ");
+        svg+='<g class="seRail'+state(i)+'"'+attrs(i)+'<path d="'+d+'" stroke="transparent" stroke-width="15"/>'+
+          '<path class="seInk" d="'+d+'"/></g>';
+      }
+    }else{
+      const edges=order.flatMap(i=>adj[i].filter(j=>j>i).map(j=>[i,j]));
+      const hot=([i,j])=>+([i,j].includes(source)&&step===1);
+      if(folk)for(let i=0;i<5;i++)svg+='<rect class="sePair" x="27" y="'+(6+i*86)+'" rx="17" width="56" height="86"/>';
+      for(const [i,j] of edges.sort((a,b)=>hot(a)-hot(b))){
+        const common=adj[i].some(v=>adj[j].includes(v));
+        svg+='<path class="seLink'+(hot([i,j])?" seUse":"")+(kind===0&&common?" seTriangle":"")+'" d="M'+coords[i].join(" ")+'L'+coords[j].join(" ")+'"><title>'+
+          names[i]+" − "+names[j]+(kind===0?(common?"　两端点有公共邻点":"　两端点没有公共邻点"):"")+'</title></path>';
+      }
+    }
+    coords.forEach(([x,y],i)=>{
+      svg+='<g class="seNode'+state(i)+'" transform="translate('+x+' '+y+')"'+attrs(i)+
+        (gray?'<circle class="seTouch" r="14"/>':'')+'<circle class="seDot" r="'+(gray?7.8:folk?17:18)+'"/>'+
+        (gray?"":'<text y="5">'+names[i]+'</text>')+'</g>';
+    });
+    $("sePlot").innerHTML=svg+"</svg>";
+    $("seSteps").innerHTML=range(5).map(i=>button("steps",i,i?i+" 步":"起点",step===i)).join("");
+    $("seInfo").innerHTML='<b>'+names[source]+'</b>　度 '+adj[source].length+'　恰走 '+step+' 步　可到达的顶点 <b id="seCount">'+hit.length+'</b>'+
+      '<div id="seList">'+hit.map(i=>button("node",i,names[i],i===source)).join("")+'</div>';
+    $("seCap").textContent=(gray?"点选格点或直线，查看恰走指定步数可以到达的顶点。∗ 表示可以变化的坐标。直线相交不表示对应顶点相邻。":
+      folk?"左边是 K₅ 中各顶点的两个副本，右边是 K₅ 的十条边。同一顶点的两个副本有相同的邻集。":
+      kind===0?"三角形中的边用粗线表示。连接两个三角形的三条边的两端没有公共邻点。":
+      kind===1?"两个端点可以互换，中间顶点的度与它们不同。":"孤立点的度为 0，三角形的三条边可以彼此映到对方。")+
+      " 允许沿原边返回。";
+  }
+  function act(b){
+    const key=b.dataset.se,i=+b.dataset.i;
+    if(key==="case")reset(i);
+    if(key==="move")source=(source+i+n)%n;
+    if(key==="node")source=i;
+    if(key==="steps")step=i;
+    show();
+    host.querySelector('[data-se="'+key+'"][data-i="'+i+'"]')?.focus({preventScroll:true});
+  }
+  host.onclick=e=>{const b=e.target.closest("[data-se]");if(b)act(b)};
+  host.onkeydown=e=>{if(e.target.matches("g[data-se]")&&["Enter"," "].includes(e.key)){e.preventDefault();act(e.target)}};
+  host.onchange=e=>{if(e.target.id==="seSelect"){source=+e.target.value;show();$("seSelect").focus({preventScroll:true})}};
+  reset(semiViews.get(id));show();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -6318,6 +6415,7 @@ function renderDetail() {
     (inkFlowViews.has(r.id)?inkFlowPanel():"")+
     (petActViews.has(r.id)?petActPanel():"")+
     (cirStepsViews.has(r.id)?cirStepsPanel():"")+
+    (semiViews.has(r.id)?semiPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -6378,6 +6476,7 @@ function renderDetail() {
   if($("inkFlowPanel"))initInkFlow(r.id);
   if($("petActPanel"))initPetAct(r.id);
   if($("cirStepsPanel"))initCirSteps(r.id);
+  if($("semiPanel"))initSemi(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

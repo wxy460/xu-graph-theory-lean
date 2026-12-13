@@ -1474,3 +1474,33 @@
 .csMap{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:12px 0 7px}
 .csMap span{background:var(--tint);color:var(--accent);font:600 14px var(--mono);padding:4px 7px;border-radius:5px}
 @container(max-width:430px){#cirStepsPanel .vizBar{gap:5px}#cirStepsPanel .vizBar button{font-size:13px;padding:5px 6px}#csRings{gap:8px;grid-template-columns:1fr}#csRings svg{max-width:220px}#csLabel{font-size:14px}}
+
+#semiPanel{text-align:center}
+#seCases,#seChoices,#seSteps{gap:6px}
+#seChoices label{display:inline-flex;align-items:center;gap:6px}
+#seChoices select{min-width:4em;max-width:12em;font-family:var(--mono)}
+#seMeta,#seInfo{margin-block:9px;font:500 15px/1.65 system-ui}
+#seInfo b{color:var(--accent)}
+#sePlot svg{display:block;margin:12px auto;width:100%;max-width:360px;overflow:visible}
+#sePlot .seFolk{max-width:325px}
+#sePlot .seGrid{max-width:420px}
+#sePlot .seLink,#sePlot .seInk{stroke:var(--minor);stroke-width:1.7;opacity:.57;fill:none}
+#sePlot .seTriangle{stroke-width:3.8}
+#sePlot .sePair{fill:var(--tint);stroke:none}
+#sePlot .seLink.seUse{stroke:var(--accent);opacity:1}
+#sePlot .seFolk .seLink:not(.seUse){stroke-width:1.2;opacity:.35}
+#sePlot .seFolk .seUse{stroke-width:2.8}
+#sePlot .seRail,#sePlot .seNode{cursor:pointer}
+#sePlot .seTouch{fill:transparent}
+#sePlot .seDot{fill:var(--surface);stroke:var(--minor);stroke-width:1.7}
+#sePlot .seHit .seDot{fill:var(--accent);stroke:var(--accent)}
+#sePlot .seStart .seDot{fill:var(--gold);stroke:var(--warn);stroke-width:3}
+#sePlot .seHit .seInk{stroke:var(--accent);opacity:.94;stroke-width:4}
+#sePlot .seStart .seInk{stroke:var(--warn);opacity:1;stroke-width:6}
+#sePlot .seNode:is(:hover,:focus-visible) .seDot,#sePlot .seRail:is(:hover,:focus-visible) .seInk{stroke:var(--warn);opacity:1;stroke-width:4}
+#sePlot text{font:600 16px var(--mono);text-anchor:middle;fill:var(--ink)}
+#sePlot .seHit:not(.seStart) text{fill:var(--surface)}
+#seList{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:580px;margin:8px auto}
+#seList button{font:500 13px var(--mono);padding:5px 7px}
+#semiPanel figcaption{max-width:44em;margin:auto}
+@container(max-width:430px){#semiPanel .vizBar button{padding:5px 7px;font-size:13px}#seChoices label,#seChoices select{font-size:13px}#seSteps{gap:4px}#seList button{font-size:12px}}
