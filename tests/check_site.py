@@ -45,6 +45,21 @@ class SiteTests(unittest.TestCase):
         self.assertEqual([p[0] for p in data["counts"][0]], list(range(9, 19)))
         self.assertEqual([p[0] for p in data["counts"][1]], list(range(21, 32)))
 
+    def test_triangle_and_cube_descent(self):
+        for shape in ("Equilateral", "Cube"):
+            for result in ("impossible", "no_perfect", "equal_sides"):
+                name = f"Xu.Dissection.{shape}.{result}"
+                self.assertEqual(self.db["declarations"][name]["kind"], "theorem")
+        square = self.db["flows"]["tiling"]["figures"][1]
+        pieces = square["pieces"]
+        x, y, size = min(pieces, key=lambda tile: tile[-1])
+        self.assertEqual((x, y, size), (63, 50, 2))
+        self.assertTrue(0 < x < square["w"]-size and 0 < y < square["h"]-size)
+        for dx, dy, side in ((-1, 0, 9), (size, 0, 17), (0, -1, 15), (0, size, 7)):
+            heights = [s for a, b, s in pieces if a <= x+dx < a+s and b <= y+dy < b+s]
+            self.assertEqual(heights, [side])
+            self.assertGreater(side, size)
+
     def test_rectangle_currents(self):
         data = self.db["flows"]["tiling"]
         for j, line in enumerate(data["lines"]):

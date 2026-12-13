@@ -938,6 +938,16 @@
 #tileMatrix .now button{color:inherit}
 @container(max-width:602px){.withNet #tileBoth{display:block}#tileNet svg{max-width:345px}}
 @container(max-width:445px){#tileMatrix table{font-size:13px;width:100%}#tileMatrix :is(td,th){min-width:22px;padding:1px}#tileMatrix button{padding:3px 0}}
+#descentRange{width:min(47%,190px);accent-color:var(--accent);cursor:pointer}
+#descentSize{min-width:4.7em;font-variant-numeric:tabular-nums;font-weight:600}
+#descentPlot svg{display:block;margin:12px auto;width:100%;max-width:370px;border-radius:5px}
+#descentPlot path{stroke:var(--minor);stroke-width:2;stroke-dasharray:6 5;fill:none}
+#descentPlot polygon,#descentPlot rect{stroke:var(--accent);stroke-linejoin:round;stroke-width:1.8;fill:var(--tint)}
+#descentPlot text{fill:var(--ink);font:600 22px system-ui;text-anchor:middle;dominant-baseline:central}
+#descentPlot .small :is(polygon,rect){stroke:var(--warn);stroke-width:3;fill:var(--gold)}
+#descentPlot .small text{fill:var(--warn)}
+#descentPlot .trace rect{stroke:var(--warn);stroke-width:3;stroke-dasharray:6 4;fill:none}
+#descentText{color:var(--warn);text-align:center;font-weight:600}
 #levelGrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(200px,1fr);gap:14px;align-items:center;max-width:690px;margin:14px auto}
 #levelPlot svg{display:block;width:100%;max-width:360px;margin:auto}
 #levelPlot svg g{color:var(--minor)}

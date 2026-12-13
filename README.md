@@ -27,6 +27,8 @@
 
 按表中次序，每次把下一个正方形放在尚未覆盖部分的最上方，若有多个位置就取最左边的一个。[坐标表](XuGraph/Chapter04/SpragueData.lean)直接存入项目。Lean 检查每个小正方形的位置、边长和整个剖分的覆盖关系。[拼接证明](XuGraph/Chapter04/SpragueSquares.lean)适用于任意步数，网页只演示前几步。构建不需要下载上述数据。
 
+[习题 4.7.6](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-4.7.6) 的递降证明参考 [Timothy Chu 的极小反例法](https://arxiv.org/pdf/1412.5431#page=2)。两道题均先证明各小块的方向受到原图形的限制。[习题 4.7.7](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-4.7.7) 以图 4.30 为底面，演示为什么最小块的顶面上还需要更小的立方体。
+
 ## 怎样理解进度
 
 | 标记 | 含义 |

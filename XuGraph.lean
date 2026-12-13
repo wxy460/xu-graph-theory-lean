@@ -667,8 +667,13 @@ import XuGraph.Chapter04.CostSearch
 import XuGraph.Chapter04.CostTable
 import XuGraph.Chapter04.CostUpdates
 import XuGraph.Chapter04.CubeConnectivity
+import XuGraph.Chapter04.CubeCoordinates
+import XuGraph.Chapter04.CubeDescent
+import XuGraph.Chapter04.CubeFloor
+import XuGraph.Chapter04.CubeLayers
 import XuGraph.Chapter04.CubePaths
 import XuGraph.Chapter04.CubeRotation
+import XuGraph.Chapter04.CubeRotationSpace
 import XuGraph.Chapter04.CurrentCorners
 import XuGraph.Chapter04.CurrentRectangle
 import XuGraph.Chapter04.CurrentSystem
@@ -757,6 +762,7 @@ import XuGraph.Chapter04.PathCodes
 import XuGraph.Chapter04.PathPacking
 import XuGraph.Chapter04.PathRemoval
 import XuGraph.Chapter04.PendantExamples
+import XuGraph.Chapter04.PerfectTriangle
 import XuGraph.Chapter04.Peyrat
 import XuGraph.Chapter04.PostageExamples
 import XuGraph.Chapter04.PostalCertificate
@@ -799,6 +805,9 @@ import XuGraph.Chapter04.ShortRoutes
 import XuGraph.Chapter04.Shortcut
 import XuGraph.Chapter04.ShortestAugment
 import XuGraph.Chapter04.SignedDual
+import XuGraph.Chapter04.SliceAlign
+import XuGraph.Chapter04.SliceRay
+import XuGraph.Chapter04.SliceWalls
 import XuGraph.Chapter04.SlowTransport
 import XuGraph.Chapter04.SmallConnectivity
 import XuGraph.Chapter04.SpecifiedGain
@@ -835,6 +844,10 @@ import XuGraph.Chapter04.TileStrips
 import XuGraph.Chapter04.TransportExercises
 import XuGraph.Chapter04.TransportPlans
 import XuGraph.Chapter04.TreePartition
+import XuGraph.Chapter04.TriangleChart
+import XuGraph.Chapter04.TriangleCorner
+import XuGraph.Chapter04.TriangleDescent
+import XuGraph.Chapter04.TriangleRotation
 import XuGraph.Chapter04.TrimReturns
 import XuGraph.Chapter04.TutteContraction
 import XuGraph.Chapter04.TwoCliques

@@ -1364,6 +1364,63 @@ const packingViews=new Set(["thm-4.2.1","eq-4.2.1","eq-4.2.2","eq-4.2.3","text-4
 const labelViews=new Set(["ex-4.4.1","ex-4.4.2","text-4.4-early","text-4.4-queue","text-4.4-stamp",
   "text-4.4-table","text-4.4-backtrack","text-4.4-capacity","text-4.4-increase","def-4.4-p187-1",
   "thm-4.4.1","thm-4.4.2","eq-4.4.1","problem-4.4.1","problem-4.4.2","problem-4.4.3"]);
+const descentViews={"problem-4.7.6":0,"text-4.7-tri":0,"def-4.7-p209-1":0,
+  "problem-4.7.7":1,"text-4.7-stair":1,"text-4.7-floor":1,"def-4.7-p209-2":1};
+function descentPanel(box){
+  const label=box?"截面高度":"邻块边长";
+  return '<figure id="descentPanel" class="viz"><div class="vizBar">'+
+    '<label for="descentRange">'+label+'</label><input type="range" id="descentRange" '+
+    (box?'min="0" max="6" step="0.5" value="3"':'min="3" max="10" step="1" value="4"')+'>'+
+    '<output id="descentSize" for="descentRange"></output>'+
+    (box?'<button id="floorScale" aria-pressed="true">查看完整底面</button>':'')+
+    '</div><div id="descentPlot"></div><div id="descentText" aria-live="polite"></div>'+
+    '<figcaption>'+(box?'底面上的 21 个正方形各自向上延伸成一个立方体。图中仅显示这 21 个立方体在所选高度的水平截面。虚线标出最小块的位置。':'图中只画出推理用到的局部。')+'</figcaption></figure>';
+}
+function initDescent(box){
+  const range=$("descentRange"),plot=$("descentPlot"),note=$("descentText"),size=$("descentSize");
+  let zoom=true;
+  function tri(q){
+    const pt=([x,y])=>[64+34*(x+y/2),325-34*y*Math.sqrt(3)/2];
+    const poly=(coords,label,active)=>{
+      const [x,y]=pt(coords.reduce(([a,b],[c,d])=>[a+c/3,b+d/3],[0,0]));
+      return '<g class="'+(active?"small":"")+'"><polygon points="'+coords.map(pt).join(" ")+'"/>'+
+        '<text x="'+x+'" y="'+y+'">'+label+'</text></g>';
+    };
+    plot.innerHTML='<svg viewBox="0 0 474 356" role="img" aria-label="s = 6, q = '+q+'">'+
+      '<path class="more" d="M'+pt([-2.5,2.5])+'L'+pt([0,0])+'H'+pt([10,0])[0]+'"/>'+
+      poly([[0,0],[6,0],[0,6]],'s = 6',q===6)+
+      poly([[6,0],[6-q,q],[6,q]],'q = '+q,q<=6)+
+      (q>6?poly([[0,6],[-3,6],[0,3]],'3',true):"")+'</svg>';
+    note.textContent=q===6?"两块面积相等":q<6?"q < s　第一个邻块较小":"q > s　第二个邻块较小";
+  }
+  function floor(z){
+    const {w,pieces}=db.flows.tiling.figures[1];
+    const [a,b,c]=pieces.reduce((t,p)=>t[2]<p[2]?t:p);
+    const d=zoom?c*7:w,ox=zoom?a-3*c:0,oy=zoom?b-3*c:0,k=392/d;
+    const cells=pieces.filter(([x,y,s])=>s>=z&&x<ox+d&&y<oy+d&&x+s>ox&&y+s>oy);
+    const rect=(x,y,s)=>'<rect x="'+(4+(x-ox)*k)+'" y="'+(4+(y-oy)*k)+'" width="'+s*k+'" height="'+s*k+'"/>';
+    const cell=([x,y,s])=>{
+      const left=Math.max(x,ox),right=Math.min(x+s,ox+d),top=Math.max(y,oy),bottom=Math.min(y+s,oy+d);
+      const m=4+((left+right)/2-ox)*k,n=4+((top+bottom)/2-oy)*k;
+      const r=Math.min(21,k*Math.min(right-left,bottom-top)*0.57);
+      return '<g class="'+(s===c?"small":"")+'"><title>'+s+'</title>'+rect(x,y,s)+
+        (r>=10?'<text x="'+m+'" y="'+n+'" style="font-size:'+r+'px">'+s+'</text>':"")+'</g>';
+    };
+    plot.innerHTML='<svg viewBox="0 0 400 400" role="img" aria-label="图 4.30 · z = '+z+'">'+
+      cells.map(cell).join("")+'<g class="trace">'+rect(a,b,c)+'</g></svg>';
+    note.textContent="最小块的棱长为 "+c+"。它四周的立方体仍高出它的顶面。";
+    $("floorScale").textContent=zoom?"查看完整底面":"放大最小块附近";
+    $("floorScale").setAttribute("aria-pressed",String(zoom));
+  }
+  function draw(){
+    const r=+range.value;
+    size.value=(box?"z":"q")+" = "+r;
+    (box?floor:tri)(r);
+  }
+  if(box)$("floorScale").onclick=()=>{zoom=!zoom;draw()};
+  range.oninput=draw;
+  draw();
+}
 const levelViews=new Set(["problem-4.7.4","text-4.7-levels","text-4.7-search","text-4.7-harmonic"]);
 function levelPanel(){
   return '<figure id="levelPanel" class="viz"><div class="vizBar">'+
@@ -3647,6 +3704,7 @@ function renderDetail() {
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
+    (Object.hasOwn(descentViews,r.id)?descentPanel(descentViews[r.id]):"")+
     (levelViews.has(r.id)?levelPanel():"")+
     (Object.hasOwn(tileViews,r.id)?tilePanel():"")+
     (["text-4.7-table42","text-4.7-table43"].includes(r.id)?tileTable(r.id):"")+
@@ -3685,6 +3743,7 @@ function renderDetail() {
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
+  if($("descentPanel"))initDescent(descentViews[r.id]);
   if($("levelPanel"))initLevels();
   if($("tilePanel"))initTiles(r.id);
   if($("postPanel"))(undirectedMailViews.has(r.id)?initUndirectedPost:initPost)(r.id);
