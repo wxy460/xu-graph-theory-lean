@@ -469,12 +469,21 @@ def splitExamples : Json := Json.mkObj [
   ("two",toJson ([Figure45.p,Figure45.q].map (fun p => p.edges.map Fin.val))),
   ("three",toJson ([Figure45.u,Figure45.v,Figure45.w].map (fun p => p.edges.map Fin.val)))]
 
+open Xu.CubeRoutes in
+def cubeData (n : Nat) : Json :=
+  let word (a : Nat) : Word n := fun i => a.testBit (n - 1 - i.val)
+  let encode (w : Word n) := (List.ofFn w).foldl (fun r b => 2*r + b.toNat) 0
+  let words := List.range (2^n)
+  toJson (words.map fun a => words.map fun b =>
+    List.ofFn fun i => (verticesFor (word a) (word b) i).map encode)
+
 open Xu in
 def flowExamples : Json := Json.mkObj [
   ("book",flowData Figure41.network Figure41.f),
   ("exercise",flowData Problem411.network Problem411.f),
   ("unit",flowData Figure43.network Figure43.f),
   ("packing",toJson Figure43.routes),("split",splitExamples),
+  ("cube",Json.arr (([1,2,3,4,5].map cubeData).toArray)),
   ("figure412",toJson Figure412.arcs),
   ("parameters",Json.arr (((Parameters.records 12).map fun (n,d,k,l) =>
     Json.mkObj [("values",toJson [n,d,k,l]),("links",toJson (Parameters.bridges n d k l))]).toArray)),

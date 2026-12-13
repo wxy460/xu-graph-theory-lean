@@ -83,6 +83,32 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(len(opt), 10)
         self.assertIn([0, 1, 2, 3], opt)
 
+    def test_cube_paths(self):
+        tables = self.db["flows"]["cube"]
+        self.assertEqual(len(tables), 5)
+        for n, table in enumerate(tables, 1):
+            self.assertEqual(len(table), 2**n)
+            for x, row in enumerate(table):
+                self.assertEqual(len(row), 2**n)
+                for y, paths in enumerate(row):
+                    self.assertEqual(len(paths), n)
+                    if x == y:
+                        self.assertEqual(paths, [[]] * n)
+                        continue
+                    d = bin(x ^ y).count("1")
+                    inside = set()
+                    for i, path in enumerate(paths):
+                        bit = 1 << (n - 1 - i)
+                        self.assertEqual((path[0], path[-1]), (x, y))
+                        self.assertEqual(path[1], x ^ bit)
+                        self.assertEqual(len(path) - 1, d if (x ^ y) & bit else d + 2)
+                        self.assertEqual(len(set(path)), len(path))
+                        self.assertTrue(inside.isdisjoint(path[1:-1]))
+                        inside.update(path[1:-1])
+                        for a, b in zip(path, path[1:]):
+                            self.assertTrue(0 <= b < 2**n)
+                            self.assertEqual(bin(a ^ b).count("1"), 1)
+
     def test_connectivity_parameters(self):
         data = self.db["flows"]
         rows = data["parameters"]

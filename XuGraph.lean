@@ -646,6 +646,9 @@ import XuGraph.Chapter04.CommonTransversal
 import XuGraph.Chapter04.ConnectivityDeletion
 import XuGraph.Chapter04.ConnectivityExamples
 import XuGraph.Chapter04.CoreCuts
+import XuGraph.Chapter04.CubeConnectivity
+import XuGraph.Chapter04.CubePaths
+import XuGraph.Chapter04.CubeRotation
 import XuGraph.Chapter04.CutFamilies
 import XuGraph.Chapter04.CutValue
 import XuGraph.Chapter04.EdgeConnectivity
@@ -664,6 +667,7 @@ import XuGraph.Chapter04.GlobalConnectivity
 import XuGraph.Chapter04.GlobalCuts
 import XuGraph.Chapter04.GreedyPairs
 import XuGraph.Chapter04.IndexedCuts
+import XuGraph.Chapter04.LineConnectivity
 import XuGraph.Chapter04.LocalCuts
 import XuGraph.Chapter04.Mader
 import XuGraph.Chapter04.MatchedCuts
@@ -706,6 +710,7 @@ import XuGraph.Chapter04.VertexSplit
 import XuGraph.Chapter04.Whitney
 import XuGraph.Chapter04.WideDiameter
 import XuGraph.Chapter04.WordConnectivity
+import XuGraph.Chapter04.WordParameters
 import XuGraph.Chapter04.WordPaths
 import XuGraph.Chapter04.WordRotation
 import XuGraph.Chapter05.Matching

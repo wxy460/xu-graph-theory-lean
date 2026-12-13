@@ -963,6 +963,57 @@ function initSplit(){
   option.onchange=removed.onchange=show;
   show();
 }
+function cubePanel(){
+  return '<figure class="viz" id="cubePanel"><div class="vizBar" id="cubeInputs">'+
+    '<label>维数 <select id="cubeDim">'+db.flows.cube.map((_,i)=>'<option>'+(i+1)+'</option>').join("")+'</select></label>'+
+    '<div id="cubeEnds"><div>起点 <span id="cubeX"></span></div><button id="cubeSwap">互换</button>'+
+    '<div>终点 <span id="cubeY"></span></div></div></div>'+
+    '<div role="status" id="cubeInfo"></div><div id="cubeRows"></div>'+
+    '<figcaption>点击二进制串中的一位即可翻转。起点和终点不能相同。每条路上，新翻转的数字用颜色标出。各条路除起点、终点外没有公共顶点。</figcaption></figure>';
+}
+function initCube(){
+  const dim=$("cubeDim"),ends=[$("cubeX"),$("cubeY")];
+  let n=4,values=[0,11];
+  dim.value=String(n);
+  const bits=x=>x.toString(2).padStart(n,"0");
+  const bit=i=>1<<(n-1-i);
+  function draw(){
+    ends.forEach((e,u)=>{
+      [...e.children].forEach((b,i)=>{
+        b.disabled=(values[u]^bit(i))===values[1-u];
+        b.textContent=bits(values[u])[i];
+        b.setAttribute("aria-label",(u?"终点":"起点")+"　第 "+(i+1)+" 位　"+b.textContent);
+      });
+    });
+    const paths=db.flows.cube[n-1][values[0]][values[1]];
+    const d=bits(values[0]^values[1]).replaceAll("0","").length;
+    $("cubeInfo").textContent="距离 "+d+"　·　"+n+" 条内点不交路　·　"+d+" 条最短路";
+    $("cubeRows").innerHTML=paths.map((path,i)=>{
+      const words=path.map((w,k)=>{
+        const last=bits(path[k-1]??w);
+        const v=[...bits(w)].map((b,j)=>b===last[j]?b:'<b>'+b+'</b>').join("");
+        return '<span class="cubeStep">'+(k?'<span aria-hidden="true">→</span>':'')+
+          '<span class="cubeWord">'+v+'</span></span>';
+      });
+      return '<div class="cubeRow" data-size="'+(path.length-1)+'"><div class="cubeLabel">先翻转第 '+(i+1)+
+        ' 位 <span>路长 '+(path.length-1)+'</span></div><div class="cubeRoute">'+words.join("")+'</div></div>';
+    }).join("");
+  }
+  function build(){
+    ends.forEach((e,u)=>{
+      e.replaceChildren();
+      for(let i=0;i<n;i++){
+        const b=document.createElement("button");
+        b.onclick=()=>{values[u]^=bit(i);draw();};
+        e.append(b);
+      }
+    });
+    draw();
+  }
+  $("cubeSwap").onclick=()=>{values.reverse();draw();};
+  dim.onchange=()=>{n=+dim.value;values=[0,(1<<n)-1];build();};
+  build();
+}
 const parameterViews=new Set(["text-4.3-figure412","text-4.3-realize","text-4.3-criteria","thm-4.3.1",
   "cor-4.3.1.1","problem-4.3.3","problem-4.3.4","problem-4.3.5","problem-4.3.6"]);
 function parameterPanel(){
@@ -2676,6 +2727,7 @@ function renderDetail() {
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
+    (["ex-4.3.3","problem-4.3.8"].includes(r.id)?cubePanel():"")+
     (parameterViews.has(r.id)?parameterPanel():"")+
     (shortcutViews.has(r.id)?shortcutPanel():"")+
     (separatorViews.has(r.id)?separatorPanel():"")+
@@ -2705,6 +2757,7 @@ function renderDetail() {
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
+  if($("cubePanel"))initCube();
   if($("parameterPanel"))initParameters(r.id);
   if($("shortcutPanel"))initShortcut();
   if($("separatorPanel"))initSeparator(r.id);
