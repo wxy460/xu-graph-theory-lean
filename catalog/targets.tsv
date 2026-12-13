@@ -954,38 +954,54 @@ problem-4.2.5	4.2	177	习题	4.2.5	正则有向图中内点不交路的长度	�
 problem-4.2.6	4.2	177	习题	4.2.6	局部边连通度与两个端点的度	(a) 在所有分开两个不同顶点的最小割中，选取一侧顶点数最少的一个。该侧只有一个顶点。无环时可得所求的顶点对，原题还须排除单点图和带环的反例。(b) 取两个互不相交的三角形，用一个新顶点 x 分别与两个三角形中的一点相连。任给 y≠x，两点的度都至少为 2，却有一条割边将两点分开。	Xu.UGraph.mader Xu.UGraph.pendant_cut Xu.UGraph.eta_degree Xu.UGraph.trivial_cut Xu.UGraph.eta_symm Xu.PendantExamples.loops Xu.PendantExamples.loop_counter Xu.PendantExamples.triangles Xu.PendantExamples.fixed_counter	corrected
 problem-4.2.7	4.2	177	习题	4.2.7	正则 2 部有向图中两个方向的边不交路	设 D 为 k 正则 2 部有向图。任给一部中的顶点 x，另一部中总有顶点 y，使得可以同时选取 k 条从 x 到 y 的路和 k 条从 y 到 x 的路，这 2k 条路两两边不交。结论不需要强连通假设。	Xu.DGraph.directed_partner Xu.DGraph.underlying_cut_size Xu.DGraph.BothWays Xu.DGraph.BothWays.mono Xu.DGraph.balanced_routes Xu.UGraph.regular_partner	proved
 problem-4.2.8	4.2	177	习题	4.2.8	两个集族的公共相异代表系	设 A₁,…,Aₘ 与 B₁,…,Bₘ 是同一底集的两个集族。两者有公共相异代表系，当且仅当对任意指标集 I、J 都有 |(⋃ᵢ∈ᴵ Aᵢ)∩(⋃ⱼ∈ᴶ Bⱼ)|≥|I|+|J|−m。构造五层有向图，从发点经 A 的下标、候选元素、B 的下标到达收点。由点形式 Menger 定理得到 m 条内点不交路。	Xu.Representatives.common_iff Xu.Representatives.necessary Xu.Representatives.Node Xu.Representatives.link Xu.Representatives.network Xu.Representatives.triple Xu.Representatives.large_separator Xu.Representatives.route_choice Xu.Representatives.read_routes Xu.Chain.injective_choice	proved
-def-4.3-p178-1	4.3	178	术语		点连通度			indexed
-def-4.3-p178-2	4.3	178	术语		边连通度			indexed
-def-4.3-p178-3	4.3	178	术语		k连通图			indexed
-def-4.3-p178-4	4.3	178	术语		k边连通图			indexed
-thm-4.3.1	4.3	179	定理	4.3.1	Whitney 不等式			indexed
-cor-4.3.1.1	4.3	180	推论	4.3.1.1	无向图的连通度不等式			indexed
-cor-4.3.1.2	4.3	180	推论	4.3.1.2	简单平面图的连通度上界			indexed
-ex-4.3.1	4.3	180	例	4.3.1	小直径有向图的边连通度			indexed
-ex-4.3.2	4.3	181	例	4.3.2	度序列与边连通度			indexed
-thm-4.3.2	4.3	181	定理	4.3.2	k 连通判定准则			indexed
-cor-4.3.2	4.3	182	推论	4.3.2	强连通有向图的连通度			indexed
-ex-4.3.3	4.3	182	例	4.3.3	de Bruijn 图与 Kautz 图的连通度			indexed
+def-4.3-p178-1	4.3	178	术语		点连通度	非强连通有向图的点连通度 κ 为 0。有完全有向支撑子图时 κ=ν−1。其余情形下，κ 是使图不再强连通所需删去的最少顶点数。无向图把强连通改为连通。	Xu.DGraph.vertexConnectivity Xu.UGraph.vertexConnectivity Xu.Chain.connectivity Xu.Chain.connectivity_bound Xu.Chain.connectivity_iff Xu.DGraph.vertex_disconnected Xu.DGraph.vertex_complete Xu.Chain.connectivity_noncomplete	defined
+def-4.3-p178-2	4.3	178	术语		边连通度	单点图或非强连通有向图的边连通度 λ 为 0。其余有向图取顶点集非空真子集的最小出度。无向图取两侧之间的最少边数，重边分别计数。	Xu.DGraph.edgeConnectivity Xu.UGraph.edgeConnectivity Xu.DGraph.edge_subsingleton Xu.DGraph.edge_disconnected Xu.DGraph.lambda_exists Xu.DGraph.edge_le Xu.UGraph.edge_le	defined
+def-4.3-p178-3	4.3	178	术语		k连通图	若 κ≥k，则称为 k 连通图。等价地，k≤ν−1，且任意删去少于 k 个顶点后，有向图仍强连通，无向图仍连通。	Xu.DGraph.KConnected Xu.UGraph.KConnected Xu.DGraph.k_connected_iff Xu.DGraph.one_connected Xu.UGraph.one_connected	defined
+def-4.3-p178-4	4.3	178	术语		k边连通图	若 λ≥k，则称为 k 边连通图。对阶至少为 2 的有向图，这等价于顶点集的每个非空真子集都有至少 k 条出弧。	Xu.DGraph.KEdgeConnected Xu.UGraph.KEdgeConnected Xu.DGraph.k_edge_iff Xu.DGraph.strong_iff_edge_one Xu.UGraph.one_edge	defined
+def-4.3-p178-5	4.3	178	术语		图的分离集	对强连通有向图，若删去顶点集 S 后图不再强连通，则称 S 为图的分离集。此时 S 必非空，且存在两个保留下来的顶点 x、y，使从 x 到 y 的每条有向路都经过 S。	Xu.DGraph.Separating Xu.UGraph.Separating Xu.Chain.Disconnects Xu.Chain.disconnects_iff Xu.DGraph.separating_nonempty	defined
+def-4.3-p178-6	4.3	178	术语		κ 分离集	恰含 κ 个顶点的分离集。若强连通有向图不含完全有向支撑子图，则它有 κ 分离集。	Xu.DGraph.KSeparator Xu.UGraph.KSeparator Xu.DGraph.k_separator_exists Xu.Chain.absent_separator	defined
+def-4.3-p178-7	4.3	178	术语		有向割	取顶点集的非空真子集 S，由 S 指向其补集的全部弧构成一个有向割。强连通图的每个有向割都非空，非强连通图一定有空的有向割。	Xu.DGraph.DirectedCut Xu.DGraph.outCut Xu.DGraph.directional Xu.DGraph.empty_direction	defined
+def-4.3-p178-8	4.3	178	术语		λ 割	对强连通有向图，恰有 λ 条弧的有向割称为 λ 割。无向图按两侧之间的边数计。代码还允许把不连通图中大小为 0 的割记为 λ 割。	Xu.DGraph.LambdaCut Xu.UGraph.LambdaCut Xu.DGraph.lambda_exists	defined
+text-4.3-local	4.3	178	正文		整体连通度与局部连通度的关系	图中若有不同的顶点 x、y 使得没有弧 x→y，则 κ 等于所有这样的有序顶点对的 κ(x,y) 的最小值。对阶至少为 2 的图，λ 等于所有不同顶点对的 λ(x,y) 的最小值。	Xu.Chain.connectivity_min Xu.DGraph.edge_minimum Xu.DGraph.edge_local	proved
+text-4.3-cut	4.3	178	正文		有向割与基图的割	有向三角形 0→1→2→0 中，从 {0} 出发的有向割只有弧 0→1。基图的非空割都有两条边。对同一个顶点划分，基图的割要把两个方向的弧都计入。	Xu.CutExamples.one_direction Xu.CutExamples.triangle Xu.DGraph.underlying_cut Xu.DGraph.directional	proved
+thm-4.3.1	4.3	179	定理	4.3.1	Whitney 不等式	任意有限有向图均有 κ≤λ≤δ。对任意两个不同顶点，可选取 κ 条内点不交的有向路，这些路也边不交。再分别取单点集及其补集的有向割，得到 λ≤δ。	Xu.DGraph.whitney Xu.DGraph.vertex_edge Xu.DGraph.family_edges Xu.DGraph.k_family Xu.DGraph.edge_paths Xu.DGraph.edge_minDegree Xu.DGraph.leaves_one Xu.DGraph.enters_one	proved
+text-4.3-complete	4.3	179	正文		完全图的点连通度和边连通度	对 n 阶完全有向图或完全无向图，都有 κ=λ=n−1。	Xu.DGraph.complete_connectivity Xu.UGraph.complete_connectivity Xu.DGraph.simple_min_le	proved
+text-4.3-cycle	4.3	179	正文		圈的点连通度和边连通度	阶至少为 3 的有向圈满足 κ=λ=1，无向圈满足 κ=λ=2。无向情形用到删去 Hamilton 圈上任一顶点后，剩余顶点仍由一条路连通。	Xu.DGraph.cycle_connectivity Xu.UGraph.cycle_connectivity Xu.UGraph.hamilton_two Xu.UGraph.two_regular_spanning	proved
+text-4.3-tree	4.3	179	正文		树的点连通度和边连通度	阶至少为 2 的有向树满足 κ=λ=0，无向树满足 κ=λ=1。有向树仅有 ν−1 条弧，不能强连通。非平凡无向树连通且最小度为 1。	Xu.DGraph.tree_connectivity Xu.UGraph.tree_connectivity Xu.DGraph.edge_total Xu.UGraph.tree_size	proved
+text-4.3-paired	4.3	179	正文		无向图和相应的对称有向图	将无向图 G 的每条边换成两条方向相反的弧，所得有向图 D 与 G 有相同的点连通度和边连通度。各顶点在 D 中的出度和入度都等于它在 G 中的度。	Xu.UGraph.paired_separating Xu.UGraph.paired_cut Xu.UGraph.symmetric_vertex Xu.UGraph.symmetric_edge Xu.UGraph.symmetric_degrees Xu.UGraph.symmetric_min Xu.UGraph.symmetric_cut	proved
+text-4.3-lesser	4.3	179	正文		有向图中最小出度与最小入度的较小值	记 δ(D)=min{δ⁺(D),δ⁻(D)}。在顶点 x 处取 d(x)=min{d⁺(x),d⁻(x)}，则 δ(D)≤d(x)。	Xu.DGraph.minDegree Xu.DGraph.minOut Xu.DGraph.minIn Xu.DGraph.lesser Xu.DGraph.min_lesser	defined
+cor-4.3.1.1	4.3	180	推论	4.3.1.1	无向图的连通度不等式	对任意有限无向图，κ≤λ≤δ。将有向图的 Whitney 不等式用于相应的对称有向图即可。	Xu.UGraph.whitney_bounds Xu.DGraph.whitney Xu.UGraph.symmetric_vertex Xu.UGraph.symmetric_edge Xu.UGraph.symmetric_min	proved
+cor-4.3.1.2	4.3	180	推论	4.3.1.2	简单平面图的连通度上界	简单平面图的最小度不超过 5，故 κ≤λ≤5。	Xu.UGraph.planar_whitney Xu.UGraph.whitney_bounds Xu.UGraph.Planar.min_degree	proved
+ex-4.3.1	4.3	180	例	4.3.1	小直径有向图的边连通度	强连通简单有向图的直径至多为 2 时，λ=δ。对任意有向割，或者起点侧的每个顶点都有弧指向另一侧，或者另一侧的每个顶点都有来自起点侧的弧。否则会有一对顶点之间的有向距离大于 2。	Xu.DGraph.jolivet Xu.DGraph.short_cut Xu.DGraph.exits_bound Xu.DGraph.reverse_arc Xu.Chain.distance_two	proved
+ex-4.3.2	4.3	181	例	4.3.2	度序列与点连通度	设 ν 阶简单无向图各顶点的度按不减顺序排列为 d₁,…,dᵥ，1≤k≤ν−1。若对每个满足 1≤i≤⌊(ν−k+1)/2⌋ 的整数 i，由 dᵢ≤k+i−2 都能推出 dᵥ₋ₖ₊₁≥ν−i，则 κ≥k。代码中下标从 0 开始。	Xu.UGraph.bondy Xu.DGraph.boesch Xu.ordered_bound Xu.DGraph.side_bounds Xu.Chain.gap_criterion Xu.Chain.Gap Xu.Chain.Disconnects.gap	proved
+thm-4.3.2	4.3	181	定理	4.3.2	k 连通判定准则	设 1≤k≤ν−1。图是 k 连通图当且仅当任意两个不同顶点之间都有至少 k 条内点不交的路。图是 k 边连通图当且仅当任意两个不同顶点之间都有至少 k 条边不交的路。有向图按有序顶点对和有向路计。	Xu.DGraph.vertex_criterion Xu.DGraph.edge_criterion Xu.UGraph.vertex_criterion Xu.UGraph.edge_criterion Xu.DGraph.k_family Xu.UGraph.k_family Xu.Chain.by_zeta Xu.Chain.InnerFamily.paths Xu.Chain.InnerPaths.le_zeta Xu.Chain.encode_injective	proved
+text-4.3-short	4.3	181	正文		简单无向图的直径与边连通度	简单无向图的直径至多为 2 时，λ=δ。相应的对称有向图也满足直径条件。	Xu.UGraph.plesnik Xu.UGraph.paired_short Xu.DGraph.jolivet	proved
+text-4.3-boesch	4.3	181	正文		有向图的度序列条件	在简单有向图中，对各顶点取出度与入度的较小值，按不减顺序排列。例 4.3.2 的条件仍可推出 κ≥k。若两个互不相交的非空点集 A、B 之间没有从 A 到 B 的弧，则 A 中每个点的出度至多为 ν−|B|−1，B 中每个点的入度至多为 ν−|A|−1。	Xu.DGraph.boesch Xu.DGraph.lesser Xu.DGraph.out_bound_by_nonneighbors Xu.DGraph.side_bounds Xu.Chain.Gap.bound	proved
+eq-4.3.1	4.3	181	公式	4.3.1	由两个顶点的度数和得到边连通度	设 G 为 ν 阶简单无向图。若任意两个不同顶点的度数和大于 ν，则 λ=δ。实际上，只须每对不同的不相邻顶点的度数和至少为 ν−1，就能保证它们有公共邻点，因而直径至多为 2。	Xu.UGraph.edge_degree_sum Xu.UGraph.diameter_two_sum Xu.DGraph.diameter_two_sum Xu.DGraph.two_by_degree	proved
+cor-4.3.2	4.3	182	推论	4.3.2	删去一个顶点或一条弧对连通度的影响	若 κ(D)≥k，则删去任一顶点或任一弧后，点连通度至少为 k−1。若 λ(D)≥k，则删去任一弧后，边连通度至少为 k−1。删点时要求至少还剩一个顶点。	Xu.DGraph.delete_point_k Xu.DGraph.delete_arc_vertex Xu.DGraph.delete_arc_edge Xu.DGraph.deletePoint Xu.DGraph.deleteArc Xu.DGraph.delete_avoiding Xu.Chain.delete_vertex Xu.UGraph.delete_point_k	proved
+ex-4.3.3	4.3	182	例	4.3.3	de Bruijn 图、Kautz 图和超立方体的连通度			indexed
+text-4.3-adjacent	4.3	182	正文		连通判定准则中已有弧的情形	在 k 连通有向图中，若已有弧 x→y，先保留其中一条。临时删去所有从 x 到 y 的弧后，仍可找到 k−1 条内点不交的有向路。再加上保留的弧即得 k 条。	Xu.DGraph.indirect Xu.DGraph.indirect_arc Xu.DGraph.indirect_paths Xu.DGraph.avoid_indirect Xu.DGraph.map_family Xu.Chain.simple_subfamily	proved
+text-4.3-block	4.3	182	补充		连通度与删去至多两个顶点的关系	阶至少为 3 的无向图是 2 连通图，当且仅当它连通且无割点。阶至少为 4 的无向图是 3 连通图，当且仅当任意删去至多两个顶点后仍连通。	Xu.UGraph.two_connected Xu.UGraph.three_connected Xu.UGraph.k_joined Xu.UGraph.joined_avoiding Xu.UGraph.one_connected	proved
 def-4.3-p183-1	4.3	183	术语		扇			indexed
 def-4.3-p183-2	4.3	183	术语		扇的端点			indexed
 def-4.3-p183-3	4.3	183	术语		扇的宽度			indexed
 thm-4.3.3	4.3	183	定理	4.3.3	扇引理			indexed
 ex-4.3.4	4.3	183	例	4.3.4	k 连通图中经过指定顶点的圈			indexed
 ex-4.3.5	4.3	184	例	4.3.5	k 连通图中的长圈			indexed
-problem-4.3.1	4.3	184	习题	4.3.1				indexed
-problem-4.3.2	4.3	184	习题	4.3.2				indexed
-problem-4.3.3	4.3	184	习题	4.3.3				indexed
-problem-4.3.4	4.3	184	习题	4.3.4				indexed
-problem-4.3.5	4.3	184	习题	4.3.5				indexed
-problem-4.3.6	4.3	184	习题	4.3.6				indexed
-problem-4.3.7	4.3	184	习题	4.3.7				indexed
-problem-4.3.8	4.3	185	习题	4.3.8				indexed
-problem-4.3.9	4.3	185	习题	4.3.9				indexed
-problem-4.3.10	4.3	185	习题	4.3.10				indexed
-problem-4.3.11	4.3	185	习题	4.3.11				indexed
-problem-4.3.12	4.3	185	习题	4.3.12				indexed
-problem-4.3.13	4.3	185	习题	4.3.13				indexed
-problem-4.3.14	4.3	185	习题	4.3.14				indexed
+problem-4.3.1	4.3	184	习题	4.3.1	边连通判定准则和三个推论	边连通判定准则由边形式 Menger 定理得到。Whitney 不等式的两个推论由对称有向图和简单平面图的度数界得到。删去一条弧时，每个有向割至多损失一条弧。	Xu.DGraph.edge_criterion Xu.UGraph.whitney_bounds Xu.UGraph.planar_whitney Xu.DGraph.delete_point_k Xu.DGraph.delete_arc_vertex Xu.DGraph.delete_arc_edge	proved
+problem-4.3.2	4.3	184	习题	4.3.2	最小割两侧的连通性	在连通无向图中，λ 割必为键，故两侧导出的子图均连通。若把不连通图中大小为 0 的割也计作 λ 割，则三个孤立点按 1 个点和 2 个点划分就给出反例。	Xu.UGraph.lambda_sides Xu.UGraph.lambda_bond Xu.UGraph.minimal_cut_iff Xu.EmptyThree.disconnected_cut Xu.EmptyThree.graph	corrected
+problem-4.3.3	4.3	184	习题	4.3.3	从最小度得到点连通度下界			indexed
+problem-4.3.4	4.3	184	习题	4.3.4	点连通度等于最小度的充分条件			indexed
+problem-4.3.5	4.3	184	习题	4.3.5	边连通度等于最小度的充分条件			indexed
+problem-4.3.6	4.3	184	习题	4.3.6	给定阶、最小度、点连通度和边连通度的简单图			indexed
+problem-4.3.7	4.3	184	习题	4.3.7	线图与 Kautz 图的连通度			indexed
+problem-4.3.8	4.3	185	习题	4.3.8	超立方体中内点不交路的条数与长度			indexed
+problem-4.3.9	4.3	185	习题	4.3.9	删去两个相邻顶点后仍连通			indexed
+problem-4.3.10	4.3	185	习题	4.3.10	收缩一条边后仍为 3 连通图			indexed
+problem-4.3.11	4.3	185	习题	4.3.11	有向图的围长与点连通度			indexed
+problem-4.3.12	4.3	185	习题	4.3.12	有向图的阶、直径、连通度与最小出入度			indexed
+problem-4.3.13	4.3	185	习题	4.3.13	保持边连通度下界的定向			indexed
+problem-4.3.14	4.3	185	习题	4.3.14	边不交支撑树的存在性			indexed
 def-4.4-p185-1	4.4	185	术语		运输方案			indexed
 def-4.4-p186-1	4.4	186	术语		饱和路与非饱和路			indexed
 def-4.4-p186-2	4.4	186	术语		增广路			indexed
