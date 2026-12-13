@@ -1612,6 +1612,77 @@ function initStable(id){
   draw();
 }
 
+const edgeViews=new Map([["text-6.2-figure67",0],["def-6.2-p262-1",0],["def-6.2-p263-2",1],
+  ["text-6.2-classes",1],["text-6.2-first",1],["problem-6.2.2",1],["text-6.2-vacuous",1],
+  ["text-6.2-week",2],["text-6.2-timetable",2],["thm-6.2.1",2]]);
+function edgePenPanel(){
+  return '<figure id="edgePen" class="viz"><div id="penViews" class="vizBar"></div>'+
+    '<div id="penBody"></div><div id="penTotals" aria-live="polite"></div><figcaption id="penHint"></figcaption></figure>';
+}
+function initEdgePen(id){
+  const panel=$("edgePen"),names=["五边形","Petersen 图","排课"],btn=pairButton;
+  const {pens,turns}=db.edgeColors,ink=["","#007660","#ad431e","#374fbc","#813e99"];
+  const badge=i=>'<b style="--pen:'+ink[i]+'">'+i+'</b>';
+  const x=i=>"x"+"₁₂₃"[i],y=i=>"y"+"₁₂₃₄"[i];
+  let mode=edgeViews.get(id),pick=0;
+  function graph(){
+    const n=mode?10:5,cs=pens[mode],edges=db.colors[mode].edges;
+    const points=Array.from({length:n},(_,i)=>{
+      const angle=2*Math.PI*i/5,r=i<5?176:97;
+      return [200+r*Math.sin(angle),200-r*Math.cos(angle)];
+    });
+    let lines="",labels="";
+    edges.forEach(([i,j],e)=>{
+      const c=cs[e],faded=pick&&c!==pick,[a,b]=points[i],[u,v]=points[j],t=i<5 ? .5 : j-i===2 ? .22 : .78;
+      const pos="translate("+(a+t*(u-a))+" "+(b+t*(v-b))+")";
+      lines+='<path d="M'+a+' '+b+' L'+u+' '+v+'" stroke="'+(faded?"var(--border)":ink[c])+
+        '" stroke-width="'+(faded?2:pick?7:5)+'"/>';
+      if(!faded)labels+='<g data-pen="'+c+'" transform="'+pos+'"><circle r="14" fill="'+ink[c]+'"/><text>'+c+'</text></g>';
+    });
+    const dots=points.map(([a,b],i)=>{
+      const active=!pick||edges.some((e,j)=>cs[j]===pick&&e.includes(i));
+      return '<circle cx="'+a+'" cy="'+b+'" r="10" fill="var(--surface)" stroke="'+
+        (active?"var(--ink)":"var(--border)")+'" stroke-width="3"/>';
+    }).join("");
+    return '<svg role="img" aria-label="'+names[mode]+' · '+(pick?"颜色 "+pick:"所有颜色")+
+      '" viewBox="0 0 400 366">'+lines+dots+labels+'</svg>';
+  }
+  function table(){
+    const head=turns[0].map((_,j)=>'<th scope="col">'+y(j)+'</th>').join("");
+    const row=turns.map((r,i)=>'<tr><th scope="row">'+x(i)+'</th>'+r.map(a=>'<td>'+
+      (a.map(c=>'<button aria-label="第 '+c+' 时段" data-pen="'+c+'"'+(pick&&pick!==c?' class="muted"':'')+'>'+badge(c)+'</button>').join("")||"–")+
+      '</td>').join("")+'<td>'+r.flat().length+'</td></tr>').join("");
+    const foot=turns[0].map((_,j)=>'<td>'+turns.flatMap(r=>r[j]).length+'</td>').join("");
+    return '<table aria-label="排课"><thead><tr><th>教师<br>课程</th>'+head+'<th>合计</th></tr></thead><tbody>'+row+
+      '</tbody><tfoot><tr><th>合计</th>'+foot+'<td>'+turns.flat(2).length+'</td></tr></tfoot></table>';
+  }
+  function render(){
+    const week=mode===2,cs=week?turns.flat(2):pens[mode],k=Math.max(...cs);
+    $("penViews").innerHTML=names.map((t,i)=>btn("pens",i,t,i===mode)).join("");
+    const list=Array.from({length:k},(_,i)=>{
+      const c=i+1,items=[];
+      if(week)turns.forEach((r,a)=>r.forEach((ls,b)=>{if(ls.includes(c))items.push(x(a)+"–"+y(b))}));
+      const title=week?items.join("　"):"匹配边数　"+cs.filter(q=>q===c).length;
+      return btn("pen",c,badge(c)+'<span>'+title+'</span>',pick===c);
+    });
+    $("penBody").innerHTML='<div id="penView">'+(week?table():graph())+'</div>'+
+      '<div id="penList" class="vizBar">'+btn("pen",0,week?"全部时段":"所有颜色",pick===0)+list.join("")+'</div>';
+    $("penTotals").textContent=week?(pick?"第 "+pick+" 时段　":"")+"课时数　"+cs.filter(i=>!pick||i===pick).length:
+      "最大度 Δ = "+(mode+2)+"　　 边色数 χ′ = "+k;
+    $("penHint").textContent=week?"格内的数字是上课时段。每行代表一位教师，每列代表一门课程。同一时段在每行和每列中至多出现一次。":
+      "选择一种颜色，查看相应的匹配。边上的数字表示颜色。";
+  }
+  panel.onclick=e=>{
+    const b=e.target.closest("[data-pens],[data-pen]");
+    if(!b)return;
+    const tab=b.hasAttribute("data-pens");
+    if(tab){mode=+b.dataset.pens;pick=0}else pick=+b.dataset.pen;
+    render();
+    panel.querySelector(tab?'#penViews [aria-pressed=true]':'#penList [aria-pressed=true]').focus({preventScroll:true});
+  };
+  render();
+}
+
 const diagonalViews=new Set(["problem-6.1.9","text-6.1-threeways","text-6.1-fivestar","text-6.1-diagonals"]);
 function diagonalPanel(){
   return '<figure id="diagonalPanel" class="viz"><div id="diagTabs" class="vizBar"></div>'+
@@ -5234,6 +5305,7 @@ function renderDetail() {
     (Object.hasOwn(boardViews,r.id)?dominoPanel():"")+
     (["text-6.1-kempe","text-6.1-figure66","text-6.1-swap","thm-6.1.4"].includes(r.id)?kempePanel():"")+
     (["text-6.1-blocks","text-6.1-order","ex-6.1.4"].includes(r.id)?monotonePanel():"")+
+    (edgeViews.has(r.id)?edgePenPanel():"")+
     (diagonalViews.has(r.id)?diagonalPanel():"")+
     (countViews.has(r.id)?chromaPanel():"")+
     (Object.hasOwn(colorViews,r.id)?colorPanel():"")+
@@ -5282,6 +5354,7 @@ function renderDetail() {
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
   if($("dominoPanel"))initDomino(r.id);
+  if($("edgePen"))initEdgePen(r.id);
   if($("diagonalPanel"))initDiagonals(r.id);
   if($("chromaPanel"))initChromaPanel(r.id);
   if($("kempePanel"))initKempe();

@@ -1023,7 +1023,14 @@ import XuGraph.Chapter06.CriticalComplete
 import XuGraph.Chapter06.CriticalCycles
 import XuGraph.Chapter06.CriticalDegree
 import XuGraph.Chapter06.CriticalSeparator
+import XuGraph.Chapter06.CubicColors
 import XuGraph.Chapter06.DescendingPaths
+import XuGraph.Chapter06.EdgeConventions
+import XuGraph.Chapter06.EdgeExamples
+import XuGraph.Chapter06.EdgeExchange
+import XuGraph.Chapter06.EdgeIndex
+import XuGraph.Chapter06.EdgeRegular
+import XuGraph.Chapter06.EdgeValues
 import XuGraph.Chapter06.FiveColor
 import XuGraph.Chapter06.FourCritical
 import XuGraph.Chapter06.GTMerge
@@ -1047,6 +1054,7 @@ import XuGraph.Chapter06.KYTriangle
 import XuGraph.Chapter06.Kempe
 import XuGraph.Chapter06.KempeCrossing
 import XuGraph.Chapter06.KempeExample
+import XuGraph.Chapter06.LineBrooks
 import XuGraph.Chapter06.MinorColor
 import XuGraph.Chapter06.MonotoneBlocks
 import XuGraph.Chapter06.MonotonePaths
@@ -1059,6 +1067,8 @@ import XuGraph.Chapter06.SequentialColor
 import XuGraph.Chapter06.SmallTriangleFree
 import XuGraph.Chapter06.SquareTable
 import XuGraph.Chapter06.SubdivisionCost
+import XuGraph.Chapter06.Timetable
 import XuGraph.Chapter06.TreeColors
 import XuGraph.Chapter06.TwoDiagonals
+import XuGraph.Chapter06.UniqueEdges
 import XuGraph.Chapter07.Cayley

@@ -1222,3 +1222,21 @@
 #diagSteps{font-size:14px;font-variant-numeric:tabular-nums}
 #diagWhy:not(:empty){color:var(--accent);background:var(--tint);border-radius:8px;font-size:15px;padding:8px;margin-top:12px}
 @container(max-width:490px){#diagPair{flex-direction:column;gap:10px}#diagPair svg{max-width:232px}#diagSteps span{flex-basis:100%}}
+#edgePen{text-align:center}
+#penBody{display:flex;justify-content:center;align-items:center;gap:16px;margin:18px auto 12px}
+#penView{width:100%;min-width:0;max-width:378px}
+#penView svg{display:block;width:100%;margin:auto;max-width:340px}
+#penView text{fill:white;font:650 20px system-ui;text-anchor:middle;dominant-baseline:central}
+#penView g{cursor:pointer}
+#penList{flex-direction:column;flex-wrap:nowrap;align-items:stretch;flex-shrink:0}
+#penList button{display:flex;justify-content:center;align-items:center;gap:10px;padding:6px 12px}
+#penList button span{font-variant-numeric:tabular-nums;flex:1}
+#edgePen b{display:inline-block;border-radius:50%;background:var(--pen);color:white;width:24px;font:600 14px/24px system-ui;box-shadow:0 0 0 1px #ffffff88}
+#penView table{width:100%;border-collapse:collapse;line-height:1.3;font-size:15px}
+#penView :is(th,td){height:45px;border-bottom:1px solid var(--border);padding:4px 0;font-weight:500}
+#penView :is(th,tfoot td,tbody td:last-of-type){background:var(--side);color:var(--minor)}
+#penView table button{padding:5px 2px}
+#penView table .muted b{background:var(--side);color:var(--minor)}
+#penTotals{font-weight:600;color:var(--accent);font-size:15px}
+@container(max-width:575px){#penBody{flex-direction:column}#penList{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:380px}#penList button:first-child{grid-column:1/-1}#penList button{padding:5px 4px;gap:4px;font-size:13px}#penView svg{max-width:288px}}
+@container(max-width:354px){#penView table{font-size:13px}#penView :is(th,td){height:40px}#penView table button{padding:6px 1px}#penView b{width:20px;font:600 12px/20px system-ui}#penList{gap:5px}#penList button{letter-spacing:-.02em}#penTotals{font-size:13px}#penBody:has(table) #penList{grid-template-columns:1fr}#penViews button{padding-inline:5px}}

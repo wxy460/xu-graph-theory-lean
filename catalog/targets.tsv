@@ -1497,31 +1497,45 @@ text-6.1-contract	6.1	262	习题	6.1.10(b)	色多项式的删边与收缩公式	
 text-6.1-square	6.1	262	习题	6.1.10(c)	星与四边形的色多项式	星 K₁,₃ 的色多项式为 k(k−1)³。四边形 C₄ 删去一条边得到 4 阶路，收缩这条边得到三角形，故其色多项式为 k(k−1)³−k(k−1)(k−2)=k(k−1)(k²−3k+3)。	Xu.ColorCounts.star_tree Xu.ColorCounts.star_count Xu.ColorCounts.open_square Xu.ColorCounts.triangle_complete Xu.ColorCounts.triangle_polynomial Xu.ColorCounts.square_polynomial Xu.ColorCounts.square_count	proved
 text-6.1-tree	6.1	262	习题	6.1.10(c)	连通图的染色数上界及等号条件	ν 阶连通图 G 满足 πₖ(G)≤k(k−1)^(ν−1)。对简单图，恒取等号当且仅当 G 是树，固定任意 k≥3 时也成立。固定 k=2 时，C₄ 也取等号。若允许重边，则两个顶点间连两条边的图对每个 k 都取等号。一般地，固定 k≥3 时，无环连通图取等号当且仅当每组重边只留一条后得到树。	Xu.UGraph.Connected.color_upper Xu.UGraph.Connected.count_one Xu.UGraph.Connected.count_two Xu.UGraph.Tree.colorCount Xu.UGraph.count_tree_polynomial Xu.UGraph.count_tree_all Xu.UGraph.count_tree_iff Xu.UGraph.Loopless.count_tree_iff Xu.UGraph.Colorable.merge_nonedge Xu.UGraph.colorCount_lt Xu.ColorCounts.two_colors_exception Xu.ColorCounts.parallel_exception	corrected
 text-6.1-coeff	6.1	262	习题	6.1.10(d)	色多项式的次数和系数	ν 阶简单图的色多项式首项为 k^ν，常数项为 0，非零项的系数正负交替出现，k^(ν−1) 的系数应为 −ε。单边图的色多项式为 k²−k，可直接检验符号。若允许重边，ε 应改为每组重边只留一条后的边数。	Xu.UGraph.Simple.second_coefficient Xu.UGraph.Simple.chromatic_shape Xu.UGraph.Loopless.chromatic_shape Xu.UGraph.chromatic_exists Xu.UGraph.chromatic_induction Xu.ChromaticShape.degree_eq Xu.ChromaticShape.monic Xu.ColorCounts.coefficient_exception	corrected
-def-6.2-p262-1	6.2	262	术语		边染色	相邻的两条边必须异色。	Xu.UGraph.EdgeColoring	defined
-def-6.2-p263-1	6.2	263	术语		边k色可染	存在满足相邻边异色的 k 染色。	Xu.UGraph.EdgeColorable	defined
-def-6.2-p263-2	6.2	263	术语		边色数	能给边正常染色的最小颜色数。	Xu.UGraph.HasChromaticIndex	defined
-thm-6.2.1	6.2	264	定理	6.2.1	2 部图的边色数			indexed
-ex-6.2	6.2	264	例	6.2	特殊图的边色数			indexed
+def-6.2-p262-1	6.2	262	术语		边染色	用 k 种颜色给无环图的每条边指定一种颜色，使有公共端点的不同边异色。每个颜色类是匹配或空集。	Xu.UGraph.EdgeColoring Xu.UGraph.EdgeAdj Xu.UGraph.colorClass Xu.UGraph.edge_iff_matching Xu.UGraph.edge_iff_classes	defined
+def-6.2-p263-1	6.2	263	术语		边k色可染	若图 G 有一个边 k 染色，则称 G 是边 k 色可染的。不要求每种颜色都用到。	Xu.UGraph.EdgeColorable Xu.UGraph.EdgeColorable.mono	defined
+def-6.2-p263-2	6.2	263	术语		边色数	对图 G 进行正常边染色所需的最少颜色数，记作 χ′(G)。无边图的边色数为 0。	Xu.UGraph.chiEdge Xu.UGraph.HasChromaticIndex Xu.UGraph.chiEdge_spec Xu.UGraph.HasChromaticIndex.unique Xu.UGraph.chiEdge_le	defined
+text-6.2-figure67	6.2	263	正文		图 6.7 中五边形与 Petersen 图的边染色	五边形的边色数为 3，Petersen 图的边色数为 4。若 Petersen 图存在边 3 染色，则它可分解为 3 个 1 因子，与习题 5.1.11 的结论矛盾。	Xu.UGraph.Figure67.pentagon Xu.UGraph.Figure67.pet Xu.UGraph.Figure67.colors Xu.UGraph.Figure67.minimum Xu.UGraph.Figure67.second Xu.PetersenMatches.not_factorable	proved
+text-6.2-size	6.2	263	正文		以边数为颜色数的边染色	给每条边染以不同颜色，得到一个边 ε 染色。若图是边 k 色可染的，则对任意 ℓ≥k，它也是边 ℓ 色可染的。	Xu.UGraph.size_colorable Xu.UGraph.EdgeColorable.mono Xu.UGraph.edge_zero	proved
+text-6.2-timetable	6.2	263	正文		排课问题与 2 部图的边染色	教师 xᵢ 每周为课程 yⱼ 上 pᵢⱼ 个课时。同一时段内，每位教师至多上一门课，每门课至多由一位教师授课。在 xᵢ 与 yⱼ 之间连 pᵢⱼ 条边并作正常边染色，同色的边安排在同一时段。所需时段的最少个数等于课时矩阵的各行和与各列和中的最大值。	Xu.Timetable.Lesson Xu.Timetable.Feasible Xu.Timetable.graph Xu.Timetable.sides Xu.Timetable.feasible_iff Xu.Timetable.optimal Xu.Timetable.load_teacher Xu.Timetable.load_course Xu.Timetable.possible	proved
+text-6.2-classes	6.2	263	正文		边集的匹配划分与最少颜色数	设 χ′(G)=k。无环图 G 的任一边 k 染色中，每种颜色的边都构成一个非空匹配。将全部边划分成匹配所需的最少匹配数恰为 k。	Xu.UGraph.edge_partition Xu.UGraph.edge_iff_matching Xu.UGraph.HasChromaticIndex.onto Xu.UGraph.HasChromaticIndex.matches	proved
+text-6.2-week	6.2	263	补充		三位教师和四门课程的课时安排	下面是按第 263 页模型另作的例子。三位教师共上 11 个课时，第一位和第三位教师各上 4 个课时，至少需要 4 个时段。下表给出只用 4 个时段的安排。	Xu.Timetable.exampleP Xu.Timetable.slot Xu.Timetable.scheduled Xu.Timetable.minimum	proved
+eq-6.2.1	6.2	263	公式	6.2.1	边色数不小于最大度	在无环图的正常边染色中，与同一顶点关联的边颜色各异，故 χ′(G)≥Δ(G)。若一个顶点的度等于颜色数，则每种颜色在该点恰出现一次。	Xu.UGraph.Loopless.edge_lower Xu.UGraph.EdgeColoring.incident Xu.UGraph.EdgeColoring.degree Xu.UGraph.EdgeColoring.full	proved
+thm-6.2.1	6.2	264	定理	6.2.1	2 部图的边色数	有限 2 部图的边色数等于最大度。由推论 5.3.4，可将边集划分成 Δ 个匹配，分别染以不同的颜色。这也适用于有重边的图。	Xu.UGraph.Bipartite.edge_koenig Xu.UGraph.Sides.edge_koenig Xu.UGraph.Sides.classes Xu.UGraph.edge_iff_classes Xu.UGraph.Loopless.edge_lower	proved
+ex-6.2	6.2	264	例	6.2	特殊图的边色数	设 n≥3。若 n 为偶数，圈 Cₙ 与完全图 Kₙ 的边色数分别为 2 和 n−1。若 n 为奇数，两者的边色数分别为 3 和 n。K₂ 的边色数为 1。对奇阶完全图，可将两端点编号之和模 n 作为边的颜色。	Xu.UGraph.CycleGraph.indices Xu.UGraph.polygon_index Xu.UGraph.Complete.indices Xu.UGraph.Simple.edge_order Xu.UGraph.Simple.sum_coloring Xu.UGraph.pairSum Xu.UGraph.two_regular_index	proved
 thm-6.2.2	6.2	264	定理	6.2.2	Vizing 定理			indexed
-def-6.2-p266-1	6.2	266	术语		第一类图与第二类图			indexed
-def-6.2-p267-1	6.2	267	术语		边唯一k色可染			indexed
+text-6.2-single	6.2	264	补充		单点图的边色数	按本节定义，单点无边图 K₁ 的边色数为 0，故例 6.2 中奇阶完全图的公式须取 n≥3。	Xu.UGraph.single_complete Xu.UGraph.edge_zero	proved
+eq-6.2.2	6.2	264	公式	6.2.2	边色数等于线图的点色数	线图的顶点是原图的边，线图中两点相邻当且仅当原图中相应的两条边相邻。因此 χ′(G)=χ(L(G))。若允许空顶点集，则无边图也适用。	Xu.UGraph.line_chi Xu.UGraph.edge_line Xu.UGraph.edge_is_line Xu.UGraph.line	proved
+eq-6.2.3	6.2	264	公式	6.2.3	简单图边色数的上下界			indexed
+eq-6.2.4	6.2	264	公式	6.2.4	支撑子图的边色数与最大度			indexed
+def-6.2-p266-1	6.2	266	术语		第一类图与第二类图	简单图 G 满足 χ′(G)=Δ(G) 时称为第一类图，满足 χ′(G)=Δ(G)+1 时称为第二类图。	Xu.UGraph.ClassOne Xu.UGraph.ClassTwo	defined
+text-6.2-first	6.2	266	正文		第一类图和第二类图的例子	对 n≥1，简单 2 部图和 K₂ₙ 是第一类图，C₂ₙ₊₁ 和 K₂ₙ₊₁ 是第二类图。Petersen 图也是第二类图。	Xu.UGraph.Bipartite.class_one Xu.UGraph.Complete.edge_even Xu.UGraph.CycleGraph.indices Xu.UGraph.Complete.edge_odd Xu.UGraph.Figure67.second	proved
+text-6.2-factors	6.2	266	补充		正则图的边色数与 1 因子分解	设 G 是 k 正则简单图，k≥1。G 为第一类图当且仅当它可 1 因子分解。在任意边 k 染色中，每个颜色类都是完备匹配。	Xu.UGraph.Regular.class_one_iff Xu.UGraph.Regular.one_factor_iff Xu.UGraph.EdgeColoring.resolution Xu.UGraph.Resolution.edge Xu.UGraph.Regular.odd_edges	proved
+def-6.2-p267-1	6.2	267	术语		边唯一k色可染	图 G 是边 k 色可染的，且任意两个边 k 染色都可以通过置换颜色编号互相得到。	Xu.UGraph.UniqueEdgeColorable	defined
 def-6.2-p267-2	6.2	267	术语		全染色			indexed
 def-6.2-p267-3	6.2	267	术语		全色数			indexed
-problem-6.2.1	6.2	267	习题	6.2.1				indexed
-problem-6.2.2	6.2	267	习题	6.2.2				indexed
-problem-6.2.3	6.2	267	习题	6.2.3				indexed
-problem-6.2.4	6.2	267	习题	6.2.4				indexed
-problem-6.2.5	6.2	267	习题	6.2.5				indexed
-problem-6.2.6	6.2	267	习题	6.2.6				indexed
-problem-6.2.7	6.2	267	习题	6.2.7				indexed
-problem-6.2.8	6.2	267	习题	6.2.8				indexed
-problem-6.2.9	6.2	267	习题	6.2.9				indexed
-problem-6.2.10	6.2	267	习题	6.2.10				indexed
+text-6.2-swaps	6.2	267	补充		在双色分支中交换两种颜色	只保留两种指定颜色的边，每个顶点的度至多为 2。任选一个连通分支，将其中这两种颜色互换，仍得到正常边染色。	Xu.UGraph.EdgeProper Xu.UGraph.Missing Xu.UGraph.twoEdgeColors Xu.UGraph.switchColors Xu.UGraph.BiTrail.local_switch Xu.UGraph.BiTrail.exchange Xu.UGraph.EdgeProper.thin Xu.UGraph.BiTrail.endpoint	proved
+text-6.2-vacuous	6.2	267	补充		唯一染色的存在性与颜色编号	若不允许置换颜色编号，只要有两种颜色出现，互换这两种颜色就会改变相应的颜色类。若不要求染色存在，Petersen 图没有边 3 染色，关于任意两个染色的条件自动成立，但它不是 Hamilton 图。	Xu.UGraph.labelled_change Xu.UGraph.petersen_vacuous	proved
+problem-6.2.1	6.2	267	习题	6.2.1	边色数与线图的点色数	若 G 至少有一条边，则 G 的边色数等于线图 L(G) 的点色数。两种染色使用同一个映射，颜色编号不变。	Xu.UGraph.line_chi Xu.UGraph.edge_line Xu.UGraph.edge_is_line	proved
+problem-6.2.2	6.2	267	习题	6.2.2	两类图的例子与笛卡尔乘积	已证 (a) 至 (d)。简单 2 部图、偶阶完全图和 3 正则简单 Hamilton 图为第一类图，奇圈、阶至少为 3 的奇阶完全图和 Petersen 图为第二类图。乘积情形待证。	Xu.UGraph.Bipartite.class_one Xu.UGraph.Complete.edge_even Xu.UGraph.CycleGraph.indices Xu.UGraph.Complete.edge_odd Xu.UGraph.Figure67.second Xu.UGraph.cubic_hamilton_first	partial
+problem-6.2.3	6.2	267	习题	6.2.3	由匹配数、阶和边数判定第二类图			indexed
+problem-6.2.4	6.2	267	习题	6.2.4	奇阶正则图与有割点的正则图			indexed
+problem-6.2.5	6.2	267	习题	6.2.5	完全等 k 部图的边色数			indexed
+problem-6.2.6	6.2	267	习题	6.2.6	3 正则 Hamilton 图的边染色	3 正则简单 Hamilton 图是第一类图。图的阶为偶数，故可在 Hamilton 圈上交替使用两种颜色。其余边构成一个完备匹配，染第三种颜色。若允许重边，边色数仍为 3。	Xu.UGraph.cubic_hamilton_first Xu.UGraph.cubic_hamilton Xu.UGraph.cubic_coloring Xu.UGraph.HamiltonEdges.regular Xu.UGraph.HamiltonEdges.two Xu.UGraph.cubic_remainder	proved
+problem-6.2.7	6.2	267	习题	6.2.7	Shannon 不等式			indexed
+problem-6.2.8	6.2	267	习题	6.2.8	用 Brooks 定理估计边色数	设 G 是最大度 Δ≥3 的简单图。线图的最大度至多为 2Δ−2，且线图中任一完全子图的阶不超过 Δ+1，因而没有 2Δ−1 阶完全图作为连通分支。由 Brooks 定理得 χ′(G)≤2Δ−2。	Xu.UGraph.edge_brooks Xu.UGraph.Simple.line_top Xu.UGraph.Simple.line_clique Xu.UGraph.general_brooks Xu.UGraph.line_degree_add	proved
+problem-6.2.9	6.2	267	习题	6.2.9	边唯一 3 色可染的 3 正则图	边唯一 3 色可染的 3 正则无环图是 Hamilton 图。更一般地，设 k≥2，在边唯一 k 色可染的 k 正则无环图中，任意两个不同颜色类的并都构成 Hamilton 圈。否则只在其中一个圈上交换两种颜色，所得染色无法由原染色通过置换颜色编号得到。	Xu.UGraph.unique_three_hamilton Xu.UGraph.UniqueEdgeColorable.hamilton Xu.UGraph.BiTrail.cycle Xu.UGraph.BiTrail.spans Xu.UGraph.BiTrail.exchange	proved
+problem-6.2.10	6.2	267	习题	6.2.10	全色数的上下界与特殊图的全色数			indexed
 def-6.2-p268-1	6.2	268	术语		列表点染色			indexed
 def-6.2-p268-2	6.2	268	术语		列表边染色			indexed
 def-6.2-p268-3	6.2	268	术语		列表点色数			indexed
 def-6.2-p268-4	6.2	268	术语		列表边色数			indexed
-problem-6.2.11	6.2	268	习题	6.2.11				indexed
+problem-6.2.11	6.2	268	习题	6.2.11	列表点色数与列表边色数			indexed
 def-6.3-p268-1	6.3	268	术语		面染色			indexed
 def-6.3-p268-2	6.3	268	术语		面k色可染			indexed
 def-6.3-p269-1	6.3	269	术语		面色数			indexed

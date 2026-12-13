@@ -766,6 +766,15 @@ def pathTables : Json :=
     List.ofFn fun j => (fromRow r j).val+1)
 
 open Xu in
+def edgeColorData : Json :=
+  let pentagon := List.ofFn fun i => (UGraph.Figure67.pentagon i).val + 1
+  let pet := (List.finRange 3).flatMap fun i => List.ofFn fun j =>
+    (UGraph.Figure67.pet (i,j)).val + 1
+  let turns := List.ofFn fun (x : Fin 3) => List.ofFn fun (y : Fin 4) =>
+    List.ofFn fun (i : Fin (Timetable.exampleP x y)) => (Timetable.slot ⟨x,y,i⟩).val + 1
+  Json.mkObj [("pens",toJson [pentagon,pet]),("turns",toJson turns)]
+
+open Xu in
 def diagonalData : Json :=
   let colors := Diagonals.rows.map fun row => List.ofFn fun i => (Diagonals.colors row i).val + 1
   Json.mkObj [("points",toJson (List.ofFn Diagonals.points)),
@@ -922,6 +931,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/mst.json") mstData.compress
   IO.FS.writeFile (dir ++ "/paths.json") pathData.compress
   IO.FS.writeFile (dir ++ "/colors.json") colorData.compress
+  IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress
   IO.FS.writeFile (dir ++ "/diagonals.json") diagonalData.compress
   IO.FS.writeFile (dir ++ "/pathColors.json") pathTables.compress
   IO.FS.writeFile (dir ++ "/kempe.json") kempeData.compress

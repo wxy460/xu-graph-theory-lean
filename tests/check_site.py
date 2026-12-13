@@ -32,6 +32,23 @@ class SiteTests(unittest.TestCase):
         self.assertIn("diagonalPanel", functions)
         self.assertCountEqual(functions, set(functions))
 
+    def test_edge_coloring(self):
+        data = self.db["edgeColors"]
+        for i, (pens, n, k, d) in enumerate(zip(data["pens"], [5, 10], [3, 4], [2, 3], strict=True)):
+            edges = self.db["colors"][i]["edges"]
+            self.assertEqual(len(edges), len(pens))
+            self.assertEqual(set(pens), set(range(1, k + 1)))
+            for x in range(n):
+                incident = [c for e, c in zip(edges, pens) if x in e]
+                self.assertEqual((len(incident), len(set(incident))), (d, d))
+        slots = data["turns"]
+        self.assertEqual([[len(a) for a in row] for row in slots],
+                         [[2, 1, 0, 1], [1, 0, 2, 0], [0, 1, 1, 2]])
+        for row in slots + list(zip(*slots)):
+            times = list(itertools.chain.from_iterable(row))
+            self.assertLessEqual(set(times), {1, 2, 3, 4})
+            self.assertEqual(len(times), len(set(times)))
+
     def test_diagonal_coloring(self):
         d = self.db["diagonals"]
         self.assertEqual((len(d["points"]), len(d["edges"])), (6, 7))
