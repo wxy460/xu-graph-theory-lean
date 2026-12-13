@@ -26,6 +26,91 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_dmp_traces(self):
+        examples = self.db["dmp"]
+        cases = {"board": (10, 0), "obstruction": (4, 4), "left": (6, 0), "right": (7, 0),
+                 "five": (4, 1), "three": (2, 1), "pet": (1, 7), "theta": (1, 1)}
+
+        def edge(pair):
+            return tuple(sorted(pair))
+
+        def rim(ring):
+            return {edge(pair) for pair in zip(ring, ring[1:]+ring[:1])}
+
+        def orient(p, q, r):
+            return (q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])
+
+        def inside(point, poly):
+            hits = 0
+            for p, q in zip(poly, poly[1:]+poly[:1]):
+                if (p[1] > point[1]) != (q[1] > point[1]):
+                    hits += (orient(p, q, point) > 0) == (p[1] < q[1])
+            return hits % 2 == 1
+
+        for name, (length, unseen) in cases.items():
+            g = examples[name]
+            points, edges = g["points"], set(map(edge, g["edges"]))
+            self.assertEqual((len(g["history"]), len(g["moves"])), (length+1, length))
+            drawn = rim(g["ring"])
+            for step, state in enumerate(g["history"]):
+                faces, branches = state["faces"], state["branches"]
+                self.assertEqual(len(faces), step+2)
+                self.assertTrue(all(len(f) == len(set(f)) >= 3 for f in faces))
+                self.assertEqual(sorted(e for f in faces for e in rim(f)), sorted(list(drawn)*2))
+                shown = set().union(*map(set, faces))
+                polygons = [[points[i] for i in f] for f in faces]
+                areas = [sum(orient([0, 0], p, q) for p, q in zip(ps, ps[1:]+ps[:1])) for ps in polygons]
+                self.assertTrue(all(areas))
+                self.assertEqual(sum(a > 0 for a in areas), 1)
+                for (i, j), (k, l) in itertools.combinations(drawn, 2):
+                    a, b, c, d = (points[v] for v in (i, j, k, l))
+                    self.assertFalse(orient(a, b, c)*orient(a, b, d) < 0 and
+                                     orient(c, d, a)*orient(c, d, b) < 0)
+                left = edges-drawn
+                self.assertEqual(sorted(left), sorted(map(tuple, state["left"])))
+                self.assertEqual(sorted(left), sorted(tuple(e) for b in branches for e in b["edges"]))
+                for b in branches:
+                    part = {tuple(e) for e in b["edges"]}
+                    reached = {next(iter(part))}
+                    while True:
+                        interior = set().union(*map(set, reached))-shown
+                        bigger = {e for e in left if interior.intersection(e)} | reached
+                        if reached == bigger:
+                            break
+                        reached = bigger
+                    self.assertEqual(reached, part)
+                    pins = set().union(*map(set, part)) & shown
+                    self.assertEqual(sorted(pins), sorted(b["pins"]))
+                    self.assertEqual([j for j, f in enumerate(faces) if pins <= set(f)], b["places"])
+                if step == length:
+                    self.assertEqual(len(left), unseen)
+                    if unseen and name != "theta":
+                        self.assertTrue(any(not b["places"] for b in branches))
+                    continue
+                path, index = g["moves"][step]
+                self.assertEqual(len(path), len(set(path)))
+                self.assertFalse(shown.intersection(path[1:-1]))
+                ear = {edge(e) for e in zip(path, path[1:])}
+                b, = [b for b in branches if ear <= set(map(tuple, b["edges"]))]
+                self.assertTrue({path[0], path[-1]} <= set(b["pins"]))
+                self.assertIn(index, b["places"])
+                self.assertTrue(all(u["places"] for u in branches))
+                if any(len(u["places"]) == 1 for u in branches):
+                    self.assertEqual(len(b["places"]), 1)
+                for a, c in ear:
+                    mid = [(x+y)/2 for x, y in zip(points[a], points[c])]
+                    self.assertEqual(inside(mid, polygons[index]), areas[index] < 0)
+                drawn |= ear
+        self.assertEqual(examples["theta"]["history"][-1]["branches"][0]["places"], [0, 1, 2])
+
+    def test_boundary_separation(self):
+        data = self.db["dmp"]["transfer"]
+        z, w, y, u, x = data["points"]
+        self.assertEqual(data["edges"][-1], [4, 2])
+        self.assertEqual((z, w, y), ([0, 6], [0, -6], [5, 0]))
+        self.assertLess(6*u[0]+5*abs(u[1]), 30)
+        self.assertGreater(6*x[0]+5*abs(x[1]), 30)
+
     def test_regular_solids(self):
         shapes = [("tetrahedron", 4, 6, 4, 3, 3), ("cube", 8, 12, 6, 4, 3),
                   ("regularOctahedron", 6, 12, 8, 3, 4), ("dodecahedron", 20, 30, 12, 5, 3),

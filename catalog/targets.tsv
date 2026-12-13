@@ -847,15 +847,26 @@ problem-3.4.2	3.4	153	习题	3.4.2	凸多面体的棱数下界	凸多面体至�
 problem-3.4.3	3.4	153	习题	3.4.3	不存在七条棱的凸多面体	不存在恰有 7 条棱的凸多面体。若恰有 7 条棱，由 3V≤2E 得 V≤4，又由简单平面图的边数上界得 E≤3V−6≤6，矛盾。	Xu.UGraph.Representation.Polyhedral.not_seven	proved
 problem-3.4.4	3.4	153	习题	3.4.4	任意两顶点之间都有棱的凸多面体	若任意两个不同的顶点之间都有棱相连，则对应的平图是完全图，且 V=4、E=6、F=4，即为四面体的平图。	Xu.UGraph.Representation.Polyhedral.universal	proved
 problem-3.4.5	3.4	153	习题	3.4.5	三角形面或三度点	凸多面体至少有一个三角形面或一个三度点。否则 4V≤2E 且 4F≤2E，与 Euler 公式矛盾。	Xu.UGraph.Representation.Polyhedral.corner_or_triangle	proved
-def-3.5-p153-1	3.5	153	术语		印刷电路板的设计			indexed
-def-3.5-p154-1	3.5	154	算法		DMP平面性算法			indexed
-thm-3.5.1	3.5	154	定理	3.5.1	平面表示的扩张			indexed
-ex-3.5.1	3.5	155	例	3.5.1	平面表示的构造			indexed
-thm-3.5.2	3.5	157	定理	3.5.2	DMP 平面性算法的正确性			indexed
-ex-3.5.2	3.5	158	例	3.5.2	用 DMP 算法检验平面性			indexed
-problem-3.5.1	3.5	159	习题	3.5.1				indexed
-problem-3.5.2	3.5	159	习题	3.5.2				indexed
-problem-3.5.3	3.5	159	习题	3.5.3				indexed
+def-3.5-p153-1	3.5	153	术语		印刷电路板的设计	以顶点表示电子元件，以边表示导线。若能在同一层布线，使各条导线除公共端点外互不相交，就得到了电路图的平面表示。	Xu.UGraph.BoardLayout Xu.UGraph.board_iff Xu.UGraph.Representation	defined
+text-3.5-pieces	3.5	153	正文		按连通分支和块判定平面性	图是平面图当且仅当每个连通分支都是平面图，也当且仅当每个块都是平面图。	Xu.UGraph.planar_iff_components Xu.UGraph.planar_iff_blocks	proved
+text-3.5-reduce	3.5	153	正文		删去环与重边并消去 2 度点	删去环，每组重边只保留一条，不改变平面性。在简单图中，若顶点 x 恰有两个邻点 a 和 b，删去 x 及其两条关联边，再加一条边 ab，也不改变平面性。	Xu.UGraph.planar_iff_simple_parts Xu.UGraph.Planar.add_loop Xu.UGraph.Planar.add_parallel Xu.UGraph.suppress_iff Xu.UGraph.smooth_minor Xu.UGraph.planar_of_smooth	proved
+text-3.5-small	3.5	153	正文		按阶数、边数和最小度初步判定平面性	若 ε<9 或 ν<5，则图是平面图。若简单图的最小度大于 5，或 ν≥3 且 ε>3ν−6，则它是非平面图。	Xu.UGraph.planar_small Xu.UGraph.reject_dense Xu.UGraph.Planar.edges Xu.UGraph.Planar.min_degree	proved
+def-3.5-p154-1	3.5	154	算法		DMP 平面性算法	从一个圈开始。若所有边都已画出，则结束。若某一分支无面可画，则判为非平面图。优先选择只有一个可画面的分支，否则任选一个分支及其一个可画面。每次添一条连接两个不同接触点且内部顶点均未画出的路。程序适用于经过预处理的连通无割点简单图，另设无效状态以区分输入或选路失败。	Xu.DMP.solve Xu.DMP.solveFrom Xu.DMP.initial Xu.DMP.start Xu.DMP.Stage.branches Xu.DMP.Stage.next Xu.DMP.Branch.path Xu.DMP.explore Xu.DMP.grow Xu.DMP.Stage.drive Xu.DMP.Stop	defined
+def-3.5-p154-2	3.5	154	术语		容许的平面表示	设 H 是 G 的子图。若 H 的平面表示是 G 的某个平面表示在 H 上的限制，就称这个平面表示是 G 容许的。	Xu.UGraph.Representation.Admissible Xu.UGraph.Representation.restrict	defined
+def-3.5-p154-3	3.5	154	术语		分支在面内可画	若 H 分支 B 的所有接触点都在面 f 的边界上，就称 B 可在 f 内画出。	Xu.UGraph.Representation.Drawable Xu.UGraph.contact	defined
+def-3.5-p154-4	3.5	154	术语		分支的可画面集	使分支 B 的全部接触点都在其边界上的面组成的集合，记作 F_G(B,H̃)。	Xu.UGraph.Representation.places Xu.UGraph.Representation.Drawable	defined
+thm-3.5.1	3.5	154	定理	3.5.1	平面表示的扩张	若 H 的平面表示 H̃ 是 G 容许的，则对每个 H 分支 B，F_G(B,H̃) 都非空。在相应的 G 的平面表示中，B 的各条边的内部均在 H̃ 的同一个面内，所以各接触点都在这个面的边界上。	Xu.UGraph.Representation.Admissible.drawable Xu.UGraph.Representation.branch_in_face Xu.UGraph.Representation.not_admissible	proved
+text-3.5-figure326	3.5	154	正文		图 3.26 中 G−xy 的两种平面表示	图 G 只有一个 (G−xy) 分支，即边 xy。第一种画法能补回这条边。交换 u 和 y 的位置后，x 和 y 分居三角形 zuw 的内外，不在同一个面的边界上。	Xu.UGraph.Figure326.ends Xu.UGraph.Figure326.H Xu.UGraph.Figure326.full Xu.UGraph.Figure326.unique_branch Xu.UGraph.Figure326.extendible Xu.UGraph.Figure326.bad Xu.UGraph.Figure326.gauge_zero Xu.UGraph.Figure326.no_place Xu.UGraph.Figure326.not_extendible	proved
+text-3.5-parts	3.5	154	补充		从未画出的边求分支及接触点	在未画出的边中，若两条边共有一个未画出的端点，就把它们归入同一类。取传递闭包所得的各类恰好是各分支的边集。每一类中已画出的端点就是分支的接触点。	Xu.DMP.shared Xu.DMP.gather Xu.DMP.exact_class Xu.UGraph.gather_branch Xu.UGraph.gather_exhaustive Xu.DMP.Stage.branches	proved
+ex-3.5.1	3.5	155	例	3.5.1	平面表示的构造	从圈 (2,3,4,5,6,7,2) 开始，依次添加 10 条路，得到有 8 个顶点、18 条边和 12 个面的平图。第 156 页第 (5) 步中的 P₄ 应为 P₅，即边 15。下图按原书的选路次序绘制，面号按每一步的面表重新编号。	Xu.DMP.board Xu.DMP.board_run Xu.DMP.board_grid Xu.DMP.board_planar Xu.DMP.examples	proved
+text-3.5-insert	3.5	155	正文		在面内添加一条路	第 4 步原文允许 x=y。这里选取不同的接触点 x、y，要求路的内部顶点均不在已画出的子图中。路将面 f 分成两个面，两个新面的度之和等于原面的度加上路长的两倍。	Xu.DMP.Stage.permit Xu.DMP.permitted Xu.DMP.cut Xu.DMP.Stage.insert Xu.DMP.split_size Xu.DMP.decreases	proved
+thm-3.5.2	3.5	157	定理	3.5.2	DMP 平面性算法的正确性	已证明程序的每次选路都符合选面规则，每步都会减少未画出的边数，并已核验本节的例题和习题。一般情形下，任意合法选面均能保持 G 容许性的证明尚未完成。第 157 页关于可画面个数的论证另有反例。	Xu.DMP.Correct Xu.DMP.drive_valid Xu.DMP.next_permitted Xu.DMP.decreases Xu.DMP.faces_after Xu.DMP.examples Xu.DMP.three_faces	partial
+text-3.5-count	3.5	157	正文		已添加的路数与面数	从一个圈开始，每添加一条路就多一个面。若最后得到原图的平面表示，则共添加了 ε−ν 条路，连同初始的圈共得到 ε−ν+1 个平图。	Xu.DMP.faces_after Xu.DMP.run_volume Xu.DMP.volume_le Xu.DMP.initial_volume Xu.UGraph.Representation.euler	proved
+text-3.5-theta	3.5	157	补充		两个接触点同在三个面的边界上	第 157 页的证明从接触点至少有两个推出分支恰有两个可画面，这一步不成立。设已画出的子图为 K₂,₃，唯一剩下的边连接两个 3 度点。无论怎样画出该子图的平面表示，这两个点都在全部三个面的边界上。	Xu.DMP.theta Xu.DMP.theta_run Xu.DMP.theta_grid Xu.DMP.theta_partial Xu.DMP.theta_connected Xu.DMP.three_faces	proved
+ex-3.5.2	3.5	158	例	3.5.2	用 DMP 算法检验平面性	从圈 (1,2,3,4,8,7,6,5,1) 开始，依次添加边 13、26、14、27，第 5 次检查时边 36 已无面可画。另可取两部为 {2,3,8} 和 {4,6,7}，将边 24 替换为路 (2,1,4)，得到图中的一个 K₃,₃ 细分图。	Xu.DMP.obstruction Xu.DMP.obstruction_run Xu.DMP.obstruction_grid Xu.DMP.obstruction_subdivision Xu.DMP.obstruction_nonplanar	proved
+problem-3.5.1	3.5	159	习题	3.5.1	用 DMP 算法求两个图的平面表示	两图均为平面图。按题图从最上方左侧顶点起顺时针编号。左图有 6 个顶点和 12 条边，右图有 8 个顶点和 15 条边。分别添加 6 条和 7 条路后得到平面表示。	Xu.DMP.exerciseL Xu.DMP.exerciseL_run Xu.DMP.exerciseL_grid Xu.DMP.exerciseL_planar Xu.DMP.exerciseR Xu.DMP.exerciseR_run Xu.DMP.exerciseR_grid Xu.DMP.exerciseR_planar	proved
+problem-3.5.2	3.5	159	习题	3.5.2	用 DMP 算法判定 K₅、K₃,₃ 和 Petersen 图的非平面性	对 K₅、K₃,₃ 和 Petersen 图分别添加 4 条、2 条和 1 条路后，都出现了无面可画的分支。三图的非平面性另有独立证明。	Xu.DMP.five Xu.DMP.five_run Xu.DMP.five_nonplanar Xu.DMP.threeThree Xu.DMP.threeThree_run Xu.DMP.threeThree_nonplanar Xu.DMP.pet Xu.DMP.pet_run Xu.DMP.pet_nonplanar Xu.DMP.examples	proved
+problem-3.5.3	3.5	159	习题	3.5.3	DMP 算法的时间复杂度	在按顶点、边或表项计次的模型中，面边界表的总长度不超过 2ε，每步至少用去一条边。按扫描表的次数对分支划分、确定可画面、寻找路和验证选路分别估算，单步计次至多为三次多项式，总计次上界为 2166(ε+1)⁴。这里估计的是各次扫描预留的操作次数，未测量 Lean 程序的实际运行时间。	Xu.DMP.Stage.volume Xu.DMP.run_volume Xu.DMP.gathered_edges Xu.DMP.branch_size Xu.DMP.searchSlots Xu.DMP.groupSlots Xu.DMP.contactSlots Xu.DMP.checkSlots Xu.DMP.Stage.slots Xu.DMP.Stage.budget Xu.DMP.work Xu.DMP.work_bound Xu.DMP.polynomial	proved
 def-4.1-p163-1	4.1	163	术语		网络	指定两个不同顶点作为发点和收点的加权连通有向图。	Xu.Network	defined
 def-4.1-p163-2	4.1	163	术语		发点与收点	网络中标记为 source 与 sink 的两个不同顶点。	Xu.Network	defined
 def-4.1-p163-3	4.1	163	术语		容量网络	边上的实权均非负，称为容量。	Xu.CapacityNetwork	defined

@@ -348,6 +348,14 @@ import XuGraph.Chapter03.CrossingDrawing
 import XuGraph.Chapter03.CrossingExamples
 import XuGraph.Chapter03.CycleArms
 import XuGraph.Chapter03.CycleRegions
+import XuGraph.Chapter03.DMPBundles
+import XuGraph.Chapter03.DMPCost
+import XuGraph.Chapter03.DMPCounts
+import XuGraph.Chapter03.DMPExamples
+import XuGraph.Chapter03.DMPFaces
+import XuGraph.Chapter03.DMPRun
+import XuGraph.Chapter03.DMPTheta
+import XuGraph.Chapter03.DMPTrace
 import XuGraph.Chapter03.DegreeSquares
 import XuGraph.Chapter03.DiamondDrawings
 import XuGraph.Chapter03.Dihedral
@@ -395,6 +403,7 @@ import XuGraph.Chapter03.Figure322
 import XuGraph.Chapter03.Figure322Grid
 import XuGraph.Chapter03.Figure323
 import XuGraph.Chapter03.Figure324
+import XuGraph.Chapter03.Figure326
 import XuGraph.Chapter03.Figure33
 import XuGraph.Chapter03.FiveSolids
 import XuGraph.Chapter03.FlagBound

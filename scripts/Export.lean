@@ -339,6 +339,23 @@ def grids : Json :=
     ("k44",crossed k44E k44P k44C),
     ("k223",crossed k223E k223P k223C)]
 
+open Xu.DMP in
+def layoutTrace {n : ℕ} (d : Input) (P : Fin n → Xu.Grid.Point) : Json :=
+  let block (b : Branch) := Json.mkObj [("edges",toJson b.edges),("pins",toJson b.pins),
+    ("places",toJson b.places)]
+  let scene (s : Stage) := Json.mkObj [("faces",toJson s.faces),("left",toJson s.left),
+    ("branches",Json.arr (s.branches.map block).toArray)]
+  Json.mkObj [("edges",toJson d.edges),("ring",toJson d.ring),("moves",toJson d.moves),
+    ("points",toJson ((List.finRange n).map P)),("history",Json.arr (d.history.map scene).toArray)]
+
+open Xu.DMP Xu.UGraph.Figure326 in
+def dmpExamples : Json :=
+  Json.mkObj [("board",layoutTrace board boardP),("obstruction",layoutTrace obstruction obstructionP),
+    ("left",layoutTrace exerciseL exerciseLP),("right",layoutTrace exerciseR exerciseRP),
+    ("five",layoutTrace five fiveP),("three",layoutTrace threeThree threeThreeP),
+    ("pet",layoutTrace pet petP),("theta",layoutTrace theta thetaP),
+    ("transfer",gridData Xu.UGraph.Figure326.ends pos)]
+
 open Xu.Figure33 in
 def faces33 : Json :=
   let edges := List.finRange 12
@@ -472,6 +489,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/vectors.json") vectorData.compress
   IO.FS.writeFile (dir ++ "/duals.json") dualFigures.compress
   IO.FS.writeFile (dir ++ "/grids.json") grids.compress
+  IO.FS.writeFile (dir ++ "/dmp.json") dmpExamples.compress
   IO.FS.writeFile (dir ++ "/faces.json") faces33.compress
   IO.FS.writeFile (dir ++ "/circuit.json") circuitData.compress
   IO.FS.writeFile (dir ++ "/counts.json") countData.compress

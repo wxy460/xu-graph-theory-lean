@@ -278,6 +278,136 @@ function initRims(modes,id){
   }
   draw();
 }
+const dmpSets = {
+  "def-3.5-p153-1":"board","def-3.5-p154-1":"board","def-3.5-p154-2":"transfer",
+  "def-3.5-p154-3":"theta","def-3.5-p154-4":"theta","text-3.5-figure326":"transfer",
+  "thm-3.5.1":"transfer","text-3.5-parts":"board","text-3.5-insert":"board","text-3.5-count":"board",
+  "text-3.5-theta":"theta","thm-3.5.2":"theta","ex-3.5.1":"board","ex-3.5.2":"obstruction",
+  "problem-3.5.1":"left","problem-3.5.2":"five"
+};
+function dmpPanel(mode){
+  if(mode==="transfer")return '<figure class="viz" id="transferPanel"><div class="vizBar">'+
+    '<button id="transferLink">补回 xy</button><button id="transferSwap">交换 u 和 y</button>'+
+    '<button id="transferReset">还原</button></div><div id="transferPlot"></div>'+
+    '<figcaption id="transferNote" aria-live="polite"></figcaption></figure>';
+  const names={board:"例 3.5.1",obstruction:"例 3.5.2",left:"习题 3.5.1（左）",right:"习题 3.5.1（右）",
+    five:"K₅",three:"K₃,₃",pet:"Petersen 图",theta:"三个可画面"};
+  return '<figure class="viz" id="dmpPanel"><div class="vizBar">'+
+    '<select id="dmpSelect" aria-label="选择图">'+Object.entries(names).map(([k,v])=>
+      '<option value="'+k+'">'+v+'</option>').join("")+'</select>'+
+    '<button id="dmpPrev">上一步</button><select id="dmpStep" aria-label="选择步骤"></select>'+
+    '<button id="dmpNext">下一步</button></div><div id="dmpStatus" aria-live="polite"></div>'+
+    '<div class="drawingPair" id="dmpPair"><div><b>已画出的子图</b>'+
+    '<svg id="dmpFlat" viewBox="0 0 360 360" role="group" aria-label="查看面"></svg></div>'+
+    '<div><b>原图与所选分支</b><svg id="dmpGraph" viewBox="0 0 360 360" role="img" aria-label="分支与接触点"></svg></div></div>'+
+    '<div class="vizBar"><label>选择分支 <select id="dmpBranch"></select></label>'+
+    '<label>查看面 <select id="dmpFace"></select></label></div><div id="dmpPins" aria-live="polite"></div>'+
+    '<figcaption>加粗的边属于所选分支，圆圈标出接触点。可切换面，检查哪些接触点在面边界上。</figcaption></figure>';
+}
+function initTransfer(){
+  const {points,edges}=db.dmp.transfer, labels=["z","w","y","u","x"],pt=points.map(([x,y])=>[45+29*x,186-26*y]);
+  let swapped=false,linked=false;
+  function draw(){
+    $("transferLink").disabled=swapped;
+    $("transferLink").setAttribute("aria-pressed",String(linked));
+    $("transferSwap").setAttribute("aria-pressed",String(swapped));
+    const id=i=>swapped&&(i===2||i===3)?5-i:i;
+    const link=([x,y],cls)=>'<path class="'+cls+'" d="M'+pt[id(x)]+'L'+pt[id(y)]+'"/>';
+    const tri=[1,3,0];
+    $("transferPlot").innerHTML='<svg viewBox="0 0 380 372" role="img" aria-label="图 3.26">'+
+      (swapped?'<polygon points="'+tri.map(i=>pt[id(i)]).join(" ")+'"/>':"")+
+      edges.slice(0,-1).map(e=>link(e,swapped&&e.every(x=>tri.includes(x))?"wall":"")).join("")+
+      (swapped?'<path class="detached" d="M'+pt[4]+'Q204 315 '+pt[3]+'"/>':
+        link(edges.at(-1),linked?"joined":"detached"))+
+      labels.map((l,i)=>'<g transform="translate('+pt[id(i)]+')"><circle r="15"/><text>'+l+'</text></g>').join("")+'</svg>';
+    $("transferNote").textContent=swapped?"三角形 zuw 将 x 与 y 隔开，边 xy 无面可画。":
+      linked?"补回 xy 后得到 G 的平面表示。":"x 和 y 在同一个面的边界上。虚线表示待添加的边 xy。";
+  }
+  $("transferLink").onclick=()=>{linked=!linked;draw();};
+  $("transferSwap").onclick=()=>{swapped=!swapped;linked=false;draw();};
+  $("transferReset").onclick=()=>{swapped=linked=false;draw();};
+  draw();
+}
+function initDmp(mode){
+  const pick=$("dmpSelect"),step=$("dmpStep"),branch=$("dmpBranch"),face=$("dmpFace"),flat=$("dmpFlat");
+  const edge=([a,b])=>Math.min(a,b)+"-"+Math.max(a,b);
+  const list=vs=>vs.map(i=>i+1).join("、"),route=vs=>vs.map(i=>i+1).join("−");
+  let d,s,pt,original,out;
+  function source(key,n){
+    const circle=(i,k,r=144,a=-Math.PI/2)=>[180+r*Math.cos(a+i*2*Math.PI/k),180+r*Math.sin(a+i*2*Math.PI/k)];
+    if(key==="board"||key==="obstruction")return [[241,36],[330,92],[330,253],[241,322],[119,322],[30,253],[30,92],[119,36]];
+    if(key==="right")return [[100,37],[260,37],[329,125],[329,235],[260,323],[100,323],[31,235],[31,125]];
+    if(key==="three")return [[54,51],[54,180],[54,309],[306,51],[306,180],[306,309]];
+    if(key==="theta")return [[36,180],[180,39],[324,180],[180,321],[161,138]];
+    return Array.from({length:n},(_,i)=>key==="pet"?circle(i%5,5,i<5?148:77):
+      circle(i,n,147,key==="left"?-2*Math.PI/3:-Math.PI/2));
+  }
+  function load(){
+    d=db.dmp[pick.value];
+    step.innerHTML=d.history.map((_,i)=>'<option value="'+i+'">第 '+(i+1)+' 步</option>').join("");
+    original=source(pick.value,d.points.length);
+    const fit=i=>{
+      const a=d.points.map(p=>p[i]),min=Math.min(...a);
+      return x=>30+300*(x-min)/(Math.max(...a)-min);
+    };
+    const sx=fit(0),sy=fit(1);
+    pt=d.points.map(([x,y])=>[sx(x),sy(y)]);
+    setStep(pick.value==="theta"?1:0);
+  }
+  function setStep(i){
+    step.value=String(i);s=d.history[i];
+    $("dmpPrev").disabled=i===0;$("dmpNext").disabled=i===d.moves.length;
+    const next=d.moves[i],stuck=s.branches.some(b=>!b.places.length);
+    const message=next?"下一条路　"+route(next[0]):stuck?"图中有分支无面可画。":
+      s.left.length?"可画面　"+s.branches[0].places.length:"所有边均已画出。";
+    $("dmpStatus").innerHTML='<strong>'+message+'</strong><span>已画 '+(d.edges.length-s.left.length)+
+      ' / '+d.edges.length+' 条边　·　'+s.faces.length+' 个面</span>';
+    const idx=next?s.branches.findIndex(b=>b.edges.some(e=>edge(e)===edge(next[0]))):
+      s.branches.findIndex(b=>b.places.length===0);
+    branch.innerHTML=s.branches.length?s.branches.map((b,j)=>'<option value="'+j+'">B'+(j+1)+
+      '　'+b.edges.length+' 条边 · '+(b.places.length?b.places.length+' 个面':'无面可画')+'</option>').join(""):
+      '<option>图已画完</option>';
+    branch.disabled=!s.branches.length;branch.selectedIndex=Math.max(0,idx);
+    out=s.faces.findIndex(r=>r.reduce((sum,v,k)=>{
+      const [x,y]=pt[v],[a,b]=pt[r[(k+1)%r.length]];
+      return sum+x*b-y*a;
+    },0)>0);
+    face.innerHTML=s.faces.map((_,j)=>'<option value="'+j+'">f'+(j+1)+(j===out?'（外部面）':'')+'</option>').join("");
+    chooseBranch();
+  }
+  function chooseBranch(){
+    const b=s.branches[branch.selectedIndex],needed=d.moves[+step.value]?.[1];
+    face.value=String(b?.places.includes(needed)?needed:(b?.places[0]??0));
+    paint();
+  }
+  function paint(){
+    const j=+face.value,f=s.faces[j],b=s.branches[branch.selectedIndex],pins=b?.pins??[];
+    const lit=new Set((b?.edges??[]).map(edge)),pending=new Set(s.left.map(edge));
+    const rim=new Set(f.map((x,i)=>edge([x,f[(i+1)%f.length]])));
+    const nodes=new Set(s.faces.flat());
+    const vertices=(points,visible)=>points.map((p,v)=>!visible(v)?"":'<g data-v="'+v+'" class="'+
+      (pins.includes(v)?'pin':"")+'" transform="translate('+p+')"><circle r="13"/><text>'+(v+1)+'</text></g>').join("");
+    const line=(points,e,cls)=>'<path class="'+cls+'" d="M'+points[e[0]]+'L'+points[e[1]]+'"/>';
+    flat.innerHTML=s.faces.map((a,i)=>'<path data-face="'+i+'" class="'+(i===j?'chosen':'')+'" fill-rule="evenodd" d="'+
+      (i===out?"M3 3H357V357H3Z":"")+"M"+a.map(v=>pt[v]).join("L")+'Z"/>').join("")+
+      d.edges.filter(e=>!pending.has(edge(e))).map(e=>line(pt,e,rim.has(edge(e))?"boundary":"wire")).join("")+
+      vertices(pt,v=>nodes.has(v));
+    flat.querySelectorAll("[data-face]").forEach(t=>t.onclick=()=>{face.value=t.dataset.face;paint();});
+    $("dmpGraph").innerHTML=d.edges.filter(e=>!lit.has(edge(e))).map(e=>line(original,e,pending.has(edge(e))?"rest":"wire")).join("")+
+      (b?.edges??[]).map(e=>line(original,e,"highlight")).join("")+vertices(original,()=>true);
+    const missing=pins.filter(v=>!f.includes(v));
+    $("dmpPins").innerHTML=(b?'<div>接触点　'+list(pins)+'　·　可画面　<strong>'+
+      (b.places.length?b.places.map(i=>"f"+(i+1)).join("、"):"∅")+'</strong></div>':"")+
+      '<div>面边界　'+route([...f,f[0]])+'</div>'+
+      (missing.length?'<div class="dmpMissing">不在面边界上的接触点　'+list(missing)+'</div>':"");
+  }
+  pick.value=mode;pick.onchange=load;
+  step.onchange=()=>setStep(+step.value);branch.onchange=chooseBranch;face.onchange=paint;
+  $("dmpPrev").onclick=()=>setStep(+step.value-1);
+  $("dmpNext").onclick=()=>setStep(+step.value+1);
+  load();
+}
+
 const solids={tetrahedron:"正四面体",cube:"立方体",regularOctahedron:"正八面体",
   dodecahedron:"正十二面体",icosahedron:"正二十面体",stretched:"拉长的四面体"};
 function solidPanel(){
@@ -2108,6 +2238,7 @@ function renderDetail() {
     (matrixModes[r.id]||powerModes[r.id]?matrixPanel():"")+
     (Object.hasOwn(treeModes,r.id)?treePanel():"")+
     (r.id==="problem-2.1.8"?moleculePanel():"")+
+    (dmpSets[r.id]?dmpPanel(dmpSets[r.id]):"")+
     (["thm-3.4.2","text-3.4-figure325","text-3.4-flags","text-3.4-rigid","text-3.4-literal",
       "eq-3.4.8","text-3.4-cases","def-3.4-p151-1","def-3.4-p151-2"].includes(r.id)?solidPanel():"")+
     (["problem-3.2.10","text-3.2-pentagon","def-3.2-p146-3"].includes(r.id)?prismPanel():"")+
@@ -2131,6 +2262,8 @@ function renderDetail() {
   if($("networkPanel"))initNetwork(r.id==="def-1.5-p34-2"?5:2);
   if($("walkPanel"))initWalkPanel();
   if($("molecule"))initMolecules();
+  if($("dmpPanel"))initDmp(dmpSets[r.id]);
+  if($("transferPanel"))initTransfer();
   if($("solidPanel"))initSolid(r.id);
   if($("prismPanel"))initPrism();
   if($("portsPanel"))initPorts();
