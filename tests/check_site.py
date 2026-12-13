@@ -32,6 +32,28 @@ class SiteTests(unittest.TestCase):
         self.assertIn("diagonalPanel", functions)
         self.assertCountEqual(functions, set(functions))
 
+    def test_vizing(self):
+        data = self.db["fan"]
+        self.assertEqual(data["edges"], [[0, i] for i in range(1, 6)] + [[i, i + 5] for i in range(1, 6)])
+        self.assertEqual(len(data["steps"]), 6)
+        for t, row in enumerate(data["steps"]):
+            self.assertEqual(len(row), 10)
+            self.assertEqual([i for i, c in enumerate(row) if not c], [t] if t < 5 else [])
+            for x in range(11):
+                colors = [c for e, c in zip(data["edges"], row) if c and x in e]
+                self.assertEqual(len(colors), len(set(colors)))
+                self.assertLessEqual(set(colors), {1, 2, 3, 4, 5})
+            if t < 5:
+                nxt = row[:]
+                nxt[t] = row[t + 1] if t < 4 else 5
+                if t < 4:
+                    nxt[t + 1] = 0
+                self.assertEqual(nxt, data["steps"][t + 1])
+        self.assertEqual(len(data["bundles"]), 5)
+        for m, groups in enumerate(data["bundles"], 1):
+            self.assertEqual(list(map(len, groups)), [m] * 3)
+            self.assertEqual(sorted(itertools.chain.from_iterable(groups)), list(range(1, 3*m+1)))
+
     def test_edge_coloring(self):
         data = self.db["edgeColors"]
         for i, (pens, n, k, d) in enumerate(zip(data["pens"], [5, 10], [3, 4], [2, 3], strict=True)):

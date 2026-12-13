@@ -765,6 +765,14 @@ def pathTables : Json :=
   toJson (List.ofFn fun i : Fin 5 => (pathRows (i.val+1)).map fun r =>
     List.ofFn fun j => (fromRow r j).val+1)
 
+open Xu.UGraph in
+def fanData : Json :=
+  let edges := List.ofFn fun i => ((Figure68.L i).1.val,(Figure68.L i).2.val)
+  let steps := List.ofFn fun t => List.ofFn (Figure68.progress t)
+  let bundles := List.ofFn fun (m : Fin 5) => List.ofFn fun (i : Fin 3) =>
+    List.ofFn fun (j : Fin (m.val+1)) => (Figure611.color (i,j)).val + 1
+  Json.mkObj [("edges",toJson edges),("steps",toJson steps),("bundles",toJson bundles)]
+
 open Xu in
 def edgeColorData : Json :=
   let pentagon := List.ofFn fun i => (UGraph.Figure67.pentagon i).val + 1
@@ -931,6 +939,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/mst.json") mstData.compress
   IO.FS.writeFile (dir ++ "/paths.json") pathData.compress
   IO.FS.writeFile (dir ++ "/colors.json") colorData.compress
+  IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress
   IO.FS.writeFile (dir ++ "/diagonals.json") diagonalData.compress
   IO.FS.writeFile (dir ++ "/pathColors.json") pathTables.compress

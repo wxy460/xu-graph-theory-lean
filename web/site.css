@@ -1240,3 +1240,21 @@
 #penTotals{font-weight:600;color:var(--accent);font-size:15px}
 @container(max-width:575px){#penBody{flex-direction:column}#penList{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:380px}#penList button:first-child{grid-column:1/-1}#penList button{padding:5px 4px;gap:4px;font-size:13px}#penView svg{max-width:288px}}
 @container(max-width:354px){#penView table{font-size:13px}#penView :is(th,td){height:40px}#penView table button{padding:6px 1px}#penView b{width:20px;font:600 12px/20px system-ui}#penList{gap:5px}#penList button{letter-spacing:-.02em}#penTotals{font-size:13px}#penBody:has(table) #penList{grid-template-columns:1fr}#penViews button{padding-inline:5px}}
+#vizingPanel{text-align:center}
+#vizingWork{display:flex;align-items:center;justify-content:center;gap:22px;margin:16px auto}
+#vizingPlot{width:100%;min-width:0;max-width:366px}
+#vizingPlot svg{display:block;width:100%;max-height:325px}
+#vizingPlot circle{paint-order:stroke}
+#vizingPlot text{fill:white;font:650 19px system-ui;text-anchor:middle;dominant-baseline:central}
+#vizingPlot .name{fill:var(--ink);font:italic 600 20px Georgia,serif}
+@media(prefers-color-scheme:dark){#vizingPlot path{filter:brightness(1.48)}}
+#vizingProof{min-width:260px;background:var(--side);border-radius:8px;padding:12px 15px;font-size:15px}
+#vizingProof h4{margin:0 0 7px;font-weight:600;color:var(--accent)}
+#vizingProof div{display:flex;align-items:center;justify-content:space-between;min-height:39px;gap:8px;border-top:1px solid var(--border)}
+#vizingProof strong{display:flex;gap:4px;color:var(--ink);font-weight:550}
+#vizingProof b{display:inline-block;border-radius:50%;background:var(--pen);color:white;width:23px;font:600 14px/23px system-ui;box-shadow:0 0 0 1px #ffffff88}
+#vizingApply{margin-top:12px;background:var(--tint);color:var(--accent);padding:8px;border-radius:8px;font-size:15px}
+#vizingSteps{font-size:14px}
+#vizingSteps button[data-mu]{min-width:34px}
+@container(max-width:600px){#vizingWork{flex-direction:column;gap:12px}#vizingPlot svg{max-height:244px}#vizingProof{max-width:353px;width:100%;min-width:0;font-size:14px;padding:8px 12px}#vizingProof div{min-height:32px}#vizingSteps span{flex-basis:100%}}
+@container(max-width:342px){#vizingProof b{width:20px;font:600 12px/20px system-ui}#vizingProof,#vizingApply,#vizingPanel button{font-size:13px}#vizingProof div{gap:4px}#vizingPanel button{padding:5px 6px}#vizingSteps{gap:4px}}

@@ -1612,6 +1612,88 @@ function initStable(id){
   draw();
 }
 
+const vizingViews=new Map([
+  ...["thm-6.2.2","eq-6.2.3","text-6.2-available","text-6.2-fan","text-6.2-rotate","text-6.2-figure68"].map(k=>[k,0]),
+  ...["text-6.2-multi","text-6.2-figure611","def-6.2-p267-4","def-6.2-p267-5","problem-6.2.7"].map(k=>[k,1])
+]);
+function vizingPanel(){
+  return '<figure id="vizingPanel" class="viz"><div id="vizingViews" class="vizBar"></div>'+
+    '<div id="vizingWork"><div id="vizingPlot"></div><div id="vizingProof"></div></div>'+
+    '<div id="vizingSteps" class="vizBar"></div><div id="vizingApply" aria-live="polite"></div><figcaption id="vizingHint"></figcaption></figure>';
+}
+function initVizing(id){
+  const {edges,steps,bundles}=db.fan,names=["图 6.8 的换色方法","图 6.11"],btn=pairButton;
+  const ink=["var(--minor)","#007261","#af3b21","#4151bd","#7f3599","#956100","#175d89","#aa365e",
+    "#447323","#754634","#1b7493","#624ac3","#a92c33","#1d6b42","#923888","#384566"];
+  let view=vizingViews.get(id),stage=0,m=4;
+  const y=i=>"y"+"₀₁₂₃₄"[i],at=(x,y)=>' transform="translate('+x+' '+y+')"';
+  const mark=(x,y,c)=>'<g'+at(x,y)+'><circle r="14" fill="'+ink[c]+'"/><text>'+c+'</text></g>';
+  const node=(x,y,s,on)=>'<g'+at(x,y)+'><circle r="'+(s?17:9)+'" fill="var(--surface)" stroke="'+
+    (on?"var(--accent)":"var(--minor)")+'" stroke-width="'+(on?4:2)+'"/><text class="name">'+s+'</text></g>';
+  function picture(box,body){
+    $("vizingPlot").innerHTML='<svg role="img" aria-label="'+names[view]+'" viewBox="'+box+'">'+body+'</svg>';
+  }
+  function rotate(){
+    const row=steps[stage],done=stage===steps.length-1,idx=Math.min(4,stage),v=y(idx);
+    const missing=x=>[1,2,3,4,5].filter(c=>!edges.some((e,i)=>e.includes(x)&&row[i]===c));
+    const a=missing(0),b=missing(idx+1),both=a.filter(i=>b.includes(i));
+    const pos=[[26,146],...Array.from({length:10},(_,i)=>[i<5?222:335,24+(i%5)*61])];
+    let lines="",labels="";
+    edges.forEach(([u,v],i)=>{
+      const [x,z]=pos[u],[r,s]=pos[v],c=row[i],t=i<5 ? .67 : .5;
+      lines+='<path d="M'+x+' '+z+'L'+r+' '+s+'" stroke="'+ink[c]+'" stroke-width="'+
+        (stage<4&&i===stage+1?7:4)+'"'+(c?'':' stroke-dasharray="7 6"')+'/>';
+      if(c)labels+=mark(x+(r-x)*t,z+(s-z)*t,c);
+    });
+    picture("0 0 352 292",lines+labels+pos.map(([x,z],i)=>node(x,z,i===0?"x":i<6?y(i-1):"",!done&&(!i||i===stage+1))).join(""));
+    const colorRow=(s,cs,empty="无")=>'<div><span>'+s+'</span><strong>'+(cs.map(i=>'<b style="--pen:'+ink[i]+'">'+i+'</b>').join("")||empty)+'</strong></div>';
+    $("vizingProof").innerHTML='<h4>'+(done?"完成染色":stage?"换色 "+stage+" 次":"初始染色")+'</h4>'+
+      colorRow("未染色的边",[],done?"无":"x"+v)+colorRow("x 未出现的颜色",a)+
+      colorRow(v+" 未出现的颜色",b)+colorRow("两点都缺的颜色",both);
+    $("vizingSteps").innerHTML='<button data-turn="-1"'+(!stage?' disabled':'')+'>上一步</button>'+
+      '<button data-turn="0">重新开始</button><button data-turn="1"'+(done?' disabled':'')+'>下一步</button>';
+    $("vizingApply").textContent=done?"所有边均已染色，最大度与边色数均为 5。":stage===4?"给 xy₄ 染颜色 5。":
+      "把颜色 "+row[stage+1]+" 从 x"+y(stage+1)+" 移到 x"+v+"。";
+    $("vizingHint").textContent="虚线表示未染色的边，数字表示颜色。";
+  }
+  function triangle(){
+    const groups=bundles[m-1],points=[[200,25],[62,265],[338,265]];
+    let lines="",labels="";
+    groups.forEach((colors,i)=>{
+      const [x,y]=points[i],[u,v]=points[(i+1)%3],dx=u-x,dy=v-y,len=Math.hypot(dx,dy);
+      colors.forEach((c,j)=>{
+        const t=(j-Math.max((m-1)/2,m-2))*34,px=(x+u)/2,py=(v+y)/2,ex=t*dy/len,ey=-t*dx/len;
+        lines+='<path d="M'+x+' '+y+'Q'+(px+2*ex)+' '+(py+2*ey)+' '+u+' '+v+'" stroke="'+ink[c]+'" stroke-width="4" fill="none"/>';
+        labels+=mark(px+ex,py+ey,c);
+      });
+    });
+    picture("0 0 400 390",lines+labels+points.map(([x,y])=>node(x,y,"",true)).join(""));
+    $("vizingProof").innerHTML='<h4>μ = '+m+'</h4><div>边数 ε<strong>3μ = '+3*m+'</strong></div>'+
+      '<div>最大度 Δ<strong>2μ = '+2*m+'</strong></div><div>边色数 χ′<strong>3μ = '+3*m+'</strong></div>';
+    $("vizingSteps").innerHTML='<span>每对顶点之间的边数 μ</span>'+bundles.map((_,i)=>btn("mu",i+1,i+1,m===i+1)).join("");
+    $("vizingApply").textContent="χ′ = Δ + μ = 3Δ / 2 = "+3*m;
+    $("vizingHint").textContent="任意两条边都有公共端点，不能染同一种颜色。";
+  }
+  function render(){
+    $("vizingViews").innerHTML=names.map((t,i)=>btn("fan",i,t,view===i)).join("");
+    if(view)triangle();else rotate();
+  }
+  $("vizingPanel").onclick=e=>{
+    const target=e.target.closest("button");
+    if(!target)return;
+    const [key,val]=Object.entries(target.dataset)[0],focus=target===document.activeElement;
+    if(key==="turn")stage=+val?stage+(+val):0;
+    if(key==="fan")view=+val;
+    if(key==="mu")m=+val;
+    render();
+    if(focus){
+      const b=$("vizingPanel").querySelector('[data-'+key+'="'+val+'"]');
+      (b.disabled?$("vizingSteps").querySelector('[data-turn="0"]'):b).focus({preventScroll:true});
+    }
+  };
+  render();
+}
+
 const edgeViews=new Map([["text-6.2-figure67",0],["def-6.2-p262-1",0],["def-6.2-p263-2",1],
   ["text-6.2-classes",1],["text-6.2-first",1],["problem-6.2.2",1],["text-6.2-vacuous",1],
   ["text-6.2-week",2],["text-6.2-timetable",2],["thm-6.2.1",2]]);
@@ -5305,6 +5387,7 @@ function renderDetail() {
     (Object.hasOwn(boardViews,r.id)?dominoPanel():"")+
     (["text-6.1-kempe","text-6.1-figure66","text-6.1-swap","thm-6.1.4"].includes(r.id)?kempePanel():"")+
     (["text-6.1-blocks","text-6.1-order","ex-6.1.4"].includes(r.id)?monotonePanel():"")+
+    (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
     (diagonalViews.has(r.id)?diagonalPanel():"")+
     (countViews.has(r.id)?chromaPanel():"")+
@@ -5354,6 +5437,7 @@ function renderDetail() {
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
   if($("dominoPanel"))initDomino(r.id);
+  if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
   if($("diagonalPanel"))initDiagonals(r.id);
   if($("chromaPanel"))initChromaPanel(r.id);
