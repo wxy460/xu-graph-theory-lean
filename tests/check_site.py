@@ -391,6 +391,33 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(fragments, expected)
             self.assertEqual(printed - fragments, {(0, 2, 3, 4), (0, 1, 3, 4)})
 
+    def test_four_pairs_and_two_separators(self):
+        data = self.db["pairCut"]
+        graph = set(map(tuple, data["edges"]))
+        self.assertEqual(graph, {(x, y) for x in range(8) for y in range(x+1, 8)
+                                 if (y-x) in {1, 3, 4, 5, 7}})
+        universe = set(range(8))
+        self.assertEqual([row["pair"] for row in data["atoms"]], [[i, i+4] for i in range(4)])
+        separators = set()
+        for n in range(1, 5):
+            for xs in itertools.combinations(range(8), n):
+                remain = universe - set(xs)
+                component = {min(remain)}
+                for _ in range(7):
+                    component |= {z for e in graph if set(e) <= remain and component.intersection(e)
+                                  for z in e}
+                if component != remain:
+                    separators.add(xs)
+        self.assertEqual(separators, {(0, 2, 4, 6), (1, 3, 5, 7)})
+        for row in data["atoms"]:
+            pair, near = row["pair"], row["near"]
+            self.assertIn(tuple(near), separators)
+            self.assertTrue(set(near).isdisjoint(pair))
+            for y in near:
+                self.assertEqual(sum(y in e and bool(set(e).intersection(pair)) for e in graph), 2)
+            for x in pair:
+                self.assertEqual(sum(x in e and bool(set(e).intersection(near)) for e in graph), 4)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

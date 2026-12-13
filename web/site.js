@@ -2346,7 +2346,7 @@ const cirStepsViews=new Map([
   ["text-7.2-figure75",0],["text-7.2-figure76",2],["text-7.2-abs",4],["text-7.2-rotate",1],
   ["thm-7.2.1",0],["text-7.2-figure77",0],["text-7.2-figure79",5],["text-7.2-gcd",7],
   ["problem-7.2.7",7],["problem-7.2.8",8],["text-7.2-extend",2],["text-7.2-three",8],
-  ["problem-7.2.1",5],["text-7.2-figure715",6]]);
+  ["problem-7.2.1",5]]);
 function cirStepsPanel(){
   return '<figure class="viz" id="cirStepsPanel"><div id="csCases" class="vizBar"></div>'+
     '<div id="csOptions" class="vizBar"></div><div id="csJumps" class="vizBar"></div>'+
@@ -2623,6 +2623,69 @@ function initAtom(id){
   }
   host.onclick=e=>{const el=e.target.closest("[data-at]");if(el)act(el)};
   host.onkeydown=e=>{if(e.target.matches(".atNode")&&["Enter"," "].includes(e.key)){e.preventDefault();act(e.target)}};
+  draw();
+}
+
+const pairCutViews=new Map([
+  ["text-7.2-figure715",0],["text-7.2-fourpairs",0],["cor-7.2.10.2",2],
+  ["problem-7.2.6",2],["text-7.2-manyatoms",2],["thm-7.2.10",1],
+  ["text-7.2-figure714",1],["eq-7.2.1",1],["eq-7.2.2",1]]);
+function pairCutPanel(){
+  return '<figure class="viz" id="pairCutPanel"><div id="pcModes" class="vizBar"></div>'+
+    '<div id="pcChoices" class="vizBar"></div><div id="pcPlot"></div>'+
+    '<div id="pcGroups"></div><div id="pcInfo" aria-live="polite"></div><figcaption id="pcHint"></figcaption></figure>';
+}
+function initPairCut(id){
+  const {atoms,edges}=db.pairCut,host=$("pairCutPanel"),list=a=>"{"+a.join(", ")+"}",
+    buttons=(k,options,on)=>options.map((s,i)=>'<button data-pc="'+k+'" data-n="'+i+'" aria-pressed="'+(i===on)+'">'+s+'</button>').join(""),
+    xy=Array.from({length:8},(_,i)=>[161+129*Math.sin(i*Math.PI/4),159-129*Math.cos(i*Math.PI/4)]);
+  let mode=pairCutViews.get(id),idx=0,pick=0;
+  function draw(){
+    const {pair,near}=atoms[idx],far=atoms[(idx+2)%4].pair,y=near[pick],
+      incoming=i=>edges.filter(e=>e.includes(i)&&e.some(v=>pair.includes(v))).length,
+      touch=(a,b)=>pair.includes(a)&&near.includes(b),names=["四个原子","按终点计数","删去最小分离集"];
+    $("pcModes").innerHTML=buttons("mode",names,mode);
+    $("pcChoices").innerHTML=buttons("pair",atoms.map(t=>list(t.pair)),idx);
+    let plot='<svg role="group" viewBox="0 0 322 317" aria-label="图 7.15 · '+names[mode]+'">';
+    for(let [a,b] of edges){
+      if(mode===2&&(near.includes(a)||near.includes(b)))continue;
+      if(touch(b,a))[a,b]=[b,a];
+      const arrow=mode===1&&touch(a,b),hot=mode===1?arrow&&b===y:mode===2||pair.includes(a)&&pair.includes(b),
+        [x1,y1]=xy[a],[x2,y2]=xy[b],d=Math.hypot(x2-x1,y2-y1),dx=(x2-x1)/d,dy=(y2-y1)/d,
+        endX=x2-21*dx,endY=y2-21*dy;
+      plot+='<g class="pcEdge '+(hot?"pcHot":arrow?"pcCross":"")+'"><title>'+a+(arrow?" → ":" − ")+b+'</title>'+
+        '<path d="M'+x1+','+y1+'L'+endX+','+endY+'" stroke="currentColor" stroke-width="'+(hot?4:arrow?2:1.3)+'"/>';
+      if(arrow)plot+='<path class="pcArrow" fill="currentColor" d="M'+endX+','+endY+'l'+(-11*dx+5*dy)+','+(-11*dy-5*dx)+'l'+(-10*dy)+','+(10*dx)+'Z"/>';
+      plot+='</g>';
+    }
+    xy.forEach(([a,b],i)=>{
+      const key=pair.includes(i)?"pcPart":near.includes(i)?"pcNear":"pcFar",
+        isEnd=mode===1&&near.includes(i),value=isEnd?near.indexOf(i):atoms.findIndex(t=>t.pair.includes(i));
+      plot+='<g class="pcNode '+key+(mode===2&&near.includes(i)?" pcRemoved":"")+'" data-pc="'+(isEnd?"end":"node")+
+        '" data-n="'+i+'" data-value="'+value+'" transform="translate('+a+' '+b+')" role="button" tabindex="0" aria-label="顶点 '+i+
+        '" aria-pressed="'+(isEnd?i===y:pair.includes(i))+'"><circle class="pcZone" r="25"/><circle r="19"/>'+
+        '<text y="6">'+i+'</text>'+(isEnd&&i===y?'<circle r="23" class="pcRing"/>':"")+'</g>';
+    });
+    $("pcPlot").innerHTML=plot+'</svg>';
+    $("pcGroups").innerHTML=[["原子 A",pair],["外邻集 T",near],["其余顶点",far]].map(([s,t])=>
+      '<div><span>'+s+'</span><b>'+list(t)+'</b></div>').join("");
+    $("pcInfo").innerHTML=mode===0?'<b>ν = 8　δ = λ = 5　κ = 4　a = 2</b><p>每个顶点的度均为 5。</p>':
+      mode===2?'<b>κ = |T| = 4</b><p>删去 T 后剩下两个连通分支，各含两个顶点。</p>':
+      '<div class="vizBar"><span>外邻集中的顶点</span>'+buttons("head",near,pick)+'</div>'+
+      '<p>顶点 '+y+' 来自 A 的入弧数为 '+incoming(y)+'。</p><div>按起点计数　'+pair.length+' × (5 − 1) = 8</div>'+
+      '<div>按终点计数　'+near.map(incoming).join(" + ")+' = 8</div>';
+    $("pcHint").textContent=mode===1?"加粗的两条弧指向所选的终点。":"点选任一顶点，查看包含它的原子。";
+  }
+  function use(el){
+    const k=el.dataset.pc,i=+el.dataset.n,val=+(el.dataset.value??i),keep=document.activeElement===el;
+    if(k==="mode")mode=val;
+    else if(k==="end"||k==="head")pick=val;
+    else{idx=val;pick=0}
+    draw();
+    if(keep)host.querySelector(el.classList.contains("pcNode")?'.pcNode[data-n="'+i+'"]':'[data-pc="'+k+'"][data-n="'+i+'"]')?.focus({preventScroll:true});
+  }
+  host.onclick=e=>{const el=e.target.closest("[data-pc]");if(el)use(el)};
+  host.onkeydown=e=>{if(e.target.matches(".pcNode")&&["Enter"," "].includes(e.key)){e.preventDefault();use(e.target)}};
   draw();
 }
 
@@ -6492,6 +6555,7 @@ function renderDetail() {
     (cirStepsViews.has(r.id)?cirStepsPanel():"")+
     (semiViews.has(r.id)?semiPanel():"")+
     (atomViews.has(r.id)?atomPanel():"")+
+    (pairCutViews.has(r.id)?pairCutPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -6554,6 +6618,7 @@ function renderDetail() {
   if($("cirStepsPanel"))initCirSteps(r.id);
   if($("semiPanel"))initSemi(r.id);
   if($("atomPanel"))initAtom(r.id);
+  if($("pairCutPanel"))initPairCut(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

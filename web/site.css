@@ -1534,3 +1534,26 @@
 #atVerdict p{grid-column:1/-1;margin:4px 0 0;font-size:14px}
 #atomPanel figcaption{max-width:38em;text-wrap:balance;margin:8px auto 0}
 @container(max-width:420px){#atomPanel .vizBar button{padding:4px 6px;font-size:13px}#atSets b{font-size:12px;letter-spacing:-.05em;word-spacing:-.34em}#atSets span,#atVerdict span{font-size:12px}#atVerdict b{font-size:14px}}
+#pairCutPanel{text-align:center}
+#pcChoices{margin-top:6px}
+#pcPlot svg{width:100%;max-width:400px;display:block;margin:8px auto}
+#pcPlot .pcEdge{color:var(--minor);opacity:.56}
+#pcPlot .pcEdge.pcCross{color:var(--accent);opacity:.55}
+#pcPlot .pcEdge.pcHot{color:var(--accent);opacity:1}
+#pcPlot .pcNode{cursor:pointer;outline:none}
+#pcPlot .pcNode circle{fill:var(--surface);stroke:var(--minor);stroke-width:1.7}
+#pcPlot .pcNode .pcZone{fill:transparent;stroke:none}
+#pcPlot text{fill:var(--ink);text-anchor:middle;font:600 18px var(--mono)}
+#pcPlot .pcPart circle:not(.pcZone),#pcGroups div:first-child b{fill:var(--accent);background:var(--accent);stroke:var(--accent);color:var(--surface)}
+#pcPlot .pcPart text{fill:var(--surface)}
+#pcPlot .pcNear circle:not(.pcZone,.pcRing),#pcGroups div:nth-child(2) b{fill:var(--gold);background:var(--gold);color:var(--warn);stroke:var(--warn)}
+#pcPlot .pcNear text{fill:var(--warn)}
+#pcPlot .pcNode.pcRemoved circle:not(.pcZone){fill:var(--surface);stroke-dasharray:4 4}
+#pcPlot .pcRemoved text{fill:var(--minor)}
+#pcPlot .pcNode .pcRing,#pcPlot .pcNode:is(:hover,:focus-visible) circle.pcZone{stroke:var(--accent);stroke-width:2;fill:none}
+#pcGroups{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0}
+#pcGroups span{display:block;color:var(--minor);font-size:.9em}
+#pcGroups b{display:inline-block;font:600 14px var(--mono);border-radius:5px;padding:5px 7px;margin-top:4px}
+#pcInfo{font-variant-numeric:tabular-nums;line-height:1.9}
+#pcInfo p{margin:.3em 0}
+#pcChoices button{font-family:var(--mono)}
