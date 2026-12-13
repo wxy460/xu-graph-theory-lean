@@ -963,6 +963,99 @@ function initSplit(){
   option.onchange=removed.onchange=show;
   show();
 }
+function flowPanel(){
+  return '<figure class="viz" id="flowPanel"><div class="vizBar" id="flowModes"></div>'+
+    '<div id="flowPlot"></div><div class="vizBar" id="flowCuts">'+
+    '<button id="flowPrevious">上一个</button><select id="flowSide" aria-label="选择发点侧的顶点集"></select>'+
+    '<button id="flowNext">下一个</button><button id="flowMin">最小割</button></div>'+
+    '<div id="flowTotals" aria-live="polite"></div><div id="flowArcs"></div><details id="flowRows"><summary>流量与容量 · 剩余容量</summary><table></table></details><figcaption id="flowCaption"></figcaption></figure>';
+}
+function initFlow(id){
+  const ex=id==="problem-4.1.1", data=db.flows[ex?"exercise":"book"];
+  const {cuts,ends,n,c,f,remaining}=data;
+  const names=ex?["x","x₁","x₂","x₃","x₄","y"]:["x","r","z","s","u","w","t","y"];
+  const pts=ex?[[36,174],[204,38],[442,38],[204,310],[442,310],[610,174]]:
+    [[34,190],[190,37],[226,190],[190,343],[456,37],[420,190],[456,343],[612,190]];
+  const value=cuts.reduce((a,x)=>Math.min(a,x.cap),Infinity);
+  const minIndex=cuts.findIndex(x=>x.cap===value);
+  const sideLabel=s=>"{"+s.map(v=>names[v]).join(", ")+"}";
+  const edgeLabel=i=>ends[i].map(v=>names[v]).join("→");
+  const tab=$("flowModes"),plot=$("flowPlot"),side=$("flowSide");
+  let index=minIndex;
+  let mode=id==="text-4.1-figure42"||id==="eq-4.1.4"||id==="text-4.1-slack"?2:
+    id==="text-4.1-support"?3:id==="def-4.1-p164-2"?0:1;
+  const modes=["容量","流量与容量","剩余容量","只看正值"];
+  tab.innerHTML='<strong>'+(ex?"习题 4.1.1":"图 4.1 与图 4.2")+'</strong>'+
+    modes.map((s,i)=>'<button data-flow="'+i+'">'+s+'</button>').join("");
+  side.innerHTML=cuts.map((cut,i)=>'<option value="'+i+'">'+(i+1)+' / '+cuts.length+'　'+sideLabel(cut.side)+'</option>').join("");
+  const arclist=indices=>indices.length?indices.map(edgeLabel).join("、"):"∅";
+  function show(focus){
+    const {side:S,arcs,cap}=cuts[index];
+    side.value=String(index);
+    tab.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.flow===mode)));
+    $("flowMin").setAttribute("aria-pressed",String(cap===value));
+    const incoming=ends.flatMap(([a,b],i)=>!S.includes(a)&&S.includes(b)?[i]:[]);
+    const flux=es=>es.reduce((r,i)=>r+f[i],0);
+    const lines=[], badges=[];
+    function arc(i,back){
+      const [a,b]=back?[...ends[i]].reverse():ends[i];
+      const [x,y]=pts[a],[u,v]=pts[b],dx=u-x,dy=v-y,d=Math.hypot(dx,dy);
+      const arcClass=arcs.includes(i)?"out":incoming.includes(i)?"into":"neutral";
+      const label=mode===0?c[i]:mode===1?f[i]+"/"+c[i]:remaining[i][back?1:0];
+      if(mode===3&&!label)return;
+      const offset=mode<2?0:back?46:10;
+      const cx=(x+u)/2-dy*offset/d,cy=(y+v)/2+dx*offset/d;
+      const mid=t=>[(1-t)**2*x+2*(1-t)*t*cx+t*t*u,(1-t)**2*y+2*(1-t)*t*cy+t*t*v];
+      const at=ex&&!back&&i===5? .22:!ex&&[4,5,6,7].includes(i)?(back? .32:.31):.39;
+      const [lx,ly]=mid(at);
+      const s=ex&&i===5? .80:!ex&&[4,5,6,7].includes(i)? .75:.70;
+      const [mx,my]=mid(s),[nx,ny]=mid(s+.01);
+      const angle=Math.atan2(ny-my,nx-mx)*180/Math.PI;
+      const cl=arcClass+(mode>=2&&label===0?" zero":"");
+      lines.push('<g data-flow-edge="'+i+'" data-back="'+Number(back)+'" class="'+cl+'"><title>'+
+        names[a]+"→"+names[b]+"　"+label+'</title><path d="M'+x+' '+y+' Q'+cx+' '+cy+' '+u+' '+v+
+        '"/><polygon points="-7,-5 7,0 -7,5" transform="translate('+mx+' '+my+') rotate('+angle+')"/></g>');
+      const w=mode===1?38:22;
+      badges.push('<g class="tag '+cl+'" transform="translate('+lx+' '+ly+')"><rect x="'+(-w/2)+
+        '" y="-12" rx="5" width="'+w+'" height="24"/><text>'+label+'</text></g>');
+    }
+    ends.forEach((_,i)=>{arc(i,false);if(mode>=2)arc(i,true);});
+    const nodes=pts.map(([x,y],v)=>{
+      const on=S.includes(v),active=v>0&&v<n-1;
+      return '<g class="node'+(on?" active":"")+'" transform="translate('+x+' '+y+')"'+
+        (active?' tabindex="0" role="button" aria-pressed="'+on+'" aria-label="'+names[v]+' ∈ S" data-fv="'+v+'"':'')+
+        '><circle r="20"/><text>'+names[v]+'</text></g>';
+    });
+    plot.innerHTML='<svg viewBox="0 0 646 '+(ex?348:380)+'" role="group" aria-label="'+modes[mode]+'">'+
+      lines.join("")+badges.join("")+nodes.join("")+'</svg>';
+    function toggle(v,key){
+      index=cuts.findIndex(t=>names.every((_,j)=>t.side.includes(j)===(j===v?!S.includes(j):S.includes(j))));
+      show(key?v:0);
+    }
+    plot.querySelectorAll("[data-fv]").forEach(el=>{
+      el.onclick=()=>toggle(+el.dataset.fv,false);
+      el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(+el.dataset.fv,true);}};
+    });
+    if(focus)plot.querySelector('[data-fv="'+focus+'"]').focus({preventScroll:true});
+    $("flowTotals").innerHTML='<span>流量　'+flux(arcs)+' − '+flux(incoming)+' = <b>'+value+'</b></span>'+
+      '<span>'+(cap===value?"最小割":"割容量")+'　'+(arcs.length>1?arcs.map(i=>c[i]).join(" + ")+" = ":"")+
+      '<b>'+cap+'</b>'+'</span>';
+    $("flowArcs").innerHTML='<div><b>出割弧</b>　'+arclist(arcs)+'</div><div><b>入割弧</b>　'+arclist(incoming)+'</div>';
+    $("flowRows").querySelector("table").innerHTML="<thead><tr><th>a</th><th>f(a)</th><th>c(a)</th><th>f̃(a)</th><th>f̃(a̅)</th></tr></thead><tbody>"+
+      ends.map((_,i)=>'<tr class="'+(arcs.includes(i)?"out":incoming.includes(i)?"into":"")+'"><th scope="row">'+edgeLabel(i)+
+        "</th><td>"+[f[i],c[i],...remaining[i]].join("</td><td>")+"</td></tr>").join("")+"</tbody>";
+    $("flowCaption").textContent="选取中间顶点，可将它移到割的另一侧。"+
+      (mode<2?"实线加粗表示离开 S 的弧，虚线表示进入 S 的弧。"+(mode===1?"流量与容量按 f/c 标注。":""):
+      "反向弧可用来减少原弧的流量。颜色按原图中的割划分。");
+  }
+  tab.querySelectorAll("button").forEach(b=>b.onclick=()=>{mode=+b.dataset.flow;show();});
+  side.onchange=()=>{index=+side.value;show();};
+  $("flowMin").onclick=()=>{index=minIndex;show();};
+  $("flowPrevious").onclick=()=>{index=(index+cuts.length-1)%cuts.length;show();};
+  $("flowNext").onclick=()=>{index=(index+1)%cuts.length;show();};
+  show();
+}
+
 const contractionViews=new Set(["text-3.1-figure36","text-3.1-shrink","thm-3.1.5"]);
 function contractionPanel(){
   return '<figure class="viz" id="shrinkPanel"><div class="vizBar" id="shrinkChoices"></div>'+
@@ -2300,6 +2393,7 @@ function renderDetail() {
     (diamondViews.has(r.id)?diamondPanel():"")+
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
+    (r.section==="4.1"?flowPanel():"")+
     (contractionViews.has(r.id)?contractionPanel():"")+
     (gridViews[r.id]?gridPanel():"")+
     (faceViews.has(r.id)?facePanel():"")+
@@ -2325,6 +2419,7 @@ function renderDetail() {
   if($("diamondPanel"))initDiamond();
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
+  if($("flowPanel"))initFlow(r.id);
   if($("shrinkPanel"))initContraction();
   if($("gridPanel"))initGrid(gridViews[r.id],r.id);
   if($("facePanel"))initFaces();

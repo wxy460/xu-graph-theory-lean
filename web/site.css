@@ -582,3 +582,38 @@
 #shrinkStats{display:flex;gap:4px 12px;justify-content:space-between;flex-wrap:wrap;background:var(--code);border-radius:7px;padding:9px 12px;font-size:14px}
 #shrinkStats b{font-size:16px}
 #shrinkPanel a{text-decoration:underline;text-underline-offset:.2em}
+
+#flowPanel{font-size:14px}
+#flowModes strong{margin-right:auto}
+#flowPlot{max-width:680px;margin:9px auto}
+#flowPlot svg{display:block;width:100%}
+#flowPlot .out,#flowArcs div:first-child b{color:var(--accent)}
+#flowPlot .into,#flowArcs div:last-child b{color:var(--warn)}
+#flowPlot .neutral{color:var(--minor)}
+#flowPlot path{stroke:currentColor;stroke-width:2;fill:none}
+#flowPlot .out path{stroke-width:3.5}
+#flowPlot .into path{stroke-width:2.7;stroke-dasharray:8 4}
+#flowPlot polygon{fill:currentColor}
+#flowPlot [data-flow-edge].zero{opacity:.5}
+#flowPlot .tag.zero text{opacity:.75}
+#flowRows{margin:9px 0 0;padding:0 12px;font-size:13px}
+#flowRows summary{color:var(--accent);cursor:pointer}
+#flowRows table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:center}
+#flowRows td,#flowRows th{border-bottom:1px solid var(--border);padding:4px}
+#flowRows .out{background:var(--tint);color:var(--accent)}
+#flowRows .into{background:var(--gold);color:var(--warn)}
+#flowPlot rect{fill:var(--surface)}
+#flowPlot .out rect{fill:var(--tint)}
+#flowPlot .into rect{fill:var(--gold)}
+#flowPlot text{fill:currentColor;dominant-baseline:central;text-anchor:middle;font:600 17px system-ui}
+#flowPlot .node circle{fill:var(--surface);stroke:var(--minor);stroke-width:2}
+#flowPlot .node text{fill:var(--ink);font:italic 600 22px Georgia,serif}
+#flowPlot .active circle{fill:var(--accent);stroke:var(--accent)}
+#flowPlot .active text{fill:var(--surface)}
+#flowPlot [data-fv]{cursor:pointer;outline:none}
+#flowPlot [data-fv]:is(:focus-visible,:hover) circle{stroke:var(--warn);stroke-width:5}
+#flowTotals{margin:12px 0 6px;background:var(--code);border-radius:7px;display:flex;justify-content:space-between;flex-wrap:wrap;padding:9px 12px;gap:6px;font-variant-numeric:tabular-nums}
+#flowTotals b{color:var(--accent)}
+#flowArcs{padding:1px 12px;overflow-wrap:anywhere;line-height:1.9}
+#flowSide{min-width:0;max-width:100%}
+@container(max-width:480px){#flowModes strong{width:100%;text-align:center}#flowModes button{font-size:13px;padding:4px 7px}#flowSide{order:-1;width:100%}#flowPlot text{font-size:21px}#flowPlot .node text{font-size:25px}#flowTotals,#flowArcs{font-size:13px}}

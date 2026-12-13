@@ -635,7 +635,15 @@ import XuGraph.Chapter03.VertexDisks
 import XuGraph.Chapter03.Wagner
 import XuGraph.Chapter03.WheelDual
 import XuGraph.Chapter03.Wheels
+import XuGraph.Chapter04.Augment
+import XuGraph.Chapter04.BookFlows
+import XuGraph.Chapter04.CutValue
+import XuGraph.Chapter04.Extrema
 import XuGraph.Chapter04.Flow
+import XuGraph.Chapter04.FlowIdentities
+import XuGraph.Chapter04.FlowTable
+import XuGraph.Chapter04.MaxFlow
+import XuGraph.Chapter04.Residual
 import XuGraph.Chapter05.Matching
 import XuGraph.Chapter06.Color
 import XuGraph.Chapter07.Cayley

@@ -885,16 +885,25 @@ def-4.1-p163-6	4.1	163	术语		流	各弧流量介于 0 和容量之间。除发
 def-4.1-p163-7	4.1	163	术语		流量	流量为发点的流出量减流入量。	Xu.CapacityNetwork.value	defined
 def-4.1-p163-8	4.1	163	术语		最大流	可行流中流量最大的流。	Xu.CapacityNetwork.Maximum	defined
 eq-4.1.3	4.1	163	公式	4.1.3	发点净流出量与收点净流入量	发点的净流出量等于收点的净流入量。	Xu.CapacityNetwork.balance	proved
+eq-4.1.1	4.1	163	公式	4.1.1	流的容量约束	对每条弧 a，流 f 满足 0≤f(a)≤c(a)，其中 c(a) 为该弧的容量。	Xu.CapacityNetwork.Bounded Xu.CapacityNetwork.Flow Xu.CapacityNetwork.flow_iff	proved
+eq-4.1.2	4.1	163	公式	4.1.2	顶点的流量守恒条件	除发点 x 和收点 y 外，每个顶点 u 都满足 f⁺(u)=f⁻(u)。把各弧的流量排成列向量，用关联矩阵左乘该列向量，所得列向量在 u 处的分量就是 f⁺(u)−f⁻(u)。	Xu.CapacityNetwork.Conserved Xu.CapacityNetwork.flow_iff Xu.DGraph.divergence Xu.DGraph.divergence_at Xu.DGraph.divergence_incidence	proved
+text-4.1-figure41	4.1	163	正文		图 4.1 中的整容量网络、流与割	图 4.1 中发点 x 的净流出量为 8。令 S 由 x 和左上方顶点 r 组成，离开 S 的三条弧的容量分别为 2、3、3，故图中的流是最大流，这三条弧构成最小割。下图沿用图 4.15 的顶点名称。含 x 而不含 y 的点集有 64 个，按弧集区分则有 56 个割。	Xu.Figure41.network Xu.Figure41.f Xu.Figure41.S Xu.Figure41.N Xu.Figure41.flow Xu.Figure41.B Xu.Figure41.valid Xu.Figure41.optimum Xu.Figure41.exactly Xu.FlowTable Xu.FlowTable.network Xu.FlowTable.valid Xu.FlowTable.solution	proved
 def-4.1-p164-1	4.1	164	术语		有向割	选取含发点而不含收点的顶点集，由该集合指向补集的弧构成割。	Xu.CapacityNetwork.Cut Xu.DGraph.outCut	defined
 def-4.1-p164-2	4.1	164	术语		割的容量	割中各弧的容量之和。	Xu.CapacityNetwork.capacity	defined
 def-4.1-p164-3	4.1	164	术语		最小割	容量不超过其他任何割的割。	Xu.CapacityNetwork.Minimum	defined
-thm-4.1.1	4.1	164	定理	4.1.1	最大流最小割定理	已写出完整命题。已证任意流的流量不超过任意割的容量，且一对流与割若取等号则均最优。仍需证明这样的流与割存在。	Xu.CapacityNetwork.MaxFlowMinCut Xu.CapacityNetwork.weak_duality Xu.CapacityNetwork.optimal_of_equal	partial
-thm-4.1.2	4.1	165	定理	4.1.2	整数最大流最小割定理			indexed
-problem-4.1.1	4.1	166	习题	4.1.1				indexed
-problem-4.1.2	4.1	166	习题	4.1.2				indexed
-problem-4.1.3	4.1	166	习题	4.1.3				indexed
-problem-4.1.4	4.1	166	习题	4.1.4				indexed
-problem-4.1.5	4.1	166	习题	4.1.5				indexed
+thm-4.1.1	4.1	164	定理	4.1.1	最大流最小割定理	对有限容量网络，最大流量等于最小割容量，且最大流和最小割均存在。取一个最大流，从发点沿剩余容量为正的弧所能到达的所有顶点组成的集合不含收点。离开该集合的原弧均饱和，进入该集合的原弧流量均为零，故得到容量等于最大流量的割。	Xu.CapacityNetwork.MaxFlowMinCut Xu.CapacityNetwork.max_flow_min_cut Xu.CapacityNetwork.maximum_exists Xu.CapacityNetwork.weak_duality Xu.CapacityNetwork.no_path Xu.CapacityNetwork.reachableCut Xu.CapacityNetwork.tight_cut Xu.CapacityNetwork.optimal_of_equal	proved
+text-4.1-slack	4.1	164	正文		添反向弧与剩余容量	对每条原弧 a，保留它并另添一条反向弧。原弧的剩余容量为 c(a)−f(a)，新增反向弧的剩余容量为 f(a)。即使原网络已经有从终点到起点的弧，新弧也另有编号。	Xu.DGraph.paired Xu.CapacityNetwork.residual Xu.CapacityNetwork.residual_cut	proved
+text-4.1-support	4.1	164	正文		由正剩余容量的弧构成的支撑图	保留所有顶点和剩余容量为正的弧，得到支撑图 D*。在 D* 中从发点能到达收点，当且仅当有一条从发点到收点且各顶点互不相同的有向路。	Xu.DGraph.Via Xu.DGraph.via_support Xu.DGraph.via_walk Xu.DGraph.via_simple Xu.DGraph.via_cut Xu.CapacityNetwork.Reachable Xu.CapacityNetwork.source_mem Xu.CapacityNetwork.reaches_sink	proved
+text-4.1-compact	4.1	164	补充		实数容量下最大流的存在性	零流满足全部约束。容量约束将流限制在有限个闭区间的笛卡尔积内，除发点和收点外各顶点的流量守恒条件又是闭条件，故所有流构成非空紧集。流量是连续函数，因而能取到最大值。	Xu.CapacityNetwork.zero_flow Xu.CapacityNetwork.continuous_net Xu.CapacityNetwork.continuous_value Xu.CapacityNetwork.compact Xu.CapacityNetwork.maximum_exists	proved
+thm-4.1.2	4.1	165	定理	4.1.2	整数最大流最小割定理	在有限整容量网络中，存在各条弧的流量均为整数的最大流，且其流量等于最小割容量。先在有限个整数流中选取流量最大的一个。若还能增广，则可按正整数 σ 增广，得到流量更大的整数流，矛盾。	Xu.CapacityNetwork.IntegralFlow Xu.CapacityNetwork.integral_max_flow Xu.CapacityNetwork.finite_integral Xu.CapacityNetwork.best_integer Xu.CapacityNetwork.bottleneck_nat Xu.CapacityNetwork.integer_augment	proved
+eq-4.1.4	4.1	165	公式	4.1.4	可达集两侧的剩余容量	设 S′ 为从发点沿剩余容量为正的弧所能到达的顶点集。添反向弧后，从 S′ 指向其补集的弧剩余容量均为 0，从其补集指向 S′ 的弧剩余容量均为相应原弧的容量。式 (4.1.4) 第二行印为 f(a)，对进入 S′ 的原弧应为 c(a)。图 4.1 中原弧 s→x 是反例。	Xu.CapacityNetwork.residual_cut Xu.CapacityNetwork.remaining_enter Xu.CapacityNetwork.residual_enter Xu.CapacityNetwork.reachable_tight Xu.Figure41.incoming	corrected
+text-4.1-figure42	4.1	165	正文		图 4.2 中的剩余容量和可达集	图 4.2(a) 标出原弧及新增反向弧的剩余容量。图 4.2(b) 删去了剩余容量为零的弧，其中从 x 能到达的顶点恰为 x 和 r。原弧 s→x 进入可达集，流量为 0，剩余容量为 3。	Xu.FlowTable.slack Xu.FlowTable.residual_slack Xu.Figure41.residuals Xu.Figure41.reachable Xu.Figure41.incoming	proved
+text-4.1-adjust	4.1	165	正文		沿有向路修正流	取支撑图中从发点到收点的一条顶点互不相同的有向路。令 σ 为路上各弧剩余容量的最小值。沿原弧前进时给该弧的流量加上 σ，沿新增反向弧前进时从相应原弧的流量中减去 σ。所得流的流量增加 σ。	Xu.CapacityNetwork.bottleneck Xu.CapacityNetwork.bottleneck_pos Xu.CapacityNetwork.bottleneck_le Xu.CapacityNetwork.bottleneck_attained Xu.CapacityNetwork.adjust Xu.CapacityNetwork.augment Xu.CapacityNetwork.augmented_at Xu.CapacityNetwork.augmented	proved
+problem-4.1.1	4.1	166	习题	4.1.1	列出所有割并求一个最大流	题图共有 16 个割。令 x→x₁→x₂→y 和 x→x₃→x₄→y 上的弧流量均为 1，其余弧流量为 0。取 S={x,x₁,x₃}，离开 S 的两条弧容量均为 1，故最大流量和最小割容量均为 2。	Xu.Problem411.network Xu.Problem411.f Xu.Problem411.S Xu.Problem411.optimum Xu.Problem411.cuts Xu.FlowTable.sides Xu.FlowTable.mem_sides Xu.FlowTable.all_sides Xu.FlowTable.crossing Xu.FlowTable.exportedCuts Xu.FlowTable.exported_iff	proved
+problem-4.1.2	4.1	166	习题	4.1.2	顶点集的净流出量	对任一顶点集 S，将各点净流出量相加，得到 f⁺(S)−f⁻(S)，因为两端都在 S 中的弧各计入一次流出量和一次流入量。图 4.1 中取 S={x,r}，则两点流出量之和为 14，流入量之和为 6，而 f⁺(S)=8，f⁻(S)=0。	Xu.DGraph.total_divergence Xu.DGraph.divergence_at Xu.FlowTable.out_sum Xu.FlowTable.in_sum Xu.Figure41.internal_arc Xu.Figure41.separate_sums	proved
+problem-4.1.3	4.1	166	习题	4.1.3	流的修正、割的等式与最大流的存在性	修正流仍满足容量约束。沿路求和后，中间各点的净流出量不变，发点的净流出量增加 σ。式 (4.1.4) 第二行需修正，图 4.1 已给出反例。另证实数容量下最大流存在及整容量下整数最大流存在。	Xu.CapacityNetwork.augmentation Xu.CapacityNetwork.augmented Xu.CapacityNetwork.net_adjust Xu.CapacityNetwork.net_walk Xu.DGraph.telescope_set Xu.DGraph.paired_simple Xu.CapacityNetwork.no_both Xu.CapacityNetwork.residual_cut Xu.CapacityNetwork.remaining_enter Xu.Figure41.incoming Xu.CapacityNetwork.maximum_exists Xu.CapacityNetwork.integral_max_flow	corrected
+problem-4.1.4	4.1	166	习题	4.1.4	最大流与最小割的等价条件	对任一流 f 和任一割 B，令 S 为割的发点侧，则 val f=f⁺(S)−f⁻(S)≤cap B。等号成立当且仅当离开 S 的弧均饱和且进入 S 的弧流量均为零，也当且仅当 f 为最大流且 B 为最小割。	Xu.CapacityNetwork.cut_value Xu.CapacityNetwork.weak_duality Xu.CapacityNetwork.Tight Xu.CapacityNetwork.equality_iff Xu.CapacityNetwork.equal_iff_optimal Xu.CapacityNetwork.tight_iff_optimal	proved
+problem-4.1.5	4.1	166	习题	4.1.5	对两个最小割的发点侧取并或取交	若 S、T 分别为两个最小割的发点侧，则 S∪T 与 S∩T 确定的割也都是最小割。固定一个最大流，对两个割同时应用习题 4.1.4 的等号条件即可。	Xu.CapacityNetwork.Cut.join Xu.CapacityNetwork.Cut.meet Xu.CapacityNetwork.tight_union Xu.CapacityNetwork.tight_inter Xu.CapacityNetwork.minimum_lattice	proved
 def-4.2-p166-1	4.2	166	术语		内点不交的路			indexed
 def-4.2-p167-1	4.2	167	术语		边不交的路			indexed
 def-4.2-p167-2	4.2	167	术语		局部边连通度			indexed

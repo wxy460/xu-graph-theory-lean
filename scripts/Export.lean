@@ -444,6 +444,20 @@ def pathData := Json.mkObj [
   ("toward",toJson (arcIds RouteExercise.toward)),
   ("fares",routeData Fares.graph Fares.cost (List.finRange 24) (List.finRange 6))]
 
+def flowData {n m : ℕ} (T : Xu.FlowTable n m) (f : Fin m → ℕ) : Json :=
+  let arcs := List.finRange m
+  let combine (i : Fin m) := (T.slack f (i,false),T.slack f (i,true))
+  let cuts := T.exportedCuts.map fun (s,t,k) => Json.mkObj [
+    ("side",toJson (s.map Fin.val)), ("arcs",toJson (t.map Fin.val)), ("cap",toJson k)]
+  Json.mkObj [("n", toJson (n+2)),("ends",numberedPairs T.ends),
+    ("c",toJson (arcs.map T.limit)),("f",toJson (arcs.map f)),
+    ("remaining",toJson (arcs.map combine)),("cuts",toJson cuts)]
+
+open Xu in
+def flowExamples : Json := Json.mkObj [
+  ("book",flowData Figure41.network Figure41.f),
+  ("exercise",flowData Problem411.network Problem411.f)]
+
 open Xu.Pouring in
 def jugData (a b c : ℕ) (schedule : List (State × ℕ)) (solution : List State) : Json :=
   let water (s : State) := [s.1,s.2.1,s.2.2]
@@ -500,4 +514,5 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/counts.json") countData.compress
   IO.FS.writeFile (dir ++ "/mst.json") mstData.compress
   IO.FS.writeFile (dir ++ "/paths.json") pathData.compress
+  IO.FS.writeFile (dir ++ "/flows.json") flowExamples.compress
   IO.FS.writeFile (dir ++ "/puzzles.json") puzzleData.compress

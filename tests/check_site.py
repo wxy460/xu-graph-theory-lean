@@ -26,6 +26,35 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_max_flow_and_cuts(self):
+        for name, best, count, source_side in [("book", 8, 56, [0, 1]), ("exercise", 2, 16, [0, 1, 3])]:
+            d = self.db["flows"][name]
+            n, ends, f, c = (d[k] for k in ("n", "ends", "f", "c"))
+            net = [0] * n
+            self.assertEqual(len(f), len(ends))
+            self.assertEqual(len(c), len(ends))
+            for i, (u, v) in enumerate(ends):
+                self.assertTrue(0 <= f[i] <= c[i])
+                self.assertEqual(d["remaining"][i], [c[i]-f[i], f[i]])
+                net[u] += f[i]
+                net[v] -= f[i]
+            self.assertEqual(net, [best] + [0]*(n-2) + [-best])
+            cuts = d["cuts"]
+            self.assertEqual(len(cuts), 2**(n-2))
+            self.assertEqual(len({tuple(x["side"]) for x in cuts}), len(cuts))
+            self.assertEqual(len({tuple(x["arcs"]) for x in cuts}), count)
+            self.assertEqual([x["side"] for x in cuts if x["cap"] == best], [source_side])
+            for row in cuts:
+                s = row["side"]
+                self.assertIn(0, s)
+                self.assertNotIn(n-1, s)
+                self.assertEqual(sorted(set(s)), s)
+                self.assertEqual(row["arcs"], [i for i, (u, v) in enumerate(ends) if u in s and v not in s])
+                self.assertEqual(row["cap"], sum(c[i] for i in row["arcs"]))
+                incoming = sum(f[i] for i, (u, v) in enumerate(ends) if u not in s and v in s)
+                self.assertEqual(sum(f[i] for i in row["arcs"])-incoming, best)
+                self.assertGreaterEqual(row["cap"], best)
+
     def test_dmp_traces(self):
         examples = self.db["dmp"]
         cases = {"board": (10, 0), "obstruction": (4, 4), "left": (6, 0), "right": (7, 0),
