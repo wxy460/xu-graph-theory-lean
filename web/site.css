@@ -583,6 +583,31 @@
 #shrinkStats b{font-size:16px}
 #shrinkPanel a{text-decoration:underline;text-underline-offset:.2em}
 
+#separatorPanel{font-size:14px}
+#separatorPanel [hidden]{display:none}
+#splitPlot{max-width:640px;margin:8px auto}
+#splitPlot svg{display:block;width:100%}
+#splitPlot [data-sedge]{color:var(--minor)}
+#splitPlot path{stroke:currentColor;fill:none;stroke-width:2.2}
+#splitPlot .active{color:var(--accent)}
+#splitPlot .active path{stroke-width:4}
+#splitPlot .internal path{stroke-dasharray:8 5}
+#splitPlot .faded{opacity:.24}
+#splitPlot polygon{fill:currentColor}
+#splitPlot circle{fill:var(--surface);stroke:var(--minor);stroke-width:2}
+#splitPlot text{dominant-baseline:central;text-anchor:middle;font:italic 600 24px Georgia,serif;fill:var(--ink)}
+#splitPlot .lit circle{fill:var(--accent);stroke:var(--accent)}
+#splitPlot .lit text{fill:var(--surface)}
+#splitPlot .cut circle{fill:var(--gold);stroke:var(--warn);stroke-dasharray:6 3}
+#splitPlot .cut text{fill:var(--warn)}
+#splitPlot [data-sv]{cursor:pointer;outline:none}
+#splitPlot [data-sv]:is(:focus-visible,:hover) circle{stroke:var(--warn);stroke-width:5}
+#separatorPanel .vizBar{justify-content:center}
+#splitMode{margin:9px 0 0}
+#splitS{max-width:100%;margin:0}
+#splitFact{line-height:1.85;padding:8px 12px;margin-top:12px;background:var(--tint);border-radius:6px}
+#splitFact b{color:var(--accent)}
+@container(max-width:480px){#splitS{width:100%}#splitTabs button{font-size:13px;padding:5px 8px}#splitPlot text{font-size:27px}#splitFact{font-size:13px}}
 #flowPanel{font-size:14px}
 #flowPaths{max-width:680px;margin:0 auto 12px;line-height:1.85}
 #flowPaths .vizBar{justify-content:center}

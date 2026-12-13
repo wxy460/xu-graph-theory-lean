@@ -963,6 +963,114 @@ function initSplit(){
   option.onchange=removed.onchange=show;
   show();
 }
+const separatorViews=new Set(["def-4.2-p166-1","def-4.2-p171-1","def-4.2-p171-2","def-4.2-p171-3","def-4.2-p171-4",
+  "text-4.2-figure45","text-4.2-figure46","text-4.2-figure47","text-4.2-select","eq-4.2.4","eq-4.2.5","thm-4.2.2","cor-4.2.2","problem-4.2.1"]);
+function separatorPanel(){
+  return '<figure class="viz" id="separatorPanel"><div id="splitTabs" class="vizBar"></div>'+
+    '<div id="splitMode" class="vizBar"><button data-stage="0">原图</button><button data-stage="1">分裂图</button></div>'+
+    '<div id="splitPlot"></div><div id="splitChoice" class="vizBar"><select id="splitS" aria-label="选择分离集"></select>'+
+    '<button id="splitMin">最小分离集</button><button id="splitClear">清空</button></div>'+
+    '<div id="splitFact" aria-live="polite"></div><figcaption id="splitHint"></figcaption></figure>';
+}
+function initSeparator(id){
+  const d=db.flows.split, titles=["图 4.5(a) 有向图","图 4.5(b) 无向图","图 4.6","图 4.7"];
+  let view=id==="cor-4.2.2"||id==="problem-4.2.1"?1:
+    id==="text-4.2-figure46"||id==="def-4.2-p171-4"?2:
+    ["eq-4.2.5","text-4.2-figure47","text-4.2-select","thm-4.2.2"].includes(id)?3:0;
+  let stage=true, gone=[];
+  const plot=$("splitPlot"),tabs=$("splitTabs"),box=$("splitS");
+  tabs.innerHTML=titles.map((s,j)=>'<button data-split="'+j+'">'+s+'</button>').join("");
+  const tag=s=>s.join(",");
+  function show(focus){
+    const single=view===2, und=view===1, small=view<2, split=!small&&stage;
+    const n=small?8:6, changed=single?[0]:small?[]:[1,2,3,4];
+    const base=small?db.flows.unit.ends:single?d.vertex:d.between;
+    const edges=split?(single?d.one:d.all):base;
+    const paths=single?[]:small?(und?d.three:d.two):d.paths;
+    const cases=single?[]:small?(und?d.undirected:d.directed):d.cuts;
+    const mins=cases.filter(s=>s.length===paths.length);
+    const match=cases.findIndex(s=>tag(s)===tag(gone));
+    const cur=mins.findIndex(s=>tag(s)===tag(gone));
+    const names=small?["x","a","b","c","d","e","f","y"]:single?["u","w","r","s","a","b"]:["x","u","w","v","z","y"];
+    const title=i=>names[i%n]+(split&&changed.includes(i%n)?(i>=n?"″":"′"):"");
+    const side=s=>s.length?"{"+s.map(v=>names[v]).join(", ")+"}":"∅";
+    tabs.querySelectorAll('button').forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.split===view)));
+    $("splitMode").hidden=small;
+    $("splitChoice").hidden=single;
+    $("splitMode").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.stage===Number(stage))));
+    box.innerHTML='<option value="-1">选择分离集</option>'+cases.map((s,i)=>'<option value="'+i+'">'+(i+1)+" / "+cases.length+"　"+side(s)+'</option>').join("");
+    box.value=String(match);
+    $("splitMin").textContent="最小分离集"+(cur>=0?" "+(cur+1)+"/"+mins.length:"");
+    const points=small?[[36,168],[182,43],[182,168],[182,293],[460,43],[460,168],[460,293],[606,168]]:
+      single?[[73,split?270:168],[309,42],[309,168],[309,294],[563,42],[563,294],[73,66]]:
+      split?[[34,168],[144,54],[144,282],[384,54],[384,282],[608,168],null,[257,54],[257,282],[497,54],[497,282]]:
+        [[51,168],[196,54],[196,282],[446,54],[446,282],[591,168]];
+    const vs=[...names.keys(),...(split?changed.map(i=>i+n):[])];
+    const current=new Set([0]), trail=new Map();
+    const inactive=(a,b,i)=>single?false:split?i>=base.length&&gone.includes(a):gone.includes(a)||gone.includes(b);
+    const queue=[0];
+    for(let k=0;k<queue.length;k++){
+      const reach=(v,i)=>{if(!current.has(v)){current.add(v);queue.push(v);trail.set(v,[queue[k],i]);}};
+      edges.forEach(([a,b],i)=>{
+        if(inactive(a,b,i))return;
+        if(a===queue[k])reach(b,i);
+        if(und&&b===queue[k])reach(a,i);
+      });
+    }
+    const through=[n-1], used=new Set();
+    if(current.has(n-1))while(through[0]!==0){
+      const [v,i]=trail.get(through[0]);through.unshift(v);used.add(i);
+    }
+    const routeIds=new Set(paths.flat());
+    const makeLine=([a,b],i)=>{
+      const [x,y]=points[a],[u,v]=points[b],dx=u-x,dy=v-y,len=Math.hypot(dx,dy);
+      const inner=i>=base.length, reverse=edges.some(([aa,bb])=>aa===b&&bb===a);
+      const curve=reverse?52:single&&split&&a===6&&b===1?-12:0;
+      const cx=(x+u)/2-curve*dy/len,cy=(y+v)/2+curve*dx/len;
+      const at=t=>[(1-t)**2*x+2*t*(1-t)*cx+t*t*u,(1-t)**2*y+2*t*(1-t)*cy+t*t*v];
+      const z=inner? .54:.64,[mx,my]=at(z),[nx,ny]=at(z+.01);
+      const strong=single?inner||a===0||b===0||a===6:gone.length?used.has(i):inner||routeIds.has(i);
+      const cl=inactive(a,b,i)?"faded":strong?"active":"";
+      return '<g data-sedge="'+i+'" class="'+cl+(inner?' internal':'')+'"><title>'+title(a)+(und?" − ":" → ")+title(b)+'</title>'+
+        '<path d="M'+x+' '+y+' Q'+cx+' '+cy+' '+u+' '+v+'"/>'+
+        (und?'':'<polygon points="-8,-5 7,0 -8,5" transform="translate('+mx+' '+my+') rotate('+Math.atan2(ny-my,nx-mx)*180/Math.PI+')"/>')+'</g>';
+    };
+    const makeNode=i=>{
+      const [x,y]=points[i],v=i%n,click=!single&&v!==0&&v!==n-1,cut=gone.includes(v);
+      const cl=cut?"cut":single?(v===0?"lit":""):current.has(i)?"lit":"";
+      return '<g class="sv '+cl+'" transform="translate('+x+' '+y+')"'+(click?
+        ' role="button" tabindex="0" data-sv="'+i+'" aria-label="'+title(i)+' ∈ S" aria-pressed="'+cut+'"':'')+
+        '><circle r="22"/><text>'+title(i)+'</text></g>';
+    };
+    plot.innerHTML='<svg viewBox="0 0 642 336" role="group" aria-label="'+titles[view]+'">'+
+      edges.map(makeLine).join("")+vs.map(makeNode).join("")+'</svg>';
+    function toggle(i,key){
+      const v=i%n;
+      gone=gone.includes(v)?gone.filter(t=>t!==v):gone.concat(v).sort((a,b)=>a-b);
+      show(key?i:null);
+    }
+    plot.querySelectorAll("[data-sv]").forEach(b=>{
+      b.onclick=()=>toggle(+b.dataset.sv,false);
+      b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(+b.dataset.sv,true);}};
+    });
+    if(focus!=null)plot.querySelector('[data-sv="'+focus+'"]').focus({preventScroll:true});
+    $("splitMin").onclick=()=>{gone=mins[(cur+1)%mins.length];show();};
+    box.onchange=()=>{gone=cases[+box.value]||[];show();};
+    $("splitFact").innerHTML=single?'<b>|V| = '+vs.length+'　 |E| = '+edges.length+'</b>':
+      '<div>删去的顶点　'+side(gone)+'　<b>'+(cur>=0?"最小分离集":match>=0?"已分离":"仍可达")+'</b></div>'+
+      (gone.length&&current.has(n-1)?'<div>'+through.map(title).join(und?" − ":" → ")+'</div>':'')+
+      '<div>κ(x,y) = ζ(x,y) = '+paths.length+'　分离集 '+cases.length+'　最小分离集 '+mins.length+'</div>';
+    $("splitHint").textContent=single?"原来进入 u 的弧改为进入 u′，从 u 出发的弧改为从 u″ 出发。"+(split?"虚线表示新添的弧。":""):
+      "点选中间顶点，可删去或恢复该点。"+(split?"分裂图中，删去一个中间顶点对应于删去连接其入口和出口的弧。":"")+
+      (gone.length?"":split?"粗线标出两条边不交路。":"粗线标出"+(und?"三":"两")+"条内点不交路。");
+  }
+  function reset(){gone=view===0?[1,2]:view===1?[1,2,3]:[];show();}
+  tabs.querySelectorAll("button").forEach(b=>b.onclick=()=>{view=+b.dataset.split;stage=true;reset();});
+  $("splitMode").querySelectorAll("button").forEach(b=>b.onclick=()=>{stage=!!+b.dataset.stage;show();});
+  $("splitClear").onclick=()=>{gone=[];show();};
+  reset();
+}
+
 const packingViews=new Set(["thm-4.2.1","eq-4.2.1","eq-4.2.2","eq-4.2.3","text-4.2-figure43","text-4.2-support","def-4.2-p167-1","def-4.2-p167-2"]);
 function flowPanel(){
   return '<figure class="viz" id="flowPanel"><div class="vizBar" id="flowModes"></div>'+
@@ -2421,6 +2529,7 @@ function renderDetail() {
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
+    (separatorViews.has(r.id)?separatorPanel():"")+
     (contractionViews.has(r.id)?contractionPanel():"")+
     (gridViews[r.id]?gridPanel():"")+
     (faceViews.has(r.id)?facePanel():"")+
@@ -2447,6 +2556,7 @@ function renderDetail() {
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
+  if($("separatorPanel"))initSeparator(r.id);
   if($("shrinkPanel"))initContraction();
   if($("gridPanel"))initGrid(gridViews[r.id],r.id);
   if($("facePanel"))initFaces();

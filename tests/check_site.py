@@ -83,6 +83,40 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(len(opt), 10)
         self.assertIn([0, 1, 2, 3], opt)
 
+    def test_split_paths_and_separators(self):
+        flows = self.db["flows"]
+        d = flows["split"]
+        for name, dest, f, r, number, k, minima in (
+                ("directed", 7, flows["unit"]["ends"], "two", 30, 2, 2),
+                ("undirected", 7, flows["unit"]["ends"], "three", 22, 3, 5),
+                ("cuts", 5, d["between"], "paths", 8, 2, 3)):
+            self.assertEqual(len(d[name]), number)
+            self.assertEqual(len(d[r]), k)
+            self.assertEqual(sum(len(x) == k for x in d[name]), minima)
+            seen = set()
+            for path in d[r]:
+                v = 0
+                for e in path:
+                    a, b = f[e]
+                    if name == "undirected" and b == v:
+                        a, b = b, a
+                    self.assertEqual(a, v)
+                    self.assertNotIn(b, seen)
+                    v = b
+                    if v != dest:
+                        seen.add(v)
+                self.assertEqual(v, dest)
+            for bits in range(1 << (dest - 1)):
+                removed = [i for i in range(1, dest) if bits & (1 << (i-1))]
+                reached = {0}
+                oriented = f + ([[b, a] for a, b in f] if name == "undirected" else [])
+                for _ in range(dest):
+                    reached |= {b for a, b in oriented if a in reached and b not in removed}
+                self.assertEqual(removed in d[name], dest not in reached)
+        for key, base, S in [("one", "vertex", [0]), ("all", "between", [1, 2, 3, 4])]:
+            self.assertEqual(d[key], [[i + 6 if i in S else i, j] for i, j in d[base]]
+                             + [[i, i+6] for i in S])
+
     def test_dmp_traces(self):
         examples = self.db["dmp"]
         cases = {"board": (10, 0), "obstruction": (4, 4), "left": (6, 0), "right": (7, 0),

@@ -453,12 +453,28 @@ def flowData {n m : ℕ} (T : Xu.FlowTable n m) (f : Fin m → ℕ) : Json :=
     ("c",toJson (arcs.map T.limit)),("f",toJson (arcs.map f)),
     ("remaining",toJson (arcs.map combine)),("cuts",toJson cuts)]
 
+def blockerData {n : ℕ} (F : Finset (Finset (Fin n))) : Json :=
+  toJson (((F.image (fun s => s.sort (· ≤ ·))).sort (· ≤ ·)).map (·.map Fin.val))
+
+open Xu in
+def splitExamples : Json := Json.mkObj [
+  ("directed",blockerData (Figure45.D.blockingSets 0 7)),
+  ("undirected",blockerData (Figure45.D.bothOrientations.blockingSets 0 7)),
+  ("vertex",numberedPairs Figure46.D.ends),
+  ("one",toJson (Figure46.D.splitPairs {0})),
+  ("between",numberedPairs Figure47.D.ends),
+  ("all",toJson (Figure47.D.splitPairs Figure47.I)),
+  ("cuts",blockerData (Figure47.D.blockingSets 0 5)),
+  ("paths",toJson ([Figure47.top,Figure47.bottom].map (fun p => p.edges.map Fin.val))),
+  ("two",toJson ([Figure45.p,Figure45.q].map (fun p => p.edges.map Fin.val))),
+  ("three",toJson ([Figure45.u,Figure45.v,Figure45.w].map (fun p => p.edges.map Fin.val)))]
+
 open Xu in
 def flowExamples : Json := Json.mkObj [
   ("book",flowData Figure41.network Figure41.f),
   ("exercise",flowData Problem411.network Problem411.f),
   ("unit",flowData Figure43.network Figure43.f),
-  ("packing",toJson Figure43.routes)]
+  ("packing",toJson Figure43.routes),("split",splitExamples)]
 
 open Xu.Pouring in
 def jugData (a b c : ℕ) (schedule : List (State × ℕ)) (solution : List State) : Json :=

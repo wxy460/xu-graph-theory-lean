@@ -639,6 +639,7 @@ import XuGraph.Chapter04.Augment
 import XuGraph.Chapter04.BipartiteCuts
 import XuGraph.Chapter04.BookFlows
 import XuGraph.Chapter04.CommonArcs
+import XuGraph.Chapter04.CommonTransversal
 import XuGraph.Chapter04.CoreCuts
 import XuGraph.Chapter04.CutFamilies
 import XuGraph.Chapter04.CutValue
@@ -660,10 +661,19 @@ import XuGraph.Chapter04.PairedFlow
 import XuGraph.Chapter04.PathPacking
 import XuGraph.Chapter04.PendantExamples
 import XuGraph.Chapter04.RegularPartner
+import XuGraph.Chapter04.RepresentativeCut
+import XuGraph.Chapter04.Representatives
 import XuGraph.Chapter04.Residual
 import XuGraph.Chapter04.RouteExamples
+import XuGraph.Chapter04.SearchAway
+import XuGraph.Chapter04.SeparationExamples
+import XuGraph.Chapter04.Separators
+import XuGraph.Chapter04.SplitCut
+import XuGraph.Chapter04.SplitFigures
 import XuGraph.Chapter04.UnitBounds
 import XuGraph.Chapter04.UnitFlow
+import XuGraph.Chapter04.VertexMenger
+import XuGraph.Chapter04.VertexSplit
 import XuGraph.Chapter05.Matching
 import XuGraph.Chapter06.Color
 import XuGraph.Chapter07.Cayley
