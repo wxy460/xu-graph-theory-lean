@@ -613,7 +613,17 @@ def matchTable {n m l : ℕ} (D : Xu.MatchTable n m l) : Json :=
     ("matching",ids D.chosen),("S",ids D.S),("neighbors",ids (D.N D.S))]
 
 open Xu in
+def dominoData (n : ℕ) (b : Bool) : Json :=
+  let label := fun p : Domino.Cell => n*p.1+p.2
+  let A := Domino.board n b
+  let P := Domino.horizontal n b
+  let occupied := ((A.image label).sort (· ≤ ·))
+  let steps := ((P.image (fun t => toLex (label t.1,label t.2))).sort (· ≤ ·)).map ofLex
+  Json.mkObj [("n",toJson n),("cells",toJson occupied),("tiles",toJson steps)]
+
+open Xu in
 def matchingExamples : Json := Json.mkObj [
+  ("boards",Json.arr #[dominoData 4 false,dominoData 8 false,dominoData 8 true]),
   ("hall",Json.arr #[matchTable Figure51.a,matchTable Figure51.b,
     matchTable Figure52.D,matchTable Figure53.D]),
   ("cubic",toJson Figure55.edges),

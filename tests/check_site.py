@@ -26,6 +26,24 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_domino_packing(self):
+        boards = self.db["matching"]["boards"]
+        self.assertEqual([b["n"] for b in boards], [4, 8, 8])
+        for i, d in enumerate(boards):
+            n = d["n"]
+            missing = {n - 1, n * (n - 1)} if i == 2 else {0, n * n - 1}
+            self.assertEqual(d["cells"], sorted(set(range(n * n)) - missing))
+            colors = [sum((v // n + v % n) % 2 == k for v in d["cells"]) for k in range(2)]
+            self.assertEqual(abs(colors[0] - colors[1]), 2)
+            self.assertEqual(len(d["tiles"]), min(colors))
+            remaining = set(d["cells"])
+            for u, v in d["tiles"]:
+                self.assertEqual(abs(u // n - v // n) + abs(u % n - v % n), 1)
+                remaining.remove(u)
+                remaining.remove(v)
+            self.assertEqual(len(remaining), 2)
+            self.assertEqual(len({(x // n + x % n) % 2 for x in remaining}), 1)
+
     def test_hall_matching_and_cover(self):
         diagrams = self.db["matching"]["hall"]
         self.assertEqual(len(diagrams), 4)

@@ -990,3 +990,30 @@
 #matchInfo{padding:9px 10px;margin-top:12px;border-radius:6px;text-align:center;overflow-wrap:anywhere;font-size:15px;line-height:1.8;font-variant-numeric:tabular-nums}
 #matchPanel figcaption{text-align:center}
 @container(max-width:360px){#matchInfo{font-size:14px}#matchPlot .mnode text{font-size:23px}}
+
+#dominoPanel{--darkTile:#45726c;--lightTile:#dbebe5}
+#dominoPlot svg{display:block;width:100%;max-width:352px;margin:14px auto;touch-action:manipulation}
+#dominoPlot .deep.sq,#dominoPlot .deep circle{fill:var(--darkTile)}
+#dominoPlot .pale.sq,#dominoPlot .pale circle{fill:var(--lightTile)}
+#dominoPlot .wire{stroke:var(--minor);stroke-width:1.7;opacity:.64}
+#dominoPlot .bone{fill:var(--gold);stroke:var(--warn);stroke-width:1.5}
+#dominoPlot .linked{stroke:var(--warn);stroke-width:5;stroke-linecap:round}
+#dominoPlot g{cursor:pointer;outline:none}
+#dominoPlot .touch{fill:transparent;stroke:transparent;stroke-width:2.5}
+#dominoPlot g:is(.possible,.pending,.last,:focus-visible,:hover) .touch{stroke:var(--warn)}
+#dominoPlot g.pending .touch{fill:var(--gold);stroke-width:3}
+#dominoPlot g.last .touch{stroke-width:3}
+#dominoPlot .possible .touch{stroke-dasharray:5 3}
+#dominoPlot g:is(:hover,:focus-visible) .touch{stroke:var(--keyword);stroke-width:3}
+#dominoPlot circle{stroke:var(--minor);stroke-width:1}
+#dominoPlot .placed circle{stroke:var(--warn);stroke-width:2}
+#dominoPlot text{text-anchor:middle;dominant-baseline:central;font:600 13px var(--mono);pointer-events:none;fill:#153633}
+#dominoPlot .deep text{fill:white}
+#dominoPlot .pending .touch+text{fill:var(--warn)}
+#dominoCount{margin-bottom:12px;color:var(--minor);font-size:14px;font-variant-numeric:tabular-nums}
+#dominoCount b{color:var(--accent)}
+#dominoCount span{padding:2px 7px;border-radius:5px;font-weight:600}
+#dominoCount .deep{background:var(--darkTile);color:white}
+#dominoCount .pale{background:var(--lightTile);color:#153633}
+#dominoNote{text-align:center}
+@container(max-width:360px){#dominoCount{font-size:13px;gap:5px}#dominoPlot text{font-size:15px}}

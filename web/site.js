@@ -1364,6 +1364,84 @@ const packingViews=new Set(["thm-4.2.1","eq-4.2.1","eq-4.2.2","eq-4.2.3","text-4
 const labelViews=new Set(["ex-4.4.1","ex-4.4.2","text-4.4-early","text-4.4-queue","text-4.4-stamp",
   "text-4.4-table","text-4.4-backtrack","text-4.4-capacity","text-4.4-increase","def-4.4-p187-1",
   "thm-4.4.1","thm-4.4.2","eq-4.4.1","problem-4.4.1","problem-4.4.2","problem-4.4.3"]);
+const boardViews={"ex-5.1.1":0,"text-5.1-figure58":0,"problem-5.1.3":1};
+function dominoPanel(){
+  return '<figure class="viz" id="dominoPanel"><div class="vizBar">'+
+    '<select id="dominoBoard" aria-label="棋盘"><option value="0">图 5.8</option>'+
+    '<option value="1">8×8 · 去掉左上角与右下角</option>'+
+    '<option value="2">8×8 · 去掉右上角与左下角</option></select>'+
+    '<button id="dominoGrid">方格</button><button id="dominoNet">邻接图</button></div>'+
+    '<div id="dominoPlot"></div><div class="vizBar" id="dominoCount" aria-live="polite"></div>'+
+    '<div class="vizBar"><button id="dominoSolve">查看最多能放多少块</button>'+
+    '<button id="dominoClear">清空</button></div><figcaption id="dominoNote"></figcaption></figure>';
+}
+function initDomino(id){
+  const board=$("dominoBoard"),plot=$("dominoPlot"),data=db.matching.boards;
+  let net=id==="text-5.1-figure58",pairs=[],pick=null;
+  board.value=String(boardViews[id]);
+  function near(a,b,n){
+    return Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n))===1;
+  }
+  function draw(focus){
+    const {n,cells,tiles}=data[+board.value],s=50,
+      cx=v=>s*(v%n+.5),cy=v=>s*(Math.floor(v/n)+.5),dark=v=>(v%n+Math.floor(v/n))%2===0,
+      used=new Set(pairs.flat()),l=cells.filter(dark).length-pairs.length,
+      r=cells.length-pairs.length*2-l,done=pairs.length===tiles.length;
+    const blocks=cells.map(v=>'<rect class="sq '+(dark(v)?"deep":"pale")+'" x="'+(cx(v)-24)+
+      '" y="'+(cy(v)-24)+'" width="48" height="48" rx="3"/>').join("");
+    const path=(a,b,sel)=>'<path class="'+(sel?"linked":"wire")+'" d="M'+cx(a)+' '+cy(a)+
+      ' L'+cx(b)+' '+cy(b)+'"/>';
+    let body=net?cells.map(v=>[v+1,v+n].filter(u=>cells.includes(u)&&near(u,v,n))
+      .map(u=>path(v,u,false)).join("")).join(""):blocks;
+    body+=pairs.map(([a,b])=>net?path(a,b,true):'<rect class="bone" x="'+(Math.min(cx(a),cx(b))-21)+
+      '" y="'+(Math.min(cy(a),cy(b))-21)+'" width="'+(42+Math.abs(cx(a)-cx(b)))+
+      '" height="'+(42+Math.abs(cy(a)-cy(b)))+'" rx="9"/>'+path(a,b,true)).join("");
+    body+=cells.map((v,i)=>{
+      const marked=used.has(v)||v===pick,can=pick!==null&&!used.has(v)&&near(pick,v,n);
+      const cls=(dark(v)?"deep":"pale")+(used.has(v)?" placed":"")+
+        (v===pick?" pending":can?" possible":done&&!used.has(v)?" last":"");
+      const label=n===4?String(i+1):String(Math.floor(v/n)+1)+" 行 "+(v%n+1)+" 列";
+      return '<g class="'+cls+'" data-cell="'+v+'" transform="translate('+cx(v)+' '+cy(v)+
+        ')" tabindex="'+(v===(focus??cells[0])?0:-1)+'" role="button" aria-label="'+label+" "+
+        (dark(v)?"深色":"浅色")+'" aria-pressed="'+String(marked)+'">'+
+        '<rect class="touch" x="-24" y="-24" width="48" height="48" rx="4"/>'+
+        (net||used.has(v)?'<circle r="'+(net?15:11)+'"/>':"")+
+        (n===4?'<text>'+(i+1)+'</text>':"")+'</g>';
+    }).join("");
+    plot.innerHTML='<svg viewBox="-2 -2 '+(n*s+4)+' '+(n*s+4)+'" aria-label="'+board.selectedOptions[0].text+
+      '">'+body+'</svg>';
+    $("dominoGrid").setAttribute("aria-pressed",String(!net));
+    $("dominoNet").setAttribute("aria-pressed",String(net));
+    $("dominoClear").disabled=!pairs.length&&pick===null;
+    $("dominoCount").innerHTML='<b>已放 '+pairs.length+' 块</b>还剩 '+(l+r)+' 格'+
+      '<span class="deep">深色 '+l+'</span><span class="pale">浅色 '+r+'</span>';
+    $("dominoNote").textContent=done?
+      "每块骨牌恰好覆盖一深一浅两个方格。剩下的两个方格颜色相同，已达到上界。":
+      "依次选择两个有公共边的方格，放置一块骨牌。点选已放置的骨牌可将其取走。";
+    if(focus!=null)plot.querySelector('[data-cell="'+focus+'"]').focus({preventScroll:true});
+  }
+  function choose(v){
+    const i=pairs.findIndex(p=>p.includes(v));
+    if(i>=0){pairs.splice(i,1);pick=null;}
+    else if(pick!==null&&near(pick,v,data[+board.value].n)){pairs.push([pick,v]);pick=null;}
+    else pick=v===pick?null:v;
+    draw(v);
+  }
+  plot.onclick=e=>{const t=e.target.closest("[data-cell]");if(t)choose(+t.dataset.cell);};
+  plot.onkeydown=e=>{
+    const t=e.target.closest("[data-cell]");if(!t)return;
+    const v=+t.dataset.cell,{n,cells}=data[+board.value];
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(v);return;}
+    if(e.key==="Escape"){pick=null;draw(v);return;}
+    const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-n,ArrowDown:n}[e.key];
+    if(d){e.preventDefault();if(cells.includes(v+d)&&near(v,v+d,n))draw(v+d);}
+  };
+  board.onchange=$("dominoClear").onclick=()=>{pairs=[];pick=null;draw();};
+  $("dominoSolve").onclick=()=>{pairs=data[+board.value].tiles.slice();pick=null;draw();};
+  $("dominoGrid").onclick=()=>{net=false;draw();};
+  $("dominoNet").onclick=()=>{net=true;draw();};
+  draw();
+}
 const matchViews={
   "text-5.1-figure51":0,"text-5.1-max":0,"def-5.1-p213-1":0,"def-5.1-p213-2":0,
   "def-5.1-p213-3":0,"def-5.1-p213-4":0,"def-5.1-p213-5":1,"def-5.1-p213-6":0,
@@ -3870,6 +3948,7 @@ function renderDetail() {
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
+    (Object.hasOwn(boardViews,r.id)?dominoPanel():"")+
     (Object.hasOwn(matchViews,r.id)?matchPanel():"")+
     (Object.hasOwn(descentViews,r.id)?descentPanel(descentViews[r.id]):"")+
     (levelViews.has(r.id)?levelPanel():"")+
@@ -3910,6 +3989,7 @@ function renderDetail() {
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
+  if($("dominoPanel"))initDomino(r.id);
   if($("matchPanel"))initMatch(r.id);
   if($("descentPanel"))initDescent(descentViews[r.id]);
   if($("levelPanel"))initLevels();
