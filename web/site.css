@@ -797,3 +797,50 @@
 #seqDetail table td{color:var(--accent);font:italic 500 18px Georgia,serif}
 #seqDetail sup,#seqValues sup{line-height:0}
 @container(max-width:406px){#seqModes strong{width:100%;text-align:center}#seqIndex{min-width:44px}#seqValues,#seqDetail,#seqDetail table,#seqNav{font-size:13px}#seqDetail table :is(td,th){padding:1px;min-width:41px}#seqNav{gap:4px}#seqNav button{font-size:13px;padding:3px 5px}}
+
+#pricePanel [hidden]{display:none}
+#priceScroll{overflow-x:auto;margin:9px auto}
+#priceGraph{max-width:672px;margin:auto}
+#priceScroll.zoom #priceGraph{width:200%;max-width:none}
+#priceGraph svg{width:100%;display:block;color:var(--minor)}
+#priceGraph [data-price-edge]{cursor:pointer}
+#priceGraph path{stroke:currentColor;stroke-width:2.6;fill:none}
+#priceGraph polygon,#priceGraph text{fill:currentColor}
+#priceGraph text{dominant-baseline:central;text-anchor:middle;font:650 21px system-ui}
+#priceGraph .along{color:var(--accent)}
+#priceGraph .reverse{color:var(--warn)}
+#priceGraph .along path,#priceGraph .reverse path{stroke-width:5}
+#priceGraph .reverse path{stroke-dasharray:10 6}
+#priceGraph rect,#priceGraph circle{fill:var(--surface)}
+#priceGraph .along rect{fill:var(--tint)}
+#priceGraph .reverse rect{fill:var(--gold)}
+#priceGraph .picked rect{stroke:var(--ink);stroke-width:2}
+#priceGraph .priceVertex circle{stroke:var(--minor);stroke-width:2.6}
+#priceGraph .priceVertex text{font:italic 600 26px Georgia,serif;fill:var(--ink)}
+#priceGraph .active circle{fill:var(--accent);stroke:var(--accent)}
+#priceGraph .active text{fill:var(--surface)}
+#priceNav,#priceModes,#priceDisplay,#priceRows,#pricePath,#priceCheck,#priceReadout{font-variant-numeric:tabular-nums}
+#priceIndex{min-width:48px;text-align:center}
+#priceCheck,#priceReadout{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 18px;margin-top:10px}
+#priceReadout{background:var(--code);border-radius:7px;padding:7px;margin:10px auto}
+#priceReadout b,#priceRows summary{color:var(--accent)}
+#pricePath{text-align:center;margin-top:10px;line-height:1.75;overflow-wrap:anywhere}
+#priceCheck,#priceRows{font-size:14px;line-height:1.7}
+#priceCheck select{background:var(--surface);border:1px solid var(--border);padding:4px 8px;border-radius:5px;color:var(--ink)}
+#priceRows{margin-top:10px}
+#priceRows summary{cursor:pointer}
+#priceRows table{width:100%;text-align:center;border-collapse:collapse;margin-top:6px}
+#priceRows :is(th,td){border-bottom:1px solid var(--border);padding:2px}
+#priceRows .along{background:var(--tint);color:var(--accent)}
+#priceRows .reverse{background:var(--gold);color:var(--warn)}
+#priceDual:not(:empty){padding-top:8px}
+@container(max-width:465px){
+#priceModes :is(strong,select){flex-basis:100%;text-align:center}
+#priceModes select{max-width:250px}
+#pricePanel .vizBar :is(button,select){padding:4px 6px;font-size:13px}
+#pricePanel .vizBar{gap:5px}
+#priceReadout,#pricePath,#priceCheck,#priceRows{font-size:13px}
+#priceReadout{gap:4px 10px}
+#priceIndex{font-size:13px;min-width:32px}
+#priceArcInfo{text-align:center}
+}

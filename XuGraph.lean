@@ -643,6 +643,7 @@ import XuGraph.Chapter04.Auxiliary
 import XuGraph.Chapter04.BetweenTips
 import XuGraph.Chapter04.BipartiteCuts
 import XuGraph.Chapter04.BlockedCycles
+import XuGraph.Chapter04.BookCycle
 import XuGraph.Chapter04.BookFlows
 import XuGraph.Chapter04.BookLabels
 import XuGraph.Chapter04.BreadthSearch
@@ -655,9 +656,16 @@ import XuGraph.Chapter04.ConnectivityDeletion
 import XuGraph.Chapter04.ConnectivityExamples
 import XuGraph.Chapter04.ConnectivityGirth
 import XuGraph.Chapter04.CoreCuts
+import XuGraph.Chapter04.CostAlgorithms
 import XuGraph.Chapter04.CostCriterion
+import XuGraph.Chapter04.CostExercises
+import XuGraph.Chapter04.CostInstances
+import XuGraph.Chapter04.CostIterations
 import XuGraph.Chapter04.CostNetwork
+import XuGraph.Chapter04.CostRuns
+import XuGraph.Chapter04.CostSearch
 import XuGraph.Chapter04.CostTable
+import XuGraph.Chapter04.CostUpdates
 import XuGraph.Chapter04.CubeConnectivity
 import XuGraph.Chapter04.CubePaths
 import XuGraph.Chapter04.CubeRotation
@@ -697,6 +705,7 @@ import XuGraph.Chapter04.GlobalConnectivity
 import XuGraph.Chapter04.GlobalCuts
 import XuGraph.Chapter04.GreedyPairs
 import XuGraph.Chapter04.IndexedCuts
+import XuGraph.Chapter04.InfiniteCaps
 import XuGraph.Chapter04.IrrationalOptimum
 import XuGraph.Chapter04.IrrationalTransport
 import XuGraph.Chapter04.Klein
@@ -741,8 +750,10 @@ import XuGraph.Chapter04.Residual
 import XuGraph.Chapter04.ResidualLevels
 import XuGraph.Chapter04.RotatingTransport
 import XuGraph.Chapter04.RouteExamples
+import XuGraph.Chapter04.RouteSearch
 import XuGraph.Chapter04.RouteSigns
 import XuGraph.Chapter04.SearchAway
+import XuGraph.Chapter04.SearchGuarantees
 import XuGraph.Chapter04.SeparatedSides
 import XuGraph.Chapter04.SeparationExamples
 import XuGraph.Chapter04.Separators

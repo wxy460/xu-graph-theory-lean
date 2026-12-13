@@ -529,8 +529,26 @@ def labellingExamples : Json := Json.mkObj [
   ("small",labellingData Problem442.T 0),
   ("cargo",labellingData Problem443.T 0)]
 
+open Xu Xu.FlowTable in
+def costsData {n m : ℕ} (T : FlowTable n m) (b : Fin m → ℤ) (π : Fin (n+2) → ℤ)
+    (original : Option (Ledger m)) (klein : Ledger m) (unlimited : List ℕ) : Json :=
+  let encode (r : Ledger m) :=
+    Json.arr (((r.history ++ [(r.result,[])]).map (fun ((f,q) : (Fin m → ℕ) × List (Fin m × Bool)) =>
+      Json.mkObj [("f",toJson (List.ofFn f)),("value",toJson (T.quantity f)),
+        ("cost",toJson (expense b f)),("path",toJson (q.map fun (i : Fin m × Bool) => [i.1.val,i.2.toNat])),
+        ("rate",toJson (lineCost b q)),("gain",toJson (Marking.amount T.limit f q))])).toArray)
+  Json.mkObj [("ends",numberedPairs T.ends),("c",toJson (List.ofFn T.limit)),
+    ("b",toJson (List.ofFn b)),("potential",toJson (List.ofFn π)),("free",toJson unlimited),
+    ("book",toJson (original.map encode)),("klein",encode klein),("successive",encode (T.successive b))]
+
 open Xu in
 def flowExamples : Json := Json.mkObj [
+  ("prices",Json.mkObj [
+    ("example",costsData Figure419.T Figure419.b Figure419.π (some Figure419.book)
+      (Figure419.T.purge Figure419.b Figure41.f) []),
+    ("a",costsData TransportA.T TransportA.b TransportA.π none (TransportA.T.klein TransportA.b) []),
+    ("b",costsData TransportB.T TransportB.b TransportB.π none (TransportB.T.klein TransportB.b)
+      (List.range' 2 9))]),
   ("labelling",labellingExamples),
   ("book",flowData Figure41.network Figure41.f),
   ("exercise",flowData Problem411.network Problem411.f),

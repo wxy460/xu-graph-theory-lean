@@ -1364,6 +1364,125 @@ const packingViews=new Set(["thm-4.2.1","eq-4.2.1","eq-4.2.2","eq-4.2.3","text-4
 const labelViews=new Set(["ex-4.4.1","ex-4.4.2","text-4.4-early","text-4.4-queue","text-4.4-stamp",
   "text-4.4-table","text-4.4-backtrack","text-4.4-capacity","text-4.4-increase","def-4.4-p187-1",
   "thm-4.4.1","thm-4.4.2","eq-4.4.1","problem-4.4.1","problem-4.4.2","problem-4.4.3"]);
+const priceViews=new Set(["ex-4.5.1","ex-4.5.2","text-4.5-figure420","text-4.5-alternative",
+  "problem-4.5.1","problem-4.5.2","problem-4.5.3","text-4.5-implementation","text-4.5-finite",
+  "text-4.5-successive","thm-4.5.1","thm-4.5.2","thm-4.5.3","def-4.5-p196-2","def-4.5-p195-1"]);
+function pricePanel(){
+  return '<figure class="viz" id="pricePanel"><div class="vizBar" id="priceModes">'+
+    '<strong id="priceName"></strong><select id="priceCase" aria-label="选择网络"></select>'+
+    '<button id="priceBook">教材选圈</button><button id="priceKlein">Klein 算法</button>'+
+    '<button id="priceIncrease">逐次增广</button></div><div id="priceScroll"><div id="priceGraph"></div></div>'+
+    '<div class="vizBar" id="priceDisplay"><button id="priceFlow">原网络</button><button id="priceAux">辅助图</button>'+
+    '<button id="priceZoom" aria-controls="priceScroll" aria-pressed="false">×2</button></div>'+
+    '<div id="priceReadout" aria-live="polite"></div><div class="vizBar" id="priceNav">'+
+    '<button id="priceFirst">初始流</button><button id="pricePrev">上一步</button><span id="priceIndex"></span>'+
+    '<button id="priceNext">下一步</button><button id="priceLast">最优流</button></div>'+
+    '<div id="pricePath"></div><div id="priceCheck"><label>按弧查看 <select id="priceArc"></select></label>'+
+    '<span id="priceArcInfo"></span></div><details id="priceRows"><summary>各弧的费用、流量与容量</summary>'+
+    '<table></table><div id="priceDual"></div></details><figcaption id="priceLegend"></figcaption></figure>';
+}
+function initPrices(id){
+  const exercise=["problem-4.5.2","problem-4.5.3","text-4.5-finite","text-4.5-implementation"].includes(id);
+  const sets=db.flows.prices;
+  const layouts={
+    example:{names:["x","r","z","s","u","w","t","y"],points:[[40,212],[225,42],[254,212],[225,382],[515,42],[486,212],[515,382],[700,212]],
+      t:[.48,.52,.52,.5,.30,.69,.30,.30,.5,.48,.5,.5],h:424},
+    a:{names:["x","a","b","c","y"],points:[[40,196],[365,46],[225,324],[515,324],[700,196]],
+      t:[.5,.5,.5,.5,.5,.5,.5],h:370},
+    b:{names:["x","a","b","c","d","e","y"],points:[[40,230],[198,40],[198,420],[308,271],[542,40],[542,420],[700,230]],
+      t:[.5,.5,.5,.5,.5,.38,.5,.27,.58,.32,.5,.52,.5],h:460}
+  };
+  let key=exercise?(id==="text-4.5-finite"?"b":"a"):"example",k=0;
+  let mode=["problem-4.5.3","text-4.5-successive"].includes(id)?"successive":
+    exercise||id==="text-4.5-alternative"?"klein":"book";
+  let aux=["text-4.5-figure420","thm-4.5.2","def-4.5-p195-1","thm-4.5.3"].includes(id);
+  let focus=null;
+  const selector=$("priceCase"), arc=$("priceArc");
+  const minus=v=>String(v).replace("-","−"), signed=v=>v>0?"+"+v:minus(v);
+  selector.hidden=!exercise;
+  selector.innerHTML='<option value="a">习题 4.5.2 (a)</option><option value="b">习题 4.5.2 (b)</option>';
+  selector.value=key;
+  $("priceBook").hidden=exercise;
+  $("priceKlein").textContent=exercise?"Klein 算法":"另一负圈";
+  function show(){
+    const {ends,b,c,potential,free}=sets[key], list=sets[key][mode];
+    const {f,value,cost,path,gain,rate}=list[k],last=k===list.length-1;
+    const {points,names,t,h}=layouts[key], inc=mode==="successive";
+    const capacity=i=>free.includes(i)?"∞":c[i],title=i=>ends[i].map(v=>names[v]).join("→");
+    const walk=path.length?[ends[path[0][0]][path[0][1]],...path.map(([i,d])=>ends[i][1-d])]:[];
+    const status=i=>path.find(s=>s[0]===i)?.[1];
+    const cls=d=>d===undefined?"":d?"reverse":"along";
+    $("priceName").textContent=exercise?"":aux?"图 4.20":"图 4.19";
+    $("priceName").hidden=exercise;
+    [["priceBook",mode==="book"],["priceIncrease",inc],["priceKlein",mode==="klein"],
+      ["priceFlow",!aux],["priceAux",aux]].forEach(([name,v])=>$(name).setAttribute("aria-pressed",String(v)));
+    const lines=[],badges=[];
+    for(let i=0;i<ends.length;++i){
+      const [a,z]=ends[i], [x,y]=points[a], [u,w]=points[z], dx=u-x,dy=w-y,d=Math.hypot(dx,dy);
+      const dirs=aux?[0,1].filter(r=>r?f[i]>0:free.includes(i)||f[i]<c[i]):[0];
+      for(const r of dirs){
+        const off=dirs.length===1?0:r?-15:15, ox=-off*dy/d,oy=off*dx/d;
+        const active=(!aux||status(i)===r)?status(i):undefined;
+        const style=cls(active)+(focus===i?" picked":"");
+        const label=aux?minus(r?-b[i]:b[i]):f[i]+"/"+capacity(i),width=label.length*13+12;
+        const tip=r?34/d:1-34/d,deriv=4*(1-2*tip),curve=t=>4*t*(1-t);
+        const ang=Math.atan2(dy+oy*deriv,dx+ox*deriv)*180/Math.PI+(r?180:0);
+        const desc=(r?names[z]+"→"+names[a]:title(i))+"　"+label;
+        lines.push('<g class="'+style+'" data-price-edge="'+i+'" data-dir="'+r+'"><title>'+desc+
+          '</title><path d="M'+x+' '+y+' Q'+((x+u)/2+2*ox)+' '+((y+w)/2+2*oy)+' '+u+' '+w+'"/>'+
+          '<polygon points="-9,-6 8,0 -9,6" transform="translate('+(x+ox*curve(tip)+tip*dx)+' '+(y+oy*curve(tip)+tip*dy)+') rotate('+ang+')"/></g>');
+        const pos=t[i]+(dirs.length>1?(r ? .05 : -.05):0);
+        badges.push('<g class="priceBadge '+style+'" data-price-edge="'+i+'" transform="translate('+
+          (x+pos*dx+ox*curve(pos))+' '+(y+pos*dy+oy*curve(pos))+')"><title>'+desc+'</title><rect x="'+(-width/2)+
+          '" y="-14" rx="4" width="'+width+'" height="28"/><text>'+label+'</text></g>');
+      }
+    }
+    const vertices=points.map(([x,y],i)=>'<g class="priceVertex '+(walk.includes(i)?"active":"")+
+      '" transform="translate('+x+' '+y+')"><circle r="24"/><text>'+names[i]+'</text></g>');
+    $("priceGraph").innerHTML='<svg viewBox="0 0 740 '+h+'" role="img" aria-label="'+(exercise?selector.selectedOptions[0].textContent:
+      $("priceName").textContent)+(aux?" 辅助图":" 原网络")+'">'+lines.join("")+badges.join("")+vertices.join("")+'</svg>';
+    $("priceGraph").querySelectorAll("[data-price-edge]").forEach(el=>el.onclick=()=>{focus=+el.dataset.priceEdge;show();});
+    $("priceReadout").innerHTML='<span>当前流量 <b>'+value+'</b></span><span>总费用 <b>'+cost+'</b></span>'+
+      (last?'':'<span>可调整量 <b>'+gain+'</b></span>');
+    $("priceIndex").textContent=k+" / "+(list.length-1);
+    $("priceFirst").disabled=$("pricePrev").disabled=k===0;
+    $("priceLast").disabled=$("priceNext").disabled=last;
+    $("priceNav").hidden=list.length===1;
+    $("pricePath").innerHTML=last?'<strong>最小费用最大流</strong>　辅助图中没有负圈。':
+      '<strong>'+(inc?"所选增广路":"所选负圈")+'　'+walk.map(v=>names[v]).join(" → ")+'</strong>'+
+      '<div>费用变化　'+gain+' × '+(rate<0?"("+minus(rate)+")":rate)+' = '+signed(gain*rate)+'</div>';
+    const idx=focus??path[0]?.[0]??0;
+    arc.innerHTML=ends.map((_,i)=>'<option value="'+i+'">'+title(i)+'</option>').join("");
+    arc.value=String(idx);
+    const slack=i=>free.includes(i)?"∞":c[i]-f[i];
+    $("priceArcInfo").textContent="单位费用 "+b[idx]+"　剩余容量　正向 "+slack(idx)+"　反向 "+f[idx];
+    $("priceRows").querySelector("table").innerHTML='<thead><tr><th>弧</th><th>单位费用</th><th>流量</th><th>容量</th><th>'+
+      (last?"势差":"流量变化")+'</th></tr></thead><tbody>'+ends.map(([a,z],i)=>{
+        const change=last?potential[z]-potential[a]:list[k+1].f[i]-f[i];
+        return '<tr class="'+cls(status(i))+'"><td>'+title(i)+'</td><td>'+b[i]+'</td><td>'+f[i]+'</td><td>'+
+          capacity(i)+'</td><td>'+signed(change)+'</td></tr>';
+      }).join("")+'</tbody>';
+    $("priceDual").textContent=last?"各顶点的势　"+names.map((s,i)=>s+" = "+potential[i]).join("，")+
+      "。势差为终点势减起点势。":"";
+    $("priceLegend").textContent=(aux?"辅助图中只画出可用的方向，弧上的数为单位费用。":"弧上标注流量与容量。")+
+      (last?"":"加粗的实线表示正向经过，虚线表示反向经过。");
+  }
+  const reset=()=>{k=0;focus=null;show();};
+  selector.onchange=()=>{key=selector.value;reset();};
+  $("priceKlein").onclick=()=>{mode="klein";reset();};
+  $("priceIncrease").onclick=()=>{mode="successive";reset();};
+  $("priceBook").onclick=()=>{mode="book";reset();};
+  $("priceFlow").onclick=()=>{aux=false;show();};
+  $("priceAux").onclick=()=>{aux=true;show();};
+  $("priceFirst").onclick=reset;
+  $("priceLast").onclick=()=>{k=sets[key][mode].length-1;focus=null;show();};
+  $("priceNext").onclick=()=>{++k;focus=null;show();};
+  $("pricePrev").onclick=()=>{--k;focus=null;show();};
+  $("priceZoom").onclick=()=>{$("priceZoom").setAttribute("aria-pressed",String($("priceScroll").classList.toggle("zoom")));};
+  arc.onchange=()=>{focus=+arc.value;show();};
+  show();
+}
+
 const sequenceViews=new Set(["text-4.4-figure418","text-4.4-irrational","text-4.4-ratio","problem-4.4.5"]);
 function sequencePanel(){
   return '<figure class="viz" id="sequencePanel"><div class="vizBar" id="seqModes"></div>'+
@@ -3047,6 +3166,7 @@ function renderDetail() {
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
+    (priceViews.has(r.id)?pricePanel():"")+
     (sequenceViews.has(r.id)?sequencePanel():"")+
     (labelViews.has(r.id)?labelPanel():"")+
     (fanViews.has(r.id)?fanPanel():"")+
@@ -3080,6 +3200,7 @@ function renderDetail() {
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
+  if($("pricePanel"))initPrices(r.id);
   if($("sequencePanel"))initSequence(r.id);
   if($("labelPanel"))initLabels(r.id);
   if($("fanPanel"))initFan(r.id);

@@ -26,6 +26,76 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_minimum_cost_runs(self):
+        examples = self.db["flows"]["prices"]
+        for key, value, price in [("example", 8, 56), ("a", 11, 55), ("b", 3, 10)]:
+            d = examples[key]
+            ends, c, b, pi = (d[k] for k in ("ends", "c", "b", "potential"))
+            n = len(pi)
+            free = set(d["free"])
+            self.assertEqual(free, set(range(2, 11)) if key == "b" else set())
+            cuts = [{0, *(i + 1 for i in range(n - 2) if mask >> i & 1)}
+                    for mask in range(1 << (n - 2))]
+            self.assertEqual(min(sum(float("inf") if i in free else c[i]
+                                     for i, (a, z) in enumerate(ends) if a in s and z not in s)
+                                 for s in cuts), value)
+            for mode in ["successive", "klein"] + (["book"] if key == "example" else []):
+                series = d[mode]
+                self.assertTrue(series)
+                self.assertEqual(series[0]["value"], 0 if mode == "successive" else value)
+                for k, step in enumerate(series):
+                    f, path = step["f"], step["path"]
+                    net = [0] * n
+                    self.assertEqual(len(f), len(ends))
+                    for i, (a, z) in enumerate(ends):
+                        self.assertTrue(0 <= f[i] <= c[i])
+                        net[a] += f[i]
+                        net[z] -= f[i]
+                    self.assertEqual(net, [step["value"]] + [0] * (n - 2) + [-step["value"]])
+                    self.assertEqual(step["cost"], sum(x * w for x, w in zip(f, b)))
+                    if k == len(series) - 1:
+                        self.assertEqual((step["value"], step["cost"], path), (value, price, []))
+                        for i, (a, z) in enumerate(ends):
+                            if f[i] < c[i] or i in free:
+                                self.assertLessEqual(pi[z] - pi[a], b[i])
+                            if f[i] > 0:
+                                self.assertGreaterEqual(pi[z] - pi[a], b[i])
+                        continue
+                    self.assertTrue(path)
+                    self.assertEqual(len({i for i, r in path}), len(path))
+                    gain, rate = step["gain"], step["rate"]
+                    self.assertGreater(gain, 0)
+                    self.assertEqual(gain, min(f[i] if r else c[i] - f[i] for i, r in path))
+                    self.assertEqual(rate, sum(-b[i] if r else b[i] for i, r in path))
+                    v = [ends[path[0][0]][path[0][1]]]
+                    updated = f.copy()
+                    for i, r in path:
+                        self.assertEqual(ends[i][r], v[-1])
+                        v.append(ends[i][1-r])
+                        updated[i] += -gain if r else gain
+                    if mode == "successive":
+                        self.assertEqual((v[0], v[-1]), (0, n-1))
+                        self.assertEqual(len(set(v)), len(v))
+                        dist = [(float("inf"), 0)] * n
+                        dist[0] = (0, 0)
+                        for _ in range(n-1):
+                            for i, (a, z) in enumerate(ends):
+                                if f[i] < c[i] or i in free:
+                                    dist[z] = min(dist[z], (dist[a][0]+b[i], dist[a][1]+1))
+                                if f[i]:
+                                    dist[a] = min(dist[a], (dist[z][0]-b[i], dist[z][1]+1))
+                        self.assertEqual((rate, len(path)), dist[-1])
+                    else:
+                        self.assertEqual(v[0], v[-1])
+                        self.assertLess(rate, 0)
+                    self.assertEqual(updated, series[k+1]["f"])
+                    self.assertEqual(step["cost"] + gain * rate, series[k+1]["cost"])
+        d = examples["example"]
+        self.assertEqual(d["book"][0]["path"], [[7, 1], [10, 0], [11, 1], [8, 1]])
+        self.assertNotEqual(d["book"][-1]["f"], d["klein"][-1]["f"])
+        self.assertEqual([s["cost"] for s in examples["a"]["klein"]], [71, 66, 60, 55])
+        self.assertEqual(len(examples["b"]["klein"]), 1)
+
     def test_augmentation_orders(self):
         from decimal import Decimal, localcontext
 
