@@ -55,6 +55,34 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(sum(f[i] for i in row["arcs"])-incoming, best)
                 self.assertGreaterEqual(row["cap"], best)
 
+    def test_edge_packing(self):
+        d = self.db["flows"]["unit"]
+        paths = self.db["flows"]["packing"]
+        self.assertEqual([len(p) for p in paths], [3, 3, 4])
+        self.assertEqual(d["c"], [1] * 15)
+        self.assertEqual(sorted(i for p in paths for i in p), [i for i, f in enumerate(d["f"]) if f])
+        for edges in paths:
+            vertices = [0]
+            for i in edges:
+                a, b = d["ends"][i]
+                self.assertEqual(a, vertices[-1])
+                vertices.append(b)
+            self.assertEqual(vertices[-1], 7)
+            self.assertEqual(len(set(vertices)), len(vertices))
+        self.assertEqual(len({tuple(r["side"]) for r in d["cuts"]}), 64)
+        self.assertEqual(len({tuple(r["arcs"]) for r in d["cuts"]}), 64)
+        for row in d["cuts"]:
+            S = row["side"]
+            self.assertIn(0, S)
+            self.assertNotIn(7, S)
+            self.assertEqual(row["arcs"], [i for i, (a, b) in enumerate(d["ends"]) if a in S and b not in S])
+            self.assertEqual(row["cap"], len(row["arcs"]))
+            for path in paths:
+                self.assertTrue(set(row["arcs"]).intersection(path))
+        opt = [row["side"] for row in d["cuts"] if row["cap"] == 3]
+        self.assertEqual(len(opt), 10)
+        self.assertIn([0, 1, 2, 3], opt)
+
     def test_dmp_traces(self):
         examples = self.db["dmp"]
         cases = {"board": (10, 0), "obstruction": (4, 4), "left": (6, 0), "right": (7, 0),

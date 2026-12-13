@@ -584,6 +584,10 @@
 #shrinkPanel a{text-decoration:underline;text-underline-offset:.2em}
 
 #flowPanel{font-size:14px}
+#flowPaths{max-width:680px;margin:0 auto 12px;line-height:1.85}
+#flowPaths .vizBar{justify-content:center}
+#flowPaths [aria-live]{padding:8px 12px;background:var(--tint);border-radius:6px}
+#flowPaths b{color:var(--accent)}
 #flowModes strong{margin-right:auto}
 #flowPlot{max-width:680px;margin:9px auto}
 #flowPlot svg{display:block;width:100%}

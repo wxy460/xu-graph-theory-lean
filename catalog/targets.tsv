@@ -904,14 +904,23 @@ problem-4.1.2	4.1	166	习题	4.1.2	顶点集的净流出量	对任一顶点集 S
 problem-4.1.3	4.1	166	习题	4.1.3	流的修正、割的等式与最大流的存在性	修正流仍满足容量约束。沿路求和后，中间各点的净流出量不变，发点的净流出量增加 σ。式 (4.1.4) 第二行需修正，图 4.1 已给出反例。另证实数容量下最大流存在及整容量下整数最大流存在。	Xu.CapacityNetwork.augmentation Xu.CapacityNetwork.augmented Xu.CapacityNetwork.net_adjust Xu.CapacityNetwork.net_walk Xu.DGraph.telescope_set Xu.DGraph.paired_simple Xu.CapacityNetwork.no_both Xu.CapacityNetwork.residual_cut Xu.CapacityNetwork.remaining_enter Xu.Figure41.incoming Xu.CapacityNetwork.maximum_exists Xu.CapacityNetwork.integral_max_flow	corrected
 problem-4.1.4	4.1	166	习题	4.1.4	最大流与最小割的等价条件	对任一流 f 和任一割 B，令 S 为割的发点侧，则 val f=f⁺(S)−f⁻(S)≤cap B。等号成立当且仅当离开 S 的弧均饱和且进入 S 的弧流量均为零，也当且仅当 f 为最大流且 B 为最小割。	Xu.CapacityNetwork.cut_value Xu.CapacityNetwork.weak_duality Xu.CapacityNetwork.Tight Xu.CapacityNetwork.equality_iff Xu.CapacityNetwork.equal_iff_optimal Xu.CapacityNetwork.tight_iff_optimal	proved
 problem-4.1.5	4.1	166	习题	4.1.5	对两个最小割的发点侧取并或取交	若 S、T 分别为两个最小割的发点侧，则 S∪T 与 S∩T 确定的割也都是最小割。固定一个最大流，对两个割同时应用习题 4.1.4 的等号条件即可。	Xu.CapacityNetwork.Cut.join Xu.CapacityNetwork.Cut.meet Xu.CapacityNetwork.tight_union Xu.CapacityNetwork.tight_inter Xu.CapacityNetwork.minimum_lattice	proved
-def-4.2-p166-1	4.2	166	术语		内点不交的路			indexed
-def-4.2-p167-1	4.2	167	术语		边不交的路			indexed
-def-4.2-p167-2	4.2	167	术语		局部边连通度			indexed
-thm-4.2.1	4.2	167	定理	4.2.1	边形式 Menger 定理			indexed
-cor-4.2.1.1	4.2	168	推论	4.2.1.1	有向图中边不交路与割			indexed
-cor-4.2.1.2	4.2	168	推论	4.2.1.2	无向图中的边形式 Menger 定理			indexed
-ex-4.2.1	4.2	168	例	4.2.1	正则 2 部图中的边不交路			indexed
-cor-4.2.1.3	4.2	169	推论	4.2.1.3	用边不交路数刻画 Euler 有向图			indexed
+def-4.2-p166-1	4.2	166	术语		内点不交的路	两条起点同为 x、终点同为 y 的路，除 x、y 外没有公共顶点。一个路集中各条路互不相同，且任意两条路都满足此条件。	Xu.Chain.InternallyDisjoint Xu.Chain.InnerPaths	defined
+def-4.2-p167-1	4.2	167	术语		边不交的路	两条路不含公共边。对由路组成的列表，将各条路的边号依次接起来，所得列表中没有重复边号，当且仅当这些路两两边不交。重边的编号不同。	Xu.Chain.EdgeDisjoint Xu.Chain.EdgePaths Xu.Chain.edge_family	defined
+def-4.2-p167-2	4.2	167	术语		局部边连通度	设 x≠y。对所有含 x 而不含 y 的顶点集 S，有向图取离开 S 的弧数的最小值，无向图取 S 和其补集之间的边数的最小值，记作 λ(x,y)。	Xu.minSeparator Xu.minSeparator_eq Xu.DGraph.localEdge Xu.DGraph.LeastOut Xu.UGraph.localEdge Xu.DGraph.min_out_exists Xu.DGraph.min_out_eq	defined
+def-4.2-p167-3	4.2	167	术语		内点不交路和边不交路的最大条数	记两两内点不交的 (x,y) 路的最大条数为 ζ(x,y)，两两边不交的 (x,y) 路的最大条数为 η(x,y)。两个端点固定且互不相同。	Xu.Chain.zeta Xu.Chain.eta Xu.Chain.EdgePaths.mono Xu.Chain.EdgePaths.best	defined
+thm-4.2.1	4.2	167	定理	4.2.1	边形式 Menger 定理	有限有向图中，对任意两个不同的顶点 x 和 y，η(x,y)=λ(x,y)。取单位容量网络的一个整数最大流，每次沿正流弧找一条从 x 到 y 的路，将其各弧上的流量减 1。所得各条路两两边不交。	Xu.DGraph.edge_menger Xu.DGraph.edge_realize Xu.DGraph.unit_solution Xu.DGraph.UnitFlow.path Xu.DGraph.UnitFlow.remove Xu.DGraph.UnitFlow.paths Xu.DGraph.unit_paths	proved
+eq-4.2.1	4.2	167	公式	4.2.1	边不交路数与割的大小	任意一条 (x,y) 路都至少经过 (x,y) 割中的一条边。两两边不交的路在该割中经过的边互不相同，故 η(x,y)≤λ(x,y)。	Xu.Chain.leave Xu.packing_bound Xu.Chain.EdgePaths.bound Xu.DGraph.packing_le_out Xu.DGraph.packing_le_local Xu.DGraph.weak_menger Xu.UGraph.packing_le_cut	proved
+eq-4.2.2	4.2	167	公式	4.2.2	单位容量网络的最大流量和最小割容量	令每条弧的容量为 1。为使网络连通，另从 x 向各顶点添容量为 0 的弧，这不改变原图的可行流或割容量。存在整数最大流 f 和最小割 B，使 val f=cap B。	Xu.DGraph.withSpokes Xu.DGraph.spokes_connected Xu.DGraph.unitNetwork Xu.DGraph.unit_integral Xu.DGraph.unit_capacity Xu.DGraph.unit_net Xu.DGraph.solution_equality	proved
+eq-4.2.3	4.2	167	公式	4.2.3	流量与边不交路数、割容量与局部边连通度	对单位容量网络的任意整数流 f 和任意割 B，有 η(x,y)≥val f 和 cap B≥λ(x,y)。	Xu.DGraph.integral_bounds Xu.DGraph.UnitFlow Xu.DGraph.UnitFlow.cut Xu.DGraph.UnitFlow.stop Xu.DGraph.divergence_remove Xu.DGraph.removePath	proved
+text-4.2-figure43	4.2	167	正文		图 4.3 中的最大流、最小割和三条边不交路	图中每条弧的容量均为 1。最大流量为 3，正流弧恰好分成三条边不交路，长分别为 3、3、4。按发点侧的顶点集区分，共有 64 个割，其中 10 个是最小割。图中从左至右、同列从上至下，将六个中间顶点依次记为 a 至 f。	Xu.Figure43.network Xu.Figure43.f Xu.Figure43.S Xu.Figure43.optimum Xu.Figure43.cuts Xu.Figure43.L Xu.Figure43.routes Xu.Figure43.paths Xu.Figure43.value	proved
+cor-4.2.1.1	4.2	168	推论	4.2.1.1	有向图中边不交路与割	从 x 到 y 有至少 k 条边不交路，当且仅当每个含 x 而不含 y 的点集 S 都满足 d⁺(S)≥k。印刷原文的 min{d⁺(S),d⁻(S)}≥k 等价于从 x 到 y 和从 y 到 x 分别都能找到 k 条边不交路。取只有一条弧 x→y 的图和 k=1 即得反例。	Xu.DGraph.eta_iff Xu.DGraph.edge_paths_iff Xu.DGraph.both_directions Xu.DGraph.complement_out Xu.RouteExamples.arc Xu.RouteExamples.no_return	corrected
+cor-4.2.1.2	4.2	168	推论	4.2.1.2	无向图中的边形式 Menger 定理	对有限无向图的任意两个不同顶点 x、y，有 η(x,y)=λ(x,y)。将每条边换成两条反向弧。若对应的两条反向弧上的流量均为 1，就同时改为 0，流的值和各点的净流出量都不变。再从中取路，还原为无向边后各条路仍边不交。	Xu.UGraph.edge_menger Xu.UGraph.eta_iff Xu.UGraph.edge_realize Xu.UGraph.symmetric_eta Xu.UGraph.symmetric_local Xu.UGraph.symmetric_cut Xu.UGraph.cancel Xu.UGraph.divergence_cancel Xu.UGraph.unit_cancel Xu.UGraph.cancel_inj Xu.UGraph.project_paths Xu.UGraph.paired_project	proved
+ex-4.2.1	4.2	168	例	4.2.1	正则 2 部图中的边不交路	在 k 正则 2 部无向图中，任给一部中的顶点 x，另一部中总有顶点 y 使 η(x,y)=k。若割的大小小于 k，则割的每一侧中两部的顶点数相等。选取互不相交且不含 x 的这类点集，覆盖所有与 x 的局部边连通度小于 k 的顶点，即可得到结论。	Xu.UGraph.regular_partner Xu.UGraph.signAt Xu.UGraph.part_delta Xu.UGraph.part_imbalance Xu.UGraph.small_part Xu.SymmetricCut Xu.SymmetricCut.diff Xu.SymmetricCut.Smallest Xu.SymmetricCut.laminar Xu.SymmetricCut.pieces Xu.SymmetricCut.covered Xu.SymmetricCut.apart Xu.SymmetricCut.partner	proved
+text-4.2-support	4.2	168	正文		正流弧能否全由边不交路覆盖	一般只能保证从正流弧中取出 val f 条边不交路，余下的流在每个顶点处都平衡。反例有三条弧 0→2、1→1、1→0，容量均为 1，流量依次为 1、1、0。这是从 0 到 2 的最大流，但从 0 出发的路都不经过顶点 1 处的环。	Xu.DGraph.UnitFlow.extract Xu.DGraph.UnitFlow.remainder Xu.FlowTable.unit_flow Xu.ExtraLoop.network Xu.ExtraLoop.a Xu.ExtraLoop.unit Xu.ExtraLoop.maximum Xu.ExtraLoop.avoids Xu.ExtraLoop.uncovered	corrected
+text-4.2-mader	4.2	168	正文		使局部边连通度达到两端度数较小值的顶点对	对至少有两个顶点的有限无环无向图，总存在 x≠y 使 η(x,y)=min{d(x),d(y)}。若允许环，在两个顶点间连一条边并各添一个环，则两点的度均为 3，却只有一条边连接两点。	Xu.UGraph.pendant_cut Xu.UGraph.smaller_minimum Xu.UGraph.mader Xu.PendantExamples.loop_counter	corrected
+cor-4.2.1.3	4.2	169	推论	4.2.1.3	用边不交路数刻画 Euler 有向图	有向图 D 是 Euler 图，当且仅当 D 连通且对任意不同的 x 和 y 均有 η(x,y)=η(y,x)。由这一对称性可得每个顶点的出度不超过入度，再由出度总和等于入度总和知各点均平衡。	Xu.DGraph.euler_eta_iff Xu.DGraph.balanced_of_eta Xu.DGraph.eta_le_reverse Xu.DGraph.euler_iff Xu.DGraph.balanced_iff	proved
+def-4.2-p170-1	4.2	170	术语		正则集	固定顶点 x。含 y 而不含 x 且入度为 η(x,y) 的顶点集称为以 y 为核心的正则集。这里让 y 取遍 x 以外的顶点，再选取按包含关系极大的正则集。	Xu.DGraph.RegularSide Xu.DGraph.regular_side Xu.DGraph.cores Xu.maximalSets Xu.maximal_cover Xu.DGraph.cores_cover	defined
+text-4.2-core	4.2	170	正文		从正则集中取出互不相交的点集	在每个极大正则集 Yᵢ 中，取不属于其他极大正则集的顶点组成 Vᵢ。各 Vᵢ 两两不交，并含有相应的核心。由 η 的对称性得 d⁺(Vᵢ)≥d⁻(Yᵢ)。按弧计数得 d⁺(x)+∑ᵢd⁺(Vᵢ)≤d⁻(x)+∑ᵢd⁻(Yᵢ)。	Xu.exclusive Xu.DGraph.core_union Xu.DGraph.core_private Xu.DGraph.private_bound Xu.DGraph.count_cores Xu.DGraph.core_sum	proved
 def-4.2-p171-1	4.2	171	术语		分离集			indexed
 def-4.2-p171-2	4.2	171	术语		最小分离集			indexed
 def-4.2-p171-3	4.2	171	术语		局部点连通度			indexed
@@ -920,14 +929,14 @@ thm-4.2.2	4.2	172	定理	4.2.2	点形式 Menger 定理			indexed
 cor-4.2.2	4.2	172	推论	4.2.2	无向图中的点形式 Menger 定理			indexed
 ex-4.2.2	4.2	172	例	4.2.2	de Bruijn 图中的内点不交路			indexed
 lem-p175	4.2	175	引理		删去最短路后的局部边连通度			indexed
-problem-4.2.1	4.2	177	习题	4.2.1				indexed
-problem-4.2.2	4.2	177	习题	4.2.2				indexed
-problem-4.2.3	4.2	177	习题	4.2.3				indexed
-problem-4.2.4	4.2	177	习题	4.2.4				indexed
-problem-4.2.5	4.2	177	习题	4.2.5				indexed
-problem-4.2.6	4.2	177	习题	4.2.6				indexed
-problem-4.2.7	4.2	177	习题	4.2.7				indexed
-problem-4.2.8	4.2	177	习题	4.2.8				indexed
+problem-4.2.1	4.2	177	习题	4.2.1	无向图的两种 Menger 定理			indexed
+problem-4.2.2	4.2	177	习题	4.2.2	两个方向的有向路能否共用一条弧	(a) 从 0 到 1 的路都经过弧 2→3 和 4→5，而从 1 到 0 的路至少经过其中一条。两条从 1 到 0 的路 1→2→3→0 和 1→4→5→0 没有公共弧。(b) 单弧图没有反向路。(c) 使用 (a) 的图，两个方向分别都有路，但不能同时选出两条边不交路。	Xu.DGraph.AlwaysMeet Xu.DGraph.SharedArc Xu.DGraph.cut_hits Xu.DGraph.cut_forces Xu.DGraph.not_joint Xu.RouteExamples.D Xu.RouteExamples.along Xu.RouteExamples.left Xu.RouteExamples.right Xu.RouteExamples.meet Xu.RouteExamples.no_common Xu.RouteExamples.no_return Xu.RouteExamples.separate_not_joint	proved
+problem-4.2.3	4.2	177	习题	4.2.3	顶点平衡条件与边不交路	(a) 若 x、y 以外各点均平衡，且 d⁺(x)−d⁻(x)=k≥0，则 η(x,y)≥k。原文为 d⁺(x)−d⁻(y)=k。将星 K₁,₃ 的每条边换成一对反向弧，取中心为 x、叶子为 y，原式给出 k=2，却只有一条弧进入 y。(b) 在平衡有向图中，两方向可同时各取 η(x,y) 条路，所有这些路两两边不交。习题 4.2.2(a) 的蕴含式还需排除无弧图，此时前件空真，结论所要求的弧却不存在。	Xu.DGraph.source_surplus Xu.RouteExamples.star Xu.RouteExamples.star_counter Xu.DGraph.balanced_return Xu.DGraph.balanced_routes Xu.DGraph.UnitFlow.complement Xu.DGraph.balanced_meet Xu.DGraph.balanced_shared Xu.RouteExamples.empty_counter	corrected
+problem-4.2.4	4.2	177	习题	4.2.4	直径为 2 的图中长至多为 4 的路			indexed
+problem-4.2.5	4.2	177	习题	4.2.5	正则有向图中内点不交路的长度			indexed
+problem-4.2.6	4.2	177	习题	4.2.6	局部边连通度与两个端点的度	(a) 在所有分开两个不同顶点的最小割中，选取一侧顶点数最少的一个。该侧只有一个顶点。无环时可得所求的顶点对，原题还须排除单点图和带环的反例。(b) 取两个互不相交的三角形，用一个新顶点 x 分别与两个三角形中的一点相连。任给 y≠x，两点的度都至少为 2，却有一条割边将两点分开。	Xu.UGraph.mader Xu.UGraph.pendant_cut Xu.UGraph.eta_degree Xu.UGraph.trivial_cut Xu.UGraph.eta_symm Xu.PendantExamples.loops Xu.PendantExamples.loop_counter Xu.PendantExamples.triangles Xu.PendantExamples.fixed_counter	corrected
+problem-4.2.7	4.2	177	习题	4.2.7	正则 2 部有向图中两个方向的边不交路	设 D 为 k 正则 2 部有向图。任给一部中的顶点 x，另一部中总有顶点 y，使得可以同时选取 k 条从 x 到 y 的路和 k 条从 y 到 x 的路，这 2k 条路两两边不交。结论不需要强连通假设。	Xu.DGraph.directed_partner Xu.DGraph.underlying_cut_size Xu.DGraph.BothWays Xu.DGraph.BothWays.mono Xu.DGraph.balanced_routes Xu.UGraph.regular_partner	proved
+problem-4.2.8	4.2	177	习题	4.2.8	两个集族的公共相异代表系			indexed
 def-4.3-p178-1	4.3	178	术语		点连通度			indexed
 def-4.3-p178-2	4.3	178	术语		边连通度			indexed
 def-4.3-p178-3	4.3	178	术语		k连通图			indexed

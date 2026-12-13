@@ -963,29 +963,34 @@ function initSplit(){
   option.onchange=removed.onchange=show;
   show();
 }
+const packingViews=new Set(["thm-4.2.1","eq-4.2.1","eq-4.2.2","eq-4.2.3","text-4.2-figure43","text-4.2-support","def-4.2-p167-1","def-4.2-p167-2"]);
 function flowPanel(){
   return '<figure class="viz" id="flowPanel"><div class="vizBar" id="flowModes"></div>'+
-    '<div id="flowPlot"></div><div class="vizBar" id="flowCuts">'+
+    '<div id="flowPlot"></div><div id="flowPaths"></div><div class="vizBar" id="flowCuts">'+
     '<button id="flowPrevious">上一个</button><select id="flowSide" aria-label="选择发点侧的顶点集"></select>'+
     '<button id="flowNext">下一个</button><button id="flowMin">最小割</button></div>'+
     '<div id="flowTotals" aria-live="polite"></div><div id="flowArcs"></div><details id="flowRows"><summary>流量与容量 · 剩余容量</summary><table></table></details><figcaption id="flowCaption"></figcaption></figure>';
 }
 function initFlow(id){
-  const ex=id==="problem-4.1.1", data=db.flows[ex?"exercise":"book"];
+  const unit=packingViews.has(id), ex=id==="problem-4.1.1";
+  const data=db.flows[unit?"unit":ex?"exercise":"book"], paths=unit?db.flows.packing:[];
   const {cuts,ends,n,c,f,remaining}=data;
-  const names=ex?["x","x₁","x₂","x₃","x₄","y"]:["x","r","z","s","u","w","t","y"];
-  const pts=ex?[[36,174],[204,38],[442,38],[204,310],[442,310],[610,174]]:
+  const names=unit?["x","a","b","c","d","e","f","y"]:ex?["x","x₁","x₂","x₃","x₄","y"]:["x","r","z","s","u","w","t","y"];
+  const pts=unit?[[32,190],[186,37],[186,190],[186,343],[460,37],[460,190],[460,343],[614,190]]:ex?[[36,174],[204,38],[442,38],[204,310],[442,310],[610,174]]:
     [[34,190],[190,37],[226,190],[190,343],[456,37],[420,190],[456,343],[612,190]];
   const value=cuts.reduce((a,x)=>Math.min(a,x.cap),Infinity);
-  const minIndex=cuts.findIndex(x=>x.cap===value);
+  const minIndex=cuts.findIndex(x=>unit?x.side.join(",")==="0,1,2,3":x.cap===value);
+  const minima=cuts.flatMap((x,i)=>x.cap===value?[i]:[]);
+  let focusPath=-1;
   const sideLabel=s=>"{"+s.map(v=>names[v]).join(", ")+"}";
   const edgeLabel=i=>ends[i].map(v=>names[v]).join("→");
   const tab=$("flowModes"),plot=$("flowPlot"),side=$("flowSide");
   let index=minIndex;
-  let mode=id==="text-4.1-figure42"||id==="eq-4.1.4"||id==="text-4.1-slack"?2:
+  let mode=unit?4:id==="text-4.1-figure42"||id==="eq-4.1.4"||id==="text-4.1-slack"?2:
     id==="text-4.1-support"?3:id==="def-4.1-p164-2"?0:1;
   const modes=["容量","流量与容量","剩余容量","只看正值"];
-  tab.innerHTML='<strong>'+(ex?"习题 4.1.1":"图 4.1 与图 4.2")+'</strong>'+
+  if(unit)modes.push("边不交路");
+  tab.innerHTML='<strong>'+(unit?"图 4.3":ex?"习题 4.1.1":"图 4.1 与图 4.2")+'</strong>'+
     modes.map((s,i)=>'<button data-flow="'+i+'">'+s+'</button>').join("");
   side.innerHTML=cuts.map((cut,i)=>'<option value="'+i+'">'+(i+1)+' / '+cuts.length+'　'+sideLabel(cut.side)+'</option>').join("");
   const arclist=indices=>indices.length?indices.map(edgeLabel).join("、"):"∅";
@@ -1001,25 +1006,27 @@ function initFlow(id){
       const [a,b]=back?[...ends[i]].reverse():ends[i];
       const [x,y]=pts[a],[u,v]=pts[b],dx=u-x,dy=v-y,d=Math.hypot(dx,dy);
       const arcClass=arcs.includes(i)?"out":incoming.includes(i)?"into":"neutral";
-      const label=mode===0?c[i]:mode===1?f[i]+"/"+c[i]:remaining[i][back?1:0];
+      const pi=mode===4?paths.findIndex(path=>path.includes(i)):-1;
+      if(mode===4&&(pi<0||(focusPath>=0&&pi!==focusPath)))return;
+      const label=mode===4?"P"+["₁","₂","₃"][pi]:mode===0?c[i]:mode===1?f[i]+"/"+c[i]:remaining[i][back?1:0];
       if(mode===3&&!label)return;
-      const offset=mode<2?0:back?46:10;
+      const offset=mode<2||mode===4?0:back?46:10;
       const cx=(x+u)/2-dy*offset/d,cy=(y+v)/2+dx*offset/d;
       const mid=t=>[(1-t)**2*x+2*(1-t)*t*cx+t*t*u,(1-t)**2*y+2*(1-t)*t*cy+t*t*v];
-      const at=ex&&!back&&i===5? .22:!ex&&[4,5,6,7].includes(i)?(back? .32:.31):.39;
+      const at=unit?(back? .52:.41):ex&&!back&&i===5? .22:!ex&&[4,5,6,7].includes(i)?(back? .32:.31):.39;
       const [lx,ly]=mid(at);
-      const s=ex&&i===5? .80:!ex&&[4,5,6,7].includes(i)? .75:.70;
+      const s=unit? .74:ex&&i===5? .80:!ex&&[4,5,6,7].includes(i)? .75:.70;
       const [mx,my]=mid(s),[nx,ny]=mid(s+.01);
       const angle=Math.atan2(ny-my,nx-mx)*180/Math.PI;
       const cl=arcClass+(mode>=2&&label===0?" zero":"");
       lines.push('<g data-flow-edge="'+i+'" data-back="'+Number(back)+'" class="'+cl+'"><title>'+
         names[a]+"→"+names[b]+"　"+label+'</title><path d="M'+x+' '+y+' Q'+cx+' '+cy+' '+u+' '+v+
         '"/><polygon points="-7,-5 7,0 -7,5" transform="translate('+mx+' '+my+') rotate('+angle+')"/></g>');
-      const w=mode===1?38:22;
+      const w=mode===1?38:mode===4?31:22;
       badges.push('<g class="tag '+cl+'" transform="translate('+lx+' '+ly+')"><rect x="'+(-w/2)+
         '" y="-12" rx="5" width="'+w+'" height="24"/><text>'+label+'</text></g>');
     }
-    ends.forEach((_,i)=>{arc(i,false);if(mode>=2)arc(i,true);});
+    ends.forEach((_,i)=>{arc(i,false);if(mode===2||mode===3)arc(i,true);});
     const nodes=pts.map(([x,y],v)=>{
       const on=S.includes(v),active=v>0&&v<n-1;
       return '<g class="node'+(on?" active":"")+'" transform="translate('+x+' '+y+')"'+
@@ -1037,6 +1044,25 @@ function initFlow(id){
       el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(+el.dataset.fv,true);}};
     });
     if(focus)plot.querySelector('[data-fv="'+focus+'"]').focus({preventScroll:true});
+    const pp=$("flowPaths");
+    pp.hidden=mode!==4;
+    if(mode===4){
+      const vertexList=path=>[0,...path.map(i=>ends[i][1])].map(i=>names[i]).join(" → ");
+      const label=j=>"P"+["₁","₂","₃"][j];
+      const focus=focusPath<0?paths:paths.filter((_,j)=>j===focusPath);
+      pp.innerHTML='<div class="vizBar"><button data-pi="-1">全部</button>'+
+        paths.map((_,j)=>'<button data-pi="'+j+'">'+label(j)+'</button>').join("")+
+        '<button id="flowPrinted">教材所选的割</button></div><div aria-live="polite">'+
+        focus.map(path=>'<div><b>'+label(paths.indexOf(path))+'</b>　'+vertexList(path)+'　路长 '+path.length+
+          '　出割弧 '+arclist(path.filter(i=>arcs.includes(i)))+
+          (path.some(i=>incoming.includes(i))?'　入割弧 '+arclist(path.filter(i=>incoming.includes(i))):'')+'</div>').join("")+'</div>';
+      pp.querySelectorAll("[data-pi]").forEach(btn=>{
+        btn.setAttribute("aria-pressed",String(+btn.dataset.pi===focusPath));
+        btn.onclick=()=>{focusPath=+btn.dataset.pi;show();pp.querySelector('[data-pi="'+focusPath+'"]').focus({preventScroll:true});};
+      });
+      $("flowPrinted").onclick=()=>{index=minIndex;show();$("flowPrinted").focus({preventScroll:true});};
+    }
+    if(unit)$("flowMin").textContent="最小割 "+(cap===value?(minima.indexOf(index)+1)+"/":"")+minima.length;
     $("flowTotals").innerHTML='<span>流量　'+flux(arcs)+' − '+flux(incoming)+' = <b>'+value+'</b></span>'+
       '<span>'+(cap===value?"最小割":"割容量")+'　'+(arcs.length>1?arcs.map(i=>c[i]).join(" + ")+" = ":"")+
       '<b>'+cap+'</b>'+'</span>';
@@ -1045,12 +1071,13 @@ function initFlow(id){
       ends.map((_,i)=>'<tr class="'+(arcs.includes(i)?"out":incoming.includes(i)?"into":"")+'"><th scope="row">'+edgeLabel(i)+
         "</th><td>"+[f[i],c[i],...remaining[i]].join("</td><td>")+"</td></tr>").join("")+"</tbody>";
     $("flowCaption").textContent="选取中间顶点，可将它移到割的另一侧。"+
-      (mode<2?"实线加粗表示离开 S 的弧，虚线表示进入 S 的弧。"+(mode===1?"流量与容量按 f/c 标注。":""):
+      (mode===4?"三条路的弧互不相同，编号表示弧所属的路。选择一条路，可查看它依次经过的顶点和穿过割的弧。":
+      mode<2?"实线加粗表示离开 S 的弧，虚线表示进入 S 的弧。"+(mode===1?"流量与容量按 f/c 标注。":""):
       "反向弧可用来减少原弧的流量。颜色按原图中的割划分。");
   }
   tab.querySelectorAll("button").forEach(b=>b.onclick=()=>{mode=+b.dataset.flow;show();});
   side.onchange=()=>{index=+side.value;show();};
-  $("flowMin").onclick=()=>{index=minIndex;show();};
+  $("flowMin").onclick=()=>{index=unit&&minima.includes(index)?minima[(minima.indexOf(index)+1)%minima.length]:minIndex;show();};
   $("flowPrevious").onclick=()=>{index=(index+cuts.length-1)%cuts.length;show();};
   $("flowNext").onclick=()=>{index=(index+1)%cuts.length;show();};
   show();
@@ -2393,7 +2420,7 @@ function renderDetail() {
     (diamondViews.has(r.id)?diamondPanel():"")+
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
-    (r.section==="4.1"?flowPanel():"")+
+    (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
     (contractionViews.has(r.id)?contractionPanel():"")+
     (gridViews[r.id]?gridPanel():"")+
     (faceViews.has(r.id)?facePanel():"")+

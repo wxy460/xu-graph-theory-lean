@@ -456,7 +456,9 @@ def flowData {n m : ℕ} (T : Xu.FlowTable n m) (f : Fin m → ℕ) : Json :=
 open Xu in
 def flowExamples : Json := Json.mkObj [
   ("book",flowData Figure41.network Figure41.f),
-  ("exercise",flowData Problem411.network Problem411.f)]
+  ("exercise",flowData Problem411.network Problem411.f),
+  ("unit",flowData Figure43.network Figure43.f),
+  ("packing",toJson Figure43.routes)]
 
 open Xu.Pouring in
 def jugData (a b c : ℕ) (schedule : List (State × ℕ)) (solution : List State) : Json :=
