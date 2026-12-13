@@ -605,6 +605,33 @@ class SiteTests(unittest.TestCase):
                 else:
                     self.assertIn(0, options[p[-1]][1:])
 
+    def test_transposition_graphs_and_common_neighbors(self):
+        data = self.db["swapShow"]
+        pairs = list(itertools.combinations(range(4), 2))
+        self.assertEqual(data["pairs"], [list(p) for p in pairs])
+        rows = {tuple(r[0]): [tuple(w) for w in r[1:]] for r in data["rows"]}
+        self.assertEqual(len(data["rows"]), 24)
+        self.assertCountEqual(rows, itertools.permutations(range(1, 5)))
+        for p, row in rows.items():
+            self.assertEqual(len(row), 6)
+            for (x, y), q in zip(pairs, row):
+                want = list(p)
+                want[x], want[y] = p[y], p[x]
+                self.assertEqual(q, tuple(want))
+        self.assertEqual(len(data["sets"]), 64)
+        unit = (1, 2, 3, 4)
+        for mask, edges in enumerate(data["sets"]):
+            self.assertEqual(edges, [j for j in range(6) if mask & (1 << j)])
+            neighbors = {i: {rows[rows[unit][i]][j] for j in edges} for i in edges}
+            for i, j in itertools.combinations(edges, 2):
+                extra = (neighbors[i] & neighbors[j]) - {unit}
+                self.assertEqual(len(extra) == 1, set(pairs[i]).isdisjoint(pairs[j]))
+                self.assertLessEqual(len(extra), 2)
+            for triple in itertools.combinations(edges, 3):
+                equal = set.intersection(*(neighbors[i] for i in triple)) == {unit}
+                meet = all(set(pairs[i]) & set(pairs[j]) for i, j in itertools.combinations(triple, 2))
+                self.assertEqual(equal and meet, bool(set.intersection(*(set(pairs[i]) for i in triple))))
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

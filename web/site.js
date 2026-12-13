@@ -3485,6 +3485,84 @@ function initBoxRing(id){
   draw();
 }
 
+const swapShowViews=new Map([
+  ["def-7.4-p320-1",7],["def-7.4-p320-2",11],["thm-7.4.6",7],["cor-7.4.6.1",7],
+  ["cor-7.4.6.2",33],["text-7.4-parity",11],["text-7.4-swapiso",11],
+  ["text-7.4-swapmeet",33],["text-7.4-swapthree",7],["text-7.4-swaptable",11],
+  ["text-7.4-swaprestore",63],["text-7.4-rename",33]
+]);
+function swapShowPanel(){
+  return '<figure id="swapShowPanel" class="viz"><div class="vizBar" id="swQuick"></div>'+
+    '<div id="swControl" class="vizBar"></div><div id="swEdges" class="vizBar"></div>'+
+    '<div id="swCompare" class="vizBar"></div><div id="swBoards"></div>'+
+    '<div id="swCounts" aria-live="polite"></div><div id="swExplain"></div>'+
+    '<div id="swTable"></div><figcaption id="swHelp"></figcaption></figure>';
+}
+function initSwapShow(id){
+  const root=$("swapShowPanel"),{pairs,sets,rows}=db.swapShow,
+    products=new Map(rows.map(row=>[row[0].join(""),row.slice(1).map(p=>p.join(""))])),
+    names=products.get("1234"),all=[0,1,2,3],tag=i=>"("+(pairs[i][0]+1)+" "+(pairs[i][1]+1)+")",
+    btn=(k,i,t,a=null,off=false)=>'<button data-sw="'+k+'" data-i="'+i+'"'+
+      (a===null?"":' aria-pressed="'+a+'"')+(off?' disabled':'')+'>'+t+'</button>',
+    presets=[[33,"两条不相邻的边"],[11,"三角形"],[7,"星"],[63,"全选"],[0,"清空"]];
+  let mask=swapShowViews.get(id),pick=sets[mask].slice(0,3);
+  function draw(){
+    const edges=sets[mask],sel=pick.slice().sort((a,b)=>a-b),many=pick.length>=2,
+      allMeet=sel.every(i=>sel.every(j=>pairs[i].some(a=>pairs[j].includes(a)))),
+      shared=all.filter(a=>many&&sel.every(i=>pairs[i].includes(a))),
+      table=sel.map(i=>products.get(names[i])),common=many?[...products.keys()].filter(
+        v=>table.every(p=>edges.some(j=>p[j]===v))).sort():[],
+      pt=[[34,36],[186,36],[186,188],[34,188]];
+    $("swQuick").innerHTML=presets.map(([m,t])=>btn("preset",m,t,m===mask)).join("");
+    $("swControl").innerHTML=btn("prev",0,"上一个")+'<label>对换集 <select id="swMask">'+sets.map(
+      (_,i)=>'<option value="'+i+'"'+(mask===i?" selected":"")+'>'+(i+1)+' / 64</option>').join("")+
+      '</select></label>'+btn("next",0,"下一个");
+    $("swEdges").innerHTML="S　"+pairs.map((_,i)=>btn("edge",i,tag(i),edges.includes(i))).join("");
+    $("swCompare").innerHTML="比较的对换　"+(edges.length?edges.map(i=>btn("take",i,tag(i),sel.includes(i),sel.includes(i)&&sel.length<=2)).join(""):"∅");
+    let base='<svg viewBox="0 0 220 224" role="img" aria-label="对换图">';
+    edges.forEach(i=>{
+      const [p,q]=pairs[i].map(j=>pt[j]);
+      base+='<line class="'+(sel.includes(i)?"swBold":"")+'" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'"/>';
+    });
+    pt.forEach(([x,y],i)=>base+='<g class="'+(shared.includes(i)?"swJoint":"")+'" transform="translate('+x+' '+y+')"><circle r="17"/><text y="1">'+(i+1)+'</text></g>');
+    const y=(n,i)=>112+(i-(n-1)/2)*68,
+      node=(x,v,t,c="")=>'<g class="'+c+'" transform="translate('+x+' '+v+')"><rect x="-32" y="-16" width="64" height="32" rx="6"/><text y="1">'+t+'</text></g>';
+    let right='<svg viewBox="0 0 250 224" role="img" aria-label="所选对换与公共邻点">';
+    for(const [i] of sel.entries())for(const [j,v] of common.entries()){
+      right+='<line x1="44" y1="'+y(sel.length,i)+'" x2="206" y2="'+y(common.length,j)+'" class="'+(v==="1234"?"":"swBold")+'"/>';
+    }
+    sel.forEach((i,j)=>right+=node(44,y(sel.length,j),names[i]));
+    common.forEach((v,i)=>right+=node(206,y(common.length,i),v,v==="1234"?"swUnit":"swJoint"));
+    $("swBoards").innerHTML='<div>对换图　T<sub>S</sub>'+base+'</svg></div><div>对换 Cayley 图中的公共邻点'+right+'</svg></div>';
+    $("swCounts").innerHTML=many?"<span>公共端点 "+(shared.length?shared[0]+1:"∅")+"</span><span>除单位元外的公共邻点数 "+(common.length-1)+"</span>":"请选择至少两个对换。";
+    $("swExplain").textContent=!many?"":sel.length===2?
+      (shared.length?"两条边相邻。":"两条边不相邻。"):shared.length?
+      "这三条边有公共端点。":allMeet?"三条边两两相邻，但没有公共端点。":"其中有两条边不相邻。";
+    $("swTable").innerHTML=!many?"":'<table><thead><tr><th>公共邻点</th>'+sel.map(i=>'<th>'+names[i]+'</th>').join("")+
+      '</tr></thead><tbody>'+common.map(v=>'<tr><th>'+v+'</th>'+table.map(r=>'<td>'+tag(r.indexOf(v))+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+    $("swHelp").textContent="在 S 中点选对换即可加边或删边。再选两个或三个对换，查看公共邻点。对换图中加粗的边表示选中的对换。四位数依次列出置换在 1、2、3、4 上的值。表中各列的置换右乘格内的对换，就得到该行的公共邻点。";
+  }
+  function change(m){mask=(m+64)%64;pick=sets[mask].slice(0,3);draw()}
+  root.addEventListener("change",e=>{
+    if(e.target.id==="swMask"){change(+e.target.value);$("swMask").focus({preventScroll:true})}
+  });
+  root.addEventListener("click",e=>{
+    const t=e.target.closest("[data-sw]");if(!t)return;
+    const k=t.dataset.sw,i=+t.dataset.i;
+    if(k==="take"){
+      if(pick.includes(i))pick=pick.filter(j=>j!==i);
+      else pick=[...pick.slice(-2),i];
+      draw();
+    }else if(k==="edge"){
+      mask^=1<<i;pick=pick.filter(j=>sets[mask].includes(j));
+      for(const j of sets[mask])if(pick.length<2&&!pick.includes(j))pick.push(j);
+      draw();
+    }else change(k==="preset"?i:mask+(k==="next"?1:-1));
+    root.querySelector('[data-sw="'+k+'"][data-i="'+i+'"]')?.focus({preventScroll:true});
+  });
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -7359,6 +7437,7 @@ function renderDetail() {
     (boxDemoViews.has(r.id)?boxDemoPanel():"")+
     (boxCutViews.has(r.id)?boxCutPanel():"")+
     (boxRingViews.has(r.id)?boxRingPanel():"")+
+    (swapShowViews.has(r.id)?swapShowPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -7429,6 +7508,7 @@ function renderDetail() {
   if($("boxDemoPanel"))initBoxDemo(r.id);
   if($("boxCutPanel"))initBoxCut(r.id);
   if($("boxRingPanel"))initBoxRing(r.id);
+  if($("swapShowPanel"))initSwapShow(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
