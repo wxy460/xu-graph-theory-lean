@@ -1443,6 +1443,8 @@ function initDomino(id){
   draw();
 }
 const matchViews={
+  "problem-5.2.8":14,"problem-5.2.11":15,"def-5.2-p230-1":15,"def-5.2-p230-2":15,
+  "conj-5.2-vizing":15,"text-5.2-packing":15,"text-5.2-domination":15,"text-5.2-square":15,
   "def-5.2-p226-1":11,"def-5.2-p226-2":11,"def-5.2-p226-3":11,"def-5.2-p226-4":11,
   "text-5.2-figure59":11,"thm-5.2.1":11,"cor-5.2.1.1":11,"cor-5.2.1.2":11,
   "text-5.2-figure510":12,"thm-5.2.2":12,"def-5.2-p227-1":12,"def-5.2-p227-2":12,
@@ -1461,8 +1463,8 @@ const matchViews={
 };
 function matchPanel(){
   return '<figure class="viz" id="matchPanel"><div class="vizBar">'+
-    '<select id="matchFig" aria-label="图">'+["5.1(a)","5.1(b)","5.2","5.3","5.5","5.6","5.7(a)","5.7(b)","5.7(c)","Petersen 图","5.4 的例子","5.9","5.10 的例子","5.12 的例子"].map((n,i)=>
-      '<option value="'+i+'">'+(i===9?n:"图 "+n)+'</option>').join("")+
+    '<select id="matchFig" aria-label="图">'+["5.1(a)","5.1(b)","5.2","5.3","5.5","5.6","5.7(a)","5.7(b)","5.7(c)","Petersen 图","5.4 的例子","5.9","5.10 的例子","5.12 的例子","习题 5.2.8","C₄ □ C₄"].map((n,i)=>
+      '<option value="'+i+'">'+(i===9||i>13?n:"图 "+n)+'</option>').join("")+
     '</select><span class="vizBar" id="matchModes"></span></div>'+
     '<div id="matchPlot"></div><div class="vizBar" id="matchTools"></div>'+
     '<div id="matchInfo" aria-live="polite"></div><figcaption id="matchCaption"></figcaption></figure>';
@@ -1707,6 +1709,52 @@ function initMatch(id){
     info.innerHTML="<b>|M| = "+M.length+"　|M ∪ E′| = "+take.length+"</b><div>"+status+"</div>";
     caption.textContent="点选匹配以外的边，将它加入边集或从中删去。";
   }
+  function twoArcs(){
+    const E=data.twoArcs,V=seq(4),S=V.filter(i=>chosen.has(i));
+    if(!chosen.has(round))round=S[0]??0;
+    const start=i=>chosen.has(i)&&(mode||i===round);
+    const bad=E.some(([x,y])=>chosen.has(x)&&chosen.has(y));
+    const left=V.filter(i=>!chosen.has(i)&&!E.some(([x,y])=>y===i&&start(x)));
+    const pos=V.map(i=>[65+(i%2)*234,40+Math.floor(i/2)*86]);
+    const arrows='<defs><marker id="matchTip" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" '+
+      'refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker></defs>';
+    const paths=E.map(([x,y])=>segment(pos[x],pos[y],chosen.has(x)&&chosen.has(y)?"near gone":
+      start(x)?"picked":"hit",true)).join("");
+    const nodes=V.map(i=>vertex(pos[i],i,chosen.has(i)?"selected":left.includes(i)?"neighbor":"",
+      action("vertex",i,i,chosen.has(i)))).join("");
+    svg(364,166,arrows+paths+nodes);
+    modes.innerHTML=button("mode",0,"固定起点",!mode)+button("mode",1,"分别选起点",!!mode);
+    tools.innerHTML=(!mode&&S.length?"<span>起点</span>"+S.map(i=>button("round",i,i,i===round)).join(""):"")+
+      button("op","start","恢复");
+    info.classList.toggle("fail",bad||left.length>0);
+    const status=!S.length?"空集不符合教材对独立集的非空要求。":bad?"有弧相连，所选集合不独立。":
+      left.length?"未能到达的集外顶点　"+set(left):"所有集外顶点均可到达。";
+    info.innerHTML="<b>S = "+set(S)+"</b><div>"+status+"</div>";
+    caption.textContent="点选顶点来改变 S。固定起点时，只从 S 中所选的一点出发。分别选起点时，可以从 S 中任一点出发。";
+  }
+  function torus(){
+    const num=([i,j])=>i*4+j,name=v=>Math.floor(v/4)+","+(v%4);
+    const cells=data.torus.points.flat(),coord=c=>c*94+51;
+    const covered=new Set([...chosen].flatMap(v=>cells[v].map(num)));
+    const missing=seq(16).filter(v=>!covered.has(v));
+    const pos=seq(16).map(v=>[coord(v%4),coord(Math.floor(v/4))]);
+    const paths=cells.map((near,v)=>near.slice(1).map(num).map(u=>{
+      const on=chosen.has(v)||chosen.has(u);
+      const [x,y]=pos[v],[a,b]=pos[u],wrap=Math.abs(x-a)+Math.abs(y-b)>94;
+      if(!wrap&&v>u)return "";
+      return segment([x,y],wrap?[x+Math.sign(x-a)*48,y+Math.sign(y-b)*48]:[a,b],
+        (on?"picked":"")+(wrap?" gone":""));
+    }).join("")).join("");
+    const nodes=pos.map((p,i)=>vertex(p,name(i),chosen.has(i)?"selected":covered.has(i)?"":"neighbor",
+      action("vertex",i,name(i),chosen.has(i)),27)).join("");
+    svg(384,384,paths+nodes);
+    modes.innerHTML=button("op","start","取最小控制集")+button("op","none","清空");
+    tools.innerHTML="";
+    info.classList.toggle("fail",!!missing.length);
+    info.innerHTML="<b>|S| = "+chosen.size+"　γ = "+data.torus.solution.length+"</b><div>"+
+      (missing.length?"未控制的顶点　"+missing.map(v=>"("+name(v)+")").join(" "):"已控制全部顶点")+"</div>";
+    caption.textContent="点选顶点可将它加入或移出 S。每行、每列的首尾两点相邻。虚线表示连接到另一端的边。";
+  }
   function longerCircle(){
     const [edges,[rim,tour]]=data.change[round],j=round+2;
     const labels={0:"xᵢ",1:"yᵢ",[j]:"xⱼ",[j+1]:"yⱼ",9:"u",10:"v"};
@@ -1733,11 +1781,13 @@ function initMatch(id){
   }
   function draw(){
     if(fig<4)hall();else if(fig===4)cubic();else if(fig===5)factors();else if(fig<9)covers();else if(fig===9)petersen();
-    else if(fig===10)barrier();else if(fig===11)wheel();else if(fig===12)completion();else longerCircle();
+    else if(fig===10)barrier();else if(fig===11)wheel();else if(fig===12)completion();else if(fig===13)longerCircle();
+    else if(fig===14)twoArcs();else torus();
   }
   function reset(){
     pick=[1,1,1];
-    chosen=new Set(fig<4?data.hall[fig].S:fig>=6&&fig<9?data.cover.sets[fig-6]:[0]);round=0;
+    chosen=new Set(fig===14?data.twoArcs.map(e=>e[0]):fig===15?data.torus.solution.map(([i,j])=>i*4+j):
+      fig<4?data.hall[fig].S:fig>=6&&fig<9?data.cover.sets[fig-6]:[0]);round=0;
   }
   function start(){
     mode=fig===3?0:fig===2&&!["thm-5.1.1"].includes(id)?2:1;
@@ -1750,7 +1800,7 @@ function initMatch(id){
       chosen=new Set(data.wheel.sets[id==="def-5.2-p226-3"||id==="cor-5.2.1.2"?1:0]);
     }
     if(fig===12)chosen.clear();
-    if(fig===13)mode=0;
+    if(fig>=13)mode=0;
     draw();
   }
   select.value=fig;select.onchange=()=>{fig=+select.value;start();};

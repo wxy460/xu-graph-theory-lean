@@ -1282,21 +1282,25 @@ cor-5.2.4	5.2	229	推论	5.2.4	最小度条件下的独立数上界	若简单无
 thm-5.2.5	5.2	229	定理	5.2.5	Chvátal–Erdős 定理	设 G 是 ν 阶简单无向图，ν≥3。若 κ(G)≥α(G)，则 G 是 Hamilton 图。若反设 G 不是 Hamilton 图，由一条最长圈及圈外的一个连通分支，可得到一个至少含 κ(G)+1 个顶点的独立集。	Xu.UGraph.chvatal_erdos Xu.UGraph.longest_round_exists Xu.UGraph.PartAfter.alpha_lower	proved
 text-5.2-after	5.2	229	正文		最长圈上与圈外分支相邻的顶点及其后继	设 H 是删去最长圈 C 上各点后所得的一个分支。C 上与 H 相邻的顶点构成分离集。沿 C 的一个方向取这些顶点的后继，它们两两不相邻。再加入 H 中任一点，仍得独立集。	Xu.UGraph.PartAfter.no_pass Xu.UGraph.PartAfter.separates Xu.UGraph.afterNeighbors Xu.UGraph.PartAfter.after_indep Xu.UGraph.PartAfter.after_count Xu.UGraph.PartAfter.after_insert	proved
 text-5.2-figure512	5.2	229	正文		图 5.12 中经过圈外分支的换边方法	若两个后继 yᵢ、yⱼ 相邻，删去 xᵢyᵢ 和 xⱼyⱼ，加入 yᵢyⱼ 及一条经过圈外分支的 (xᵢ,xⱼ) 路，就得到一个更长的圈。下图将经过圈外分支的路取为长为 3 的路，原圈长 9，新圈长 11。	Xu.Chain.Follows Xu.Chain.open_ring Xu.Chain.turn_segment Xu.Figure512.endpoints Xu.Figure512.G Xu.Figure512.original Xu.Figure512.longer Xu.Figure512.changed	proved
-def-5.2-p230-1	5.2	230	术语		控制集			indexed
-def-5.2-p230-2	5.2	230	术语		控制数			indexed
-def-5.2-p230-3	5.2	230	术语		α 临界图			indexed
-def-5.2-p230-4	5.2	230	术语		β 临界图			indexed
-problem-5.2.1	5.2	230	习题	5.2.1	用子图的独立数刻画 2 部图			indexed
-problem-5.2.2	5.2	230	习题	5.2.2	极大独立集划分与完全图			indexed
+def-5.2-p230-1	5.2	230	术语		控制集	非空顶点集 S 是控制集，是指每个不在 S 中的顶点都与 S 中某个顶点相邻。一个独立集是极大独立集，当且仅当它是控制集。	Xu.UGraph.Dominating Xu.UGraph.dominating_iff Xu.UGraph.Independent.maximal_iff_dom	defined
+def-5.2-p230-2	5.2	230	术语		控制数	控制集中顶点数的最小值，记作 γ(G)。图的顶点集非空，故 γ(G)≥1。	Xu.UGraph.dominationNumber Xu.UGraph.dominates_min Xu.UGraph.domination_pos	defined
+def-5.2-p230-3	5.2	230	术语		α 临界图	设 G 是无环无向图。若对每一条边 e 都有 α(G−e)>α(G)，则称 G 为 α 临界图。	Xu.UGraph.AlphaCritical	defined
+def-5.2-p230-4	5.2	230	术语		β 临界图	设 G 是无环无向图。若对每一条边 e 都有 β(G−e)<β(G)，则称 G 为 β 临界图。	Xu.UGraph.BetaCritical	defined
+conj-5.2-vizing	5.2	230	猜想		Vizing 控制数猜想	对任意两个有限简单无向图 G、H，是否都有 γ(G □ H)≥γ(G)γ(H)？这里 □ 表示笛卡尔乘积。项目只将一般情形写成了形式化命题，另列已证的特例和界。	Xu.UGraph.Vizing Xu.UGraph.VizingConjecture	stated
+text-5.2-packing	5.2	230	补充		闭邻集两两不交时的控制数下界	顶点 x 的闭邻集由 x 及其所有邻点组成。若 G 中有 γ(G) 个顶点的闭邻集两两不交，则 γ(G □ H)≥γ(G)γ(H)。对每个这样的顶点 x，取乘积图的控制集中第一坐标属于 x 的闭邻集的点，它们的第二坐标构成 H 的控制集。特别地，若任一因子图的控制数为 1，则猜想成立。	Xu.UGraph.Packing Xu.UGraph.strip Xu.UGraph.Dominating.strip Xu.UGraph.Packing.bound Xu.UGraph.Packing.lower Xu.UGraph.vizing_of_packing Xu.UGraph.vizing_of_one Xu.UGraph.Vizing.swap	proved
+text-5.2-domination	5.2	230	补充		笛卡尔乘积的控制数上下界	对任意有限无向图 G、H，有 γ(G)γ(H)≤2γ(G □ H)，且 γ(G □ H)≤min{γ(G)ν(H),ν(G)γ(H)}。取 G 的最小控制集 A，将 A 中每个顶点分给自己，其余顶点各分给 A 中控制它的一个顶点。按此划分将乘积图的最小控制集分组。把每组的第二坐标投影补成 H 的控制集时，所需补入的顶点总数不超过 γ(G □ H)。	Xu.UGraph.ProductDomination.column Xu.UGraph.ProductDomination.missing Xu.UGraph.ProductDomination.fill Xu.UGraph.ProductDomination.replace Xu.UGraph.ProductDomination.column_count Xu.UGraph.ProductDomination.row_count Xu.UGraph.ProductDomination.twice Xu.UGraph.half_vizing Xu.UGraph.domination_upper	proved
+text-5.2-square	5.2	230	补充		两个四边形的笛卡尔乘积与控制数	四边形 C₄ 的控制数为 2，任意两个顶点的闭邻集都有公共顶点。C₄ □ C₄ 有 16 个顶点，每个顶点只能控制包括自身在内的 5 个顶点。至少要选 4 个顶点才能控制全图，取 (0,0)、(1,2)、(2,0)、(3,2) 即可。故 γ(C₄ □ C₄)=4=γ(C₄)²。	Xu.UGraph.domination_volume Xu.DominationSquare.base Xu.DominationSquare.no_packing Xu.DominationSquare.chosen Xu.DominationSquare.product_dom Xu.DominationSquare.product Xu.DominationSquare.sharp	proved
+problem-5.2.1	5.2	230	习题	5.2.1	用子图的独立数刻画 2 部图	设 G 是阶至少为 2 的无环无向图。G 是 2 部图当且仅当对每个子图 H 都有 2α(H)≥ν(H)，也当且仅当对每个无孤立点的子图 H 都有 α(H)=β′(H)。若 G 含奇圈，则其顶点导出的子图同时违反这两个条件。单点无边图满足两个条件，却不能分成非空的两部。	Xu.UGraph.bipartite_alpha Xu.UGraph.bipartite_edge Xu.UGraph.Bipartite.sub_alpha Xu.UGraph.Bipartite.restrict Xu.UGraph.odd_obstruction Xu.UGraph.successor_bound Xu.UGraph.edge_half Xu.UGraph.small_part_exception	corrected
+problem-5.2.2	5.2	230	习题	5.2.2	极大独立集划分与完全图	用 p 个极大独立集划分图的顶点集。把每一部看作一个顶点，两部之间有边时就将对应顶点相连，得到 p 阶完全图。事实上，任意两个不交的极大独立集之间都有边。	Xu.UGraph.MaximalIndependent.between Xu.UGraph.maximal_partition	proved
 problem-5.2.3	5.2	230	习题	5.2.3	线图的独立数与原图的匹配数	无环图 G 至少有一条边时，G 的匹配恰好是线图 L(G) 的独立集，因而 α′(G)=α(L(G))。	Xu.UGraph.line_independent Xu.UGraph.line_number	proved
 problem-5.2.4	5.2	230	习题	5.2.4	三个充分条件的反例与定理间的推导	(a) 对 n≥1，完全 2 部图 Kₙ,ₙ₊₁ 的阶为 2n+1，δ=κ=n，α=n+1，任意两点的度数和至少为 2n，却没有 Hamilton 圈。这同时给出了三问的反例。(b) 分别由 Bondy 定理推出推论 5.2.4，由 Bondy 定理和 Chvátal–Erdős 定理推出 Ore 定理。	Xu.UGraph.chvatal_sharp Xu.UGraph.biclique_min Xu.UGraph.biclique_connectivity Xu.UGraph.alpha_dirac Xu.UGraph.ore_by_independence	proved
-problem-5.2.5	5.2	230	习题	5.2.5	奇数阶正则图的 Hamilton 圈			indexed
-problem-5.2.6	5.2	230	习题	5.2.6	全度顶点数与 Hamilton 圈			indexed
-problem-5.2.7	5.2	230	习题	5.2.7	独立数、最小度与点连通度			indexed
-problem-5.2.8	5.2	230	习题	5.2.8	两步可达的独立集			indexed
-problem-5.2.9	5.2	230	习题	5.2.9	α 临界图的简单性与点连通度			indexed
-problem-5.2.10	5.2	230	习题	5.2.10	β 临界图与点覆盖数的上界			indexed
-problem-5.2.11	5.2	230	习题	5.2.11	控制数与独立数			indexed
+problem-5.2.5	5.2	230	习题	5.2.5	奇数阶正则图的 Hamilton 圈	设 k≥2。阶为 2k+1 的 k 连通 k 正则简单图是 Hamilton 图。由正则性得 2α≤2k+1，故 α≤k≤κ，再用定理 5.2.5。	Xu.UGraph.regular_alpha Xu.UGraph.odd_regular_hamilton	proved
+problem-5.2.6	5.2	230	习题	5.2.6	全度顶点数与 Hamilton 圈	设 G 是 ν 阶简单图，ν≥3。若度为 ν−1 的顶点至少有 α(G) 个，则 G 是 Hamilton 图。若 G 不是完全图，则每个分离集都包含所有度为 ν−1 的顶点。	Xu.UGraph.fullVertices Xu.UGraph.full_iff Xu.UGraph.full_in_cut Xu.UGraph.alpha_full_hamilton	proved
+problem-5.2.7	5.2	230	习题	5.2.7	独立数、最小度与点连通度	设 G 是 ν 阶简单图。若 3δ≥ν+κ，则 α≤δ。对非完全图，取最小分离集 S 和最大独立集 I。若 I⊆S，则 α≤κ≤δ。否则，估计分离集两侧的顶点度数，可得 α+2δ≤ν+κ。	Xu.UGraph.Independent.gap_degree Xu.UGraph.alpha_degree	proved
+problem-5.2.8	5.2	230	习题	5.2.8	两步可达的独立集	原题要求存在独立集 S 和一个固定的 x∈S，使每个 y∉S 都满足 d(x,y)≤2。两条互不相交的弧 0→1 和 2→3 就给出反例。修正版允许起点随 y 改变。每个有限无环有向图都有独立集 S，使对每个 y∉S 都存在 x∈S 满足 d(x,y)≤2。	Xu.DGraph.twoArcs Xu.DGraph.not_one_source Xu.DGraph.QuasiSource Xu.DGraph.TwoOn Xu.DGraph.TwoOn.bound Xu.DGraph.quasi_on Xu.DGraph.chvatal_lovasz	corrected
+problem-5.2.9	5.2	230	习题	5.2.9	α 临界图的简单性与点连通度	α 临界图是简单图。对任意边 xy，删去这条边后的图中有一个含 x、y 的最大独立集，大小为 α(G)+1。若连通的 α 临界图有割点，在割点两侧各选一条与它关联的边，利用对应的两个独立集就能导出矛盾。因此阶大于 2 的连通 α 临界图是 2 连通图。	Xu.UGraph.AlphaCritical.simple Xu.UGraph.AlphaCritical.witness Xu.UGraph.AlphaCritical.split Xu.UGraph.AlphaCritical.no_one Xu.UGraph.AlphaCritical.two	proved
+problem-5.2.10	5.2	230	习题	5.2.10	β 临界图与点覆盖数的上界	β 临界图恰好是 α 临界图。阶大于 2 的连通 β 临界图是 2 连通图。对任意连通无环无向图，β≤(ε+1)/2。取一棵支撑树的 2 部划分，对每条两端点在同一部内的边删去一个端点，便得到两个独立集（允许一部为空），由此估计 α，再用 α+β=ν。	Xu.UGraph.beta_iff_alpha Xu.UGraph.BetaCritical.two Xu.UGraph.avoid_internal Xu.UGraph.independence_internal Xu.UGraph.tree_independent_estimate Xu.UGraph.connected_cover_bound	proved
+problem-5.2.11	5.2	230	习题	5.2.11	控制数与独立数	无环无向图的控制数 γ 不超过独立数 α。若无孤立点，则任一极大独立集及其补集都是控制集，故 γ≤⌊ν/2⌋。这适用于阶至少为 2 的连通图。单点无边图连通，但 γ=1，原题第二个不等式不成立。	Xu.UGraph.domination_le_alpha Xu.UGraph.IndepOn.compl_dom Xu.UGraph.domination_half Xu.UGraph.connected_domination Xu.UGraph.one_point_domination Xu.UGraph.small_domination_exception	corrected
 def-5.3-p231-1	5.3	231	术语		交错路			indexed
 def-5.3-p231-2	5.3	231	术语		匹配的增广路			indexed
 def-5.3-p231-3	5.3	231	术语		人员安排问题			indexed

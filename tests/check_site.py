@@ -26,6 +26,40 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_distinct_sources(self):
+        arcs = self.db["matching"]["twoArcs"]
+        self.assertEqual(arcs, [[0, 1], [2, 3]])
+        V = set(range(4))
+        def reached(x):
+            near = {x} | {b for a, b in arcs if a == x}
+            return near | {b for a, b in arcs if a in near}
+        solutions = []
+        for n in range(1, 5):
+            for S in itertools.combinations(V, n):
+                if any(a in S and b in S for a, b in arcs):
+                    continue
+                targets = V - set(S)
+                self.assertFalse(any(targets <= reached(x) for x in S))
+                if targets <= set.union(*(reached(x) for x in S)):
+                    solutions.append(S)
+        self.assertEqual(solutions, [(0, 2)])
+
+    def test_cartesian_domination(self):
+        torus = self.db["matching"]["torus"]
+        points = set(itertools.product(range(4), repeat=2))
+        coverage = {}
+        for i, j in points:
+            near = list(map(tuple, torus["points"][i][j]))
+            self.assertEqual(near[0], (i, j))
+            coverage[i, j] = set(near)
+            self.assertEqual(coverage[i, j], {((i+a) % 4, (j+b) % 4)
+                             for a, b in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]})
+        S = set(map(tuple, torus["solution"]))
+        self.assertEqual(len(S), 4)
+        self.assertEqual(set.union(*(coverage[v] for v in S)), points)
+        self.assertTrue(all(set.union(*(coverage[v] for v in t)) != points
+                            for t in itertools.combinations(points, 3)))
+
     def test_independence_and_complement(self):
         w = self.db["matching"]["wheel"]
         edges = list(map(set, w["edges"]))

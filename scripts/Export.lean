@@ -641,6 +641,15 @@ def barrierExample : Json :=
 
 open Xu in
 def matchingExamples : Json := Json.mkObj [
+  ("twoArcs",toJson ([false,true].map fun e =>
+    ((DGraph.twoArcs.tail e).val,(DGraph.twoArcs.head e).val))),
+  ("torus",Json.mkObj [
+    ("points",toJson (List.ofFn fun i : DominationSquare.I =>
+      List.ofFn fun j : DominationSquare.I =>
+        List.ofFn fun k =>
+          let p := DominationSquare.closed (i,j) k
+          (p.1.val,p.2.val))),
+    ("solution",toJson ((((List.finRange 4).product (List.finRange 4)).filter (· ∈ DominationSquare.chosen)).map fun p => (p.1.val,p.2.val)))]),
   ("wheel",Json.mkObj [("edges",toJson (List.ofFn fun i =>
      ((Figure59.edges i).1.val,(Figure59.edges i).2.val))),
      ("sets",toJson [arcIds Figure59.first,arcIds Figure59.second])]),
