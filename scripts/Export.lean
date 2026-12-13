@@ -760,6 +760,11 @@ def colorData : Json :=
       ("trials",toJson (List.ofFn fun i => List.ofFn (Grotzsch.trial i)))],
     Json.mkObj [("edges",line Chvatal.D),("greedy",row Chvatal.firstFit)]]
 
+open Xu.ColorCounts in
+def pathTables : Json :=
+  toJson (List.ofFn fun i : Fin 5 => (pathRows (i.val+1)).map fun r =>
+    List.ofFn fun j => (fromRow r j).val+1)
+
 open Xu in
 def kempeData : Json :=
   let blocks := List.ofFn fun (a : Fin 5) => List.ofFn fun (b : Fin 5) =>
@@ -910,6 +915,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/mst.json") mstData.compress
   IO.FS.writeFile (dir ++ "/paths.json") pathData.compress
   IO.FS.writeFile (dir ++ "/colors.json") colorData.compress
+  IO.FS.writeFile (dir ++ "/pathColors.json") pathTables.compress
   IO.FS.writeFile (dir ++ "/kempe.json") kempeData.compress
   IO.FS.writeFile (dir ++ "/hajos.json") hajosData.compress
   IO.FS.writeFile (dir ++ "/matching.json") matchingExamples.compress

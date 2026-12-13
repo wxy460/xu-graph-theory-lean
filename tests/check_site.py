@@ -26,6 +26,25 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_distinct_script_functions(self):
+        html = (SITE / "targets.html").read_text()
+        functions = re.findall(r"^(?:async )?function (\w+)\(", html, re.M)
+        self.assertIn("chromaPanel", functions)
+        self.assertCountEqual(functions, set(functions))
+
+    def test_chromatic_polynomial(self):
+        rows = self.db["pathColors"]
+        self.assertEqual(len(rows), 5)
+        for k, entries in enumerate(rows, 1):
+            palette = range(1, k + 1)
+            ordered = [list(c) for c in itertools.product(palette, repeat=4)
+                       if all(x != y for x, y in zip(c, c[1:]))]
+            self.assertEqual(entries, ordered)
+            closed = sum(c[0] != c[3] for c in entries)
+            self.assertEqual(len(entries), k * (k - 1)**3)
+            self.assertEqual(closed, k * (k - 1) * (k*k - 3*k + 3))
+            self.assertEqual(len(entries) - closed, k * (k - 1) * (k - 2))
+
     def test_kempe_components(self):
         d = self.db["kempe"]
         a, b = d["initial"], d["finished"]

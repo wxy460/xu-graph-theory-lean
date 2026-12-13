@@ -1612,6 +1612,72 @@ function initStable(id){
   draw();
 }
 
+const countViews=new Set(["def-6.1-p262-1","problem-6.1.10","text-6.1-square","text-6.1-contract","text-6.1-tree","text-6.1-casestable"]);
+function chromaPanel(){
+  return '<figure class="viz" id="chromaPanel"><div class="vizBar" id="countPalette"></div>'+
+    '<div class="vizBar" id="countViews"></div><div id="countPictures" aria-live="polite"></div>'+
+    '<div class="vizBar" id="countSwitch"></div><div id="countEquation"></div>'+
+    '<figcaption id="countComment"></figcaption></figure>';
+}
+function initChromaPanel(id){
+  let k=id==="text-6.1-tree"?2:3,mode=0,step=0;
+  const panel=$("chromaPanel"),btn=pairButton;
+  const colors=["","#006b5a","#a3441a","#4058ac","#942767","#735500"];
+  const picture=(title,tuple,close)=>{
+    const a=tuple.length===3?[[70,121],[18,19],[122,19]]:[[18,121],[18,19],[122,19],[122,121]];
+    const chain=a.map(v=>v.join(",")).join(" ");
+    return '<div><svg viewBox="0 0 140 140" role="img" aria-label="'+title+'　'+tuple.join("、")+'">'+
+      '<polyline points="'+chain+(close?" "+a[0].join(","):"")+'"/>'+
+      (!close?'<line x1="18" x2="122" y1="121" y2="121"/>':"")+
+      a.map(([x,y],i)=>'<g transform="translate('+x+' '+y+')"><circle fill="'+colors[tuple[i]]+'" r="15"/>'+
+        '<text>'+tuple[i]+'</text></g>').join("")+'</svg><span>'+title+'</span></div>';
+  };
+  function draw(){
+    const all=db.pathColors[k-1],groups=[all,all.filter(r=>r[0]!==r[3]),all.filter(r=>r[0]===r[3])];
+    const rows=groups[mode],n=rows.length,r=rows[step];
+    $("countPalette").innerHTML='<span>颜色数</span>'+[1,2,3,4,5].map(i=>btn("k",i,i,i===k)).join("");
+    $("countViews").innerHTML=["删边后的路","首尾异色","首尾同色"].map((s,i)=>
+      btn("tab",i,s+" · "+groups[i].length,mode===i)).join("");
+    $("countEquation").textContent="π"+("₀₁₂₃₄₅"[k])+"(C₄) = "+all.length+" − "+groups[2].length+" = "+groups[1].length;
+    if(!r){
+      $("countPictures").innerHTML="<span>没有这样的染色。</span>";
+      $("countSwitch").innerHTML="";
+      $("countComment").textContent="";
+      return;
+    }
+    const closed=r[0]!==r[3],name=closed?"补回边得到四边形":"合并首尾得到三角形";
+    $("countPictures").innerHTML=picture("删边后的路",r,false)+'<b aria-hidden="true">→</b>'+
+      picture(name,closed?r:r.slice(0,3),true);
+    $("countSwitch").innerHTML=btn("pos",(step+n-1)%n,"上一种")+
+      '<select id="countPick" aria-label="方案">'+rows.map((v,i)=>'<option value="'+i+'"'+
+        (i===step?' selected':'')+'>'+v.join(" · ")+'</option>').join("")+'</select>'+
+      btn("pos",(step+1)%n,"下一种")+'<span>第 '+(step+1)+' 种，共 '+n+' 种</span>';
+    $("countComment").textContent="虚线表示删去的边。圆内的数字表示颜色。"+
+      (closed?"颜色不同，可以补回这条边。":"颜色相同，可以合并两端点。");
+  }
+  panel.onchange=e=>{
+    if(e.target.id!=="countPick")return;
+    step=+e.target.value;
+    draw();
+    $("countPick").focus({preventScroll:true});
+  };
+  panel.onclick=e=>{
+    const b=e.target.closest("button");if(!b)return;
+    const d=b.dataset;
+    if(d.k!=null){k=+d.k;step=0;}
+    if(d.tab!=null){mode=+d.tab;step=0;}
+    if(d.pos!=null)step=+d.pos;
+    draw();
+    if(!e.detail){
+      const group=d.k!=null?"countPalette":d.tab!=null?"countViews":"countSwitch";
+      const next=group==="countSwitch"?[...$(group).querySelectorAll("button")].find(x=>x.textContent===b.textContent)
+        :$(group).querySelector('[aria-pressed=true]');
+      next?.focus({preventScroll:true});
+    }
+  };
+  draw();
+}
+
 function kempePanel(){
   return '<figure class="viz" id="kempePanel"><div class="vizBar" id="kempeModes"></div>'+
     '<div id="kempeWork"><div id="kempePlot"></div><div id="kempeStudy" aria-live="polite"></div></div>'+
@@ -5108,6 +5174,7 @@ function renderDetail() {
     (Object.hasOwn(boardViews,r.id)?dominoPanel():"")+
     (["text-6.1-kempe","text-6.1-figure66","text-6.1-swap","thm-6.1.4"].includes(r.id)?kempePanel():"")+
     (["text-6.1-blocks","text-6.1-order","ex-6.1.4"].includes(r.id)?monotonePanel():"")+
+    (countViews.has(r.id)?chromaPanel():"")+
     (Object.hasOwn(colorViews,r.id)?colorPanel():"")+
     (["text-6.1-hajos","text-6.1-pairs"].includes(r.id)?hajosPanel():"")+
     (Object.hasOwn(salesViews,r.id)?salesPanel():"")+
@@ -5154,6 +5221,7 @@ function renderDetail() {
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
   if($("dominoPanel"))initDomino(r.id);
+  if($("chromaPanel"))initChromaPanel(r.id);
   if($("kempePanel"))initKempe();
   if($("monotonePanel"))initMonotone(r.id);
   if($("colorPanel"))initColors(r.id);
