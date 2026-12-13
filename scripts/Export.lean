@@ -632,8 +632,16 @@ def petersenPairs : Json :=
     (es.filter (· ∈ PetersenMatches.choice i)).map (fun e => 5*e.1.val + e.2.val)
   Json.mkObj [("edges",toJson pairs),("chosen",toJson selected)]
 
+open Xu.Figure54 in
+def barrierExample : Json :=
+  let tag : V → ℕ := Sum.elim (fun x => 9 + x.val) (fun p => p.1.val * 3 + p.2.val)
+  let line := fun e : E => (tag (ends e).1,tag (ends e).2)
+  toJson (List.ofFn fun i : I => List.ofFn fun j : I =>
+    line (i,j,none) :: List.ofFn (fun x : I => line (i,j,some x)))
+
 open Xu in
 def matchingExamples : Json := Json.mkObj [
+  ("barrier",barrierExample),
   ("petersen",petersenPairs),
   ("cover",Json.mkObj [("edges",toJson (List.ofFn fun e =>
      ((Figure57.edges e).1.val,(Figure57.edges e).2.val))),

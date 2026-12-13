@@ -26,6 +26,28 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_barrier_example(self):
+        data = self.db["matching"]["barrier"]
+        edges = {tuple(sorted(e)) for triangle in data for row in triangle for e in row}
+        self.assertEqual(len(edges), 36)
+        choices = set()
+        for order in itertools.permutations(range(3)):
+            for pick in itertools.product(range(3), repeat=3):
+                selected = [data[i][j][r] for i, j in enumerate(pick) for r in [0, 1 + order[i]]]
+                self.assertEqual(sorted(v for e in selected for v in e), list(range(12)))
+                choices.add(frozenset(tuple(sorted(e)) for e in selected))
+        def perfect(rest):
+            if not rest:
+                yield frozenset()
+                return
+            v = min(rest)
+            for e in edges:
+                if v in e and set(e) <= rest:
+                    for smaller in perfect(rest - set(e)):
+                        yield smaller | {e}
+        self.assertEqual(len(choices), 162)
+        self.assertEqual(choices, set(perfect(set(range(12)))))
+
     def test_perfect_matching_intersections(self):
         d = self.db["matching"]["petersen"]
         edges = d["edges"]

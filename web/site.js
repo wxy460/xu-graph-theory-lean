@@ -1443,6 +1443,8 @@ function initDomino(id){
   draw();
 }
 const matchViews={
+  "text-5.1-barrier":10,"text-5.1-critical":10,"text-5.1-attach":10,"text-5.1-figure54":10,
+  "text-5.1-three":10,"text-5.1-edgecut":2,"text-5.1-viahall":2,"problem-5.1.12":2,
   "text-5.1-figure51":0,"text-5.1-max":0,"def-5.1-p213-1":0,"def-5.1-p213-2":0,
   "def-5.1-p213-3":0,"def-5.1-p213-4":0,"def-5.1-p213-5":1,"def-5.1-p213-6":0,
   "text-5.1-network":2,"thm-5.1.1":2,"thm-5.1.3":2,"eq-5.1.1":3,"text-5.1-figure53":3,
@@ -1455,7 +1457,7 @@ const matchViews={
 };
 function matchPanel(){
   return '<figure class="viz" id="matchPanel"><div class="vizBar">'+
-    '<select id="matchFig" aria-label="图">'+["5.1(a)","5.1(b)","5.2","5.3","5.5","5.6","5.7(a)","5.7(b)","5.7(c)","Petersen 图"].map((n,i)=>
+    '<select id="matchFig" aria-label="图">'+["5.1(a)","5.1(b)","5.2","5.3","5.5","5.6","5.7(a)","5.7(b)","5.7(c)","Petersen 图","5.4 的例子"].map((n,i)=>
       '<option value="'+i+'">'+(i===9?n:"图 "+n)+'</option>').join("")+
     '</select><span class="vizBar" id="matchModes"></span></div>'+
     '<div id="matchPlot"></div><div class="vizBar" id="matchTools"></div>'+
@@ -1482,7 +1484,37 @@ function initMatch(id){
     return '<path class="medge '+cls+'" d="M'+a+','+b+' L'+(x+(a-x)*t)+','+(y+(b-y)*t)+'"'+
       (arrow?' marker-end="url(#matchTip)"':"")+'/>';
   }
-  let fig=matchViews[id],mode=0,round=0,chosen=new Set();
+  let fig=matchViews[id],mode=0,round=0,chosen=new Set(),pick=[1,1,1];
+  function barrier(){
+    const order=["123","132","213","231","312","321"],perm=order[round],g=data.barrier;
+    const triangles=seq(3),sel=triangles.map(i=>3*i+pick[i]);
+    const labels=seq(9).map(i=>X(i)).concat(triangles.map(i=>"s"+sub(i+1)));
+    const point=seq(9).map(i=>[84+Math.floor(i/3)*156+[-47,0,47][i%3],i%3===1?132:50])
+      .concat(triangles.map(i=>[84+156*i,258]));
+    const line=([u,v],cls)=>segment(point[u],point[v],cls);
+    const internal=g.flatMap((rows,i)=>rows.map((r,j)=>line(r[0],mode===3&&pick[i]===j?"picked":"hit")));
+    const used=triangles.map(i=>g[i][pick[i]][Number(perm[i])]);
+    let links="";
+    if(mode===0)links=g.flatMap(t=>t.flatMap(row=>row.slice(1).map(e=>line(e,"")))).join("");
+    if(mode>=2)links=used.map(e=>line(e,"picked")).join("");
+    const stage=["原图","删去 U","分支配对","完备匹配"];
+    const nodes=point.map((p,i)=>vertex(p,labels[i],mode===1&&i>=9?"erased":
+      mode>=2&&(i>=9||sel.includes(i))?"selected":i>=9?"neighbor":"",
+      i<9&&mode>=2?action("choose",i,labels[i],sel.includes(i)):"",21)).join("");
+    svg(480,306,links+internal.join("")+nodes);
+    modes.innerHTML=stage.map((n,j)=>button("mode",j,n,j===mode)).join("");
+    tools.innerHTML=mode<2?"":"<span>配对次序</span>"+order.map((n,j)=>button("order",j,n,j===round)).join("")+
+      button("op","start","恢复");
+    const show=e=>e.map(v=>labels[v]).join("−");
+    const rest=triangles.map(i=>g[i][pick[i]][0]);
+    info.classList.remove("fail");
+    info.innerHTML=mode<2?"<b>"+(mode?"o(G−U) = 3 = |U|":"ν = 12　ε = 36")+"</b><div>U = "+set(labels.slice(9))+"</div>":
+      "<b>"+(mode===3?"|M| = 6":"|U| = 3")+"</b><div>"+set(used.map(show))+"</div>"+
+      (mode===3?"<div>"+set(rest.map(show))+"</div>":"");
+    caption.textContent=["U 中的三个顶点分别与三个三角形的所有顶点相邻。","删去 U 后剩下三个奇分支。每个分支都是三角形。",
+      "点选三角形中的顶点，就能改选该三角形与 U 相配的顶点。为便于查看，配对时只画出三条用到的连接边。",
+      "点选三角形中的顶点，就能改选该三角形与 U 相配的顶点。各三角形中未选的两点由一条边相连。"][mode];
+  }
   function hall(){
     const d=data.hall[fig],network=fig===2,matching=mode===1,cover=mode===2;
     const left=seq(d.n),right=seq(d.m),S=left.filter(i=>chosen.has(i)),
@@ -1625,15 +1657,17 @@ function initMatch(id){
     caption.textContent="从六个完备匹配中任选两个。两种颜色分别标出所选匹配，加粗的线段表示它们的公共边。";
   }
   function draw(){
-    if(fig<4)hall();else if(fig===4)cubic();else if(fig===5)factors();else if(fig<9)covers();else petersen();
+    if(fig<4)hall();else if(fig===4)cubic();else if(fig===5)factors();else if(fig<9)covers();else if(fig===9)petersen();else barrier();
   }
   function reset(){
+    pick=[1,1,1];
     chosen=new Set(fig<4?data.hall[fig].S:fig>=6&&fig<9?data.cover.sets[fig-6]:[0]);round=0;
   }
   function start(){
     mode=fig===3?0:fig===2&&!["thm-5.1.1"].includes(id)?2:1;
     if(id==="eq-5.1.4"&&fig===0)mode=2;
     if(fig>=6&&fig<9)mode=0;
+    if(fig===10)mode=id==="text-5.1-barrier"?1:id==="text-5.1-attach"?2:3;
     reset();draw();
   }
   select.value=fig;select.onchange=()=>{fig=+select.value;start();};
@@ -1649,6 +1683,8 @@ function initMatch(id){
     const d=el.dataset,key=Object.keys(d)[0],val=d[key];
     if(key==="mode")mode=+val;
     else if(key==="round")round=+val;
+    else if(key==="choose")pick[Math.floor(+val/3)]=+val%3;
+    else if(key==="order")round=+val;
     else if(key==="first"){if(+val===mode)mode=round;round=+val;}
     else if(key==="second"){if(+val===round)round=mode;mode=+val;}
     else if(key==="op"){
