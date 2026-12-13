@@ -2129,7 +2129,8 @@ function initRimInk(id){
 const inkFlowViews=new Map([
   ["problem-6.3.2",-1],["text-6.3-cubes",-1],["text-6.4-figure618",0],["eq-6.4.3",0],
   ["prop-6.4.2",0],["prop-6.4.8",1],["text-6.4-figure622",1],["problem-6.4.4",3],
-  ["text-6.4-figure623",4],["thm-6.4.6",4],["text-6.4-figure624",5],["conj-6.4.1",5]]);
+  ["text-6.4-figure623",4],["thm-6.4.6",4],["text-6.4-figure624",5],["conj-6.4.1",5],["text-6.4-summands",8],["text-6.4-liftpair",8],
+  ["problem-6.4.2",6],["problem-6.4.6",8],["problem-6.4.7",8]]);
 function inkFlowPanel(){
   return '<figure class="viz" id="inkFlowPanel"><div id="ifModes" class="vizBar"></div>'+
     '<div id="ifWork"><div id="ifPlot"></div><div id="ifStudy">'+
@@ -2139,7 +2140,7 @@ function inkFlowPanel(){
 function initInkFlow(id){
   const panel=$("inkFlowPanel"),d=db.inkFlow,cubes=inkFlowViews.get(id)<0,
     titles=["图 6.18","图 6.22(a)","图 6.22(b)","图 6.22(c)","图 6.23","图 6.24"],
-    tags=["正向与反向","正 4 流 f","辅助 2 流 f′","3 流 (f+f′)/2","边 3 染色","Petersen 图的正 5 流"],
+    tags=["正向与反向","正 4 流 f","辅助 2 流 f′","3 流 (f+f′)/2","边 3 染色","Petersen 图的正 5 流","2 流 f","3 流 g","f + 2g","3f + g"],
     parts=[[0,1,5,4],[1,8,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]],
     regions=[...parts,...parts.map(p=>p.map(v=>v+9)),[8,1,0,3,2,8,17,11,12,9,10,17]],
     fills=["#d3eee7","#ffdfa8","#d2e0ff","#ffdfa8","#d2e0ff","#d3eee7"],
@@ -2179,26 +2180,27 @@ function initInkFlow(id){
   }
   function draw(){
     if(cubes){drawCubes();return;}
-    const pet=step===5,paint=step===4,pts=pet?Array.from({length:10},(_,j)=>{
+    const pet=step>=5,blend=step>=6,paint=step===4,pts=pet?Array.from({length:10},(_,j)=>{
       const a=j*2*Math.PI/5,r=j<5?168:86;return [190+r*Math.sin(a),187-r*Math.cos(a)];
     }):[[160,28],[26,260],[160,182],[294,260]];
     const arcs=(pet?d.pet:step?d.full:d.start).map(([a,b,f],i)=>!step&&flips.has(i)?[b,a,-f]:
-      [a,b,step===2?d.unit[i]:step===3?d.half[i]:paint?d.paint[i]:f]);
-    $("ifModes").innerHTML=titles.map((s,i)=>pairButton("ifmode",i,s,i===step)).join("");
-    $("ifNav").innerHTML=pairButton("ifmode",(step+5)%6,"上一步")+'<span>'+(step+1)+' / 6</span>'+pairButton("ifmode",(step+1)%6,"下一步");
+      [a,b,blend?[d.binary[i],d.ternary[i],d.binary[i]+2*d.ternary[i],3*d.binary[i]+d.ternary[i]][step-6]:step===2?d.unit[i]:step===3?d.half[i]:paint?d.paint[i]:f]);
+    $("ifModes").innerHTML=titles.map((s,i)=>pairButton("ifmode",i,s,i===step)).join("")+
+      pairButton("ifmode",8,"边值的合成",blend);
+    $("ifNav").innerHTML=blend?tags.slice(6).map((s,i)=>pairButton("ifmode",i+6,s,step===6+i)).join(""):pairButton("ifmode",(step+5)%6,"上一步")+'<span>'+(step+1)+' / 6</span>'+pairButton("ifmode",(step+1)%6,"下一步");
     let lines="",labels="";
     arcs.forEach(([a,b,z],i)=>{
-      const p=pts[a],q=pts[b],bold=pet?a===pick||b===pick:paint?pick===i:step===1||step===3?Math.abs(z)%2:!!z,
-        c=paint?stroke[z]:z<0?"var(--warn)":bold?hot:"var(--minor)",
+      const p=pts[a],q=pts[b],bold=blend?pick===i:pet?a===pick||b===pick:paint?pick===i:step===1||step===3?Math.abs(z)%2:!!z,
+        c=blend&&bold?"#b34162":paint?stroke[z]:z<0?"var(--warn)":bold?hot:"var(--minor)",
         x=(p[0]+q[0])/2,y=(p[1]+q[1])/2;
       lines+=edge(p,q,c,bold?paint?5:3.6:1.7,paint?0:17,!paint,z===0);
-      if(!step||paint)lines+='<path d="M'+p+'L'+q+'" stroke="transparent" stroke-width="18" data-ifpick="'+i+'"/>';
-      labels+='<g'+(!step||paint?' data-ifpick="'+i+'"':'')+'>'+dot([x,y],pet?10:13,paint?c:"var(--surface)")+
+      if(!step||paint||blend)lines+='<path d="M'+p+'L'+q+'" stroke="transparent" stroke-width="18" data-ifpick="'+i+'"/>';
+      labels+='<g'+(!step||paint||blend?' data-ifpick="'+i+'"':'')+'>'+dot([x,y],pet?10:13,paint?c:"var(--surface)")+
         text(x,y,fmt(z),paint?"white":c,pet?16:17)+'</g>';
     });
     const nodes=pts.map((p,i)=>{
-      const active=pet&&pick===i;
-      return '<g'+(pet?' data-ifpick="'+i+'"':'')+'>'+dot(p,16,active?hot:"var(--surface)","var(--ink)")+
+      const active=pet&&!blend&&pick===i;
+      return '<g'+(pet&&!blend?' data-ifpick="'+i+'"':'')+'>'+dot(p,16,active?hot:"var(--surface)","var(--ink)")+
         text(...p,vertex(i),active?"var(--surface)":"var(--ink)",pet?15:17)+'</g>';
     }).join("");
     $("ifPlot").innerHTML='<svg role="img" aria-label="'+tags[step]+'" viewBox="'+(pet?"0 0 380 350":"0 0 320 286")+'">'+lines+labels+nodes+'</svg>';
@@ -2209,7 +2211,14 @@ function initInkFlow(id){
       keys=names.map((n,j)=>pairButton("ifpick",j,n,paint?j===pick:flips.has(j))).join("");
       if(!step)keys+=pairButton("ifreset",0,"恢复原图");
     }else if(pet)keys=pts.map((_,j)=>pairButton("ifpick",j,vertex(j),j===pick)).join("");
-    if(paint){
+    if(blend){
+      const a=d.binary[pick],b=d.ternary[pick],z=arcs.map(e=>Math.abs(e[2])),
+        row=(s,x,idx)=>'<tr'+(step===idx?' class="ifSelected"':'')+'><th>'+s+'</th><td>'+fmt(x)+'</td></tr>';
+      keys=pairButton("ifpick",(pick+14)%15,"上一条弧")+'<span>'+(pick+1)+' / 15</span>'+pairButton("ifpick",(pick+1)%15,"下一条弧");
+      info='<b>'+names[pick]+'</b><table><tbody>'+row("f",a,6)+row("g",b,7)+row("f + 2g",a+2*b,8)+row("3f + g",3*a+b,9)+'</tbody></table>'+
+        '最小绝对值 '+Math.min(...z)+'　最大绝对值 '+Math.max(...z);
+      help="图 6.24 的定向。点选一条弧，查看两个流在这条弧上的取值。负号表示流向与箭头方向相反。";
+    }else if(paint){
       const c=d.paint[pick];
       info='<b>'+names[pick]+'　颜色 '+c+'</b><br>'+["两个偶子图共有","只在第二个偶子图中","只在第一个偶子图中"][c-1]+
         '<br>f = '+d.full[pick][2]+'　(f+f′)/2 = '+d.half[pick];
@@ -2230,7 +2239,7 @@ function initInkFlow(id){
   panel.onclick=e=>{
     const el=e.target.closest("[data-ifmode],[data-ifpick],[data-ifreset]");if(!el)return;
     const {ifmode,ifpick,ifreset}=el.dataset;
-    if(ifmode!=null){step=+ifmode;if(!cubes)pick=0;}
+    if(ifmode!=null){if(!cubes&&(step<6||+ifmode<6))pick=0;step=+ifmode;}
     if(ifpick!=null){
       if(!cubes&&!step)flips.has(+ifpick)?flips.delete(+ifpick):flips.add(+ifpick);
       else pick=+ifpick;

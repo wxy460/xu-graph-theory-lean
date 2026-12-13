@@ -1422,3 +1422,6 @@
 #inkFlowPanel.ifCubes #ifReport{max-width:520px}
 @container(max-width:508px){#ifWork{grid-template-columns:100%;gap:6px}#ifPlot svg{max-height:279px}#ifStudy{max-width:328px;margin:auto;width:100%}#inkFlowPanel .vizBar{gap:5px}}
 @container(max-width:340px){#inkFlowPanel button{font-size:12px;padding:4px 5px}#ifStudy{font-size:13px}#ifReport table{font-size:12px}}
+#ifReport tr.ifSelected{color:var(--accent);background:var(--surface)}
+#ifReport tr.ifSelected :is(td,th){font-weight:700}
+#ifNav button[data-ifmode]{font-size:13px;padding:4px 6px}

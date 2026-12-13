@@ -1015,6 +1015,7 @@ import XuGraph.Chapter06.BoundCut
 import XuGraph.Chapter06.BoundaryColor
 import XuGraph.Chapter06.BoundaryPaste
 import XuGraph.Chapter06.BoundarySwap
+import XuGraph.Chapter06.BridgeTerminals
 import XuGraph.Chapter06.Brooks
 import XuGraph.Chapter06.BrooksGreedy
 import XuGraph.Chapter06.BrooksPair
@@ -1086,9 +1087,17 @@ import XuGraph.Chapter06.FirstCount
 import XuGraph.Chapter06.FirstLimit
 import XuGraph.Chapter06.FiveColor
 import XuGraph.Chapter06.FlowArithmetic
+import XuGraph.Chapter06.FlowBoundary
+import XuGraph.Chapter06.FlowCuts
 import XuGraph.Chapter06.FlowDescent
 import XuGraph.Chapter06.FlowDrawings
+import XuGraph.Chapter06.FlowFork
+import XuGraph.Chapter06.FlowInduction
+import XuGraph.Chapter06.FlowPair
 import XuGraph.Chapter06.FlowQuestions
+import XuGraph.Chapter06.FlowRoutes
+import XuGraph.Chapter06.FlowSummands
+import XuGraph.Chapter06.FlowTransfer
 import XuGraph.Chapter06.FourCritical
 import XuGraph.Chapter06.FourEdges
 import XuGraph.Chapter06.Fritsch
@@ -1128,6 +1137,7 @@ import XuGraph.Chapter06.ListPaint
 import XuGraph.Chapter06.ListReserve
 import XuGraph.Chapter06.ListSeparator
 import XuGraph.Chapter06.ListTotal
+import XuGraph.Chapter06.MinimalLink
 import XuGraph.Chapter06.MinimumFour
 import XuGraph.Chapter06.MinimumTriangulation
 import XuGraph.Chapter06.MinorColor
@@ -1139,6 +1149,7 @@ import XuGraph.Chapter06.OddIntersection
 import XuGraph.Chapter06.OrbitEstimates
 import XuGraph.Chapter06.OrbitRatio
 import XuGraph.Chapter06.PaintBridge
+import XuGraph.Chapter06.PathDemand
 import XuGraph.Chapter06.PentagonClones
 import XuGraph.Chapter06.PentagonFrame
 import XuGraph.Chapter06.PentagonPaint
@@ -1153,12 +1164,15 @@ import XuGraph.Chapter06.RareMaximum
 import XuGraph.Chapter06.Recompute
 import XuGraph.Chapter06.Reducible
 import XuGraph.Chapter06.RegularCut
+import XuGraph.Chapter06.RejoinBridge
 import XuGraph.Chapter06.RenameVertices
+import XuGraph.Chapter06.ResidualFork
 import XuGraph.Chapter06.RevisedFlow
 import XuGraph.Chapter06.RimPalette
 import XuGraph.Chapter06.RoundPairs
 import XuGraph.Chapter06.SequentialColor
 import XuGraph.Chapter06.Simultaneous
+import XuGraph.Chapter06.SixFlow
 import XuGraph.Chapter06.SmallSupport
 import XuGraph.Chapter06.SmallTriangleFree
 import XuGraph.Chapter06.Soifer

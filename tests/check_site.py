@@ -237,6 +237,17 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(d['paint'][i], {(1,1):1,(0,1):2,(1,0):3}[f%2,d['half'][i]%2])
         for i in range(4):
             self.assertEqual(sorted(c for e,c in zip(d['full'],d['paint']) if i in e[:2]), [1,2,3])
+        s, t = d['binary'], d['ternary']
+        self.assertEqual((len(s),len(t)),(15,15))
+        self.assertTrue(all(x or y for x,y in zip(s,t)))
+        for a,b,k in [(1,0,2),(0,1,3),(1,2,6),(3,1,6)]:
+            z = [a*x+b*y for x,y in zip(s,t)]
+            balances([[i,j,c] for (i,j,_),c in zip(d['pet'],z)],10)
+            self.assertEqual(max(map(abs,z)),k-1)
+            if k == 6:
+                self.assertNotIn(0,z)
+            if a == 1 and b == 2:
+                self.assertGreater(min(z),0)
         self.assertEqual(len(d['points']), 18)
         self.assertEqual(len(d['arcs']), 27)
         self.assertEqual([e for e in d['arcs'] if not e[2]], [[8,17,0]])

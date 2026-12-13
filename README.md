@@ -33,6 +33,10 @@
 
 [习题 6.1.9](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-6.1.9) 要求证明不含三角形的平面图可以用 3 种颜色染色。证明参考 Kostochka 和 Yancey 的论文 [Ore’s Conjecture for k = 4 and Grötzsch Theorem](https://arxiv.org/pdf/1209.1173)。项目先证明[临界 4 色图的边数下界](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-6.1-ky)，再从边数估计和 Euler 公式得到四边形面。为说明哪一对对角顶点可以合并，另给出一幅可逐一查看 [42 种染色](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-6.1-diagonals)的图。
 
+## 第 6.4 节的 6 流定理
+
+[习题 6.4.7](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-6.4.7) 在第 284 页印为 6.3.7。证明参考 Matt DeVos、Jessica McDonald 和 Kathryn Nurse 的论文 [Another proof of Seymour’s 6-flow theorem](https://arxiv.org/pdf/2302.08625) 中的定理 2。项目按边数归纳，允许图不连通。在每个连通分支中，若仅有一个指定顶点，则要求该点模 3 的净流出量为 0。证明用到第 4.2 节的边形式 Menger 定理和第 6.4 节的模 k 流提升定理。
+
 ## 怎样理解进度
 
 | 标记 | 含义 |

@@ -834,6 +834,7 @@ def inkFlowData : Json :=
     ("start",toJson (List.ofFn fun i => [((left.tail i).val : ℤ),(left.head i).val,first i])),
     ("full",toJson (List.ofFn fun i => [((Xu.FlowFigures.main.tail i).val : ℤ),
       (Xu.FlowFigures.main.head i).val,positive i])),
+    ("binary",toJson (ids.map binary)),("ternary",toJson (ids.map ternary)),
     ("unit",toJson (List.ofFn unit)),("half",toJson (List.ofFn half)),
     ("paint",toJson (List.ofFn fun i => (colors i).val+1)),
     ("pet",toJson (ids.map fun i => [(vertex (arrows.tail i) : ℤ),vertex (arrows.head i),|values i|])),
