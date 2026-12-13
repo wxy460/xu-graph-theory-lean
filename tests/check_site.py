@@ -69,6 +69,31 @@ class SiteTests(unittest.TestCase):
                     for r in incidence:
                         self.assertEqual(sum(t*u for t, u in zip(row, r)), 0)
 
+    def test_minimum_rectangle(self):
+        records = self.db["flows"]["tiling"]["candidates"]
+        found = {}
+        for edges, positions in records:
+            n = len(positions)
+            self.assertNotEqual(positions[0], positions[-1])
+            diffs = [positions[b]-positions[a] for a, b in edges]
+            self.assertLess(len(set(diffs)), len(diffs))
+            for v in range(1, n-1):
+                self.assertEqual(sum((int(a == v)-int(b == v))*d
+                                     for (a, b), d in zip(edges, diffs)), 0)
+            key = (n, tuple(sorted(map(tuple, edges))))
+            self.assertNotIn(key, found)
+            found[key] = positions
+        expected = set()
+        for n in range(3, 7):
+            arcs = list(itertools.combinations(range(n), 2))
+            for size in range(2, 9):
+                for edges in itertools.combinations(arcs, size):
+                    if all(any(a == v for a, _ in edges) and any(b == v for _, b in edges)
+                           and sum(v in e for e in edges) >= 3 for v in range(1, n-1)):
+                        expected.add((n, edges))
+        self.assertEqual(len(expected), 63)
+        self.assertEqual(set(found), expected)
+
     def test_zero_current(self):
         case = self.db["flows"]["tiling"]["zero"]
         rect = case["square"]

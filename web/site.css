@@ -938,3 +938,22 @@
 #tileMatrix .now button{color:inherit}
 @container(max-width:602px){.withNet #tileBoth{display:block}#tileNet svg{max-width:345px}}
 @container(max-width:445px){#tileMatrix table{font-size:13px;width:100%}#tileMatrix :is(td,th){min-width:22px;padding:1px}#tileMatrix button{padding:3px 0}}
+#levelGrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(200px,1fr);gap:14px;align-items:center;max-width:690px;margin:14px auto}
+#levelPlot svg{display:block;width:100%;max-width:360px;margin:auto}
+#levelPlot svg g{color:var(--minor)}
+#levelPlot [data-gap]{cursor:pointer}
+#levelPlot path{stroke:currentColor;stroke-width:3;fill:none}
+#levelPlot .now path,#levelPlot [data-gap]:hover path{stroke-width:6}
+#levelPlot polygon{fill:currentColor}
+#levelPlot text{font:650 24px system-ui;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+#levelPlot .depth{font:italic 21px "Times New Roman",serif;fill:var(--accent);pointer-events:none}
+#levelPlot circle{stroke:currentColor;stroke-width:2px;fill:var(--side)}
+#levelPlot g.now,#levelPlot [data-gap]:hover{color:var(--warn)}
+#levelPlot .now circle{fill:var(--gold)}
+#levelList{display:grid;gap:4px;font-size:15px;font-variant-numeric:tabular-nums}
+#levelList button{display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid var(--border);border-radius:5px;background:var(--side);padding:6px 12px;min-height:34px;color:var(--ink);font-size:inherit}
+#levelList button:hover{border-color:var(--accent)}
+#levelList button[aria-pressed=true]{color:var(--warn);background:var(--gold);border-color:currentColor;font-weight:650}
+#levelResult{color:var(--warn);text-align:center;font-weight:600}
+@container(max-width:495px){#levelGrid{display:block}#levelPlot svg{max-width:258px}#levelList{grid-template-columns:1fr 1fr;gap:5px;font-size:13px;margin-top:9px}#levelList button{padding:4px;flex-wrap:wrap;justify-content:center;line-height:1.3;column-gap:9px;row-gap:3px}}
+@container(max-width:360px){#levelPanel .vizBar label{flex-basis:100%;text-align:center}#levelList button{flex-direction:column}}

@@ -591,6 +591,8 @@ def tilingExamples : Json := Json.mkObj [
     tileData 608 608 Tutte26.pieces, tileData 503 503 Wilson25.pieces]),
   ("seeds",Json.arr #[tileData 820 504 Sprague.SeedA.pieces, tileData 820 504 Sprague.SeedB.pieces,
     tileData 154 154 Sprague.SeedC.pieces, tileData 253 253 Sprague.SeedD.pieces]),
+  ("candidates",toJson ([3,4,5].flatMap fun n =>
+    (Tiling.LevelSearch.casesAt n).zip (Tiling.LevelSearch.values n))),
   ("zero",Json.mkObj [("ends",treeArcs NullCurrent.D),("p",toJson (List.ofFn NullCurrent.potential)),
     ("amounts",toJson (List.ofFn NullCurrent.amounts)),("order",toJson (List.range 4)),
     ("square",tileData 2 2 NullCurrent.pieces)]),

@@ -729,6 +729,10 @@ import XuGraph.Chapter04.LabelValues
 import XuGraph.Chapter04.LabellingCost
 import XuGraph.Chapter04.LabellingMethod
 import XuGraph.Chapter04.LastEntrance
+import XuGraph.Chapter04.LevelBound
+import XuGraph.Chapter04.LevelChecks
+import XuGraph.Chapter04.LevelEnergy
+import XuGraph.Chapter04.LevelSearch
 import XuGraph.Chapter04.LightestShipments
 import XuGraph.Chapter04.LineConnectivity
 import XuGraph.Chapter04.LineGrid
@@ -739,6 +743,7 @@ import XuGraph.Chapter04.MatchedDegrees
 import XuGraph.Chapter04.MaxFlow
 import XuGraph.Chapter04.MeanCycles
 import XuGraph.Chapter04.MengerLine
+import XuGraph.Chapter04.MinimumRectangle
 import XuGraph.Chapter04.NegativeCycles
 import XuGraph.Chapter04.NumericLabels
 import XuGraph.Chapter04.OddPost

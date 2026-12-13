@@ -1364,6 +1364,67 @@ const packingViews=new Set(["thm-4.2.1","eq-4.2.1","eq-4.2.2","eq-4.2.3","text-4
 const labelViews=new Set(["ex-4.4.1","ex-4.4.2","text-4.4-early","text-4.4-queue","text-4.4-stamp",
   "text-4.4-table","text-4.4-backtrack","text-4.4-capacity","text-4.4-increase","def-4.4-p187-1",
   "thm-4.4.1","thm-4.4.2","eq-4.4.1","problem-4.4.1","problem-4.4.2","problem-4.4.3"]);
+const levelViews=new Set(["problem-4.7.4","text-4.7-levels","text-4.7-search","text-4.7-harmonic"]);
+function levelPanel(){
+  return '<figure id="levelPanel" class="viz"><div class="vizBar">'+
+    '<label>顶点数 <select id="levelOrder"><option value="0">全部</option><option>4</option><option>5</option><option>6</option></select></label>'+
+    '<button id="levelPrev">上一个</button><select id="levelCase" aria-label="候选图"></select><button id="levelNext">下一个</button></div>'+
+    '<div id="levelGrid"><div id="levelPlot"></div><div id="levelList" role="group" aria-label="选择弧"></div></div>'+
+    '<div id="levelResult" aria-live="polite"></div>'+
+    '<figcaption>圆内是顶点编号，下方是整数解。选择一条弧，查看终点与起点的纵坐标之差相同的所有弧。解中的纵坐标未必严格递增，这类候选图也无法给出所需的剖分。</figcaption></figure>';
+}
+function initLevels(){
+  const rows=db.flows.tiling.candidates,sel=$("levelCase"),size=$("levelOrder");
+  const list=$("levelList"),plot=$("levelPlot");
+  const format=n=>String(n).replace("-","−");
+  function show(current){
+    const [edges,y]=rows[+sel.value],n=y.length,values=edges.map(([a,b])=>y[b]-y[a]);
+    const d=values[current??values.findIndex((v,j)=>values.lastIndexOf(v)>j)];
+    const total=values.filter(v=>v===d).length;
+    const pts=y.map((_,j)=>{
+      const a=2*Math.PI*j/n-Math.PI/2+(n===4?Math.PI/4:0);
+      return [208+153*Math.cos(a),201+153*Math.sin(a)];
+    });
+    function vertex([x,t],j){
+      const active=edges.some((e,i)=>values[i]===d&&e.includes(j));
+      return '<g class="'+(active?'now':'')+'" transform="translate('+x+' '+t+')">'+
+        '<circle r="39"/><text y="-12">'+j+'</text><text class="depth" y="14">y='+y[j]+'</text></g>';
+    }
+    function arc([a,b],i){
+      const [x,z]=pts[a],[u,v]=pts[b],r=Math.hypot(x-u,z-v),dx=(u-x)/r,dy=(v-z)/r;
+      const tx=u-41*dx,ty=v-41*dy;
+      return '<g data-gap="'+i+'" class="'+(values[i]===d?'now':'')+'"><title>'+a+' → '+b+' · '+format(values[i])+'</title>'+
+        '<path d="M'+(x+40*dx)+' '+(z+40*dy)+'L'+(tx-8*dx)+' '+(ty-8*dy)+'"/>'+
+        '<polygon points="'+[[tx,ty],[tx-14*dx-6*dy,ty-14*dy+6*dx],[tx-14*dx+6*dy,ty-14*dy-6*dx]].join(" ")+'"/></g>';
+    }
+    const ids=edges.map((_,i)=>i).sort((a,b)=>Number(values[a]===d)-Number(values[b]===d));
+    plot.innerHTML='<svg role="img" aria-label="候选图与纵坐标" viewBox="0 0 416 422">'+
+      ids.map(i=>arc(edges[i],i)).join("")+pts.map(vertex).join("")+'</svg>';
+    list.innerHTML=edges.map(([a,b],i)=>'<button data-gap="'+i+'" aria-pressed="'+(values[i]===d)+'"><b>'+a+' → '+b+
+      '</b><span>'+y[b]+' − '+y[a]+' = '+format(values[i])+'</span></button>').join("");
+    $("levelResult").textContent=(total>1?total+" 条弧的差值同为 ":"只有这一条弧的差值为 ")+format(d);
+  }
+  function filter(){
+    sel.innerHTML=rows.map(([,y],j)=>!+size.value||y.length===+size.value?
+      '<option value="'+j+'">候选图 '+(j+1)+'</option>':"").join("");
+    if(!+size.value)sel.value=String(rows.findIndex(([,y])=>y.length===6&&y.every((v,i)=>!i||v>y[i-1])));
+    show();
+  }
+  const step=k=>{sel.selectedIndex=(sel.selectedIndex+k+sel.length)%sel.length;show();};
+  $("levelPrev").onclick=()=>step(-1);
+  $("levelNext").onclick=()=>step(1);
+  size.onchange=filter;
+  sel.onchange=()=>show();
+  list.onclick=plot.onclick=e=>{
+    const el=e.target.closest("[data-gap]");
+    if(!el)return;
+    show(+el.dataset.gap);
+    if(el.tagName==="BUTTON")list.children[+el.dataset.gap].focus({preventScroll:true});
+  };
+  filter();
+}
+
+
 const tileViews={
   "def-4.7-p204-1":0,"def-4.7-p204-2":0,"def-4.7-p204-3":1,"def-4.7-p204-4":2,
   "text-4.7-figure429":0,"text-4.7-figure430":1,"text-4.7-figure431":2,"text-4.7-minimum":1,
@@ -3586,6 +3647,7 @@ function renderDetail() {
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
+    (levelViews.has(r.id)?levelPanel():"")+
     (Object.hasOwn(tileViews,r.id)?tilePanel():"")+
     (["text-4.7-table42","text-4.7-table43"].includes(r.id)?tileTable(r.id):"")+
     ((postViews.has(r.id)||undirectedMailViews.has(r.id))?postPanel():"")+
@@ -3623,6 +3685,7 @@ function renderDetail() {
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
+  if($("levelPanel"))initLevels();
   if($("tilePanel"))initTiles(r.id);
   if($("postPanel"))(undirectedMailViews.has(r.id)?initUndirectedPost:initPost)(r.id);
   if($("pricePanel"))initPrices(r.id);
