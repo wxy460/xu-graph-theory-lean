@@ -1642,3 +1642,34 @@
 #ivPlots g[data-iv]:is(:hover,:focus-visible) circle{stroke:var(--warn);stroke-width:3}
 #ivDots button{font:500 14px var(--mono)}
 @container(max-width:460px){#ivPlots{grid-template-columns:1fr;gap:12px}#ivPlots svg{max-width:242px}#ivTypes,#ivDots{gap:4px}#ivTypes button,#ivNav button,#ivDots button{padding:6px 7px;font-size:13px}}
+#vt6Panel{text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+#v6Nav,#v6Samples,#v6Laws,#v6Label:not(:empty){margin-top:10px}
+#v6Number{padding:4px;width:74px;font:15px var(--mono);border:1px solid var(--border);background:var(--bg);border-radius:6px}
+#v6Board{display:grid;grid-template-columns:1fr 1fr;align-items:end;width:min(100%,630px);gap:15px;margin:18px auto;color:var(--minor);font-size:13px}
+#v6Graph svg{margin:0 auto 8px;display:block;width:min(100%,267px)}
+#v6Graph g{outline:none;cursor:pointer}
+#v6Graph text{font:600 17px var(--mono);fill:var(--ink);text-anchor:middle;pointer-events:none}
+#v6Graph circle{fill:var(--surface);stroke:var(--minor);stroke-width:1.6}
+#v6Graph .v6Out circle{stroke:var(--accent);fill:var(--tint);stroke-width:2.5}
+#v6Graph .v6Pick circle{fill:var(--accent);stroke:var(--accent)}
+#v6Graph .v6Pick text{fill:var(--surface)}
+#v6Graph g:is(:hover,:focus-visible) circle{stroke:var(--warn);stroke-width:3}
+.v6Base{stroke:var(--minor);stroke-width:1.5;opacity:.7}
+.v6Active{stroke:var(--accent);stroke-width:3.5}
+#v6Base path{fill:var(--minor)}
+#v6Active path{fill:var(--accent)}
+.v6Matrix{width:min(100%,260px);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:0 auto 12px;align-items:center;font:15px var(--mono)}
+.v6Matrix b{color:var(--ink)}
+.v6Matrix .v6Row{color:var(--accent);background:var(--tint);border-radius:6px}
+.v6Matrix button{padding:0;font:inherit;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--minor);aspect-ratio:1;min-width:0}
+.v6Matrix button:is(:hover,:focus-visible){outline:2px solid var(--warn)}
+#v6Stats table{width:min(100%,465px);margin:0 auto 10px;border-collapse:collapse;font-size:14px;line-height:1.45}
+#v6Stats :is(th,td){padding:5px;border-bottom:1px solid var(--border);font-weight:500;text-align:center}
+#v6Stats thead th:not(:last-child){white-space:nowrap}
+#v6Stats tbody th{white-space:nowrap;font:600 14px var(--mono)}
+#v6Stats .v6Diff{background:var(--gold);color:var(--warn);font-weight:700}
+#v6Label>div:first-child,#v6Label strong{font:600 15px/1.7 var(--mono);color:var(--accent);overflow-wrap:anywhere}
+.v6Keys{width:min(100%,421px);margin:8px auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.v6Keys button{font:14px var(--mono);padding:7px 1px;border:1px solid var(--border);border-radius:5px}
+@container(max-width:493px){#v6Board{grid-template-columns:1fr;align-items:center}#v6Graph svg{max-width:220px}.v6Matrix{max-width:238px;font-size:14px}#v6Stats table{font-size:13px}#v6Stats :is(th,td){padding:4px}#v6Stats tbody th{font-size:13px}}
+@container(max-width:350px){.v6Keys{grid-template-columns:repeat(2,minmax(0,1fr))}#v6Label>div:first-child,#v6Label strong{font-size:13px}#v6Sets button{padding-inline:5px}}

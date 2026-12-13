@@ -3064,6 +3064,110 @@ function initInvol(id){
   draw();
 }
 
+const vt6Views=new Map(["minimum","empty","six","sixrows","sixboard"].map(k=>["text-7.3-"+k,k==="empty"?0:549]));
+function vt6Panel(){
+  return '<figure id="vt6Panel" class="viz"><div id="v6Sets" class="vizBar"></div>'+
+    '<div id="v6Nav" class="vizBar"></div><div id="v6Samples" class="vizBar"></div>'+
+    '<div id="v6Board"><div id="v6Graph"></div><div id="v6Table"></div></div>'+
+    '<div id="v6Stats"></div><div id="v6Note" aria-live="polite"></div>'+
+    '<div id="v6Laws" class="vizBar"></div><div id="v6Label"></div><figcaption id="v6Help"></figcaption></figure>';
+}
+function initVt6(id){
+  const panel=$("vt6Panel"),data=db.vt6,points=[0,1,2,3,4,5],names=["A₀","A₁","A₂","B₀","B₁","B₂"],
+    title=["全部邻接表","点可迁","出度与入度分别相等","闭链数不同"],
+    deg=([a,b])=>a[0]===b[0]&&a[1]===b[1],ok=t=>deg(t)&&t[0][2]===t[1][2],
+    nums=data.map((_,i)=>i),sets=[nums,nums.filter(i=>ok(data[i])),nums.filter(i=>deg(data[i])),
+      nums.filter(i=>deg(data[i])&&!ok(data[i]))],
+    bit=(x,y)=>(x<3?y<3?-1:2:y<3?5:7)+(y-x+6)%3,
+    coord=i=>"("+Number(i>=3)+","+i%3+")",
+    button=(k,v,label,on)=>'<button data-vt="'+k+'" data-v="'+v+'"'+(on===undefined?"":' aria-pressed="'+on+'"')+'>'+label+'</button>';
+  let n=vt6Views.get(id),filter=0,pick=0,law=-1;
+  const arc=(x,y)=>x!==y&&!!(n&(1<<bit(x,y)));
+  function graph(){
+    const pts=[[41,93],[145,33],[249,93],[41,197],[145,257],[249,197]];
+    let s='<svg viewBox="0 0 290 290" role="group" aria-label="点选一个顶点，查看它的出弧。"><defs>';
+    for(const a of ["Base","Active"])s+='<marker id="v6'+a+'" orient="auto" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" viewBox="0 0 10 10"><path d="M0 0L10 5L0 10Z"/></marker>';
+    s+='</defs>';
+    for(const x of [...points.filter(i=>i!==pick),pick])for(const y of points){
+      if(!arc(x,y))continue;
+      const [a,b]=pts[x],[c,d]=pts[y],r=Math.hypot(c-a,d-b),u=(c-a)/r,v=(d-b)/r,
+        w=arc(y,x)?6:0,l=Math.sqrt(21*21-w*w),mode=x===pick?"Active":"Base";
+      s+='<line class="v6'+mode+'" x1="'+(a+u*l-v*w)+'" y1="'+(b+v*l+u*w)+'" x2="'+(c-u*l-v*w)+'" y2="'+(d-v*l+u*w)+'" marker-end="url(#v6'+mode+')"/>';
+    }
+    pts.forEach(([x,y],i)=>{
+      s+='<g transform="translate('+x+' '+y+')" role="button" tabindex="0" data-vt="pick" data-v="'+i+
+        '" aria-pressed="'+(pick===i)+'" aria-label="'+names[i]+'" class="'+(pick===i?"v6Pick":arc(pick,i)?"v6Out":"")+
+        '"><circle r="19"/><text y="6">'+names[i]+'</text></g>';
+    });
+    return s+'</svg><div>点选一个顶点，查看它的出弧。</div>';
+  }
+  function matrix(){
+    let s='<div class="v6Matrix" role="group" aria-label="邻接矩阵"><span>↘</span>'+names.map(v=>'<b>'+v+'</b>').join("");
+    for(const x of points){
+      s+='<b class="'+(pick===x?"v6Row":"")+'">'+names[x]+'</b>';
+      for(const y of points){
+        const a=arc(x,y);
+        s+=x===y?'<span>0</span>':'<button data-vt="cell" data-v="'+(x*6+y)+'" data-bit="'+bit(x,y)+
+          '" aria-pressed="'+a+'" aria-label="'+names[x]+' → '+names[y]+'">'+Number(a)+'</button>';
+      }
+    }
+    return s+'</div><div>点选一个非对角元，可同时改变三条弧。</div>';
+  }
+  function draw(){
+    const t=data[n],set=sets[filter],index=set.indexOf(n),valid=ok(t);
+    $("v6Sets").innerHTML=sets.map((z,i)=>button("filter",i,title[i]+" "+z.length,i===filter)).join("");
+    $("v6Nav").innerHTML=button("move",-1,"上一张")+"第 "+(index+1)+" 张，共 "+set.length+" 张"+button("move",1,"下一张")+
+      '<label>表号 <input id="v6Number" type="number" min="0" max="1023" value="'+n+'"></label>';
+    $("v6Samples").innerHTML=button("sample",549,"两个有向三角形",n===549)+button("sample",581,"闭链数不同",n===581)+button("sample",0,"无边图",!n);
+    $("v6Graph").innerHTML=graph();
+    $("v6Table").innerHTML=matrix();
+    $("v6Stats").innerHTML='<table><thead><tr><th>起点</th><th>出度</th><th>入度</th><th>长为 3 的有向闭链数</th></tr></thead><tbody>'+
+      [0,1].map(i=>'<tr><th>'+names.slice(3*i,3*i+3).join(" ")+'</th>'+t[i].map((x,j)=>'<td class="'+(t[0][j]===t[1][j]?"":"v6Diff")+'">'+x+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+    $("v6Note").textContent=!n?"全零表的 S 为空，不符合第 304 页的定义。":valid?
+      "所有顶点的计数相同，在这组表中足以推出该图点可迁。":deg(t)?"各点的出度与入度分别相等，但长为 3 的有向闭链数不同。":"两组的计数不同，图不是点可迁的。";
+    const laws=[0,1].flatMap(j=>t[j+2].map(k=>3*j+k));
+    if(!laws.includes(law))law=laws[0]??-1;
+    $("v6Laws").innerHTML=laws.map(v=>button("law",v,(v<3?"ℤ₂ × ℤ₃":"S₃")+"　k = "+v%3,v===law)).join("");
+    let detail="";
+    if(valid){
+      const s=law>=3,k=law%3,skew=i=>i<3?i:3+(i+k)%3,
+        S=points.filter(i=>arc(0,skew(i))).map(coord);
+      detail='<div>(b,i) · (c,j) = (b+c, '+(s?"i+(−1)ᵇj":"i+j")+')</div>'+
+        '<div>第一坐标模 2，第二坐标模 3。第二组平移 '+k+' 位。</div>'+
+        '<div class="v6Keys">'+points.map(i=>button("pick",skew(i),coord(i)+" ↦ "+names[skew(i)],pick===skew(i))).join("")+'</div>'+
+        '<strong>S = '+(S.length?"{"+S.join(", ")+"}":"∅")+'</strong>';
+    }
+    $("v6Label").innerHTML=detail;
+    $("v6Help").textContent="表号从 0 开始。按 A₀、B₀ 到其余五点的邻接关系依次取十个二进制位，从低位到高位排列。";
+  }
+  function select(v){
+    n=v;
+    if(!sets[filter].includes(n))filter=0;
+  }
+  function action(el){
+    const key=el.dataset.vt,v=+el.dataset.v;
+    if(key==="filter"){filter=v;if(!sets[v].includes(n))n=sets[v][0]}
+    if(key==="move"){const a=sets[filter];n=a[(a.indexOf(n)+v+a.length)%a.length]}
+    if(key==="pick")pick=v;
+    if(key==="sample")select(v);
+    if(key==="cell"){pick=Math.floor(v/6);select(n^(1<<bit(pick,v%6)))}
+    if(key==="law")law=v;
+    draw();
+    panel.querySelector('[data-vt="'+key+'"][data-v="'+v+'"]')?.focus({preventScroll:true});
+  }
+  panel.addEventListener("click",e=>{const el=e.target.closest("[data-vt]");if(el)action(el)});
+  panel.addEventListener("change",e=>{
+    if(e.target.id!=="v6Number")return;
+    if(e.target.validity.valid&&e.target.value!=="")select(e.target.valueAsNumber);
+    draw();
+  });
+  panel.addEventListener("keydown",e=>{
+    if(e.target.matches("g[data-vt]")&&["Enter"," "].includes(e.key)){e.preventDefault();action(e.target)}
+    if(e.target.id==="v6Number"&&e.key==="Enter")e.target.blur();
+  });
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -6934,6 +7038,7 @@ function renderDetail() {
     (cayViews.has(r.id)?cayPanel():"")+
     (frViews.has(r.id)?frPanel():"")+
     (involViews.has(r.id)?involPanel():"")+
+    (vt6Views.has(r.id)?vt6Panel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -7000,6 +7105,7 @@ function renderDetail() {
   if($("cayPanel"))initCay(r.id);
   if($("frPanel"))initFr(r.id);
   if($("involPanel"))initInvol(r.id);
+  if($("vt6Panel"))initVt6(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

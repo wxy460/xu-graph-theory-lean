@@ -931,6 +931,13 @@ def involData : Json :=
     if (b,i) ∈ steps then some [b.val,i.val] else none
   Json.mkObj [("edges",toJson es),("steps",toJson diffs)]
 
+open Xu.Cayley.Small.Six in
+def vt6Data : Json :=
+  toJson ((List.range 1024).map fun i =>
+    let t := Xu.Cayley.Small.Six.read i
+    let stats := fun b => [out t b, into t b, closed t b]
+    [stats false, stats true, (choices t false).map Fin.val, (choices t true).map Fin.val])
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1137,6 +1144,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/cay.json") cayData.compress
   IO.FS.writeFile (dir ++ "/fr.json") frData.compress
   IO.FS.writeFile (dir ++ "/invol.json") involData.compress
+  IO.FS.writeFile (dir ++ "/vt6.json") vt6Data.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

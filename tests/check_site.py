@@ -483,6 +483,38 @@ class SiteTests(unittest.TestCase):
             meet = a == b and i != j and not set(table["edges"][i]).isdisjoint(table["edges"][j])
             self.assertEqual(meet, [(b - a) % 2, (j - i) % 6] in table["steps"])
 
+    def test_six_vertex_cayley_tables(self):
+        from collections import Counter
+        tables = self.db["vt6"]
+        self.assertEqual(len(tables), 2**10)
+        same_degrees = 0
+        histogram = Counter()
+        for mask, (a, b, cyclic, symmetric) in enumerate(tables):
+            bits = [(mask >> i) & 1 for i in range(10)]
+            row = [[0] + bits[:2], bits[2:5], bits[5:8], [0] + bits[8:]]
+            vertices = range(6)
+            pairs = list(itertools.product(vertices, repeat=2))
+            adj = {(x, y): row[2*(x//3) + y//3][(y-x) % 3] for x, y in pairs}
+            for x in vertices:
+                closed = sum(adj[x, y]*adj[y, z]*adj[z, x] for y, z in pairs)
+                self.assertEqual([sum(adj[x, y] for y in vertices),
+                                  sum(adj[y, x] for y in vertices), closed], a if x < 3 else b)
+            for sign, choices in enumerate((cyclic, symmetric)):
+                expected = []
+                diff = {(x, y): ((x//3+y//3) % 2)*3 + ((x-y if sign and x >= 3 else y-x) % 3)
+                        for x, y in pairs}
+                for k in range(3):
+                    skew = [0, 1, 2] + [3+(i+k) % 3 for i in range(3)]
+                    if all(adj[skew[x], skew[y]] == adj[0, skew[diff[x, y]]] for x, y in pairs):
+                        expected.append(k)
+                self.assertEqual(expected, choices)
+            self.assertEqual(a == b, bool(cyclic or symmetric))
+            same_degrees += a[:2] == b[:2]
+            histogram[bool(cyclic), bool(symmetric)] += 1
+        self.assertEqual(same_degrees, 120)
+        self.assertEqual(histogram, {(False, False): 928, (True, False): 64,
+                                     (False, True): 16, (True, True): 16})
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]
