@@ -194,6 +194,19 @@ class SiteTests(unittest.TestCase):
                 else:
                     self.assertIn(2, available)
 
+    def test_rim_ink(self):
+        colors = set(range(1, 5))
+        tables = self.db["rimInk"]
+        self.assertEqual([len(rows) for rows in tables], [12, 24, 84, 240])
+        for n, rows in enumerate(tables, 2):
+            expected = {seq for seq in itertools.product(colors, repeat=n)
+                        if all(a != seq[i-1] for i, a in enumerate(seq))}
+            self.assertEqual(expected, {tuple(r["rim"]) for r in rows})
+            self.assertEqual(len(rows), len(expected))
+            for r in rows:
+                self.assertEqual(r["free"], sorted(colors.difference(r["rim"])))
+        self.assertEqual([sum(not r["free"] for r in rows) for rows in tables], [0, 0, 24, 120])
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

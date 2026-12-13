@@ -822,6 +822,10 @@ def auditCase {n m : ℕ} (t : Trial (Fin n) (Fin m)) : Json :=
 open Xu.KempeAudit in
 def auditData : Json := toJson [auditCase Soifer.trial,auditCase Heawood.trial,auditCase Fritsch.trial]
 
+open Xu.RimPalette in
+def rimInkData : Json := toJson ([1,2,3,4].map fun n => (table n).map fun f => Json.mkObj
+  [("rim",toJson (List.ofFn fun i => (f i).val+1)),("free",toJson ((free f).map fun i => i.val+1))])
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1007,6 +1011,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/race.json") raceData.compress
   IO.FS.writeFile (dir ++ "/tait.json") taitData.compress
   IO.FS.writeFile (dir ++ "/audit.json") auditData.compress
+  IO.FS.writeFile (dir ++ "/rimInk.json") rimInkData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

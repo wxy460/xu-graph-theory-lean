@@ -1387,3 +1387,17 @@
 #kaStatus div{margin:0 auto 7px}
 @container(max-width:610px){#kaWork{grid-template-columns:1fr}#kaTabs{flex-direction:row;flex-wrap:wrap;justify-content:center}#kaTabs button{font-size:13px;padding:5px 7px}#kaRing{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}#kaRing>div+div{margin:0}#kaStatus{margin-top:8px}}
 @container(max-width:340px){#kaNames button,#kaTabs button{padding:5px;font-size:12px}#kaRing{gap:3px}}
+
+#riTypes button{font:600 16px var(--mono);min-width:42px}
+#riModes{margin:10px auto 8px}
+#riWork{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(232px,1fr);max-width:625px;align-items:center;gap:12px;margin:auto}
+#riPlot svg{display:block;width:100%;max-width:300px;margin:auto}
+#riPlot text{font:600 19px var(--mono);text-anchor:middle}
+#riNotes{font-size:14px;text-align:center;line-height:1.7;font-variant-numeric:tabular-nums}
+#riStats,#riHelp{text-wrap:balance}
+#riStats{border-radius:6px;background:var(--tint);padding:6px 8px}
+#riStats b{color:var(--accent);font-size:16px}
+#riNav,#riFree{margin:12px 0}
+#riFree:empty{display:none}
+#riHelp{min-height:3.4em;color:var(--minor)}
+@container(max-width:490px){#riWork{grid-template-columns:1fr;gap:2px}#riPlot svg{max-width:237px}#rimInkPanel button{padding:4px 7px}}

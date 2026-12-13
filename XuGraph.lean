@@ -1010,6 +1010,11 @@ import XuGraph.Chapter06.AtlasProof
 import XuGraph.Chapter06.AtlasSignature
 import XuGraph.Chapter06.AtlasSteps
 import XuGraph.Chapter06.AutomorphismSum
+import XuGraph.Chapter06.BeltFour
+import XuGraph.Chapter06.BoundCut
+import XuGraph.Chapter06.BoundaryColor
+import XuGraph.Chapter06.BoundaryPaste
+import XuGraph.Chapter06.BoundarySwap
 import XuGraph.Chapter06.Brooks
 import XuGraph.Chapter06.BrooksGreedy
 import XuGraph.Chapter06.BrooksPair
@@ -1020,6 +1025,7 @@ import XuGraph.Chapter06.ChromaticShape
 import XuGraph.Chapter06.Chvatal
 import XuGraph.Chapter06.Color
 import XuGraph.Chapter06.ColorBlocks
+import XuGraph.Chapter06.ColorBoundary
 import XuGraph.Chapter06.ColorCheck
 import XuGraph.Chapter06.ColorCountExamples
 import XuGraph.Chapter06.ColorCounting
@@ -1031,6 +1037,7 @@ import XuGraph.Chapter06.ColorFigures
 import XuGraph.Chapter06.ColorOrientation
 import XuGraph.Chapter06.ColorTable
 import XuGraph.Chapter06.ComplementStars
+import XuGraph.Chapter06.ConfigWheel
 import XuGraph.Chapter06.CriticalColor
 import XuGraph.Chapter06.CriticalComplete
 import XuGraph.Chapter06.CriticalCycles
@@ -1046,6 +1053,7 @@ import XuGraph.Chapter06.DegreeScales
 import XuGraph.Chapter06.DegreeTail
 import XuGraph.Chapter06.DegreeTies
 import XuGraph.Chapter06.DescendingPaths
+import XuGraph.Chapter06.DiskPattern
 import XuGraph.Chapter06.EdgeAtlas
 import XuGraph.Chapter06.EdgeConventions
 import XuGraph.Chapter06.EdgeExamples
@@ -1108,6 +1116,8 @@ import XuGraph.Chapter06.ListPaint
 import XuGraph.Chapter06.ListReserve
 import XuGraph.Chapter06.ListSeparator
 import XuGraph.Chapter06.ListTotal
+import XuGraph.Chapter06.MinimumFour
+import XuGraph.Chapter06.MinimumTriangulation
 import XuGraph.Chapter06.MinorColor
 import XuGraph.Chapter06.MonotoneBlocks
 import XuGraph.Chapter06.MonotonePaths
@@ -1115,6 +1125,7 @@ import XuGraph.Chapter06.MovedEdges
 import XuGraph.Chapter06.OddIntersection
 import XuGraph.Chapter06.OrbitEstimates
 import XuGraph.Chapter06.OrbitRatio
+import XuGraph.Chapter06.PaintBridge
 import XuGraph.Chapter06.PentagonClones
 import XuGraph.Chapter06.PentagonFrame
 import XuGraph.Chapter06.PentagonPaint
@@ -1124,8 +1135,10 @@ import XuGraph.Chapter06.PrescribedColors
 import XuGraph.Chapter06.RaceTables
 import XuGraph.Chapter06.RareMaximum
 import XuGraph.Chapter06.Recompute
+import XuGraph.Chapter06.Reducible
 import XuGraph.Chapter06.RegularCut
 import XuGraph.Chapter06.RenameVertices
+import XuGraph.Chapter06.RimPalette
 import XuGraph.Chapter06.RoundPairs
 import XuGraph.Chapter06.SequentialColor
 import XuGraph.Chapter06.Simultaneous
@@ -1150,6 +1163,8 @@ import XuGraph.Chapter06.TotalStars
 import XuGraph.Chapter06.TreeColors
 import XuGraph.Chapter06.TriangleBundles
 import XuGraph.Chapter06.TwoDiagonals
+import XuGraph.Chapter06.TwoRim
+import XuGraph.Chapter06.Unavoidable
 import XuGraph.Chapter06.UniqueEdges
 import XuGraph.Chapter06.Vizing
 import XuGraph.Chapter06.VizingAdjacency

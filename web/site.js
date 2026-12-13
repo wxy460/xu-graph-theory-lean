@@ -2071,6 +2071,61 @@ function initAudit(id){
   draw();
 }
 
+const rimInkViews=new Map([["text-6.3-figure614",0],["def-6.3-p271-1",0],["def-6.3-p271-2",0],
+  ["text-6.3-available",2],["text-6.3-fourbelt",2],["problem-6.3.8",0],["text-6.3-ring",1],
+  ["def-6.3-p273-1",2],["text-6.3-reducible",1],["text-6.3-criterion",3]]);
+function rimInkPanel(){
+  return '<figure class="viz" id="rimInkPanel"><div id="riTypes" class="vizBar"></div>'+
+    '<div id="riModes" class="vizBar"></div><div id="riWork"><div id="riPlot"></div>'+
+    '<div id="riNotes" aria-live="polite"><div id="riStats"></div><div id="riNav" class="vizBar"></div>'+
+    '<div id="riFree" class="vizBar"></div><div id="riHelp"></div></div></div>'+
+    '<figcaption>图 6.14　圆内数字表示颜色，空心点表示尚未染色的中心。</figcaption></figure>';
+}
+function initRimInk(id){
+  const panel=$("rimInkPanel"),inks=["var(--ink)","#195646","#974c03","#1a52a0","#872f64"],
+    fills=["var(--surface)","#cdf0dc","#ffdf99","#b5dcff","#f2c2d8"];
+  let type=rimInkViews.get(id),mode=0,row=0,ink=0;
+  function draw(){
+    const items=db.rimInk[type],full=items.filter(c=>!c.free.length),ok=items.length-full.length;
+    if(!full.length&&mode===2)mode=0;
+    const rows=mode===0?items:mode===1?items.filter(c=>c.free.length):full;
+    const n=rows.length,{rim,free}=rows[row],m=rim.length;
+    $("riTypes").innerHTML=[..."OPQR"].map((s,j)=>pairButton("riform",j,s,j===type)).join("");
+    $("riModes").innerHTML=["全部","可以直接染色","用尽四种颜色"].map((s,i)=>
+      i===2&&!full.length?"":pairButton("rimode",i,s+" ("+[items.length,ok,full.length][i]+")",mode===i)).join("");
+    $("riStats").innerHTML="共 <b>"+items.length+"</b> 种边界染色，其中 <b>"+full.length+"</b> 种用尽四种颜色。";
+    $("riNav").innerHTML=pairButton("ridir",-1,"上一种")+'<span>'+(row+1)+' / '+n+'</span>'+pairButton("ridir",1,"下一种");
+    $("riHelp").textContent=free.length?"选一种边界上未出现的颜色给 u 染色。":"边界上已有四种颜色。若要给 u 染色，必须先改变边界染色。";
+    $("riFree").innerHTML=free.length?'<span>中心 u</span>'+[0,...free].map(c=>
+      pairButton("riink",c,c||"暂不染色",c===ink)).join(""):"";
+    const coords=rim.map((_,i)=>{
+      const a=2*Math.PI*i/m-(m===2?Math.PI:m===4?Math.PI*0.75:Math.PI/2);
+      return [150+113*Math.cos(a),150+113*Math.sin(a)];
+    });
+    const bounds=m===2?"0 62 300 176":m===3?"0 0 300 245":m===4?"18 18 264 264":"0 0 300 280";
+    const node=([x,y],c)=>'<g><circle cx="'+x+'" cy="'+y+'" r="20" stroke="'+inks[c]+'" stroke-width="2.3" fill="'+fills[c]+'"/>'+
+      '<text x="'+x+'" y="'+(y+6)+'" fill="'+inks[c]+'">'+(c||'u')+'</text></g>';
+    const ring=m===2?'<path d="M37 150Q150 24 263 150Q150 276 37 150Z"/>':'<polygon points="'+coords.join(" ")+'"/>';
+    $("riPlot").innerHTML='<svg role="img" aria-label="构形 '+"OPQR"[type]+'　边界染色 '+rim.join("、")+'　中心 u '+(ink||"暂不染色")+'" viewBox="'+bounds+'">'+
+      '<g fill="none" stroke="var(--minor)" stroke-width="2.7">'+ring+
+      coords.map(p=>'<path d="M150 150L'+p+'"/>').join("")+'</g>'+node([150,150],ink)+coords.map((p,i)=>node(p,rim[i])).join("")+'</svg>';
+  }
+  panel.addEventListener("click",e=>{
+    const el=e.target.closest("button");if(!el)return;
+    const {riform,rimode,ridir,riink}=el.dataset;
+    if(riform!=null){type=+riform;mode=0;row=0;}
+    if(rimode!=null){mode=+rimode;row=0;}
+    if(ridir!=null){
+      const n=db.rimInk[type].filter(c=>!mode||Boolean(c.free.length)===(mode===1)).length;
+      row=(row+n+Number(ridir))%n;
+    }
+    ink=riink==null?0:+riink;
+    const key=Object.keys(el.dataset)[0];draw();
+    if(e.detail===0)panel.querySelector('button[data-'+key+'="'+el.dataset[key]+'"]')?.focus({preventScroll:true});
+  });
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -5927,6 +5982,7 @@ function renderDetail() {
     (raceViews.has(r.id)?racePanel():"")+
     (taitViews.has(r.id)?taitPanel():"")+
     (auditViews.has(r.id)?auditPanel():"")+
+    (rimInkViews.has(r.id)?rimInkPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -5983,6 +6039,7 @@ function renderDetail() {
   if($("racePanel"))initRace(r.id);
   if($("taitPanel"))initTait(r.id);
   if($("auditPanel"))initAudit(r.id);
+  if($("rimInkPanel"))initRimInk(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
