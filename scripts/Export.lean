@@ -640,7 +640,22 @@ def barrierExample : Json :=
     line (i,j,none) :: List.ofFn (fun x : I => line (i,j,some x)))
 
 open Xu in
+def matchingRecord {n l : ℕ} (B : MatchTable n n l) (M : Finset (Fin l)) (many : Bool) : Json :=
+  let r := B.execute many M
+  let step := fun z : Finset (Fin l) × Hungarian.Outcome (Fin n) (Fin n) (Fin l) =>
+    Json.mkObj [("M",toJson (arcIds z.1)),
+      ("path",toJson ((z.2.path.getD []).reverse.map Fin.val)),
+      ("states",toJson ((z.2.past ++ [(z.2.state.S,z.2.state.T)]).map
+        fun p => (arcIds p.1,arcIds p.2)))]
+  Json.mkObj [("graph",matchTable B),("many",toJson many),("log",toJson (r.log.map step))]
+
+open Xu in
 def matchingExamples : Json := Json.mkObj [
+  ("hungarian",Json.arr #[
+    matchingRecord Hungarian.fig514 Hungarian.initial514 false,
+    matchingRecord Hungarian.fig515 Hungarian.initial515 false,
+    matchingRecord Hungarian.left ∅ false,matchingRecord Hungarian.right ∅ false,
+    matchingRecord Hungarian.right ∅ true]),
   ("latin",toJson (List.ofFn (fun k => List.ofFn fun i =>
     List.ofFn fun j => (LatinFive.solution k i j).val+1))),
   ("difference",Json.mkObj [

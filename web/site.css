@@ -996,6 +996,9 @@
 #matchTools .evenkey,#matchInfo{color:var(--accent);background:var(--tint)}
 #matchInfo{padding:9px 10px;margin-top:12px;border-radius:6px;text-align:center;overflow-wrap:anywhere;font-size:15px;line-height:1.8;font-variant-numeric:tabular-nums}
 #matchPanel figcaption{text-align:center}
+#matchTools button:disabled{opacity:.46;cursor:default}
+#matchTools:has([data-move]){justify-content:center}
+#matchTools:has([data-move]) span{font-size:13px;font-variant-numeric:tabular-nums}
 @container(max-width:360px){#matchInfo{font-size:14px}#matchPlot .mnode text{font-size:23px}}
 
 #dominoPanel{--darkTile:#45726c;--lightTile:#dbebe5}

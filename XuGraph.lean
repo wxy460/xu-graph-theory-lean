@@ -905,6 +905,11 @@ import XuGraph.Chapter05.Gallai
 import XuGraph.Chapter05.HallFigures
 import XuGraph.Chapter05.HallOn
 import XuGraph.Chapter05.HallTutte
+import XuGraph.Chapter05.Hungarian
+import XuGraph.Chapter05.HungarianCost
+import XuGraph.Chapter05.HungarianCover
+import XuGraph.Chapter05.HungarianExamples
+import XuGraph.Chapter05.HungarianTable
 import XuGraph.Chapter05.IndependenceBounds
 import XuGraph.Chapter05.Independent
 import XuGraph.Chapter05.IndependentFigures
@@ -944,6 +949,8 @@ import XuGraph.Chapter05.RingSuccessors
 import XuGraph.Chapter05.RoundFigure
 import XuGraph.Chapter05.RoundRobin
 import XuGraph.Chapter05.SaturateLargest
+import XuGraph.Chapter05.SearchFrame
+import XuGraph.Chapter05.SearchTrail
 import XuGraph.Chapter05.SharpConnectivity
 import XuGraph.Chapter05.Sides
 import XuGraph.Chapter05.Stochastic

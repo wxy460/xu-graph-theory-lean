@@ -26,6 +26,57 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_hungarian_search(self):
+        cases = self.db["matching"]["hungarian"]
+        self.assertEqual(len(cases), 5)
+        for d, count in zip(cases, (4, 5, 5, 4, 5)):
+            graph, log = d["graph"], d["log"]
+            n, edges = graph["n"], graph["edges"]
+            matching = set(log[0]["M"])
+            for r, step in enumerate(log):
+                self.assertEqual(set(step["M"]), matching)
+                left = {edges[i][0] for i in matching}
+                right = {edges[i][1]: i for i in matching}
+                self.assertEqual(len(left), len(matching))
+                self.assertEqual(len(right), len(matching))
+                roots = sorted(set(range(n)) - left)
+                seen, used = set(roots if d["many"] else roots[:1]), set()
+                tracks = {x: [] for x in seen}
+                for j, state in enumerate(step["states"]):
+                    self.assertEqual(state, [sorted(seen), sorted(used)])
+                    e = next((i for i, (x, y) in enumerate(edges) if x in seen and y not in used), None)
+                    if e is None:
+                        self.assertFalse(step["path"])
+                        self.assertEqual(r, len(log) - 1)
+                        self.assertEqual(j, len(step["states"]) - 1)
+                        self.assertEqual(len(seen) - len(used), len(roots) if d["many"] else min(len(roots), 1))
+                        break
+                    x, y = edges[e]
+                    if y not in right:
+                        self.assertEqual(step["path"], tracks[x] + [e])
+                        self.assertEqual(j, len(step["states"]) - 1)
+                        matching ^= set(step["path"])
+                        self.assertEqual(len(matching), len(left) + 1)
+                        break
+                    z = edges[right[y]][0]
+                    self.assertNotIn(z, seen)
+                    seen.add(z)
+                    used.add(y)
+                    tracks[z] = tracks[x] + [e, right[y]]
+                else:
+                    self.fail("missing search state")
+            self.assertEqual(len(matching), count)
+            self.assertFalse(log[-1]["path"])
+            if d["many"]:
+                self.assertEqual(n - len(seen) + len(used), count)
+                for side in (0, 1):
+                    deg = [sum(e[side] == v for e in edges) for v in range(n)]
+                    self.assertEqual(max(deg), 3)
+                    self.assertTrue({v for v in range(n) if deg[v] == 3} <= {edges[i][side] for i in matching})
+        self.assertEqual(cases[0]["log"][-1]["states"][-1], [[0, 2, 3], [1, 2]])
+        self.assertEqual([s["path"] for s in cases[1]["log"]], [[0, 9, 1], [2], []])
+        self.assertEqual(cases[-1]["graph"], cases[-2]["graph"])
+
     def test_matching_symmetric_difference(self):
         d = self.db["matching"]["difference"]
         edges = d["graph"]["edges"]

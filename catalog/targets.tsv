@@ -1315,11 +1315,15 @@ thm-5.3.3	5.3	233	定理	5.3.3	饱和所有最大度点的最大匹配	任一至
 text-5.3-sets	5.3	233	正文		交错路的方向与可达顶点集	将 M 中的边从 Y 指向 X，其余边从 X 指向 Y。由 x 可达的点恰好组成 Z，包括 x 本身。S 中除 x 以外的所有点与 T 中所有饱和点一一配对。	Xu.UGraph.Sides.Arrow Xu.UGraph.Sides.Z Xu.UGraph.Sides.Xfrom Xu.UGraph.Sides.Yfrom Xu.UGraph.Sides.reach_iff Xu.UGraph.Sides.augment_iff Xu.UGraph.Sides.reached_card	proved
 text-5.3-hall	5.3	233	正文		由交错路证明 Hall 定理	若每个 S⊆X 都满足 |N(S)|≥|S|，则最大匹配必饱和 X。否则，从 X 中的一个非饱和点出发，利用定理 5.3.1 和 5.3.2 就能找到一个满足 |N(S)|=|S|−1 的点集 S。	Xu.UGraph.Sides.hall_from_paths	proved
 text-5.3-count	5.3	233	正文		由最大度点构成的点集与邻集的大小	设 S 是 X 中由最大度点组成的点集，最大度 Δ>0。从 S 出发的边有 Δ|S| 条，均与 N(S) 中的点关联，故 Δ|S|≤Δ|N(S)|。这里按边号计数，允许重边。	Xu.UGraph.Sides.left_total Xu.UGraph.Sides.right_total Xu.UGraph.Sides.neighborhood_total Xu.UGraph.Sides.peak_hall	proved
-def-5.3-p234-1	5.3	234	算法		匈牙利算法			indexed
-cor-5.3.4	5.3	234	推论	5.3.4	2 部图的边集分解	2 部图的边集可以划分为 Δ 个两两不交的匹配。每次删去一个饱和全部最大度点的最大匹配，最大度恰减少 1。无边图对应空划分。	Xu.UGraph.MatchingPartition Xu.UGraph.PeakMatching.remove Xu.UGraph.Sides.classes Xu.UGraph.Sides.partition Xu.UGraph.Sides.decompose	proved
-ex-5.3.1	5.3	234	例	5.3.1	匈牙利算法判定无完备匹配			indexed
+def-5.3-p234-1	5.3	234	算法		匈牙利算法	在等 2 部图中，从左部的一个非饱和点出发，令 S 只含该点，T 为空集。取 y∈N(S)∖T。若 y 已匹配，则将 y 加入 T，把与它匹配的点加入 S。否则沿找到的增广路换边，再从新的匹配开始搜索。	Xu.Hungarian.Frame Xu.Hungarian.start Xu.Hungarian.frontier Xu.Hungarian.mate Xu.Hungarian.extend Xu.Hungarian.search Xu.Hungarian.roots Xu.Hungarian.round Xu.Hungarian.solve Xu.Hungarian.run	defined
+cor-5.3.4	5.3	234	推论	5.3.4	2 部图的边集分解	2 部图的边集可以划分为 Δ 个两两不交的匹配。每次删去一个饱和全部最大度点的最大匹配，最大度恰减少 1。无边图对应空划分。	Xu.UGraph.MatchingPartition Xu.UGraph.PeakMatching.remove Xu.UGraph.PeakMatching.drop_one Xu.UGraph.Sides.classes Xu.UGraph.Sides.partition Xu.UGraph.Sides.decompose	proved
+ex-5.3.1	5.3	234	例	5.3.1	匈牙利算法判定无完备匹配	图 5.14 中，沿 x₁y₂x₂y₁ 换边后，匹配的边数从 3 增至 4。从 x₄ 再次搜索，得到 S={x₁,x₃,x₄}，N(S)={y₂,y₃}。所以该图没有完备匹配，前一步得到的匹配已是最大匹配。	Xu.Hungarian.fig514 Xu.Hungarian.initial514 Xu.Hungarian.starts Xu.Hungarian.first Xu.Hungarian.record514 Xu.Hungarian.failed	proved
 text-5.3-swap	5.3	234	正文		用偶长交错路改变饱和顶点	若 X 中的最大度点 x 未被最大匹配饱和，则存在从 x 到 X 中某个非最大度点 z 的偶长交错路。沿路换边后，匹配的边数不变，x 变为饱和点，z 变为非饱和点。	Xu.UGraph.Sides.even_path Xu.Alternation.Run.move Xu.UGraph.Sides.improve_peak	proved
-ex-5.3.2	5.3	235	例	5.3.2	匈牙利算法构造完备匹配			indexed
+text-5.3-maintain	5.3	234	正文		搜索中的交错路与顶点标号	S 中的每个点都记录一条通向起点的偶长交错路。每次扩展时，先后经过一条非匹配边和一条匹配边。若新找到的右部顶点未匹配，则得到一条增广路。换边后，匹配的边数恰增加 1。	Xu.Hungarian.Valid Xu.Hungarian.Valid.step Xu.Hungarian.Trace Xu.Hungarian.search_trace Xu.Hungarian.Trace.augment Xu.Hungarian.Trace.increase	proved
+text-5.3-stop	5.3	234	正文		匈牙利算法的两种停止条件	对有限等 2 部图，算法必在有限步内停止。若左部各点均已匹配，则得到完备匹配。否则停止时 N(S)=T 且 |S|=|T|+1，故不存在完备匹配。	Xu.Hungarian.Execution Xu.Hungarian.run_correct Xu.Hungarian.Execution.finish Xu.Hungarian.Closed.neighbors Xu.Hungarian.decision	proved
+ex-5.3.2	5.3	235	例	5.3.2	匈牙利算法构造完备匹配	图 5.15 中，第一次沿 x₂y₁x₄y₂ 换边，第二次直接加入 x₃y₃，得到完备匹配 {x₁y₄,x₂y₁,x₃y₃,x₄y₂,x₅y₅}。	Xu.Hungarian.fig515 Xu.Hungarian.initial515 Xu.Hungarian.starts Xu.Hungarian.second Xu.Hungarian.record515 Xu.Hungarian.succeeded	proved
+text-5.3-time	5.3	236	正文		匈牙利算法的操作次数上界	每轮初始化时按左部顶点和匹配边计次。每次查找新邻点及其配对点各扫描至多 ε 条边，另计一步，最后按增广路的边数计换边次数。各顶点及各边均恰好列出一次且 ε≥1 时，总次数不超过 26|X|ε²。这一上界按表项计次，未计入 Lean 实现中集合操作的开销。	Xu.Hungarian.probes Xu.Hungarian.scans Xu.Hungarian.cost Xu.Hungarian.work Xu.Hungarian.Trace.depth Xu.Hungarian.Trace.path_length Xu.Hungarian.Trace.cost_bound Xu.Hungarian.complexity	proved
+text-5.3-many	5.3	236	正文		同时从所有非饱和点出发求最大匹配	将左部全部非饱和点同时放入 S，T 仍从空集开始。搜索结束时，(X∖S)∪T 是点覆盖，其顶点数等于当前匹配的边数，故得到最大匹配和最小点覆盖。两部顶点数可以不同。无边图中匹配数和点覆盖数都为 0。	Xu.Hungarian.roots Xu.Hungarian.Frame.cover Xu.Hungarian.Closed.hits Xu.Hungarian.outside_count Xu.Hungarian.maximum Xu.Hungarian.matching_cover	proved
 problem-5.3.1	5.3	236	习题	5.3.1	林中完备匹配的唯一性	林至多有一个完备匹配。若有两个不同的完备匹配，则在它们的对称差中，每个非孤立点的度都是 2，故林中含有圈，矛盾。	Xu.UGraph.Forest.perfect_unique	proved
 problem-5.3.2	5.3	236	习题	5.3.2	两个不交匹配之间的调整	若 M 和 N 是两个不交的匹配，且 |M|>|N|，则存在两个不交的匹配 M′、N′，其并集仍是 M∪N，且 |M′|=|M|−1，|N′|=|N|+1。取 M∪N 中一个首尾两边都属于 M 的交错路连通分支，交换路上各边所属的匹配。	Xu.UGraph.exchange_free Xu.UGraph.exchange_matchings	proved
 def-5.3-p237-1	5.3	237	术语		拉丁方	当 r=s=n 时，拉丁矩形称为 n 阶拉丁方。此时每个元素在每一行和每一列中都恰好出现一次。	Xu.LatinSquare	defined
@@ -1327,9 +1331,10 @@ def-5.3-p237-2	5.3	237	术语		拉丁矩形	用 n 元集中的元素填成 r×s 
 text-5.3-balance	5.3	237	补充		用交错路平衡各个匹配的边数	在所有划分中选取各组边数的平方和最小的一个。若两组边数相差至少 2，沿交错路调整后，较大的一组少一条边，较小的一组多一条边，平方和严格减小，矛盾。	Xu.UGraph.MatchingPartition.change_valid Xu.UGraph.MatchingPartition.minimize Xu.UGraph.MatchingPartition.total Xu.UGraph.MatchingPartition.interval	proved
 text-5.3-five	5.3	237	补充		习题 5.3.6(a) 中拉丁矩形的全部补法	每列尚缺两个数，可以任选一个填在第四行，另一个填在第五行。检查两行各自是否有重复的数，32 种填法中恰有 4 种成立。交换最后两行所得的拉丁方另计一种。	Xu.LatinFive.column_options Xu.LatinFive.choices Xu.LatinFive.candidates Xu.LatinFive.listed Xu.LatinFive.four	proved
 text-5.3-regular	5.3	237	补充		给拉丁矩形补上一行	当 r<n 时，每列还有 n−r 个可用元素，每个元素也恰好在 n−r 列中可以使用。把列和元素作为 2 部图的两部。由 Hall 定理可选出一个完备匹配，将每列匹配到的元素填入下一行。	Xu.LatinRectangle.regular_choice Xu.LatinRectangle.add_row	proved
+text-5.3-compare	5.3	237	补充		习题 5.3.5(b) 中两种搜索方式的比较	图 (b) 中，若每次只从一个非饱和点出发，则在得到 4 条匹配边后就已判定不存在完备匹配。此时 x₆ 仍未匹配。若从所有左部非饱和点同时出发，则可找到含 5 条边的最大匹配。	Xu.Hungarian.right_obstruction Xu.Hungarian.right_result	proved
 problem-5.3.3	5.3	237	习题	5.3.3	将边集划分为大小相差至多 1 的匹配	设 2 部图有 ε 条边，p≥Δ。若要求每个匹配非空，则恰在 p≤ε 时，可以把边集划分成 p 个匹配，每个匹配含 ⌊ε/p⌋ 或 ⌈ε/p⌉ 条边。原题取单边图和 p=2 即有反例。允许空组时，只要 p≥Δ 就能这样划分。p=0 时只讨论无边图的空划分。	Xu.UGraph.Equitable Xu.UGraph.Sides.equitable Xu.UGraph.MatchingPartition.necessary Xu.UGraph.Sides.equitable_iff Xu.UGraph.one_edge_exception	corrected
-problem-5.3.4	5.3	237	习题	5.3.4	匈牙利算法的复杂度与最大匹配			indexed
-problem-5.3.5	5.3	237	习题	5.3.5	用匈牙利算法求饱和所有最大度点的最大匹配			indexed
+problem-5.3.4	5.3	237	习题	5.3.4	匈牙利算法的复杂度与最大匹配	在按顶点、边和表项计次的模型下，匈牙利算法的复杂度为 O(νε²)，其中 ε≥1。将起点改为左部所有非饱和点，即可求任意 2 部图的最大匹配。	Xu.Hungarian.complexity Xu.Hungarian.run Xu.Hungarian.run_correct Xu.Hungarian.maximum Xu.Hungarian.matching_cover	proved
+problem-5.3.5	5.3	237	习题	5.3.5	用匈牙利算法求饱和所有最大度点的最大匹配	图 (a) 有完备匹配。图 (b) 没有完备匹配，最大匹配含 5 条边，程序得到的最大匹配饱和全部 3 度点 x₆、y₁、y₃。两图的初始匹配均取空集。	Xu.MatchTable.execute Xu.MatchTable.solves Xu.Hungarian.left Xu.Hungarian.exerciseA Xu.Hungarian.left_result Xu.Hungarian.right Xu.Hungarian.exerciseB Xu.Hungarian.right_result	proved
 problem-5.3.6	5.3	237	习题	5.3.6	将拉丁矩形补成拉丁方	题中 3×5 拉丁矩形可以再补两行成为 5 阶拉丁方。一般地，对任意 r≤n，每个 r×n 拉丁矩形都可以保留原有各行，补成一个 n 阶拉丁方。	Xu.LatinFive.initial Xu.LatinFive.rectangle Xu.LatinFive.solution Xu.LatinFive.valid Xu.ExtendsRows Xu.LatinRectangle.complete	proved
 def-5.4-p237-1	5.4	237	术语		最大权完备匹配			indexed
 def-5.4-p237-2	5.4	237	术语		最优安排问题			indexed

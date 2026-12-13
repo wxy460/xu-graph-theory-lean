@@ -1443,6 +1443,9 @@ function initDomino(id){
   draw();
 }
 const matchViews={
+  "def-5.3-p234-1":18,"text-5.3-maintain":18,"text-5.3-stop":18,"ex-5.3.1":18,
+  "ex-5.3.2":19,"def-5.3-p231-3":19,"text-5.3-model":19,"thm-5.3.2":18,
+  "text-5.3-time":20,"problem-5.3.4":21,"problem-5.3.5":20,"text-5.3-many":21,"text-5.3-compare":21,
   "def-5.3-p231-1":16,"def-5.3-p231-2":16,"lem-5.3":16,"thm-5.3.1":16,
   "text-5.3-figure513":16,"text-5.3-toggle":16,"text-5.3-parts":16,"problem-5.3.2":16,
   "def-5.3-p237-1":17,"def-5.3-p237-2":17,"problem-5.3.6":17,"text-5.3-five":17,"text-5.3-regular":17,
@@ -1466,7 +1469,7 @@ const matchViews={
 };
 function matchPanel(){
   return '<figure class="viz" id="matchPanel"><div class="vizBar">'+
-    '<select id="matchFig" aria-label="图">'+["5.1(a)","5.1(b)","5.2","5.3","5.5","5.6","5.7(a)","5.7(b)","5.7(c)","Petersen 图","5.4 的例子","5.9","5.10 的例子","5.12 的例子","习题 5.2.8","C₄ □ C₄","图 5.13","补成拉丁方"].map((n,i)=>
+    '<select id="matchFig" aria-label="图">'+["5.1(a)","5.1(b)","5.2","5.3","5.5","5.6","5.7(a)","5.7(b)","5.7(c)","Petersen 图","5.4 的例子","5.9","5.10 的例子","5.12 的例子","习题 5.2.8","C₄ □ C₄","图 5.13","补成拉丁方","图 5.14","图 5.15","习题 5.3.5(a)","习题 5.3.5(b)"].map((n,i)=>
       '<option value="'+i+'">'+(i===9||i>13?n:"图 "+n)+'</option>').join("")+
     '</select><span class="vizBar" id="matchModes"></span></div>'+
     '<div id="matchPlot"></div><div class="vizBar" id="matchTools"></div>'+
@@ -1712,6 +1715,52 @@ function initMatch(id){
     info.innerHTML="<b>|M| = "+M.length+"　|M ∪ E′| = "+take.length+"</b><div>"+status+"</div>";
     caption.textContent="点选匹配以外的边，将它加入边集或从中删去。";
   }
+  function hungarian(){
+    const {graph,log,many}=data.hungarian[fig-18+(fig===21?mode:0)],{n,edges}=graph;
+    const steps=log.flatMap(({M,states,path},r)=>states.map(([S,T],i)=>({
+      M,r,S,T,next:states[i+1],path:i===states.length-1?path:[]
+    })));
+    const {M,S,T,path,next,r}=steps[round],end=round===steps.length-1,perfect=M.length===n;
+    const N=seq(n).filter(y=>edges.some(([a,b])=>S.includes(a)&&b===y));
+    const pos=(x,y)=>[29+370*x/(n-1),y?204:31];
+    const edge=(i,cls)=>segment(pos(edges[i][0],0),pos(edges[i][1],1),cls);
+    const line=path.map((e,i)=>i%2?X(edges[e][0]):Y(edges[e][1]));
+    if(path.length)line.unshift(X(edges[path[0]][0]));
+    const covered=seq(n).filter(x=>!S.includes(x)).map(X).concat(T.map(Y));
+    const points=[S,T].map((a,j)=>seq(n).map(i=>vertex(pos(i,j),j?Y(i):X(i),
+      perfect?"selected":a.includes(i)?j?"neighbor":"selected":"")).join("")).join("");
+    const lines=seq(edges.length).map(i=>edge(i,"")).join("")+M.map(i=>edge(i,path.includes(i)?"common":"picked")).join("")+
+      path.filter(i=>!M.includes(i)).map(i=>edge(i,"other")).join("");
+    svg(428,235,lines+points);
+    modes.innerHTML=fig===21?button("search",0,"单个起点",!many)+button("search",1,"全部起点",many):"";
+    tools.innerHTML=button("move","reset","重新开始")+button("move","back","上一步")+
+      '<span>第 '+(round+1)+' 步，共 '+steps.length+' 步</span>'+button("move","next",path.length?"沿路换边":"下一步");
+    tools.querySelector('[data-move="back"]').disabled=round===0;
+    tools.querySelector('[data-move="next"]').disabled=end;
+    const facts=["M"+sub(r)+" = "+set(M.map(i=>X(edges[i][0])+Y(edges[i][1])))+"　匹配边数 "+M.length];
+    if(!perfect)facts.push("S = "+set(S.map(X))+"　T = "+set(T.map(Y)),"N(S) = "+set(N.map(Y)));
+    let note="粗实线表示匹配边。";
+    if(next){
+      const y=next[1].find(i=>!T.includes(i)),x=next[0].find(i=>!S.includes(i));
+      note+="把 "+Y(y)+" 和与它匹配的 "+X(x)+" 分别加入 T 和 S。";
+    }else if(path.length){
+      facts.push("增广路　"+line.join(" — "));
+      note+="虚线表示增广路中将要加入的边。增广后重新搜索。";
+    }else if(perfect){
+      facts.unshift("完备匹配");
+      note="所有顶点均已匹配。";
+    }else{
+      facts.push("|N(S)| = "+N.length+" < "+S.length+" = |S|　没有完备匹配");
+      note="已找到违反 Hall 条件的点集。";
+      if(covered.length===M.length){
+        facts.push("最大匹配　"+M.length+"　最小点覆盖　"+set(covered));
+        note+="点覆盖和匹配的大小相等。";
+      }
+    }
+    info.className=end&&!perfect?"fail":"";
+    info.innerHTML=facts.map(f=>"<div>"+f+"</div>").join("");
+    caption.textContent=note;
+  }
   function difference(){
     const {graph,M,path,cycle,flipped}=data.difference,N=graph.matching;
     const point=(i,j)=>[30+92*i,j?206:32],line=(i,cls)=>{
@@ -1830,7 +1879,7 @@ function initMatch(id){
   function draw(){
     if(fig<4)hall();else if(fig===4)cubic();else if(fig===5)factors();else if(fig<9)covers();else if(fig===9)petersen();
     else if(fig===10)barrier();else if(fig===11)wheel();else if(fig===12)completion();else if(fig===13)longerCircle();
-    else if(fig===14)twoArcs();else if(fig===15)torus();else if(fig===16)difference();else latin();
+    else if(fig===14)twoArcs();else if(fig===15)torus();else if(fig===16)difference();else if(fig===17)latin();else hungarian();
   }
   function reset(){
     pick=[1,1,1];
@@ -1849,6 +1898,7 @@ function initMatch(id){
     }
     if(fig===12||fig===17)chosen.clear();
     if(fig>=13)mode=0;
+    if(fig===21&&["text-5.3-many","problem-5.3.4"].includes(id))mode=1;
     draw();
   }
   select.value=fig;select.onchange=()=>{fig=+select.value;start();};
@@ -1863,6 +1913,8 @@ function initMatch(id){
     if(!el)return;
     const d=el.dataset,key=Object.keys(d)[0],val=d[key];
     if(key==="mode")mode=+val;
+    else if(key==="move")round=val==="reset"?0:round+(val==="back"?-1:1);
+    else if(key==="search"){mode=+val;round=0;}
     else if(key==="latin"){round=+val;chosen.clear();}
     else if(key==="round")round=+val;
     else if(key==="choose")pick[Math.floor(+val/3)]=+val%3;
