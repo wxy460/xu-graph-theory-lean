@@ -1425,34 +1425,46 @@ problem-5.5.1	5.5	251	习题	5.5.1	在图中求一条近似最优货郎链	以�
 problem-5.5.2	5.5	251	习题	5.5.2	六个城市的近似最优圈	六城距离矩阵满足三角不等式。最小树的权为 122，奇度点集上的最小权完备匹配的权为 72。取第一条 Euler 回得到圈 (x₁,x₄,x₃,x₂,x₆,x₅,x₁)，权为 193。枚举所得最优值为 192。	Xu.Salesman.Cities.distance Xu.Salesman.Cities.metric Xu.Salesman.Cities.prim_order Xu.Salesman.Cities.minimum Xu.Salesman.Cities.tree_cost Xu.Salesman.Cities.odd_vertices Xu.Salesman.Cities.matching Xu.Salesman.Cities.matching_cost Xu.Salesman.Cities.euler Xu.Salesman.Cities.all_edges Xu.Salesman.Cities.result Xu.Salesman.Cities.hamilton Xu.Salesman.Cities.exact_tour	proved
 problem-5.5.3	5.5	251	习题	5.5.3	通过交换两条边改进给定的圈	从圈 (x₁,x₂,x₃,x₄,x₅,x₆,x₁) 出发，经过三次交换，总权依次从 237 减到 210、193 和 192。所得圈恰好是最优圈。	Xu.Salesman.Cities.start Xu.Salesman.Cities.turns Xu.Salesman.Cities.run_steps Xu.Salesman.Cities.lengths Xu.Salesman.Cities.exchange_solution	proved
 problem-5.5.4	5.5	251	习题	5.5.4	最优圈与最小树权的关系	在边权非负且满足三角不等式的完全图中，若 C 是最优圈，T 是最小树，则 w(C)≤2w(T)。将树的每条边复制一次，沿所得 Euler 回依次略去重复的顶点即可。该上界对任意支撑树均成立。	Xu.Salesman.double_euler Xu.Salesman.merge_cost Xu.Salesman.double_tree Xu.Salesman.double_tree_cycle	proved
-def-6.1-p255-1	6.1	255	术语		点染色	用 k 种颜色给顶点着色，使相邻顶点的颜色不同。颜色从 0 开始编号。	Xu.UGraph.Proper	defined
-def-6.1-p255-2	6.1	255	术语		点k色可染	存在一种满足相邻顶点颜色不同的 k 染色。	Xu.UGraph.Colorable	defined
-def-6.1-p255-3	6.1	255	术语		点色数	k 为点色数，当且仅当它是能给图的顶点正常染色的最小颜色数。	Xu.UGraph.HasChromaticNumber	defined
-def-6.1-p256-1	6.1	256	术语		k色图			indexed
-def-6.1-p256-2	6.1	256	术语		临界k色图			indexed
-def-6.1-p256-3	6.1	256	术语		Chvátal图			indexed
-def-6.1-p256-4	6.1	256	术语		Grötzsch图			indexed
-thm-6.1.1	6.1	256	定理	6.1.1	临界色图的边连通度			indexed
-cor-6.1.1	6.1	257	推论	6.1.1	临界色图的最小度			indexed
-thm-6.1.2	6.1	257	定理	6.1.2	点色数的最大度上界	有限简单无向图的点色数至多为最大度加一。在已着色的顶点集上增加一个顶点时，邻点最多占用 Δ 种颜色，故总能选到一种可用颜色。	Xu.Simple.greedy Xu.Simple.chromatic_bound	proved
-thm-6.1.3	6.1	258	定理	6.1.3	Brooks 定理			indexed
-ex-6.1.1	6.1	259	例	6.1.1	Petersen 图的点色数			indexed
+def-6.1-p255-1	6.1	255	术语		点染色	用 k 种颜色给每个顶点指定一种颜色，使相邻顶点的颜色不同。每个颜色类或者是独立集，或者是空集。Lean 用 0 到 k−1 编号，图示沿用教材的 1 到 k。	Xu.UGraph.Proper Xu.UGraph.colorClass Xu.UGraph.proper_iff_classes Xu.UGraph.Proper.loopless	defined
+def-6.1-p255-2	6.1	255	术语		点k色可染	存在点 k 染色时，称图的点 k 色可染。若 ℓ≥k，则点 ℓ 色也可染。有限图存在点染色当且仅当它无环，此时用 ν 种颜色一定足够。	Xu.UGraph.Colorable Xu.UGraph.Colorable.mono Xu.UGraph.Loopless.order_colorable Xu.UGraph.exists_colorable_iff	defined
+def-6.1-p255-3	6.1	255	术语		点色数	有限无环图 G 的点色数 χ(G) 是使 G 的点 k 色可染的最小整数 k。	Xu.UGraph.chi Xu.UGraph.HasChromaticNumber Xu.UGraph.Loopless.chi_spec Xu.UGraph.HasChromaticNumber.unique Xu.UGraph.Loopless.chi_le	defined
+text-6.1-figure61	6.1	255	正文		图 6.1 中五边形与 Petersen 图的 3 染色	五边形的三个颜色类为 {x₁,x₄}、{x₂,x₅} 和 {x₃}。Petersen 图的三个颜色类为 {y₁,y₄,y₇,y₈}、{y₃,y₅,y₉} 和 {y₂,y₆,y₁₀}。两图的点色数都是 3。	Xu.UGraph.Figure61.pentagonColor Xu.UGraph.Figure61.petersenColor Xu.UGraph.Figure61.colors Xu.UGraph.Figure61.five Xu.UGraph.Figure61.three	proved
+text-6.1-classes	6.1	255	正文		颜色类与独立集划分	若 χ(G)=k，则任一点 k 染色都恰好用到 k 种颜色。这 k 个非空颜色类将顶点集划分为 k 个独立集。	Xu.UGraph.proper_iff_classes Xu.UGraph.HasChromaticNumber.onto Xu.UGraph.HasChromaticNumber.classes	proved
+def-6.1-p256-1	6.1	256	术语		k色图	点色数恰为 k 的图称为 k 色图。它的点 ℓ 色可染当且仅当 ℓ≥k。	Xu.UGraph.HasChromaticNumber Xu.UGraph.HasChromaticNumber.iff_colorable	defined
+def-6.1-p256-2	6.1	256	术语		临界k色图	设 k≥2。若 k 色图的每个真子图的点色数都小于 k，则称它为临界 k 色图。真子图可以通过删点或删边得到。临界 k 色图是简单图，且没有孤立点。	Xu.UGraph.Critical Xu.UGraph.Critical.iff_smaller Xu.UGraph.Critical.simple Xu.UGraph.Critical.incident	defined
+def-6.1-p256-3	6.1	256	术语		Chvátal图	图 6.2(b) 是 12 阶 4 正则图，共有 24 条边。它不含三角形，点色数为 4。	Xu.Chvatal.D Xu.Chvatal.graph Xu.Chvatal.valid Xu.Chvatal.simple Xu.Chvatal.counts Xu.Chvatal.no_triangle Xu.Chvatal.four	defined
+def-6.1-p256-4	6.1	256	术语		Grötzsch图	图 6.2(a) 是 11 阶临界 4 色图，共有 20 条边。它不含三角形，顶点的度可取 3、4、5。图中顶点沿用图 6.4 的编号。	Xu.Grotzsch.D Xu.Grotzsch.graph Xu.Grotzsch.valid Xu.Grotzsch.simple Xu.Grotzsch.counts Xu.Grotzsch.no_triangle Xu.Grotzsch.four Xu.Grotzsch.critical	defined
+thm-6.1.1	6.1	256	定理	6.1.1	临界色图的边连通度	若 G 是临界 k 色图，k≥2，则 λ(G)≥k−1。若某个非平凡边割少于 k−1 条边，先用 k−1 种颜色给边割的两侧分别染色，再循环移动一侧的颜色编号，即可使该边割中每条边的两端异色，与 χ(G)=k 矛盾。	Xu.UGraph.Critical.edge_bound Xu.UGraph.Critical.paint Xu.UGraph.color_shift Xu.UGraph.combine_colors	proved
+text-6.1-basic	6.1	256	正文		无边图、2 部图、完全图和圈的点色数	点色数为 1 当且仅当图无边，为 2 当且仅当图是至少有一条边的 2 部图。ν 阶简单图的点色数为 ν 当且仅当它是完全图。奇圈的点色数为 3，长至少为 4 的偶圈的点色数为 2。	Xu.UGraph.chi_one Xu.UGraph.chi_two Xu.UGraph.chi_order Xu.UGraph.CycleGraph.three Xu.UGraph.CycleGraph.even Xu.UGraph.polygon_chi	proved
+text-6.1-reduce	6.1	256	正文		删去重边与分连通分支染色	无环图中每组重边只保留一条，不改变点色数。一个图的点 k 色可染，当且仅当它的每个连通分支的点都 k 色可染。	Xu.UGraph.Loopless.colorable Xu.UGraph.Loopless.reduced_color Xu.UGraph.Loopless.chi_reduced Xu.UGraph.color_components	proved
+text-6.1-minimal	6.1	256	正文		从 k 色图中选取临界 k 色子图	若 k≥2，则每个有限 k 色图都含有临界 k 色子图。先选一个按包含关系极小的边集，使相应支撑子图的点不能用 k−1 种颜色染色，再去掉孤立点。	Xu.UGraph.ColorsEdges Xu.UGraph.colors_restrict Xu.UGraph.HasChromaticNumber.critical	proved
+text-6.1-reject	6.1	256	补充		怎样核验图 6.2 中两个图都不能用 3 种颜色染色	依次给顶点试用 3 种颜色，跳过与已染色邻点同色的选择。若存在合法的 3 染色，按该染色逐点选色就能成功。Lean 核验了两图的搜索结果均为失败，并分别给出合法的 4 染色。	Xu.ColorCheck.search Xu.ColorCheck.search_accepts Xu.ColorCheck.reject Xu.Grotzsch.four Xu.Chvatal.four	proved
+text-6.1-delete	6.1	256	补充		从 Grötzsch 图删去一条边后的 3 染色	Grötzsch 图没有孤立点。任选一条边删去，都能用 3 种颜色给所得图染色。每个真子图都至少少一条边，故该图是临界 4 色图。	Xu.Grotzsch.without Xu.Grotzsch.omissions Xu.DGraph.omit_color Xu.UGraph.Critical.of_edges Xu.Grotzsch.critical	proved
+cor-6.1.1	6.1	257	推论	6.1.1	临界色图的最小度	若 G 是临界 k 色图，则由 Whitney 不等式与定理 6.1.1 得 δ(G)≥λ(G)≥k−1。	Xu.UGraph.Critical.degree_bound Xu.UGraph.Critical.lower Xu.UGraph.whitney_bounds	proved
+thm-6.1.2	6.1	257	定理	6.1.2	点色数的最大度上界	有限简单图满足 χ(G)≤Δ(G)+1。若 χ(G)=k≥2，取一个临界 k 色子图，它的最小度至少为 k−1。也可按任意次序逐点染色，每次至多有 Δ(G) 种颜色已被邻点使用。	Xu.UGraph.HasChromaticNumber.max_bound Xu.UGraph.HasChromaticNumber.subgraph_bound Xu.UGraph.greedyOrder_correct Xu.Simple.greedy Xu.Simple.chromatic_bound	proved
+text-6.1-aux	6.1	257	正文		图 6.3 中颜色类之间的完备匹配	两部各有 k−1 个顶点，分别对应边割两侧的颜色类。两侧的两个颜色类之间在原图中无边时，在辅助图中连边。边割中的每条边至多排除一种循环移位，故当边割少于 k−1 条边时，总有一种移位给出辅助图中的完备匹配。	Xu.UGraph.CompatibleColors Xu.UGraph.color_shift Xu.UGraph.combine_colors	proved
+text-6.1-equality	6.1	257	正文		点色数等于最大度加 1 的连通简单图	有限连通简单图满足 χ(G)=Δ(G)+1，当且仅当它是完全图或奇圈。	Xu.UGraph.brooks_equality Xu.UGraph.complete_max Xu.UGraph.CycleGraph.three	proved
+algorithm-6.1-greedy	6.1	257	算法		顺序染色法	将顶点按指定次序逐个染色，每次避开已染色邻点用过的颜色。这里的程序每步取编号最小的可用颜色。对任意有限简单图，使用 Δ+1 种颜色就能完成。	Xu.UGraph.byOrder Xu.UGraph.available Xu.UGraph.chooseColor Xu.UGraph.greedyOrder Xu.UGraph.FirstFit Xu.UGraph.order_correct Xu.UGraph.greedyOrder_correct	defined
+thm-6.1.3	6.1	258	定理	6.1.3	Brooks 定理	若有限连通简单图 G 既非完全图又非奇圈，则 χ(G)≤Δ(G)。若点色数超过最大度，则 G 本身是临界图。对非完全的临界 k 色图，k≥4 时可选取两个不相邻的顶点先染同一种颜色，再顺序染色。	Xu.UGraph.brooks Xu.UGraph.brooks_of_size Xu.UGraph.HasChromaticNumber.extremal Xu.UGraph.Critical.brooks Xu.UGraph.Critical.pair Xu.UGraph.Robust.brooks_pair Xu.UGraph.Lobe.remove Xu.UGraph.BrooksPair.color	proved
+text-6.1-figure64	6.1	258	正文		图 6.4 中的距离、顶点标号和两种顺序染色	删去 x₁、x₂ 后，x₁₁ 到 x₃,…,x₁₁ 的距离依次为 3、3、3、2、2、2、1、1、0。第 258 页所说的较大标号邻点，对 i=1,2 应在 G 中找，对 3≤i≤10 可在 H 中找。图 (d) 给 x₄ 染颜色 3，此时颜色 2 也可用。两种选法均可完成 4 染色。	Xu.Grotzsch.H Xu.Grotzsch.layer Xu.UGraph.distance_by_layers Xu.Grotzsch.distances Xu.Grotzsch.order Xu.Grotzsch.paper Xu.Grotzsch.paper_proper Xu.Grotzsch.firstFit Xu.Grotzsch.sequential Xu.Grotzsch.difference Xu.Chvatal.sequential	corrected
+ex-6.1.1	6.1	259	例	6.1.1	Petersen 图的点色数	Petersen 图含有五边形，故不能用 2 种颜色染色。它是连通的 3 正则简单图，既非完全图又非奇圈，由 Brooks 定理可知点色数为 3。	Xu.UGraph.Figure61.three Xu.UGraph.Figure61.outer Xu.UGraph.Figure61.five Xu.UGraph.Figure61.colors Xu.UGraph.petersen_girth	proved
 thm-6.1.4	6.1	259	定理	6.1.4	平面图五色定理			indexed
+text-6.1-figure65	6.1	259	正文		图 6.5 中先给两个不相邻的顶点染同一种颜色	设 x、y 是 z 的两个不相邻的邻点，且删去 x、y 后图仍连通。先给 x、y 染同一种颜色，留 z 到最后染。其余每个顶点在染色时都还有一个未染色的邻点。最后给 z 染色时，x、y 只占用一种颜色。	Xu.UGraph.BrooksPair Xu.UGraph.BrooksPair.paint Xu.UGraph.color_order Xu.UGraph.ProperOn.extend Xu.UGraph.ProperOn.extend_last	proved
 ex-6.1.2	6.1	260	例	6.1.2	有向路与点色数			indexed
 ex-6.1.3	6.1	260	例	6.1.3	顶点赋值与有向路			indexed
 ex-6.1.4	6.1	261	例	6.1.4	Erdős–Szekeres 单调子序列定理			indexed
-problem-6.1.1	6.1	261	习题	6.1.1				indexed
-problem-6.1.2	6.1	261	习题	6.1.2				indexed
-problem-6.1.3	6.1	261	习题	6.1.3				indexed
+problem-6.1.1	6.1	261	习题	6.1.1	2 色图与奇圈	无环图的点色数为 2，当且仅当它是有边的 2 部图。点色数至少为 3，当且仅当图中有奇圈。	Xu.UGraph.chi_two Xu.UGraph.colorable_two Xu.UGraph.HasChromaticNumber.three	proved
+problem-6.1.2	6.1	261	习题	6.1.2	临界 2 色图、临界 3 色图与临界图的阶	临界 2 色图恰为 K₂，临界 3 色图恰为奇圈。Grötzsch 图是临界 4 色图。任一临界 k 色图的阶都不等于 k+1。	Xu.UGraph.critical_two Xu.UGraph.critical_three Xu.UGraph.Critical.three_edges Xu.Grotzsch.critical Xu.UGraph.Critical.order_ne Xu.UGraph.Critical.separation	proved
+problem-6.1.3	6.1	261	习题	6.1.3	临界图的点分离集与删去两个顶点后的连通性	若 k≥3，则临界 k 色图是 2 连通图，任一点分离集所导出的子图都不是完全图。(b) 要求存在顶点 z 和它的两个不相邻的邻点 x、y，使删去 x、y 后的图仍连通。对临界 k 色图，这样的三点存在当且仅当 k≥4 且图不是完全图。K₃ 是原题的反例。	Xu.UGraph.Critical.two_connected Xu.UGraph.Critical.no_clique_cut Xu.UGraph.Critical.separator Xu.UGraph.match_palette Xu.UGraph.pair_exception Xu.UGraph.Critical.pair_iff Xu.UGraph.Robust.brooks_pair Xu.UGraph.Robust.brooks_split	corrected
 def-6.1-p262-1	6.1	262	术语		色多项式			indexed
-problem-6.1.4	6.1	262	习题	6.1.4				indexed
-problem-6.1.5	6.1	262	习题	6.1.5				indexed
-problem-6.1.6	6.1	262	习题	6.1.6				indexed
-problem-6.1.7	6.1	262	习题	6.1.7				indexed
-problem-6.1.8	6.1	262	习题	6.1.8				indexed
-problem-6.1.9	6.1	262	习题	6.1.9				indexed
-problem-6.1.10	6.1	262	习题	6.1.10				indexed
-problem-6.1.11	6.1	262	习题	6.1.11				indexed
+problem-6.1.4	6.1	262	习题	6.1.4	临界子图、块、最小度与最长路			indexed
+problem-6.1.5	6.1	262	习题	6.1.5	由独立数和边数估计点色数			indexed
+problem-6.1.6	6.1	262	习题	6.1.6	任意两个奇圈有公共顶点时的点色数			indexed
+problem-6.1.7	6.1	262	习题	6.1.7	Brooks 定理的等价命题、推广与参数构造	(a) Brooks 定理等价于每个非完全的临界 k 色图在 k≥4 时均满足 2ε≥ν(k−1)+1。(b) 若 Δ=2 且没有奇圈连通分支，或 Δ≥3 且没有 K_{Δ+1} 连通分支，则 χ≤Δ。(c) 对 2≤k≤m，给 Kₖ 的一个顶点再接上 m+1−k 个悬挂点，所得图的最大度为 m，点色数为 k。	Xu.UGraph.brooks_iff_size Xu.UGraph.Critical.size_iff Xu.UGraph.Critical.size_lower Xu.UGraph.general_brooks Xu.UGraph.generalized_two Xu.UGraph.cliqueLeaves Xu.UGraph.prescribed_chi Xu.UGraph.prescribed_max	proved
+problem-6.1.8	6.1	262	习题	6.1.8	定向中最长有向路的长度与点染色			indexed
+problem-6.1.9	6.1	262	习题	6.1.9	不含三角形的平面图的 3 染色			indexed
+problem-6.1.10	6.1	262	习题	6.1.10	色多项式与删边、收缩			indexed
+problem-6.1.11	6.1	262	习题	6.1.11	4 色图中的 K₄ 细分图			indexed
 def-6.2-p262-1	6.2	262	术语		边染色	相邻的两条边必须异色。	Xu.UGraph.EdgeColoring	defined
 def-6.2-p263-1	6.2	263	术语		边k色可染	存在满足相邻边异色的 k 染色。	Xu.UGraph.EdgeColorable	defined
 def-6.2-p263-2	6.2	263	术语		边色数	能给边正常染色的最小颜色数。	Xu.UGraph.HasChromaticIndex	defined

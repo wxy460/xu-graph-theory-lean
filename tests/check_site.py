@@ -26,6 +26,60 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_vertex_colors(self):
+        examples = self.db["colors"]
+        self.assertEqual(len(examples), 4)
+        for i, (n, m, k) in enumerate([(5, 5, 3), (10, 15, 3), (11, 20, 4), (12, 24, 4)]):
+            data = examples[i]
+            edges = data["edges"]
+            adj = [set() for _ in range(n)]
+            self.assertEqual(len(edges), m)
+            for x, y in edges:
+                self.assertNotEqual(x, y)
+                self.assertNotIn(x, adj[y])
+                adj[x].add(y)
+                adj[y].add(x)
+            for x, y in edges:
+                self.assertFalse(adj[x] & adj[y])
+            for name in ("paper", "greedy"):
+                if name not in data:
+                    continue
+                c = data[name]
+                self.assertEqual(len(c), n)
+                self.assertEqual(set(c), set(range(1, k + 1)))
+                self.assertTrue(all(c[x] != c[y] for x, y in edges))
+                if name == "greedy":
+                    for x, col in enumerate(c):
+                        used = {c[y] for y in adj[x] if y < x}
+                        self.assertEqual(col, min(set(range(1, k + 1)) - used))
+
+            def possible(c):
+                if len(c) == n:
+                    return True
+                x = max(set(range(n)) - c.keys(), key=lambda v: len(adj[v] & c.keys()))
+                for col in set(range(1, k)) - {c[y] for y in adj[x] if y in c}:
+                    if possible({**c, x: col}):
+                        return True
+                return False
+
+            self.assertFalse(possible({0: 1}))
+            if i == 2:
+                self.assertEqual(len(data["without"]), m)
+                for j, c in enumerate(data["without"]):
+                    self.assertEqual(len(c), n)
+                    self.assertEqual(set(c), {1, 2, 3})
+                    self.assertEqual([z for z, (x, y) in enumerate(edges) if c[x] == c[y]], [j])
+                d = {10: 0}
+                for x in range(n):
+                    for v in [v for v in d if d[v] == x]:
+                        for w in adj[v] - {0, 1}:
+                            d.setdefault(w, x + 1)
+                self.assertEqual([d[v] for v in range(2, n)], data["layer"][2:])
+                self.assertEqual(data["paper"][3], 3)
+                self.assertEqual(data["greedy"][3], 2)
+            if i == 3:
+                self.assertTrue(all(len(row) == 4 for row in adj))
+
     def test_salesman(self):
         examples = self.db["matching"]["sales"]
         self.assertEqual(len(examples), 3)

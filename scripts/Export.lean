@@ -743,6 +743,21 @@ def problem552 := salesmanData complete price complete distance pairs euler.vert
   [] optimalOrders [] other.vertices turns
 
 open Xu in
+def colorData : Json :=
+  let line := fun {n m : ℕ} (D : DGraph (Fin n) (Fin m)) =>
+    toJson (List.ofFn fun e => ((D.tail e).val,(D.head e).val))
+  let row := fun {n k : ℕ} (c : Fin n → Fin k) => toJson (List.ofFn fun i => (c i).val + 1)
+  let pet := [false,true].flatMap fun b => List.ofFn fun i =>
+    (UGraph.Figure61.petersenColor (b,i)).val + 1
+  toJson [
+    Json.mkObj [("edges",line (DGraph.cycleGraph 4)),("paper",row UGraph.Figure61.pentagonColor)],
+    Json.mkObj [("edges",petersenPairs.getObjValD "edges"),("paper",toJson pet)],
+    Json.mkObj [("edges",line Grotzsch.D),("paper",row Grotzsch.paper),
+      ("greedy",row Grotzsch.firstFit),("layer",toJson (List.ofFn Grotzsch.layer)),
+      ("without",toJson (List.ofFn fun e => row (Grotzsch.without e)))],
+    Json.mkObj [("edges",line Chvatal.D),("greedy",row Chvatal.firstFit)]]
+
+open Xu in
 def matchingExamples : Json := Json.mkObj [
   ("sales",toJson [example522,problem551,problem552]),
   ("assignment",assignmentData),("jobs",jobExamples),("stable",stableData),
@@ -870,6 +885,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/counts.json") countData.compress
   IO.FS.writeFile (dir ++ "/mst.json") mstData.compress
   IO.FS.writeFile (dir ++ "/paths.json") pathData.compress
+  IO.FS.writeFile (dir ++ "/colors.json") colorData.compress
   IO.FS.writeFile (dir ++ "/matching.json") matchingExamples.compress
   IO.FS.writeFile (dir ++ "/flows.json") flowExamples.compress
   IO.FS.writeFile (dir ++ "/puzzles.json") puzzleData.compress

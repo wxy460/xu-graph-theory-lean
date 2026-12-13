@@ -1612,6 +1612,147 @@ function initStable(id){
   draw();
 }
 
+const colorViews={
+  "def-6.1-p255-1":[0,0],"def-6.1-p255-2":[1,0],"def-6.1-p255-3":[1,4],"def-6.1-p256-1":[0,0],
+  "text-6.1-figure61":[0,0],"text-6.1-classes":[1,0],"text-6.1-basic":[0,0],"ex-6.1.1":[1,0],
+  "def-6.1-p256-2":[2,2],"def-6.1-p256-3":[3,1],"def-6.1-p256-4":[2,0],
+  "text-6.1-delete":[2,2],"text-6.1-reject":[3,4],"problem-6.1.2":[2,2],
+  "algorithm-6.1-greedy":[2,1],"text-6.1-figure64":[2,0],"text-6.1-figure65":[2,3],
+  "thm-6.1.3":[2,1],"thm-6.1.2":[3,1]};
+function colorPanel(){
+  return '<figure class="viz" id="colorPanel"><div class="vizBar"><select id="colorExample" aria-label="选择图"></select>'+
+    '<select id="colorMode" aria-label="染色方式"></select></div>'+
+    '<div id="colorWork"><div id="colorDrawing"></div><div id="colorSide">'+
+    '<div id="colorClasses"></div><div id="colorSummary" aria-live="polite"></div></div></div>'+
+    '<div id="colorActions" class="vizBar"></div><figcaption id="colorNote"></figcaption></figure>';
+}
+function initColors(id){
+  const panel=$("colorPanel"),sel=$("colorExample"),mode=$("colorMode");
+  const examples=["图 6.1 · 五边形","图 6.1 · Petersen 图","图 6.2 · Grötzsch 图","图 6.2 · Chvátal 图"];
+  const modes=["教材染色","最小可用颜色","删边后染色","到 z 的距离","自选颜色"];
+  const opts=(arr,valid=()=>true)=>arr.map((label,i)=>valid(i)?'<option value="'+i+'">'+label+'</option>':"").join("");
+  const ring=(r,i)=>[162+r*Math.cos((.7-i*.4)*Math.PI),168+r*Math.sin((.7-i*.4)*Math.PI)];
+  const pent=Array.from({length:5},(_,i)=>ring(142,i));
+  const layouts=[pent,[...pent,...pent.map((_,i)=>ring(72,i))],
+    [[297,124],[27,124],[204,226],[120,226],[162,95],[246,282],[78,282],[162,166],[231,144],[93,144],[162,24]],
+    [[27,19],[297,19],[297,289],[27,289],[129,73],[195,73],[243,121],[243,187],[195,235],[129,235],[81,187],[81,121]]];
+  const b=pairButton;
+  let [f,m]=colorViews[id],v=0,step=0,omit=0,manual=[];
+  const label=x=>(f===1?"y":"x")+String(x+1).replace(/\d/g,j=>"₀₁₂₃₄₅₆₇₈₉"[j]);
+  const edgeName=e=>e.map(label).join("−");
+  sel.innerHTML=opts(examples);
+  function reset(){
+    const data=db.colors[f],n=layouts[f].length;
+    sel.value=f;
+    mode.innerHTML=opts(modes,i=>[data.paper,data.greedy,data.without,data.layer,true][i]);
+    mode.value=m;
+    step=id==="text-6.1-figure64"&&f===2?4:n;
+    v=m===3?2:0;
+    omit=0;
+    manual=(data.paper||data.greedy).slice();
+    draw();
+  }
+  function draw(){
+    const d=db.colors[f],{edges}=d,xy=layouts[f],n=xy.length;
+    const layers=m===3,own=m===4,play=m<2,remove=m===2;
+    const k=f<2||remove?3:4;
+    const colors=layers?d.layer:own?manual:remove?d.without[omit]:(m?d.greedy:d.paper).map((x,i)=>i<step?x:0);
+    const selected=play?step-1:v;
+    const vals=Array.from({length:k},(_,i)=>layers?i:i+1);
+    const nb=x=>edges.flatMap(([a,b])=>a===x?[b]:b===x?[a]:[]);
+    const shown=xy.map((_,i)=>i).filter(i=>!layers||i>=2);
+    const nbr=nb(selected).filter(x=>colors[x]&&(!play||x<selected));
+    const free=vals.filter(i=>!nbr.some(x=>colors[x]===i));
+    const bad=edges.filter(([x,y],i)=>!layers&&(!remove||omit!==i)&&colors[x]&&colors[x]===colors[y]);
+    const path=[v];
+    if(layers)while(path.at(-1)!==10){
+      const x=path.at(-1),y=nb(x).find(y=>y>=2&&colors[y]+1===colors[x]);
+      if(y==null)break;
+      path.push(y);
+    }
+    const text=[],note=[];
+    let controls="";
+    if(play){
+      controls='<button data-place="0"'+(!step?' disabled':'')+'>从头开始</button>'+
+        '<button data-place="'+(step-1)+'"'+(!step?' disabled':'')+'>上一步</button>'+
+        '<b>'+step+' / '+n+'</b><button data-place="'+(step+1)+'"'+(step===n?' disabled':'')+'>下一步</button>'+
+        '<button data-place="'+n+'"'+(step===n?' disabled':'')+'>全部染色</button>';
+      if(step){
+        text.push(label(selected)+"　→　"+colors[selected]);
+        text.push("已染色的邻点　"+(nbr.map(label).join("、")||"无"));
+        text.push("可用颜色　"+free.join("、"));
+      }else text.push("已染顶点　0 / "+n);
+      note.push("点选顶点，可跳到给该点染色的一步。");
+    }else if(remove){
+      controls=b("omit",(omit+edges.length-1)%edges.length,"上一条")+
+        '<select id="colorCut" aria-label="删去的边">'+opts(edges.map(edgeName))+'</select>'+
+        b("omit",(omit+1)%edges.length,"下一条");
+      text.push("删去 "+edgeName(edges[omit]),"第 "+(omit+1)+" 条，共 "+edges.length+" 条");
+      note.push("选择要删去的边，查看剩余图的一种 3 染色。虚线表示删去的边。");
+    }else if(layers){
+      text.push("z = "+label(10),"d(z, "+label(v)+") = "+colors[v],path.map(label).join(" → "));
+      note.push("点选顶点，查看一条到 z 的最短路。");
+    }else{
+      controls=vals.map(i=>b("ink",i,i,colors[v]===i)).join("")+b("ink",0,"擦除")+b("clear",0,"清空")+b("clear",1,"恢复");
+      text.push("选中顶点　"+label(v),"已染顶点　"+colors.filter(Boolean).length+" / "+n);
+      note.push("选取顶点和颜色，检查是否有同色的相邻点。");
+    }
+    if(!layers&&!play)text.push(bad.length?"同色边　"+bad.map(edgeName).join("、"):"没有同色相邻点。");
+    const lines=edges.map(([a,b],i)=>{
+      const hot=layers&&path.some((w,j)=>j>0&&((w===b&&path[j-1]===a)||(w===a&&path[j-1]===b)));
+      const state=remove&&i===omit?"omit":layers&&(a<2||b<2)?"pale":bad.includes(edges[i])?"clash":hot?"route":
+        play&&a<step&&b<step&&(a===selected||b===selected)?"used":"";
+      const geom='x1="'+xy[a][0]+'" y1="'+xy[a][1]+'" x2="'+xy[b][0]+'" y2="'+xy[b][1]+'"';
+      return '<line '+geom+' class="'+state+'"/>'+(remove?'<line '+geom+' class="hit" data-omit="'+i+'"/>':"");
+    }).join("");
+    const nodes=xy.map(([x,y],i)=>{
+      const faded=layers&&i<2,picked=remove?edges[omit].includes(i):i===selected;
+      const key=remove||faded?"":' role="button" tabindex="0" data-dot="'+i+'" aria-label="'+label(i)+'"';
+      const tone=layers||!colors[i]?"":' t'+colors[i];
+      return '<g transform="translate('+x+' '+y+')"'+key+' class="'+(faded?"pale":picked?"picked":"")+tone+'">'+
+        '<title>'+label(i)+'</title><circle r="17"/><text>'+label(i)+'</text></g>';
+    }).join("");
+    $("colorDrawing").innerHTML='<svg viewBox="0 0 324 310" role="group" aria-label="'+examples[f]+'">'+lines+nodes+'</svg>';
+    $("colorClasses").innerHTML=vals.map(i=>{
+      const group=shown.filter(j=>colors[j]===i);
+      return '<div><strong class="t'+(layers?0:i)+'">'+i+'</strong><span>'+(group.map(label).join("，")||"∅")+'</span></div>';
+    }).join("");
+    $("colorActions").innerHTML=controls;
+    if(remove){
+      const el=$("colorCut");
+      el.value=omit;
+      el.onchange=()=>{omit=+el.value;draw();$("colorCut").focus({preventScroll:true});};
+    }
+    $("colorSummary").classList.toggle("conflict",bad.length>0);
+    $("colorSummary").innerHTML=text.map(t=>"<div>"+t+"</div>").join("");
+    $("colorNote").textContent=note.join("");
+  }
+  sel.onchange=()=>{f=+sel.value;m=db.colors[f].paper?0:1;reset();};
+  mode.onchange=()=>{const old=m;m=+mode.value;if(m<2&&old<2)draw();else reset();};
+  panel.onclick=e=>{
+    const el=e.target.closest("[data-dot],[data-omit],button");
+    if(!el)return;
+    const key=Object.keys(el.dataset)[0],i=+el.dataset[key];
+    if(key==="dot"){if(m<2)step=i+1;else v=i;}
+    if(key==="place")step=i;
+    if(key==="omit")omit=i;
+    if(key==="ink")manual[v]=i;
+    if(key==="clear")manual=i?(db.colors[f].paper||db.colors[f].greedy).slice():manual.fill(0);
+    draw();
+    if(e.detail===0){
+      const next=key==="place"||key==="omit"?[...panel.querySelectorAll("button")].find(q=>q.textContent===el.textContent):
+        panel.querySelector('[data-'+key+'="'+i+'"]');
+      next?.focus({preventScroll:true});
+    }
+  };
+  panel.onkeydown=e=>{
+    if(e.target.hasAttribute("data-dot")&&(e.key==="Enter"||e.key===" ")){
+      e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+    }
+  };
+  reset();
+}
+
 const salesViews = {"ex-5.5":0,"text-5.5-figure522":0,"text-5.5-printed":1,
   "text-5.5-prim":2,"text-5.5-pairs":3,"text-5.5-euler":4,"text-5.5-expanded":6,
   "text-5.5-lower":10,"text-5.5-bound":10,"text-5.5-choice":5,"text-5.5-swap":9,
@@ -4768,6 +4909,7 @@ function renderDetail() {
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
     (Object.hasOwn(boardViews,r.id)?dominoPanel():"")+
+    (Object.hasOwn(colorViews,r.id)?colorPanel():"")+
     (Object.hasOwn(salesViews,r.id)?salesPanel():"")+
     (r.section==="5.4"&&r.state!=="indexed"?(scheduleIds.has(r.id)||marriageIds.has(r.id)?
       pairingPanel(marriageIds.has(r.id)):assignmentPanel()):"")+
@@ -4812,6 +4954,7 @@ function renderDetail() {
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
   if($("dominoPanel"))initDomino(r.id);
+  if($("colorPanel"))initColors(r.id);
   if($("pairSelect"))(marriageIds.has(r.id)?initStable:initJobs)(r.id);
   else if($("salesPanel"))initSales(r.id);
   else if($("assignPanel"))initAssignment(r.id);
