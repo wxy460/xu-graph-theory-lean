@@ -754,8 +754,22 @@ def colorData : Json :=
     Json.mkObj [("edges",petersenPairs.getObjValD "edges"),("paper",toJson pet)],
     Json.mkObj [("edges",line Grotzsch.D),("paper",row Grotzsch.paper),
       ("greedy",row Grotzsch.firstFit),("layer",toJson (List.ofFn Grotzsch.layer)),
-      ("without",toJson (List.ofFn fun e => row (Grotzsch.without e)))],
+      ("without",toJson (List.ofFn fun e => row (Grotzsch.without e))),
+      ("corners",toJson (List.ofFn fun i => (Grotzsch.corner i).val)),
+      ("twins",toJson (List.ofFn fun i => (Grotzsch.twin i).val)),
+      ("trials",toJson (List.ofFn fun i => List.ofFn (Grotzsch.trial i)))],
     Json.mkObj [("edges",line Chvatal.D),("greedy",row Chvatal.firstFit)]]
+
+open Xu in
+def hajosData : Json :=
+  let rows := List.ofFn fun (i : Fin 5) =>
+    List.ofFn fun (j : Fin 5) => (Hajos.ink (i,j)).val + 1
+  let cases := (List.range 6).flatMap fun a => (List.range 6).flatMap fun b =>
+    (List.range 6).flatMap fun c => (List.range 6).flatMap fun d =>
+      let s := a+b+c+d
+      let e := 13-s
+      if s ≤ 13 ∧ e ≤ 5 then [[a,b,c,d,e,a*b+b*c+c*d+d*e+e*a]] else []
+  Json.mkObj [("colors",toJson rows),("cases",toJson cases)]
 
 open Xu in
 def matchingExamples : Json := Json.mkObj [
@@ -886,6 +900,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/mst.json") mstData.compress
   IO.FS.writeFile (dir ++ "/paths.json") pathData.compress
   IO.FS.writeFile (dir ++ "/colors.json") colorData.compress
+  IO.FS.writeFile (dir ++ "/hajos.json") hajosData.compress
   IO.FS.writeFile (dir ++ "/matching.json") matchingExamples.compress
   IO.FS.writeFile (dir ++ "/flows.json") flowExamples.compress
   IO.FS.writeFile (dir ++ "/puzzles.json") puzzleData.compress

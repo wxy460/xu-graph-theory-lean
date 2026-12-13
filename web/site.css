@@ -1144,3 +1144,18 @@
 #colorActions [data-ink][aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
 @container(max-width:470px){#colorWork{grid-template-columns:minmax(0,1fr);margin:12px auto}#colorDrawing svg{max-height:239px}#colorClasses{grid-template-columns:1fr 1fr;gap:5px}#colorClasses>div{font-size:14px;gap:5px}#colorClasses strong{min-width:23px;line-height:23px;font-size:13px}#colorSummary{text-align:center;padding:7px;margin-top:10px}#colorPanel .vizBar{gap:5px}#colorPanel .vizBar :is(button,select){padding:4px 6px;font-size:13px}}
 @container(max-width:332px){#colorActions b{padding:0 1px}#colorActions button[data-ink]:not([data-ink="0"]){min-width:26px}#colorClasses>div{font-size:13px}#colorPanel .vizBar :is(button,select){padding-inline:5px}#colorDrawing svg{max-height:208px}#colorActions{gap:4px}}
+#hajosWork{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(198px,1fr);align-items:center;gap:16px;max-width:625px;margin:14px auto}
+#hajosPlot svg{display:block;width:100%;max-height:312px}
+#hajosPlot path{stroke-width:2;stroke:var(--accent);stroke-dasharray:4 3}
+#hajosPlot path.zero{stroke:var(--minor);opacity:.5}
+#hajosPlot text{font:600 16px system-ui,sans-serif;fill:var(--ink);dominant-baseline:central;text-anchor:middle}
+#hajosPlot circle{fill:var(--surface);stroke:var(--minor)}
+#hajosPlot .group{fill:var(--side)}
+#hajosPlot .on circle{fill:var(--accent);stroke:none}
+#hajosPlot .on text{font-size:14px;fill:var(--surface)}
+#hajosProof{background:var(--tint);color:var(--accent);padding:13px 12px;border-radius:8px;line-height:1.85;font-size:15px;font-variant-numeric:tabular-nums}
+#hajosProof b{font-size:19px}
+#hajosActions[hidden]{display:none}
+#hajosPanel figcaption{text-align:center}
+@container(max-width:465px){#hajosWork{grid-template-columns:minmax(0,1fr);gap:8px}#hajosPlot svg{max-height:245px}#hajosProof{padding:6px 8px;font-size:14px;text-align:center}#hajosPanel .vizBar{gap:4px}#hajosPanel .vizBar :is(button,select){padding:5px 6px;font-size:13px}}
+@container(max-width:338px){#hajosActions label{order:-1;width:100%;text-align:center}}

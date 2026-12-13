@@ -1005,8 +1005,10 @@ import XuGraph.Chapter06.Brooks
 import XuGraph.Chapter06.BrooksGreedy
 import XuGraph.Chapter06.BrooksPair
 import XuGraph.Chapter06.Chromatic
+import XuGraph.Chapter06.ChromaticBounds
 import XuGraph.Chapter06.Chvatal
 import XuGraph.Chapter06.Color
+import XuGraph.Chapter06.ColorBlocks
 import XuGraph.Chapter06.ColorCheck
 import XuGraph.Chapter06.ColorCuts
 import XuGraph.Chapter06.ColorFigures
@@ -1017,6 +1019,16 @@ import XuGraph.Chapter06.CriticalDegree
 import XuGraph.Chapter06.CriticalSeparator
 import XuGraph.Chapter06.GreedyOrder
 import XuGraph.Chapter06.Grotzsch
+import XuGraph.Chapter06.GrotzschMinimum
+import XuGraph.Chapter06.HajosGraph
+import XuGraph.Chapter06.HajosObstruction
+import XuGraph.Chapter06.MinorColor
+import XuGraph.Chapter06.OddIntersection
+import XuGraph.Chapter06.PentagonClones
+import XuGraph.Chapter06.PentagonFrame
+import XuGraph.Chapter06.PentagonPaint
 import XuGraph.Chapter06.PrescribedColors
 import XuGraph.Chapter06.SequentialColor
+import XuGraph.Chapter06.SmallTriangleFree
+import XuGraph.Chapter06.SubdivisionCost
 import XuGraph.Chapter07.Cayley

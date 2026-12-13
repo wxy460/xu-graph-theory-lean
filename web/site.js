@@ -1612,13 +1612,71 @@ function initStable(id){
   draw();
 }
 
+function hajosPanel(){
+  return '<figure class="viz" id="hajosPanel"><div class="vizBar" id="hajosViews"></div>'+
+    '<div id="hajosWork"><div id="hajosPlot"></div><div id="hajosProof" aria-live="polite"></div></div>'+
+    '<div id="hajosActions" class="vizBar"></div><figcaption id="hajosNote"></figcaption></figure>';
+}
+function initHajos(){
+  const panel=$("hajosPanel"),{colors,cases}=db.hajos;
+  const rows=cases.slice().sort((a,b)=>a[5]-b[5]),n=rows.length,groups="ABCDE";
+  const b=pairButton;
+  const xy=colors.map((_,i)=>[164+122*Math.sin(i*.4*Math.PI),166-122*Math.cos(i*.4*Math.PI)]);
+  let step=0,view=1;
+  function draw(){
+    const a=rows[step],total=a[5];
+    $("hajosViews").innerHTML=b("view",0,"13 染色",!view)+b("view",1,"选取 13 个顶点",!!view);
+    const links=xy.map(([x,y],i)=>{
+      const j=(i+1)%5,[u,v]=xy[j],t=a[i]*a[j];
+      return '<path d="M'+x+' '+y+' L'+u+' '+v+'" class="'+(view&&!t?'zero':'')+'"/>'+
+        (view?'<g transform="translate('+(x+u)/2+' '+(y+v)/2+')"><circle r="15"/><text>'+t+'</text></g>':'');
+    }).join("");
+    const dots=xy.map(([x,y],i)=>{
+      const marks=colors[i].map((c,j)=>{
+        const on=!view||j<a[i],u=Math.round(Math.sin(j*.4*Math.PI)*26),v=-Math.round(Math.cos(j*.4*Math.PI)*26);
+        return '<g transform="translate('+u+' '+v+')" class="'+(on?'on':'')+'"><circle r="11"/>'+
+          (view?'':'<text>'+c+'</text>')+'</g>';
+      }).join("");
+      return '<g transform="translate('+x+' '+y+')"><circle class="group" r="40"/><text>'+groups[i]+'</text>'+marks+'</g>';
+    }).join("");
+    $("hajosPlot").innerHTML='<svg role="img" aria-label="'+(view?'各组所选顶点及不相邻的顶点对':'13 染色')+
+      '" viewBox="0 0 328 313">'+links+dots+'</svg>';
+    const proof=$("hajosProof"),tools=$("hajosActions");
+    tools.hidden=!view;
+    if(view){
+      const products=colors.map((_,i)=>a[i]*a[(i+1)%5]);
+      proof.innerHTML='<strong>不相邻的顶点对</strong><div>'+products.join(' + ')+' = '+total+
+        '</div><div>可插入的顶点　25 − 13 = 12</div><b>'+total+' &gt; 12</b>';
+      tools.innerHTML=b("case",0,"最少")+b("case",(step+n-1)%n,"上一组")+
+        '<label><select id="hajosPick" aria-label="各组所选顶点数">'+rows.map((r,i)=>
+          '<option value="'+i+'">'+r.slice(0,5).join(' · ')+'</option>').join('')+'</select></label>'+
+        b("case",(step+1)%n,"下一组")+b("case",n-1,"最多");
+      $("hajosPick").value=step;
+      $("hajosPick").onchange=e=>{step=+e.target.value;draw();$("hajosPick").focus({preventScroll:true});};
+    }else{
+      tools.replaceChildren();
+      proof.innerHTML='<strong>13 染色</strong><div>每个颜色类至多有 2 个顶点。</div><div>χ ≥ ⌈25/2⌉ = 13</div>';
+    }
+    $("hajosNote").textContent=(view?'图中用线段连接彼此不连边的两组。线段旁的数是从这两组中各取一个选中顶点的取法数。按不相邻顶点对的个数从少到多排列。':'数字表示颜色。每种颜色最多用两次，染同色的两点分属相邻的两组。');
+  }
+  panel.onclick=e=>{
+    const btn=e.target.closest("button");if(!btn)return;
+    if(btn.dataset.case!=null)step=+btn.dataset.case;
+    if(btn.dataset.view!=null)view=+btn.dataset.view;
+    draw();
+    if(!e.detail)[...panel.querySelectorAll("button")].find(el=>el.textContent===btn.textContent)?.focus({preventScroll:true});
+  };
+  draw();
+}
+
 const colorViews={
   "def-6.1-p255-1":[0,0],"def-6.1-p255-2":[1,0],"def-6.1-p255-3":[1,4],"def-6.1-p256-1":[0,0],
   "text-6.1-figure61":[0,0],"text-6.1-classes":[1,0],"text-6.1-basic":[0,0],"ex-6.1.1":[1,0],
   "def-6.1-p256-2":[2,2],"def-6.1-p256-3":[3,1],"def-6.1-p256-4":[2,0],
   "text-6.1-delete":[2,2],"text-6.1-reject":[3,4],"problem-6.1.2":[2,2],
   "algorithm-6.1-greedy":[2,1],"text-6.1-figure64":[2,0],"text-6.1-figure65":[2,3],
-  "thm-6.1.3":[2,1],"thm-6.1.2":[3,1]};
+  "text-6.1-far":[2,5],"text-6.1-force":[2,5],"text-6.1-minimum":[2,5],"text-6.1-regular":[3,1],
+  "text-6.1-identify":[2,5],"thm-6.1.3":[2,1],"thm-6.1.2":[3,1]};
 function colorPanel(){
   return '<figure class="viz" id="colorPanel"><div class="vizBar"><select id="colorExample" aria-label="选择图"></select>'+
     '<select id="colorMode" aria-label="染色方式"></select></div>'+
@@ -1629,7 +1687,7 @@ function colorPanel(){
 function initColors(id){
   const panel=$("colorPanel"),sel=$("colorExample"),mode=$("colorMode");
   const examples=["图 6.1 · 五边形","图 6.1 · Petersen 图","图 6.2 · Grötzsch 图","图 6.2 · Chvátal 图"];
-  const modes=["教材染色","最小可用颜色","删边后染色","到 z 的距离","自选颜色"];
+  const modes=["教材染色","最小可用颜色","删边后染色","到 z 的距离","自选颜色","轮换 3 种颜色"];
   const opts=(arr,valid=()=>true)=>arr.map((label,i)=>valid(i)?'<option value="'+i+'">'+label+'</option>':"").join("");
   const ring=(r,i)=>[162+r*Math.cos((.7-i*.4)*Math.PI),168+r*Math.sin((.7-i*.4)*Math.PI)];
   const pent=Array.from({length:5},(_,i)=>ring(142,i));
@@ -1644,7 +1702,7 @@ function initColors(id){
   function reset(){
     const data=db.colors[f],n=layouts[f].length;
     sel.value=f;
-    mode.innerHTML=opts(modes,i=>[data.paper,data.greedy,data.without,data.layer,true][i]);
+    mode.innerHTML=opts(modes,i=>[data.paper,data.greedy,data.without,data.layer,true,data.trials][i]);
     mode.value=m;
     step=id==="text-6.1-figure64"&&f===2?4:n;
     v=m===3?2:0;
@@ -1654,10 +1712,10 @@ function initColors(id){
   }
   function draw(){
     const d=db.colors[f],{edges}=d,xy=layouts[f],n=xy.length;
-    const layers=m===3,own=m===4,play=m<2,remove=m===2;
-    const k=f<2||remove?3:4;
-    const colors=layers?d.layer:own?manual:remove?d.without[omit]:(m?d.greedy:d.paper).map((x,i)=>i<step?x:0);
-    const selected=play?step-1:v;
+    const layers=m===3,own=m===4,play=m<2,remove=m===2,trial=m===5;
+    const k=f<2||remove||trial?3:4;
+    const colors=trial?d.trials[v]:layers?d.layer:own?manual:remove?d.without[omit]:(m?d.greedy:d.paper).map((x,i)=>i<step?x:0);
+    const selected=trial?d.twins[v]:play?step-1:v;
     const vals=Array.from({length:k},(_,i)=>layers?i:i+1);
     const nb=x=>edges.flatMap(([a,b])=>a===x?[b]:b===x?[a]:[]);
     const shown=xy.map((_,i)=>i).filter(i=>!layers||i>=2);
@@ -1692,14 +1750,18 @@ function initColors(id){
     }else if(layers){
       text.push("z = "+label(10),"d(z, "+label(v)+") = "+colors[v],path.map(label).join(" → "));
       note.push("点选顶点，查看一条到 z 的最短路。");
+    }else if(trial){
+      controls=b("turn",(v+4)%5,"前一种")+'<b>'+(v+1)+' / 5</b>'+b("turn",(v+1)%5,"后一种");
+      text.push("与中心同色的顶点　"+label(d.corners[v]),"未染色的顶点　"+label(selected),"三种颜色都已被邻点使用。");
+      note.push("点选五边形上的顶点，让它与中心同色。粗线连接未染色的顶点和它的三个邻点。");
     }else{
       controls=vals.map(i=>b("ink",i,i,colors[v]===i)).join("")+b("ink",0,"擦除")+b("clear",0,"清空")+b("clear",1,"恢复");
       text.push("选中顶点　"+label(v),"已染顶点　"+colors.filter(Boolean).length+" / "+n);
       note.push("选取顶点和颜色，检查是否有同色的相邻点。");
     }
-    if(!layers&&!play)text.push(bad.length?"同色边　"+bad.map(edgeName).join("、"):"没有同色相邻点。");
+    if(!layers&&!play&&!trial)text.push(bad.length?"同色边　"+bad.map(edgeName).join("、"):"没有同色相邻点。");
     const lines=edges.map(([a,b],i)=>{
-      const hot=layers&&path.some((w,j)=>j>0&&((w===b&&path[j-1]===a)||(w===a&&path[j-1]===b)));
+      const hot=trial?(a===selected||b===selected):layers&&path.some((w,j)=>j>0&&((w===b&&path[j-1]===a)||(w===a&&path[j-1]===b)));
       const state=remove&&i===omit?"omit":layers&&(a<2||b<2)?"pale":bad.includes(edges[i])?"clash":hot?"route":
         play&&a<step&&b<step&&(a===selected||b===selected)?"used":"";
       const geom='x1="'+xy[a][0]+'" y1="'+xy[a][1]+'" x2="'+xy[b][0]+'" y2="'+xy[b][1]+'"';
@@ -1707,7 +1769,7 @@ function initColors(id){
     }).join("");
     const nodes=xy.map(([x,y],i)=>{
       const faded=layers&&i<2,picked=remove?edges[omit].includes(i):i===selected;
-      const key=remove||faded?"":' role="button" tabindex="0" data-dot="'+i+'" aria-label="'+label(i)+'"';
+      const key=remove||faded||(trial&&!d.corners.includes(i))?"":' role="button" tabindex="0" data-dot="'+i+'" aria-label="'+label(i)+'"';
       const tone=layers||!colors[i]?"":' t'+colors[i];
       return '<g transform="translate('+x+' '+y+')"'+key+' class="'+(faded?"pale":picked?"picked":"")+tone+'">'+
         '<title>'+label(i)+'</title><circle r="17"/><text>'+label(i)+'</text></g>';
@@ -1733,14 +1795,15 @@ function initColors(id){
     const el=e.target.closest("[data-dot],[data-omit],button");
     if(!el)return;
     const key=Object.keys(el.dataset)[0],i=+el.dataset[key];
-    if(key==="dot"){if(m<2)step=i+1;else v=i;}
+    if(key==="dot"){if(m<2)step=i+1;else v=m===5?db.colors[f].corners.indexOf(i):i;}
+    if(key==="turn")v=i;
     if(key==="place")step=i;
     if(key==="omit")omit=i;
     if(key==="ink")manual[v]=i;
     if(key==="clear")manual=i?(db.colors[f].paper||db.colors[f].greedy).slice():manual.fill(0);
     draw();
     if(e.detail===0){
-      const next=key==="place"||key==="omit"?[...panel.querySelectorAll("button")].find(q=>q.textContent===el.textContent):
+      const next=key==="place"||key==="omit"||key==="turn"?[...panel.querySelectorAll("button")].find(q=>q.textContent===el.textContent):
         panel.querySelector('[data-'+key+'="'+i+'"]');
       next?.focus({preventScroll:true});
     }
@@ -4910,6 +4973,7 @@ function renderDetail() {
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
     (Object.hasOwn(boardViews,r.id)?dominoPanel():"")+
     (Object.hasOwn(colorViews,r.id)?colorPanel():"")+
+    (["text-6.1-hajos","text-6.1-pairs"].includes(r.id)?hajosPanel():"")+
     (Object.hasOwn(salesViews,r.id)?salesPanel():"")+
     (r.section==="5.4"&&r.state!=="indexed"?(scheduleIds.has(r.id)||marriageIds.has(r.id)?
       pairingPanel(marriageIds.has(r.id)):assignmentPanel()):"")+
@@ -4955,6 +5019,7 @@ function renderDetail() {
   if($("flowPanel"))initFlow(r.id);
   if($("dominoPanel"))initDomino(r.id);
   if($("colorPanel"))initColors(r.id);
+  if($("hajosPanel"))initHajos();
   if($("pairSelect"))(marriageIds.has(r.id)?initStable:initJobs)(r.id);
   else if($("salesPanel"))initSales(r.id);
   else if($("assignPanel"))initAssignment(r.id);

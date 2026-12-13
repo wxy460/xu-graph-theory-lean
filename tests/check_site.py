@@ -26,6 +26,26 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_hajos(self):
+        data = self.db["hajos"]
+        palette = data["colors"]
+        self.assertEqual([len(row) for row in palette], [5] * 5)
+        pos = [(i, shade) for i, row in enumerate(palette) for shade in row]
+        self.assertEqual({x[1] for x in pos}, set(range(1, 14)))
+        for (i, a), (j, b) in itertools.combinations(pos, 2):
+            if a == b:
+                self.assertIn((i - j) % 5, (1, 4))
+        expected = {a for a in itertools.product(range(6), repeat=5) if sum(a) == 13}
+        rows = data["cases"]
+        self.assertEqual(len(rows), len(expected))
+        self.assertEqual({tuple(r[:5]) for r in rows}, expected)
+        for row in rows:
+            groups = [i for i, n in enumerate(row[:5]) for _ in range(n)]
+            gaps = sum((u - v) % 5 in (1, 4) for u, v in itertools.combinations(groups, 2))
+            self.assertEqual(gaps, row[5])
+        self.assertEqual(min(r[5] for r in rows), 15)
+        self.assertEqual(max(r[5] for r in rows), 40)
+
     def test_vertex_colors(self):
         examples = self.db["colors"]
         self.assertEqual(len(examples), 4)
@@ -64,6 +84,17 @@ class SiteTests(unittest.TestCase):
 
             self.assertFalse(possible({0: 1}))
             if i == 2:
+                self.assertEqual(len(data["trials"]), 5)
+                self.assertEqual(set(data["corners"]) | set(data["twins"]), set(range(n)) - {7})
+                self.assertEqual(set(data["twins"]), adj[7])
+                for j, c in enumerate(data["trials"]):
+                    t = data["twins"][j]
+                    self.assertEqual(len(c), n)
+                    self.assertEqual(c[7], 1)
+                    self.assertEqual(c[data["corners"][j]], 1)
+                    self.assertEqual([x for x in range(n) if not c[x]], [t])
+                    self.assertEqual({c[x] for x in adj[t]}, {1, 2, 3})
+                    self.assertTrue(all(c[x] != c[y] for x, y in edges))
                 self.assertEqual(len(data["without"]), m)
                 for j, c in enumerate(data["without"]):
                     self.assertEqual(len(c), n)
