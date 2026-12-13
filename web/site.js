@@ -1364,6 +1364,134 @@ const packingViews=new Set(["thm-4.2.1","eq-4.2.1","eq-4.2.2","eq-4.2.3","text-4
 const labelViews=new Set(["ex-4.4.1","ex-4.4.2","text-4.4-early","text-4.4-queue","text-4.4-stamp",
   "text-4.4-table","text-4.4-backtrack","text-4.4-capacity","text-4.4-increase","def-4.4-p187-1",
   "thm-4.4.1","thm-4.4.2","eq-4.4.1","problem-4.4.1","problem-4.4.2","problem-4.4.3"]);
+const postViews=new Set(["thm-4.6.1","ex-4.6.1","def-4.6-p198-4","problem-4.6.2","ex-4.6.2",
+  "text-4.6-figure423","text-4.6-figure425","text-4.6-figure426","text-4.6-figure427","text-4.6-counts",
+  "problem-4.6.3","text-4.6-pieces","def-4.6-p200-1","def-4.6-p201-1","text-4.6-copies"]);
+function postPanel(){
+  return '<figure class="viz" id="postPanel"><div class="vizBar" id="postModes"><strong id="postName"></strong>'+
+    '<button id="postA"></button><button id="postB"></button><button id="postC"></button>'+
+    '<button id="postZoom" aria-controls="postScroll" aria-pressed="false">×2</button></div>'+
+    '<div id="postScroll"><div id="postGraph"></div></div><div id="postBar" class="vizBar">'+
+    '<button id="postReset">从头开始</button><button id="postPrev">上一步</button><span id="postK"></span>'+
+    '<button id="postNext">下一步</button><button id="postEnd">走完</button></div>'+
+    '<div id="postRead" aria-live="polite"></div><div id="postOrder"></div>'+
+    '<details id="postDetails"><summary>重复次数与顶点势</summary><div id="postProof"></div>'+
+    '<table><thead><tr><th>原弧</th><th>权</th><th>势差</th><th>重复次数</th></tr></thead><tbody></tbody></table></details>'+
+    '<figcaption id="postHint"></figcaption></figure>';
+}
+function initPost(id){
+  const sets=db.flows.post;
+  const key=id==="problem-4.6.3"?"extra":id==="problem-4.6.2"?"exercise":
+    ["thm-4.6.1","ex-4.6.1","def-4.6-p198-4"].includes(id)?"book":"balance";
+  const d=sets[key], {tour,ends,w,tree}=d, weighted=!!w;
+  const pts={
+    book:[[432,182],[330,38],[222,236],[52,370],[608,370]],
+    exercise:[[88,74],[572,74],[572,392],[88,392],[330,233]],
+    extra:[[72,50],[588,50],[72,416],[588,416],[216,233],[444,233]]
+  };
+  const points=pts[key]||pts.book;
+  const modes=weighted?["原图","新增弧","最优邮路"]:["选弧次序","行走次序"];
+  const sub=i=>String(i).replace(/[0-9]/g,n=>"₀₁₂₃₄₅₆₇₈₉"[n]),v=i=>"x"+sub(i+1),arc=i=>"a"+sub(i+1);
+  const name=i=>ends[i].map(v).join("→"),sum=l=>l.reduce((a,b)=>a+b,0);
+  let mode=!weighted?0:["text-4.6-figure423","text-4.6-figure426"].includes(id)?0:
+    ["text-4.6-figure425","text-4.6-pieces","text-4.6-counts"].includes(id)?1:2;
+  let k=0,sel=-1;
+  $("postDetails").hidden=!weighted;
+  $("postName").textContent={book:"图 4.21",exercise:"习题 4.6.2",extra:"习题 4.6.3"}[key]||"";
+  if(w){
+    $("postProof").textContent="顶点势　"+d.price.map((p,i)=>v(i)+" = "+p).join("，").replaceAll("-","−");
+    $("postDetails").querySelector("tbody").innerHTML=ends.map(([x,y],i)=>
+      '<tr'+(d.copies[i]?' class="active"':'')+'><td>'+name(i)+'</td><td>'+w[i]+'</td><td>'+
+      String(d.price[y]-d.price[x]).replace("-","−")+'</td><td>'+d.copies[i]+'</td></tr>').join("");
+  }
+  const controls=["postA","postB","postC"];
+  controls.forEach((s,i)=>{
+    const b=$(s);b.hidden=!modes[i];b.textContent=modes[i]||"";
+    b.onclick=()=>{mode=i;k=0;sel=-1;draw();};
+  });
+  function draw(){
+    const moving=!weighted||mode===2,back=!weighted&&mode===0, detailed=key==="balance"&&mode===1;
+    const shown=back?tour.slice(tour.length-k):tour.slice(0,k);
+    const here=k?ends[shown[back?0:k-1]][back?0:1]:0;
+    const last=back?tour.length-k:k-1;
+    const entries=weighted&&moving?tour:ends.map((_,i)=>i);
+    const title=key==="balance"?["图 4.23","图 4.25","图 4.28"][mode]:$("postName").textContent;
+    $("postName").textContent=title;
+    controls.forEach((s,i)=>$(s).setAttribute("aria-pressed",String(i===mode)));
+    const lines=[],texts=[],groups={};
+    entries.forEach((i,j)=>{
+      const a=ends[i].slice().sort((u,v)=>u-v).join("-");
+      (groups[a]??=[]).push(j);
+    });
+    entries.forEach((i,j)=>{
+      const [a,b]=ends[i], [x,y]=points[a],[u,z]=points[b],dx=u-x,dy=z-y,len=Math.hypot(dx,dy);
+      const order=weighted?j:tour.indexOf(i), n=groups[[Math.min(a,b),Math.max(a,b)].join("-")];
+      const first=tour.indexOf(i), copy=weighted&&moving&&j!==first;
+      const at=n.indexOf(j), curve=at-(n.length-1)/2;
+      let off=curve*(a<b?1:-1)*46;
+      if(key==="book"||key==="balance"){
+        if(a===3&&b===4)off=key==="book"?(3-at)*43:at*43;
+        if(a===1&&b===3)off=78;
+        if(a===4&&b===1)off=83;
+        if(a===4&&b===0)off=(at-.5)*54;
+        if(a===2&&b===3)off=curve*42;
+      }else if(key==="extra"){
+        if(a===3&&b===2)off=-(at*41);
+        if(a===3&&b===1)off=40;
+        if(a===5&&b===3&&moving)off=61-at*39;
+        if((a===5&&b===4)||(a===4&&b===5))off=curve*(a<b?1:-1)*41;
+      }else if(key==="exercise"&&n.length===2)off*=1.85;
+      const ox=-off*dy/len,oy=off*dx/len,xy=t=>[x+dx*t+4*t*(1-t)*ox,y+dy*t+4*t*(1-t)*oy];
+      const tip=Math.min(n.length>1 ? .815 : .875,1-34/Math.hypot(len,3.3*off)),[tx,ty]=xy(tip);
+      const ang=Math.atan2(dy+4*(1-2*tip)*oy,dx+4*(1-2*tip)*ox)*180/Math.PI;
+      const active=moving?(back?order>=tour.length-k:order<k):mode===1&&d.copies[i];
+      const picked=moving?k&&order===last:sel===i;
+      const style=[copy?"copy":"",tree?.includes(i)?"branch":"",active?"seen":"",picked?"now":""].join(" ");
+      const label=moving?arc(weighted?j:i):mode?"+"+d.copies[i]:w[i],bw=String(label).length*12+9;
+      const desc=name(i)+"　"+label,attr=' class="'+style+'" data-post-arc="'+j+'"';
+      lines.push('<g'+attr+'><title>'+desc+'</title><path d="M'+x+' '+y+'Q'+((x+u)/2+2*ox)+' '+((y+z)/2+2*oy)+' '+u+' '+z+
+        '"/><polygon points="-9,-6 8,0 -9,6" transform="translate('+tx+' '+ty+') rotate('+ang+')"/></g>');
+      if(mode===1&&weighted&&!d.copies[i])return;
+      const [px,py]=xy(.5);
+      texts.push('<g'+attr+' transform="translate('+px+' '+py+')"><title>'+desc+'</title><rect x="'+(-bw/2)+'" y="-15" width="'+bw+
+        '" height="30" rx="5"/><text>'+label+'</text></g>');
+    });
+    const vertices=points.map(([x,y],i)=>'<g class="vertex '+(moving&&here===i?"current":"")+'" transform="translate('+
+      x+' '+y+')"><circle r="23"/><text>'+v(i)+'</text></g>');
+    const h=key==="exercise"?466:key==="extra"?530:535;
+    $("postGraph").innerHTML='<svg viewBox="0 0 660 '+h+'" role="img" aria-label="'+title+'　'+modes[mode]+'">'+
+      lines.join("")+texts.join("")+vertices.join("")+'</svg>';
+    $("postGraph").querySelectorAll("[data-post-arc]").forEach(g=>g.onclick=()=>{
+      const j=+g.dataset.postArc;
+      if(moving){const i=weighted?j:tour.indexOf(j);k=back?tour.length-i:i+1;}
+      else sel=j;
+      draw();
+    });
+    $("postBar").hidden=!moving;
+    $("postK").textContent=k+" / "+tour.length;
+    $("postReset").disabled=$("postPrev").disabled=!k;
+    $("postEnd").disabled=$("postNext").disabled=k===tour.length;
+    $("postEnd").textContent=back?"选完":"走完";
+    const metric=(a,b)=>'<span>'+a+' <b>'+b+'</b></span>';
+    $("postRead").innerHTML=moving?metric("当前顶点",v(here))+metric(back?"已选弧数":"已走弧数",k)+
+      (weighted?metric("累计权",sum(shown.map(e=>w[e])))+metric("总权",sum(tour.map(i=>w[i]))):""):
+      metric(mode?"新增弧":"原弧",mode?sum(d.copies):ends.length)+metric("总权",mode?sum(d.copies.map((m,i)=>m*w[i])):sum(w))+
+        (sel<0?"":metric(name(sel),"权 "+w[sel]+"　重复 "+d.copies[sel]+" 次"));
+    const route=seq=>[v(ends[seq[0]][0]),...seq.map(i=>v(ends[i][1]))].join(" → ");
+    $("postOrder").innerHTML=moving?(k?'<strong>'+arc(weighted?last:tour[last])+'　'+name(tour[last])+
+      (weighted?'　权 '+w[tour[last]]:'')+'</strong><div>'+route(shown)+'</div>':"起点　"+v(0)):
+      detailed?sets.paths.map((l,i)=>'<div>P'+sub(i+1)+'　'+route(l)+'　权 '+sum(l.map(e=>w[e]))+'</div>').join(""):
+      d.rho.map((r,i)=>"ρ("+v(i)+") = "+String(r).replace("-","−")).join("，");
+    $("postHint").textContent=moving?(weighted?"虚线表示新增的副本。":"加粗的弧属于支撑外向树。")+
+      (back?"先选入弧，再把它接到已有的有向迹之前。":"")+"点选一条弧，查看经过它的步骤。":
+      mode?"数字表示各条原弧的重复次数。":"弧上的数字是权。";
+  }
+  for(const [btn,step] of [["postReset",()=>0],["postPrev",()=>k-1],["postNext",()=>k+1],["postEnd",()=>tour.length]])
+    $(btn).onclick=()=>{k=step();draw();};
+  $("postZoom").onclick=()=>$("postZoom").setAttribute("aria-pressed",String($("postScroll").classList.toggle("zoom")));
+  draw();
+}
+
 const priceViews=new Set(["ex-4.5.1","ex-4.5.2","text-4.5-figure420","text-4.5-alternative",
   "problem-4.5.1","problem-4.5.2","problem-4.5.3","text-4.5-implementation","text-4.5-finite",
   "text-4.5-successive","thm-4.5.1","thm-4.5.2","thm-4.5.3","def-4.5-p196-2","def-4.5-p195-1"]);
@@ -3166,6 +3294,7 @@ function renderDetail() {
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
+    (postViews.has(r.id)?postPanel():"")+
     (priceViews.has(r.id)?pricePanel():"")+
     (sequenceViews.has(r.id)?sequencePanel():"")+
     (labelViews.has(r.id)?labelPanel():"")+
@@ -3200,6 +3329,7 @@ function renderDetail() {
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
+  if($("postPanel"))initPost(r.id);
   if($("pricePanel"))initPrices(r.id);
   if($("sequencePanel"))initSequence(r.id);
   if($("labelPanel"))initLabels(r.id);

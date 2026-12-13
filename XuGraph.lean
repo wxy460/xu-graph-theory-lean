@@ -679,7 +679,9 @@ import XuGraph.Chapter04.EdgeConnectivity
 import XuGraph.Chapter04.EdgeDisjointTrees
 import XuGraph.Chapter04.EdgeMenger
 import XuGraph.Chapter04.EndlessAugments
+import XuGraph.Chapter04.EntranceExamples
 import XuGraph.Chapter04.EulerMenger
+import XuGraph.Chapter04.EulerSearch
 import XuGraph.Chapter04.Extrema
 import XuGraph.Chapter04.FanArc
 import XuGraph.Chapter04.FanEndpoints
@@ -715,6 +717,8 @@ import XuGraph.Chapter04.LabelTables
 import XuGraph.Chapter04.LabelValues
 import XuGraph.Chapter04.LabellingCost
 import XuGraph.Chapter04.LabellingMethod
+import XuGraph.Chapter04.LastEntrance
+import XuGraph.Chapter04.LightestShipments
 import XuGraph.Chapter04.LineConnectivity
 import XuGraph.Chapter04.LocalCuts
 import XuGraph.Chapter04.Mader
@@ -736,6 +740,18 @@ import XuGraph.Chapter04.PathPacking
 import XuGraph.Chapter04.PathRemoval
 import XuGraph.Chapter04.PendantExamples
 import XuGraph.Chapter04.Peyrat
+import XuGraph.Chapter04.PostageExamples
+import XuGraph.Chapter04.PostalCertificate
+import XuGraph.Chapter04.PostalCuts
+import XuGraph.Chapter04.PostalDecomposition
+import XuGraph.Chapter04.PostalExamples
+import XuGraph.Chapter04.PostalExistence
+import XuGraph.Chapter04.PostalImbalance
+import XuGraph.Chapter04.PostalNetwork
+import XuGraph.Chapter04.PostalOptimal
+import XuGraph.Chapter04.PostalPieces
+import XuGraph.Chapter04.PostalRoutes
+import XuGraph.Chapter04.PostalUnit
 import XuGraph.Chapter04.PrescribeOutdegree
 import XuGraph.Chapter04.PrescribedVertices
 import XuGraph.Chapter04.PricePerturbation

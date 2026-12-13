@@ -541,8 +541,27 @@ def costsData {n m : ℕ} (T : FlowTable n m) (b : Fin m → ℤ) (π : Fin (n+2
     ("b",toJson (List.ofFn b)),("potential",toJson (List.ofFn π)),("free",toJson unlimited),
     ("book",toJson (original.map encode)),("klein",encode klein),("successive",encode (T.successive b))]
 
+def entrances {n m : ℕ} (D : Xu.DGraph (Fin n) (Fin m)) (T : Finset (Fin m))
+    (tour : List (Fin m)) : Json :=
+  Json.mkObj [("ends",treeArcs D),("tree",toJson (((List.finRange m).filter (· ∈ T)).map Fin.val)),
+    ("tour",toJson (tour.map Fin.val))]
+
+def postalData {n m : ℕ} (D : Xu.DGraph (Fin n) (Fin m)) (w counts : Fin m → ℕ)
+    (π : Fin n → ℤ) (tour : List (Fin m)) : Json :=
+  Json.mkObj [("ends",treeArcs D),("w",toJson (List.ofFn w)),("tour",toJson (tour.map Fin.val)),
+    ("copies",toJson (List.ofFn counts)),("rho",toJson (List.ofFn D.rho)),("price",toJson (List.ofFn π))]
+
+open Xu in
+def postmen : Json := Json.mkObj [
+  ("book",entrances Figure421.D Figure421.tree Figure421.tour),
+  ("exercise",entrances Exercise462.D Exercise462.tree Exercise462.tour),
+  ("balance",postalData Figure423.D Figure423.w Figure423.n Figure423.π Figure423.tour),
+  ("extra",postalData Exercise463.D Exercise463.w Exercise463.n Exercise463.π Exercise463.tour),
+  ("paths",toJson (Figure423.paths.map fun p => p.path.edges.map Fin.val))]
+
 open Xu in
 def flowExamples : Json := Json.mkObj [
+  ("post",postmen),
   ("prices",Json.mkObj [
     ("example",costsData Figure419.T Figure419.b Figure419.π (some Figure419.book)
       (Figure419.T.purge Figure419.b Figure41.f) []),

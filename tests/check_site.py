@@ -26,6 +26,53 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_postman_tours(self):
+        data = self.db["flows"]["post"]
+        for name, length, cost in [
+            ("book", 15, 0), ("exercise", 10, 0), ("balance", 15, 44), ("extra", 19, 37)
+        ]:
+            d = data[name]
+            ends, order = d["ends"], d["tour"]
+            self.assertEqual(len(order), length)
+            self.assertEqual(set(order), set(range(len(ends))))
+            self.assertEqual(ends[order[0]][0], 0)
+            self.assertEqual(ends[order[-1]][1], 0)
+            for a, b in zip(order, order[1:]):
+                self.assertEqual(ends[a][1], ends[b][0])
+            if not cost:
+                self.assertEqual(len(order), len(ends))
+                seen = set()
+                for i in reversed(order):
+                    if i in d["tree"]:
+                        for j, (_, v) in enumerate(ends):
+                            if v == ends[i][1] and j != i:
+                                self.assertIn(j, seen)
+                    seen.add(i)
+                reached = {0}
+                for _ in d["tree"]:
+                    reached.update(v for j, (u, v) in enumerate(ends) if j in d["tree"] and u in reached)
+                self.assertEqual(reached, set(range(5)))
+                self.assertEqual(len(d["tree"]), 4)
+                continue
+            w, pi, copies = d["w"], d["price"], d["copies"]
+            self.assertEqual(sum(w[i] for i in order), cost)
+            self.assertEqual([order.count(i)-1 for i in range(len(ends))], copies)
+            rho = [0]*len(pi)
+            for i, (u, v) in enumerate(ends):
+                rho[u] -= 1
+                rho[v] += 1
+                self.assertGreater(w[i], 0)
+                self.assertLessEqual(pi[v]-pi[u], w[i])
+                if copies[i]:
+                    self.assertEqual(pi[v]-pi[u], w[i])
+            self.assertEqual(rho, d["rho"])
+            self.assertEqual(sum(w)-sum(x*y for x, y in zip(rho, pi)), cost)
+        self.assertEqual(data["book"]["tour"], list(reversed(range(15))))
+        sample = data["balance"]
+        used = sum(data["paths"], [])
+        self.assertEqual([used.count(i) for i in range(9)], sample["copies"])
+        self.assertEqual([sum(sample["w"][i] for i in p) for p in data["paths"]], [8, 6, 2])
+
     def test_minimum_cost_runs(self):
         examples = self.db["flows"]["prices"]
         for key, value, price in [("example", 8, 56), ("a", 11, 55), ("b", 3, 10)]:

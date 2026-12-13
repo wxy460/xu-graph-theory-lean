@@ -1087,20 +1087,35 @@ text-4.5-implementation	4.5	197	补充		在整数容量网络中逐步计算两�
 problem-4.5.1	4.5	197	习题	4.5.1	沿增广圈修正后流量不变	修正量不超过圈上任一条弧的可调整量，所以每条弧的流量都在容量允许的范围内。沿圈修正时，每个顶点的净流出量均不变，故流量不变。	Xu.CostNetwork.preserve Xu.CostNetwork.revise_cases Xu.CapacityNetwork.net_walk Xu.CapacityNetwork.bounded_adjust	proved
 problem-4.5.2	4.5	197	习题	4.5.2	用 Klein 算法求最小费用最大流	(a) 最大流量为 11。标号法得到的初始最大流费用为 71。沿三个负圈依次修正，费用依次降为 66、60、55。(b) 最大流量为 3，标号法求得的最大流已是最小费用最大流，费用为 10。	Xu.TransportA.T Xu.TransportA.b Xu.TransportA.g Xu.TransportA.best Xu.TransportA.computed Xu.TransportA.steps Xu.TransportB.T Xu.TransportB.b Xu.TransportB.g Xu.TransportB.best Xu.TransportB.computed Xu.TransportB.steps Xu.TransportB.unlimited	proved
 problem-4.5.3	4.5	197	习题	4.5.3	沿最小费用增广路修正流	(a) 从最小费用流出发，沿费用最小的增广路修正，新流在相同流量的所有流中费用仍最小。(b) 求这种增广路等价于求辅助图中的最短有向路。(c) 每次在费用最低的增广路中选弧数最少的一条。若零流不是最小费用流，先消去负圈。习题 4.5.2 的两个网络分别经 4 次和 3 次增广，得到的流都与 Klein 算法所得的流相同。	Xu.CostNetwork.LeastRoute Xu.CostNetwork.least_tight Xu.CostNetwork.revise_least Xu.CostNetwork.augment_least Xu.CostNetwork.trim_returns Xu.CostNetwork.path_prices Xu.CostNetwork.best_prices Xu.CostNetwork.successive_correct Xu.CostNetwork.from_arbitrary Xu.FlowTable.successive Xu.FlowTable.successive_solution Xu.TransportA.steps Xu.TransportB.steps	proved
-def-4.6-p198-1	4.6	198	术语		中国投递员问题			indexed
-def-4.6-p198-2	4.6	198	术语		邮路			indexed
-def-4.6-p198-3	4.6	198	术语		最优邮路			indexed
-def-4.6-p198-4	4.6	198	算法		Edmonds–Johnson算法			indexed
-thm-4.6.1	4.6	198	定理	4.6.1	构造 Euler 有向回			indexed
-ex-4.6.1	4.6	199	例	4.6.1	利用支撑树构造 Euler 回			indexed
-thm-4.6.2	4.6	199	定理	4.6.2	邮路与强连通性			indexed
-def-4.6-p202-1	4.6	202	算法		Fleury算法			indexed
-ex-4.6.2	4.6	202	例	4.6.2	最优邮路的计算			indexed
-problem-4.6.1	4.6	202	习题	4.6.1				indexed
-problem-4.6.2	4.6	203	习题	4.6.2				indexed
-problem-4.6.3	4.6	203	习题	4.6.3				indexed
-problem-4.6.4	4.6	203	习题	4.6.4				indexed
-problem-4.6.5	4.6	203	习题	4.6.5				indexed
+def-4.6-p198-1	4.6	198	术语		中国投递员问题	给定连通加权有向图，弧权均为正。要求从某一顶点出发，经过每条弧至少一次，回到出发点，且所走各弧的权之和最小。若图强连通，任意顶点都可作为出发点。	Xu.Chain.Postman Xu.DGraph.postman_iff_strong	defined
+def-4.6-p198-2	4.6	198	术语		邮路	经过每条弧至少一次的有向闭链。在连通图中，这样的闭链也经过每个顶点。无向图用闭链作同样的定义。	Xu.Chain.Postal Xu.Chain.HasPost Xu.DGraph.covers_postal	defined
+def-4.6-p198-3	4.6	198	术语		最优邮路	权之和最小的邮路。一条边经过几次，它的权就计几次。比较时允许从不同顶点出发。	Xu.Chain.OptimalPost Xu.Chain.pathWeight Xu.Chain.weight_decomposition	defined
+def-4.6-p198-4	4.6	198	算法		Edmonds–Johnson 有向回算法	选一棵以 x₀ 为根的支撑外向树 T。从 x₀ 开始，每步在当前起点处选一条未用过的入弧，接在已有的有向迹之前。只要还有树外的入弧可用，就不选树中的弧。	Xu.DGraph.LastEntrance Xu.DGraph.incomingChoice Xu.DGraph.prependIn Xu.DGraph.eulerSearch	defined
+thm-4.6.1	4.6	198	定理	4.6.1	构造 Euler 有向回	对有限 Euler 有向图，任取支撑外向树并按规则选弧，算法停止时所得的有向迹是 Euler 有向回。由平衡性，停止时起点必为根。根的所有入弧和出弧都已用完。沿树从根向外依次证明每个顶点的入弧和出弧都已用完。	Xu.DGraph.AllIn Xu.DGraph.AllOut Xu.DGraph.stopped_initial Xu.DGraph.exhausted Xu.DGraph.tree_entry Xu.DGraph.edmonds_johnson_circuit Xu.DGraph.prepend_spec Xu.DGraph.search_correct	proved
+text-4.6-euler	4.6	198	正文		Euler 图中的最优邮路	任意邮路的权都不小于所有边的权之和。在 Euler 图中，任一 Euler 回都达到这个下界。	Xu.Chain.count_weight Xu.Chain.base_le Xu.Chain.Euler.optimal Xu.DGraph.strong_rooted	proved
+ex-4.6.1	4.6	199	例	4.6.1	利用支撑外向树构造 Euler 有向回	图 4.21 的支撑外向树由 x₁→x₂→x₃→x₄→x₅ 这条路组成。按 a₁ 到 a₁₅ 的次序选取入弧，所得 Euler 有向回按 a₁₅ 到 a₁ 的次序经过全部 15 条弧。	Xu.Figure421.D Xu.Figure421.tree Xu.Figure421.rooted Xu.Figure421.tour Xu.Figure421.order Xu.Figure421.result	proved
+thm-4.6.2	4.6	199	定理	4.6.2	邮路与强连通性	有限连通有向图中存在邮路，当且仅当它强连通。若图强连通，对每条弧分别作一条经过该弧且从同一顶点出发的有向闭链，再依次连接这些闭链。	Xu.DGraph.post_strong Xu.DGraph.post_through Xu.DGraph.post_iff_strong	proved
+text-4.6-figure422	4.6	199	正文		图 4.22 中不存在邮路的原因	在图 4.22 中，从任一 yᵢ 都不能沿弧的方向到达任一 xⱼ，因而不存在邮路。	Xu.Figure422.D Xu.Figure422.blocked Xu.Figure422.no_post	proved
+def-4.6-p200-1	4.6	200	术语		弧的重复次数与平衡母图	弧 a 在邮路中共出现 p(a)+1 次，称 p(a) 为重复次数。为每条弧添上 p(a) 条同向的副本，得到平衡母图 D*。将每次经过同一弧的记录分别编号，可将邮路变为 D* 中的 Euler 有向回。去掉副本的编号便还原为邮路。	Xu.Chain.repeats Xu.Chain.Postal.count Xu.DGraph.postalCopies Xu.Chain.serial_lift Xu.Chain.Postal.lift Xu.Chain.dropSerial Xu.Chain.projections	defined
+def-4.6-p200-2	4.6	200	术语		入度与出度之差及其正部之和	令 ρ(x)=d⁻(x)−d⁺(x)。ρ(x) 为正的顶点组成 X，为负的顶点组成 Y。X 上各点的 ρ 值之和与 Y 上各点的 ρ 值之和互为相反数，前者记为 ρ(D)。若 D 不平衡，则 X 和 Y 均非空。	Xu.DGraph.rho Xu.DGraph.shortage Xu.DGraph.surplus Xu.DGraph.postalDemand Xu.DGraph.imbalance_split Xu.DGraph.demand_total Xu.DGraph.demand_zero Xu.DGraph.two_classes	defined
+text-4.6-copies	4.6	200	正文		最优邮路与新增弧的最小总权	在连通有向图中，邮路最优当且仅当新增的弧使各顶点平衡，且新增弧的总权在所有这样的方案中最小。	Xu.DGraph.connected_duplicate Xu.DGraph.balanced_post Xu.DGraph.post_of_balanced Xu.DGraph.LightestCopies Xu.DGraph.duplicate_criterion	proved
+text-4.6-figure423	4.6	200	正文		图 4.23 中各顶点的入度与出度之差	图 4.23 中，按 x₁ 至 x₅ 的次序，各点的 ρ 值为 −1、0、2、1、−2。因此 X={x₃,x₄}，Y={x₁,x₅}，ρ(D)=3。原图各弧的权之和为 28。	Xu.Figure423.D Xu.Figure423.w Xu.Figure423.totals	proved
+text-4.6-pieces	4.6	200	正文		将新增的弧分解为有向路	在最优方案中，新增弧不含有向圈，否则删去该圈上的弧可使总权减小，且仍保持平衡。因此新增弧可分解为 ρ(D) 条从 X 到 Y 的有向路，每个副本恰好用一次。	Xu.DGraph.Shipment Xu.DGraph.cargo Xu.DGraph.SplitsAs Xu.DGraph.shipment_path Xu.DGraph.remove_shipment Xu.DGraph.split_shipments Xu.DGraph.lightest_acyclic Xu.DGraph.lightest_split	proved
+def-4.6-p201-1	4.6	201	算法		Edmonds–Johnson 算法	对强连通且各弧权均为正的有限有向图，先构造费用容量网络，求最小费用整数最大流。按各原弧上的流量添加相应条数的副本，求所得图中的 Euler 有向回，即得原图中的最优邮路。	Xu.DGraph.integral_post Xu.DGraph.copies_optimal Xu.DGraph.optimal_split Xu.DGraph.edmonds_johnson Xu.DGraph.postman_iff_strong	proved
+text-4.6-figure425	4.6	201	正文		图 4.24 和图 4.25 中新增的弧及三条路	三条路分别为 x₃→x₄→x₅→x₁、x₃→x₄→x₅ 和 x₄→x₅，权依次为 8、6、2，总权 16 已是最小值。	Xu.Figure423.first Xu.Figure423.second Xu.Figure423.third Xu.Figure423.paths Xu.Figure423.partition Xu.Figure423.least	proved
+text-4.6-counts	4.6	201	正文		选路时的起点、终点和重数	需从每个 x∈X 出发 ρ(x) 次，到每个 y∈Y 终止 −ρ(y) 次。图 4.23 中，若只要求起点在 X 中、终点在 Y 中，选三次 x₄→x₅ 的总权最小，却不能使图平衡。又因 x₃ 只有一条出弧，任何可行方案都须至少两次使用这条原弧。弧不交只对编号不同的副本成立。	Xu.DGraph.MeetsDemand Xu.DGraph.shippingCost Xu.DGraph.shipping_total Xu.DGraph.copies_from_routes Xu.DGraph.cheapest_routes_iff Xu.Figure423.overlap Xu.Figure423.not_disjoint Xu.Figure423.short Xu.Figure423.wrong_counts Xu.Figure423.shortest_any	corrected
+text-4.6-figure426	4.6	201	正文		图 4.26 的费用容量网络	添加发点 x₀ 和收点 y₀。从 x₀ 到 x∈X 的弧容量为 ρ(x)，从 y∈Y 到 y₀ 的弧容量为 −ρ(y)，这些弧的费用均为 0。原弧的费用等于权，容量不限。程序保留了其余容量为 0 的发点出弧和收点入弧。	Xu.DGraph.postalGraph Xu.DGraph.postalNet Xu.DGraph.postCosts Xu.DGraph.extendPost Xu.DGraph.postal_integral Xu.DGraph.postal_conservation Xu.DGraph.balanced_copies_iff Xu.DGraph.flow_from_copies	proved
+text-4.6-unit	4.6	201	正文		单位流和一条有向路	单位流可能含有沿有向圈的额外流量。例如，在两个顶点之间向右连一条弧，向左连两条弧，三条弧分别流过 2、1、0 个单位，净流量为 1，却不能由一条有向路表示。若原弧权均为正，且最大流量为 1，则最小费用整数最大流在原图中恰对应一条有向路，其权等于该流的费用。	Xu.UnitDetour.D Xu.UnitDetour.n Xu.UnitDetour.plan Xu.DGraph.postal_unit	corrected
+text-4.6-cuts	4.6	201	正文		发点和收点处的割与最大流量	发点的出弧和收点的入弧分别构成容量为 ρ(D) 的最小割。任何其他割都含有至少一条原弧。最大流量为 ρ(D)，故与发点或收点关联的弧全部饱和。	Xu.DGraph.startPost Xu.DGraph.endPost Xu.DGraph.postal_ends Xu.DGraph.postal_other Xu.DGraph.post_cut_bound Xu.DGraph.post_min_cuts Xu.DGraph.postal_max Xu.DGraph.post_divergence	proved
+text-4.6-limit	4.6	201	补充		原弧的临时容量上界	将原弧的容量暂取为 ρ(D)+1。在最小费用最大流中，沿每条流量为正的原弧，顶点势严格增加。按顶点势划分顶点集，可证每条原弧的流量至多为 ρ(D)。因此去掉原弧的容量上界不改变最优值。	Xu.DGraph.rising_bound Xu.DGraph.rising_post Xu.DGraph.post_internal_bound Xu.DGraph.post_unbounded	proved
+def-4.6-p202-1	4.6	202	算法		Fleury 算法			indexed
+ex-4.6.2	4.6	202	例	4.6.2	最优邮路的计算	图 4.23 中的 9 条弧各走一次，权之和为 28。重复经过各弧的权之和至少为 16。图 4.28 中的邮路共重复走了 6 次，达到下界 28+16=44，故为最优邮路。	Xu.Figure423.D Xu.Figure423.w Xu.Figure423.tour Xu.Figure423.n Xu.Figure423.totals Xu.Figure423.result Xu.DGraph.post_certificate	proved
+text-4.6-figure427	4.6	202	正文		图 4.27 的最小费用最大流和图 4.28 的 Euler 有向回	图 4.27 中最大流量为 3，最小费用为 16。给 x₃→x₄、x₄→x₅、x₅→x₁ 分别添加 2、3、1 条副本。图 4.28(b) 的 15 条弧按 a₁ 至 a₁₅ 的次序构成 Euler 有向回。	Xu.DGraph.postalPlan Xu.DGraph.postTable Xu.DGraph.post_plan_spec Xu.Figure423.n Xu.Figure423.tour Xu.Figure423.result	proved
+problem-4.6.1	4.6	202	习题	4.6.1	Fleury 算法的正确性与 Euler 回			indexed
+problem-4.6.2	4.6	203	习题	4.6.2	用支撑外向树构造 Euler 有向回	以 x₁ 为根，选取弧 x₁→x₂、x₁→x₄、x₄→x₅ 和 x₅→x₃ 组成支撑外向树。所得 Euler 有向回依次经过 x₁、x₄、x₅、x₁、x₂、x₅、x₃、x₄、x₃、x₂、x₁。	Xu.Exercise462.D Xu.Exercise462.tree Xu.Exercise462.rooted Xu.Exercise462.tour Xu.Exercise462.order Xu.Exercise462.result	proved
+problem-4.6.3	4.6	203	习题	4.6.3	求有向图的最优邮路	原图 10 条弧的权之和为 21。新增 9 条弧的总权为 16，所得邮路总权为 37。由顶点势给出的下界也是 37，故此邮路最优。	Xu.Exercise463.D Xu.Exercise463.w Xu.Exercise463.n Xu.Exercise463.tour Xu.Exercise463.totals Xu.Exercise463.result Xu.DGraph.post_certificate	proved
+problem-4.6.4	4.6	203	习题	4.6.4	无向图最优邮路的判据			indexed
+problem-4.6.5	4.6	203	习题	4.6.5	求无向图的最优邮路			indexed
 def-4.7-p204-1	4.7	204	术语		方化矩形			indexed
 def-4.7-p204-2	4.7	204	术语		方化矩形的阶			indexed
 def-4.7-p204-3	4.7	204	术语		复合与简单方化矩形			indexed

@@ -844,3 +844,44 @@
 #priceIndex{font-size:13px;min-width:32px}
 #priceArcInfo{text-align:center}
 }
+
+#postPanel [hidden]{display:none}
+#postScroll{overflow-x:auto;margin:8px 0}
+#postGraph{max-width:545px;margin:auto}
+#postScroll.zoom #postGraph{width:200%;max-width:none}
+#postGraph svg{width:100%;display:block;color:var(--minor)}
+#postGraph [data-post-arc]{cursor:pointer}
+#postGraph path{stroke:currentColor;fill:none;stroke-width:2.8}
+#postGraph polygon,#postGraph text{fill:currentColor}
+#postGraph text{text-anchor:middle;dominant-baseline:central;font:650 23px system-ui}
+#postGraph .branch path{stroke-width:6}
+#postGraph .copy path{stroke-dasharray:9 5}
+#postGraph rect,#postGraph circle{fill:var(--surface)}
+#postGraph .seen{color:var(--accent)}
+#postGraph .seen rect{fill:var(--tint)}
+#postGraph .now{color:var(--warn)}
+#postGraph .now rect{stroke:var(--warn);stroke-width:2;fill:var(--gold)}
+#postGraph .now path,#postGraph [data-post-arc]:hover path{stroke-width:5}
+#postGraph .now.branch path{stroke-width:7}
+#postGraph .vertex circle{stroke:currentColor;stroke-width:2.5}
+#postGraph .vertex text{font:italic 600 26px Georgia,serif;fill:var(--ink)}
+#postGraph .current circle{stroke:var(--accent);fill:var(--accent)}
+#postGraph .current text{fill:var(--surface)}
+#postRead{display:flex;justify-content:center;align-items:center;gap:6px 18px;flex-wrap:wrap;margin:10px auto;background:var(--code);padding:7px;border-radius:7px}
+#postRead b,#postDetails summary{color:var(--accent)}
+#postOrder{text-align:center;overflow-wrap:anywhere;line-height:1.8}
+#postDetails{font-size:14px;line-height:1.7;margin:10px auto}
+#postDetails summary{cursor:pointer}
+#postDetails table{width:100%;text-align:center;border-collapse:collapse}
+#postDetails :is(th,td){border-bottom:1px solid var(--border);padding:3px}
+#postDetails .active{background:var(--tint);color:var(--accent)}
+#postK{min-width:48px;text-align:center}
+#postPanel{font-variant-numeric:tabular-nums}
+@container(max-width:485px){
+#postName{flex-basis:100%;text-align:center}
+#postPanel .vizBar{gap:5px}
+#postPanel .vizBar button{font-size:13px;padding:5px}
+#postRead,#postK,#postOrder,#postDetails{font-size:13px}
+#postK{min-width:38px}
+#postRead{gap:6px 10px}
+}
