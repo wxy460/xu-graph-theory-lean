@@ -26,6 +26,64 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_augmentation_orders(self):
+        from decimal import Decimal, localcontext
+
+        def advance(ends, cap, f, path):
+            vertices, amount = [0], None
+            for i, back in path:
+                self.assertEqual(vertices[-1], ends[i][back])
+                vertices.append(ends[i][1-back])
+                slack = f[i] if back else cap[i] - f[i]
+                amount = slack if amount is None else min(amount, slack)
+            self.assertEqual(vertices[-1], 7)
+            self.assertEqual(len(set(vertices)), len(vertices))
+            self.assertGreater(amount, 0)
+            for i, back in path:
+                f[i] += amount * (1 - 2 * back)
+            return amount
+
+        data = self.db["flows"]["labelling"]["alternating"]
+        for case in data["cases"]:
+            m, c = case["m"], case["c"]
+            self.assertEqual(c, [m] * 8 + [1, 1])
+            for fast in (False, True):
+                fs, paths = (case["fast"], case["paths"]) if fast else (
+                    data["slow"][:2*m+1], data["paths"] * m)
+                f = [0] * 10
+                self.assertEqual(len(paths), 2 if fast else 2*m)
+                self.assertEqual(fs[0], f)
+                for j, path in enumerate(paths):
+                    gain = advance(data["ends"], c, f, path)
+                    self.assertEqual((gain, f), (m if fast else 1, fs[j+1]))
+                self.assertEqual(f, [m] * 8 + [0, 0])
+        d = self.db["flows"]["labelling"]["endless"]
+        with localcontext() as ctx:
+            ctx.prec = 85
+            r = (Decimal(5).sqrt() - 1) / 2
+            eps = Decimal("1e-54")
+            cap = [Decimal(1), r, Decimal(1)] + [Decimal(6)] * 13 + [Decimal(10)]
+            best, f = d["best"], [Decimal(0)] * len(cap)
+            self.assertEqual(len(d["ends"]), len(cap))
+            net = [0] * 8
+            for i, (u, v) in enumerate(d["ends"]):
+                self.assertTrue(0 <= best[i] <= cap[i])
+                net[u] += best[i]
+                net[v] -= best[i]
+            self.assertEqual(net, [28] + [0] * 6 + [-28])
+            self.assertEqual(sum(cap[i] for i, (u, _) in enumerate(d["ends"]) if u == 0), 28)
+            total = Decimal(0)
+            for j in range(90):
+                gain = advance(d["ends"], cap, f, d["paths"][0 if j == 0 else 1+(j-1)%3])
+                self.assertLess(abs(gain - r**j), eps)
+                total += gain
+                self.assertLess(total, 3)
+                self.assertLess(abs(total - (2+r-(1+r)*r**j)), eps)
+                idx = [0, 2, 1][j % 3]
+                for k, val in enumerate([r**j, r**(j+1), 0]):
+                    i = (idx + k) % 3
+                    self.assertLess(abs(cap[i] - f[i] - val), eps)
+
     def test_fifo_labelling(self):
         cases = self.db["flows"]["labelling"]
         for key, best, rounds in [("start", 8, 2), ("wide", 10, 1), ("small", 5, 2), ("cargo", 39, 10)]:

@@ -662,6 +662,7 @@ import XuGraph.Chapter04.DistanceLayers
 import XuGraph.Chapter04.EdgeConnectivity
 import XuGraph.Chapter04.EdgeDisjointTrees
 import XuGraph.Chapter04.EdgeMenger
+import XuGraph.Chapter04.EndlessAugments
 import XuGraph.Chapter04.EulerMenger
 import XuGraph.Chapter04.Extrema
 import XuGraph.Chapter04.FanArc
@@ -671,6 +672,7 @@ import XuGraph.Chapter04.FanInsert
 import XuGraph.Chapter04.FanLemma
 import XuGraph.Chapter04.FanTree
 import XuGraph.Chapter04.Fans
+import XuGraph.Chapter04.FastTransport
 import XuGraph.Chapter04.Figure412
 import XuGraph.Chapter04.Figure43
 import XuGraph.Chapter04.FlippedArcs
@@ -685,6 +687,8 @@ import XuGraph.Chapter04.GlobalConnectivity
 import XuGraph.Chapter04.GlobalCuts
 import XuGraph.Chapter04.GreedyPairs
 import XuGraph.Chapter04.IndexedCuts
+import XuGraph.Chapter04.IrrationalOptimum
+import XuGraph.Chapter04.IrrationalTransport
 import XuGraph.Chapter04.LabelQueue
 import XuGraph.Chapter04.LabelScan
 import XuGraph.Chapter04.LabelTables
@@ -721,6 +725,7 @@ import XuGraph.Chapter04.RepresentativeCut
 import XuGraph.Chapter04.Representatives
 import XuGraph.Chapter04.Residual
 import XuGraph.Chapter04.ResidualLevels
+import XuGraph.Chapter04.RotatingTransport
 import XuGraph.Chapter04.RouteExamples
 import XuGraph.Chapter04.RouteSigns
 import XuGraph.Chapter04.SearchAway
@@ -732,7 +737,9 @@ import XuGraph.Chapter04.ShortDiameter
 import XuGraph.Chapter04.ShortRoutes
 import XuGraph.Chapter04.Shortcut
 import XuGraph.Chapter04.ShortestAugment
+import XuGraph.Chapter04.SlowTransport
 import XuGraph.Chapter04.SmallConnectivity
+import XuGraph.Chapter04.SpecifiedGain
 import XuGraph.Chapter04.SplitCut
 import XuGraph.Chapter04.SplitFigures
 import XuGraph.Chapter04.StrongOrientation
@@ -742,6 +749,7 @@ import XuGraph.Chapter04.TransportPlans
 import XuGraph.Chapter04.TreePartition
 import XuGraph.Chapter04.TutteContraction
 import XuGraph.Chapter04.TwoCliques
+import XuGraph.Chapter04.TwoPasses
 import XuGraph.Chapter04.UnitBounds
 import XuGraph.Chapter04.UnitFlow
 import XuGraph.Chapter04.VertexMenger

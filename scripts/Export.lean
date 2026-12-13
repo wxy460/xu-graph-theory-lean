@@ -500,8 +500,29 @@ def labellingData {n m : ℕ} (T : FlowTable n m) (f : Fin m → ℕ) : Json :=
   Json.mkObj [("n",toJson (n+2)),("ends",numberedPairs T.ends),("c",toJson (List.ofFn T.limit)),
     ("passes",Json.arr (((T.passes f).map pass).toArray))]
 
+open Xu.Figure418 in
+def figure418 : Json :=
+  let encode (l : List (Fin 10 × Bool)) := l.map fun (i,b) => (i.val,b.toNat)
+  let cases := (List.range 16).map fun j =>
+    let m := j+1
+    let p := (T m).run 0
+    Json.mkObj [("m",toJson m),("c",toJson (List.ofFn (T m).limit)),
+      ("fast",toJson ((p.history ++ [p.last]).map (fun q => List.ofFn q.flow))),
+      ("paths",toJson (p.history.map fun q => encode (q.marks.trace 7).reverse))]
+  Json.mkObj [("ends",numberedPairs (T 1).ends),
+    ("slow",toJson ((List.range 33).map fun k => List.ofFn (position k))),
+    ("paths",toJson [encode (down 1).edges,encode (up 1).edges]),
+    ("cases",Json.arr cases.toArray)]
+
+open Xu.Endless in
+def unboundedSteps : Json := Json.mkObj [
+  ("ends",numberedPairs graph.ends), ("best",toJson (List.ofFn optimum)),
+  ("paths",toJson ((List.range 4).map fun i =>
+    (route i).edges.map fun (e,b) => (e.val,b.toNat)))]
+
 open Xu in
 def labellingExamples : Json := Json.mkObj [
+  ("alternating",figure418),("endless",unboundedSteps),
   ("start",labellingData Figure41.network Figure416.start),
   ("table",queueData Figure41.network Figure416.start Figure416.stopAtY),
   ("wide",labellingData Figure417.wide Figure41.f),

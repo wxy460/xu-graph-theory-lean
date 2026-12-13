@@ -1364,6 +1364,107 @@ const packingViews=new Set(["thm-4.2.1","eq-4.2.1","eq-4.2.2","eq-4.2.3","text-4
 const labelViews=new Set(["ex-4.4.1","ex-4.4.2","text-4.4-early","text-4.4-queue","text-4.4-stamp",
   "text-4.4-table","text-4.4-backtrack","text-4.4-capacity","text-4.4-increase","def-4.4-p187-1",
   "thm-4.4.1","thm-4.4.2","eq-4.4.1","problem-4.4.1","problem-4.4.2","problem-4.4.3"]);
+const sequenceViews=new Set(["text-4.4-figure418","text-4.4-irrational","text-4.4-ratio","problem-4.4.5"]);
+function sequencePanel(){
+  return '<figure class="viz" id="sequencePanel"><div class="vizBar" id="seqModes"></div>'+
+    '<div id="seqGraph"></div><div id="seqValues" aria-live="polite"></div>'+
+    '<div class="vizBar" id="seqNav"><button id="seqFirst">初始流</button><button id="seqPrev">上一步</button>'+
+    '<span id="seqIndex"></span><button id="seqNext">下一步</button><button id="seqLast">最大流</button></div>'+
+    '<div id="seqDetail"></div><figcaption id="seqNote"></figcaption></figure>';
+}
+function initSequence(id){
+  const irr=id==="text-4.4-irrational"||id==="text-4.4-ratio";
+  const data=db.flows.labelling[irr?"endless":"alternating"], ends=data.ends;
+  const names=irr?["x","u₁","u₂","u₃","v₁","v₂","v₃","y"]:["x","x₁","x₂","x₃","x₄","x₅","x₆","y"];
+  const r=(Math.sqrt(5)-1)/2, pow=n=>n===0?"1":n===1?"r":"r<sup>"+n+"</sup>";
+  let m=6, k=irr?1:0, fast=false;
+  $("seqModes").innerHTML='<strong>'+(irr?"无理数容量":"图 4.18")+'</strong>'+
+    (irr?"":'<label>m <select id="seqCap" aria-label="选择容量 m">'+data.cases.map(d=>'<option>'+d.m+'</option>').join("")+'</select></label>')+
+    '<button id="seqSlow">'+(irr?"无限增广":"交替选路")+'</button><button id="seqFast">'+(irr?"最大流":"先进先出")+'</button>';
+  function display(){
+    const sample=irr?null:data.cases[m-1];
+    const count=irr?29:fast?2:2*m, end=irr?fast:k===count;
+    const path=end?[]:irr?data.paths[k===0?0:1+(k-1)%3]:fast?sample.paths[k]:data.paths[k%2];
+    const verts=[0,...path.map(([i,b])=>ends[i][1-b])];
+    const f=irr?data.best:fast?sample.fast[k]:data.slow[k];
+    const val=irr?(fast?"28":k===0?"0":k===1?"1":"≈ "+(2+r-(1+r)*r**(k-1)).toFixed(7)):fast?k*m:k;
+    $("seqFast").setAttribute("aria-pressed",String(fast));
+    $("seqSlow").setAttribute("aria-pressed",String(!fast));
+    $("seqNav").hidden=irr&&fast;
+    $("seqLast").hidden=irr;
+    $("seqFirst").disabled=$("seqPrev").disabled=k===0;
+    $("seqNext").disabled=$("seqLast").disabled=k===count;
+    $("seqIndex").textContent=irr?(k+1)+" / 30":k+" / "+count;
+    const pos=irr?[]:[[37,180],[188,57],[370,57],[552,57],[188,303],[370,303],[552,303],[703,180]];
+    let height=360;
+    if(irr){
+      if(fast){
+        pos[0]=[52,173];pos[7]=[688,173];
+        pos[1]=[370,40];pos[2]=[370,173];pos[3]=[370,306];
+        height=426;
+      }else if(k===0){
+        verts.forEach((v,i)=>{pos[v]=[58+208*i,78];});
+        height=156;
+      }else{
+        [[84,44],[258,44],[612,44],[258,180],[612,180],[612,316],[258,316],[84,316]].forEach((pt,i)=>{pos[verts[i]]=pt;});
+      }
+    }
+    const lines=[],labels=[];
+    ends.forEach(([a,b],i)=>{
+      const way=path.find(z=>z[0]===i);
+      if(irr&&!(fast?f[i]:way))return;
+      const [x,y]=pos[a],[u,v]=pos[b],dx=u-x,dy=v-y,d=Math.hypot(dx,dy);
+      const bend=irr?(fast&&i===16?448:0):i>=8?106:0;
+      const cx=(x+u)/2-dy*bend/d, cy=(y+v)/2+dx*bend/d;
+      const mid=t=>[x*(1-t)**2+cx*2*t*(1-t)+u*t*t,y*(1-t)**2+cy*2*t*(1-t)+v*t*t];
+      const [ex,ey]=mid(bend>110?.88:.76),[ax,ay]=mid(bend>110?.89:.77);
+      const angle=Math.atan2(ay-ey,ax-ex)*180/Math.PI;
+      const cl=way?.[1]?"reverse":way||irr&&fast?"along":"";
+      const label=irr?(fast?f[i]:i===1?"r":i<3?"1":"6"):f[i]+"/"+sample.c[i];
+      const width=15+label.toString().length*13, [lx,ly]=mid(.46);
+      lines.push('<g class="'+cl+'" data-seq-edge="'+i+'"><title>'+names[a]+"→"+names[b]+"　"+label+
+        '</title><path d="M'+x+' '+y+' Q'+cx+' '+cy+' '+u+' '+v+'"/><polygon points="-8,-6 8,0 -8,6" transform="translate('+
+        ex+' '+ey+') rotate('+angle+')"/></g>');
+      labels.push('<g class="number '+cl+'" transform="translate('+lx+' '+ly+')"><rect x="'+(-width/2)+
+        '" y="-15" rx="5" width="'+width+'" height="30"/><text>'+label+'</text></g>');
+    });
+    const stops=pos.map(([x,y],i)=>'<g class="vertex '+(!end&&verts.includes(i)?"selected":"")+'" transform="translate('+
+      x+' '+y+')"><circle r="23"/><text>'+names[i]+'</text></g>');
+    $("seqGraph").innerHTML='<svg viewBox="0 0 740 '+height+'" role="img" aria-label="'+
+      (irr?"无理数容量":"图 4.18")+'">'+lines.join("")+labels.join("")+stops.join("")+'</svg>';
+    const gain=irr?pow(k):fast?m:1;
+    $("seqValues").innerHTML='<span>当前流量 <b>'+val+'</b></span>'+(end?"":'<span>增广量 <b>'+gain+'</b></span>')+
+      (irr?(fast?"":'<span>极限 <b>2+r</b></span>'):'<span>标号次数 <b>'+(k+1)+'</b></span>');
+    let summary=end?(irr?"":"没有增广路，算法结束。"):"下一条增广路　"+verts.map(v=>names[v]).join(" → ");
+    if(!irr){
+      summary+='<div>增广次数　'+k+' / '+count+'　最大流　'+2*m+'</div>';
+    }else if(!fast){
+      const room=j=>{
+        if(j===0)return ["1","r","1"];
+        const hi=[0,2,1][(j-1)%3], parts=["0","0","0"];
+        parts[hi]=pow(j-1);parts[(hi+1)%3]=pow(j);return parts;
+      };
+      summary+='<table><thead><tr><th>正向剩余容量</th>'+[1,2,3].map(i=>'<th>'+names[i]+'→'+names[3+i]+'</th>').join("")+
+        '</tr></thead><tbody>'+[0,1].map(i=>'<tr><th>'+(i?"增广后":"增广前")+'</th>'+room(k+i).map(s=>'<td>'+s+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+    }
+    $("seqDetail").innerHTML=summary;
+    $("seqNote").textContent=!irr?"弧旁标出流量与容量。正向经过的弧用实线表示，反向经过的弧用虚线表示。箭头表示原弧方向。":
+      fast?"沿图中各条路运送相应的流量，恰好用尽发点所有出弧的容量。":
+      "图中只画出下一条增广路。三条弧 uᵢ→vᵢ 的容量依次为 1、r、1，直达弧 x→y 的容量为 10，其余弧的容量为 6。只显示前 30 次增广。流量的极限为 2+r，约为 2.618。";
+  }
+  if(!irr){
+    $("seqCap").value=String(m);
+    $("seqCap").onchange=()=>{m=+$("seqCap").value;k=0;display();};
+  }
+  $("seqFast").onclick=()=>{fast=true;if(!irr)k=0;display();};
+  $("seqSlow").onclick=()=>{fast=false;if(!irr)k=0;display();};
+  $("seqFirst").onclick=()=>{k=0;display();};
+  $("seqPrev").onclick=()=>{k--;display();};
+  $("seqNext").onclick=()=>{k++;display();};
+  $("seqLast").onclick=()=>{k=fast?2:2*m;display();};
+  display();
+}
+
 function labelPanel(){
   return '<figure class="viz" id="labelPanel"><div class="vizBar" id="labelBar"><strong id="labelName"></strong>'+
     '<button id="labelFirst">初始流</button><select id="labelPass" aria-label="选择标号轮次"></select>'+
@@ -2946,6 +3047,7 @@ function renderDetail() {
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
+    (sequenceViews.has(r.id)?sequencePanel():"")+
     (labelViews.has(r.id)?labelPanel():"")+
     (fanViews.has(r.id)?fanPanel():"")+
     (["ex-4.3.3","problem-4.3.8"].includes(r.id)?cubePanel():"")+
@@ -2978,6 +3080,7 @@ function renderDetail() {
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
+  if($("sequencePanel"))initSequence(r.id);
   if($("labelPanel"))initLabels(r.id);
   if($("fanPanel"))initFan(r.id);
   if($("cubePanel"))initCube();

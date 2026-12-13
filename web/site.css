@@ -771,3 +771,29 @@
 #labelScroll.zoom #labelPlot{width:200%;max-width:none}
 #labelZoom{font-variant-numeric:tabular-nums}
 @container(max-width:325px){#labelIndex{min-width:57px;font-size:13px}#labelNav{gap:4px}}
+#seqGraph{max-width:650px;margin:10px auto}
+#seqGraph svg{width:100%;display:block;color:var(--minor)}
+#seqGraph path{fill:none;stroke:currentColor;stroke-width:2.6}
+#seqGraph polygon,#seqGraph text{fill:currentColor}
+#seqGraph .along{color:var(--accent)}
+#seqGraph .reverse{color:var(--warn)}
+#seqGraph .along path,#seqGraph .reverse path{stroke-width:5}
+#seqGraph .reverse path{stroke-dasharray:10 6}
+#seqGraph rect,#seqGraph .vertex circle{fill:var(--surface)}
+#seqGraph .along rect{fill:var(--tint)}
+#seqGraph .reverse rect{fill:var(--gold)}
+#seqGraph text{text-anchor:middle;dominant-baseline:central;font:650 22px system-ui}
+#seqGraph .vertex circle{stroke:var(--minor);stroke-width:2.5}
+#seqGraph .vertex text{font:600 italic 27px Georgia,serif;fill:var(--ink)}
+#seqGraph .selected circle{fill:var(--accent);stroke:var(--accent)}
+#seqGraph .selected text{fill:var(--surface)}
+#seqValues{display:flex;justify-content:space-around;gap:3px 12px;flex-wrap:wrap;background:var(--code);border-radius:7px;padding:7px;margin:12px 0;font-variant-numeric:tabular-nums}
+#seqValues b{color:var(--accent)}
+#seqNav[hidden],#seqLast[hidden]{display:none}
+#seqIndex{font-variant-numeric:tabular-nums;min-width:60px;text-align:center}
+#seqDetail{margin-top:9px;text-align:center;line-height:1.8}
+#seqDetail table{width:100%;max-width:470px;margin:10px auto 0;font-size:15px;border-collapse:collapse}
+#seqDetail table :is(td,th){border-bottom:1px solid var(--border);padding:2px 5px;min-width:46px}
+#seqDetail table td{color:var(--accent);font:italic 500 18px Georgia,serif}
+#seqDetail sup,#seqValues sup{line-height:0}
+@container(max-width:406px){#seqModes strong{width:100%;text-align:center}#seqIndex{min-width:44px}#seqValues,#seqDetail,#seqDetail table,#seqNav{font-size:13px}#seqDetail table :is(td,th){padding:1px;min-width:41px}#seqNav{gap:4px}#seqNav button{font-size:13px;padding:3px 5px}}
