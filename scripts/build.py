@@ -86,6 +86,7 @@ def export(names):
         paths = json.loads((Path(d) / "paths.json").read_text())
         flows = json.loads((Path(d) / "flows.json").read_text())
         colors = json.loads((Path(d) / "colors.json").read_text())
+        kempe = json.loads((Path(d) / "kempe.json").read_text())
         hajos = json.loads((Path(d) / "hajos.json").read_text())
         matching = json.loads((Path(d) / "matching.json").read_text())
         puzzles = json.loads((Path(d) / "puzzles.json").read_text())
@@ -116,7 +117,7 @@ def export(names):
     return result, dict(drawings=drawings, views=views, branches=branches, subdivision=subdivision, ramsey=ramsey, figure126=figure126,
                         networks=networks, tours=tours, matrices=matrices, powers=powers,
                         figure25=figure25, alkanes=alkanes, vectors=vectors, counts=counts, mst=mst,
-                        paths=paths, flows=flows, colors=colors, hajos=hajos, matching=matching, puzzles=puzzles, circuit=circuit, faces=faces, grids=grids, duals=duals, dmp=dmp)
+                        paths=paths, flows=flows, colors=colors, kempe=kempe, hajos=hajos, matching=matching, puzzles=puzzles, circuit=circuit, faces=faces, grids=grids, duals=duals, dmp=dmp)
 
 
 def validate_evidence(targets, decls):

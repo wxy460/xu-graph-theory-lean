@@ -1159,3 +1159,39 @@
 #hajosPanel figcaption{text-align:center}
 @container(max-width:465px){#hajosWork{grid-template-columns:minmax(0,1fr);gap:8px}#hajosPlot svg{max-height:245px}#hajosProof{padding:6px 8px;font-size:14px;text-align:center}#hajosPanel .vizBar{gap:4px}#hajosPanel .vizBar :is(button,select){padding:5px 6px;font-size:13px}}
 @container(max-width:338px){#hajosActions label{order:-1;width:100%;text-align:center}}
+#kempePanel figcaption,#monotonePanel figcaption{text-align:center}
+#kempeWork{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(174px,1fr);align-items:center;gap:14px;max-width:632px;margin:12px auto}
+#kempePlot svg{display:block;width:100%;max-height:352px}
+#kempePlot path{fill:none;stroke:var(--minor);stroke-width:1.5;opacity:.52}
+#kempePlot path.on{stroke:var(--accent);stroke-width:4;opacity:1}
+#kempePlot g{cursor:default}
+#kempePlot [data-vertex]{cursor:pointer}
+#kempePlot circle{fill:var(--paint,var(--surface));stroke:var(--surface)}
+#kempePlot .ring,#kempePlot .paint0 circle,#kempePlot [data-vertex]:hover circle{stroke:var(--accent);stroke-width:1.7}
+#kempePlot .ring{fill:var(--surface)}
+#kempePlot .faint:not(.paint0) circle{opacity:.83}
+#kempePlot text{font:600 15px system-ui,sans-serif;dominant-baseline:central;fill:white;text-anchor:middle}
+#kempePlot .paint0 text,#kempePlot text.label{fill:var(--ink)}
+#kempePlot text.label{stroke:var(--surface);stroke-width:4;paint-order:stroke;font-size:14px}
+#kempePanel .paint1{--paint:#006b5a}
+#kempePanel .paint2{--paint:#a3441a}
+#kempePanel .paint3{--paint:#4058ac}
+#kempePanel .paint4{--paint:#942767}
+#kempePanel .paint5{--paint:#735500}
+#kempeStudy,#monoProof{color:var(--accent);background:var(--tint);padding:12px;border-radius:8px;line-height:1.75;font-size:15px;font-variant-numeric:tabular-nums}
+#kempeStudy strong{font-size:18px}
+.kempeRow{display:flex;gap:4px;justify-content:space-between;margin-top:10px;max-width:230px;color:var(--ink)}
+.kempeRow span{display:flex;flex-direction:column;align-items:center}
+.kempeRow b{display:block;border-radius:50%;background:var(--paint);color:white;font:600 14px/26px system-ui;width:26px;text-align:center}
+#monoSize label{white-space:nowrap}
+#monoScroll{overflow-x:auto;overscroll-behavior-x:contain;margin:10px auto 14px;padding:4px 1px}
+#monoSeq{display:grid;grid-template-columns:repeat(var(--count),minmax(21px,1fr));width:100%;max-width:calc(var(--count) * 54px);margin:auto;gap:3px;align-items:end}
+#monoSeq button{padding:0;border:0;background:transparent;color:var(--ink);display:grid;align-items:end;gap:4px;font:600 14px system-ui;font-variant-numeric:tabular-nums}
+#monoSeq span{padding:1px;color:var(--ink);background:color-mix(in srgb,var(--side),var(--minor) 14%);border-radius:4px 4px 0 0}
+#monoSeq .inSeq span{background:var(--accent);color:var(--surface)}
+#monoSeq small{color:var(--minor);font-size:12px}
+#monoSeq button:is([aria-pressed=true],:hover) span{outline:2px solid var(--ink);outline-offset:1px}
+#monoSeq button[aria-pressed=true] small{color:var(--ink);text-decoration:underline}
+#monoProof{margin:12px auto 0;text-align:center;overflow-wrap:anywhere;padding:8px}
+@container(max-width:468px){#kempeWork{grid-template-columns:minmax(0,1fr);gap:6px}#kempePlot svg{max-height:285px}#kempeStudy{padding:6px 10px;text-align:center}.kempeRow{margin:2px auto}#monoSeq{gap:2px}#kempePanel .vizBar,#monotonePanel .vizBar{gap:4px}#kempePanel button,#monotonePanel .vizBar :is(button,select){padding-inline:6px}}
+@container(max-width:345px){#kempeStudy,#monoProof,#kempePanel .vizBar button,#monotonePanel .vizBar :is(button,select){font-size:13px}#monoSeq button{font-size:12px}#monoSeq{grid-template-columns:repeat(var(--count),minmax(18px,1fr))}}

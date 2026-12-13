@@ -1612,6 +1612,140 @@ function initStable(id){
   draw();
 }
 
+function kempePanel(){
+  return '<figure class="viz" id="kempePanel"><div class="vizBar" id="kempeModes"></div>'+
+    '<div id="kempeWork"><div id="kempePlot"></div><div id="kempeStudy" aria-live="polite"></div></div>'+
+    '<div id="kempePairs" class="vizBar"></div><figcaption>圆内的数字表示颜色。点选任意两个邻点，查看相应的双色连通分支。</figcaption></figure>';
+}
+function initKempe(){
+  const {edges,points,initial,finished}=db.kempe,panel=$("kempePanel");
+  const btn=pairButton,nb=[1,2,3,4,5],names=["u","u₁","u₂","u₃","u₄","u₅","a","b","c","d"];
+  let step=0,pair=[],pending=0;
+  function draw(){
+    const colors=step===3?[0,...finished.slice(1)]:step===4?finished:initial;
+    const comp=new Set(pair.slice(0,1));
+    if(pair.length===2){
+      for(const i of comp)for(const [a,b] of edges){
+        const j=a===i?b:b===i?a:-1;
+        if(pair.includes(initial[j]))comp.add(j);
+      }
+    }
+    const joined=comp.has(pair[1]),active=pair.length===2&&step!==4;
+    $("kempeModes").innerHTML=["邻点的颜色","颜色 1 和 4","颜色 2 和 3","交换颜色","给 u 染色"]
+      .map((s,i)=>btn("step",i,s,i===step)).join("");
+    $("kempePairs").innerHTML=nb.map(i=>btn("neighbor",i,names[i],pair.includes(i)||pending===i)).join("");
+    const lines=edges.map(([i,j])=>{
+      const strong=active?comp.has(i)&&comp.has(j):!i;
+      return '<path d="M'+points[i].join(" ")+' L'+points[j].join(" ")+'" class="'+(strong?'on':'')+'"/>';
+    }).join("");
+    const dots=points.map(([x,y],i)=>{
+      const ring=pending&&i===pending||active&&comp.has(i)||step===4&&!i;
+      const pick=nb.includes(i)?' data-vertex="'+i+'"':'';
+      return '<g transform="translate('+x+' '+y+')" class="paint'+colors[i]+(ring?' chosen':'')+
+        (active&&!pair.includes(colors[i])?' faint':'')+'"'+pick+'><title>'+names[i]+'　'+(colors[i]||'未染色')+
+        '</title>'+(ring?'<circle class="ring" r="17"/>':'')+'<circle r="13"/><text>'+(colors[i]||'u')+
+        '</text>'+(i?'<text class="label" x="'+(x>150?25:x<150?-25:28)+'" y="'+(i===2?-1:2)+'">'+names[i]+'</text>':'')+'</g>';
+    }).join("");
+    $("kempePlot").innerHTML='<svg role="img" aria-label="双色连通分支" viewBox="0 0 300 289">'+lines+dots+'</svg>';
+    const a=pair.map(i=>names[i]).join("、"),c=[...comp].map(i=>names[i]).join("、");
+    const title=["u₁、u₂、u₃、u₄、u₅","u₁ − a − b − u₄","u₂ − c − d","2 ↔ 3","u → 2"][step]||a;
+    const note=[
+      "中心顶点还没有可用颜色。","两点在同一个连通分支中。","只交换含 u₂ 的连通分支中的颜色。",
+      "现在 u₂ 和 u₃ 都染颜色 3。","已给 u 染颜色 2。"
+    ][step]||(joined?"两点在同一个连通分支中。":"两点不在同一个连通分支中。");
+    $("kempeStudy").innerHTML='<strong>'+(pending?names[pending]:title)+'</strong><div>'+
+      (pending?'再选一个邻点。':note)+'</div>'+(step===5&&active?'<div>'+names[pair[0]]+' 所在分支<br>'+c+'</div>':'')+
+      '<div class="kempeRow">'+nb.map(i=>'<span>'+names[i]+'<b class="paint'+colors[i]+'">'+colors[i]+'</b></span>').join("")+'</div>';
+  }
+  panel.onclick=e=>{
+    const el=e.target.closest("button,[data-vertex]");if(!el)return;
+    const d=el.dataset,i=+(d.vertex||d.neighbor);
+    if(d.step!=null){
+      step=+d.step;
+      pair=step===1?[1,4]:[2,3].includes(step)?[2,3]:[];
+      pending=0;
+    }else if(i){
+      step=5;
+      if(pending&&pending!==i){pair=[pending,i];pending=0;}
+      else{pair=[];pending=pending===i?0:i;if(!pending)step=0;}
+    }
+    draw();
+    if(!e.detail)panel.querySelector(i?'button[data-neighbor="'+i+'"]':'button[data-step="'+step+'"]')?.focus({preventScroll:true});
+  };
+  draw();
+}
+
+function monotonePanel(){
+  return '<figure class="viz" id="monotonePanel"><div class="vizBar" id="monoSize"></div>'+
+    '<div id="monoScroll"><div id="monoSeq"></div></div><div id="monoChoices" class="vizBar"></div>'+
+    '<div id="monoProof" aria-live="polite"></div><figcaption id="monoCaption"></figcaption></figure>';
+}
+function initMonotone(id){
+  const panel=$("monotonePanel"),btn=pairButton;
+  let m=3,n=3,extra=id==="ex-6.1.4",dir=1,first=-1,seq=[];
+  const reversed=id==="text-6.1-order";
+  if(reversed)m=1;
+  function start(){
+    seq=db.kempe.blocks[m-1][n-1].slice();
+    if(extra)seq.push(m*n+1);
+    first=-1;
+    draw();
+  }
+  function longest(d){
+    const rows=[];
+    let best=[];
+    seq.forEach((x,i)=>{
+      let p=[];
+      for(let j=0;j<i;j++)if((x-seq[j])*d>0&&rows[j].length>p.length)p=rows[j];
+      rows.push([...p,i]);
+      if(p.length+1>best.length)best=rows[i];
+    });
+    return best;
+  }
+  function draw(){
+    const choose=(l,k)=>'<label>'+l+' <select data-size="'+l+'">'+[1,2,3,4,5].map(i=>
+      '<option'+(k===i?' selected':'')+'>'+i+'</option>').join("")+'</select></label>';
+    const inc=longest(1),dec=longest(-1),row=dir===1?inc:dec;
+    $("monoSize").innerHTML=choose("m",m)+choose("n",n)+btn("size-mode",0,"分组逆序",!extra)+
+      btn("size-mode",1,"添一项",extra)+btn("reset",0,"从头开始");
+    $("monoChoices").innerHTML=btn("direction",1,"递增子序列 · "+inc.length,dir===1)+
+      btn("direction",-1,"递减子序列 · "+dec.length,dir===-1);
+    $("monoSeq").style.setProperty("--count",seq.length);
+    $("monoSeq").innerHTML=seq.map((x,i)=>'<button data-at="'+i+'" class="'+(row.includes(i)?"inSeq":"")+
+      '" aria-label="第 '+(i+1)+' 项，数值 '+x+'" aria-pressed="'+(first===i)+'">'+
+      '<span style="height:'+Math.round(18+112*x/seq.length)+'px"><b>'+x+'</b></span><small>'+(i+1)+'</small></button>').join("");
+    const index=row.map(i=>i+1),val=row.map(i=>seq[i]),bound=(dir===1?m:n)+1;
+    $("monoProof").innerHTML='<div>下标　'+index.join(" &lt; ")+'</div><div>数值　'+val.join(dir===1?" &lt; ":" &gt; ")+
+      '</div><strong>最长'+(dir===1?"递增":"递减")+'子序列有 '+row.length+' 项'+
+      (row.length>=bound?"，达到 "+(dir===1?"m+1":"n+1")+" 项的要求。":"。")+'</strong>';
+    $("monoCaption").textContent=(first<0?"先后选取两项可交换它们的位置。":"已选第 "+(first+1)+" 项，再选一项交换位置。")+
+      "柱下的数字是下标。";
+  }
+  panel.onchange=e=>{
+    const key=e.target.dataset.size;if(!key)return;
+    if(key==="m")m=+e.target.value;else n=+e.target.value;
+    start();
+    panel.querySelector('[data-size="'+key+'"]').focus({preventScroll:true});
+  };
+  panel.onclick=e=>{
+    const el=e.target.closest("button");if(!el)return;
+    const d=el.dataset;
+    if(d.at!=null){
+      const i=+d.at;
+      if(first<0)first=i;
+      else{[seq[i],seq[first]]=[seq[first],seq[i]];first=-1;}
+      draw();
+    }else if(d.direction!=null){dir=+d.direction;draw();}
+    else{if(d.sizeMode!=null)extra=!!+d.sizeMode;start();}
+    if(!e.detail){
+      const key=[...el.attributes].find(a=>a.name.startsWith("data-"));
+      if(key)panel.querySelector('['+key.name+'="'+key.value+'"]')?.focus({preventScroll:true});
+    }
+  };
+  if(reversed)dir=-1;
+  start();
+}
+
 function hajosPanel(){
   return '<figure class="viz" id="hajosPanel"><div class="vizBar" id="hajosViews"></div>'+
     '<div id="hajosWork"><div id="hajosPlot"></div><div id="hajosProof" aria-live="polite"></div></div>'+
@@ -4972,6 +5106,8 @@ function renderDetail() {
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
     (Object.hasOwn(boardViews,r.id)?dominoPanel():"")+
+    (["text-6.1-kempe","text-6.1-figure66","text-6.1-swap","thm-6.1.4"].includes(r.id)?kempePanel():"")+
+    (["text-6.1-blocks","text-6.1-order","ex-6.1.4"].includes(r.id)?monotonePanel():"")+
     (Object.hasOwn(colorViews,r.id)?colorPanel():"")+
     (["text-6.1-hajos","text-6.1-pairs"].includes(r.id)?hajosPanel():"")+
     (Object.hasOwn(salesViews,r.id)?salesPanel():"")+
@@ -5018,6 +5154,8 @@ function renderDetail() {
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
   if($("dominoPanel"))initDomino(r.id);
+  if($("kempePanel"))initKempe();
+  if($("monotonePanel"))initMonotone(r.id);
   if($("colorPanel"))initColors(r.id);
   if($("hajosPanel"))initHajos();
   if($("pairSelect"))(marriageIds.has(r.id)?initStable:initJobs)(r.id);

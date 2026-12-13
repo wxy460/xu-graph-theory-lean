@@ -761,6 +761,16 @@ def colorData : Json :=
     Json.mkObj [("edges",line Chvatal.D),("greedy",row Chvatal.firstFit)]]
 
 open Xu in
+def kempeData : Json :=
+  let blocks := List.ofFn fun (a : Fin 5) => List.ofFn fun (b : Fin 5) =>
+    List.ofFn fun (i : Fin ((a.val+1)*(b.val+1))) => (Erdos.descendingBlocks i).val + 1
+  Json.mkObj [("points",toJson (List.ofFn Kempe.points)),
+    ("edges",toJson (List.ofFn fun i => ((Kempe.edges i).1.val,(Kempe.edges i).2.val))),
+    ("initial",toJson (List.ofFn fun i => if i = 0 then 0 else (Kempe.initial i).val + 1)),
+    ("finished",toJson (List.ofFn fun i => (Kempe.finished i).val + 1)),
+    ("blocks",toJson blocks)]
+
+open Xu in
 def hajosData : Json :=
   let rows := List.ofFn fun (i : Fin 5) =>
     List.ofFn fun (j : Fin 5) => (Hajos.ink (i,j)).val + 1
@@ -900,6 +910,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/mst.json") mstData.compress
   IO.FS.writeFile (dir ++ "/paths.json") pathData.compress
   IO.FS.writeFile (dir ++ "/colors.json") colorData.compress
+  IO.FS.writeFile (dir ++ "/kempe.json") kempeData.compress
   IO.FS.writeFile (dir ++ "/hajos.json") hajosData.compress
   IO.FS.writeFile (dir ++ "/matching.json") matchingExamples.compress
   IO.FS.writeFile (dir ++ "/flows.json") flowExamples.compress

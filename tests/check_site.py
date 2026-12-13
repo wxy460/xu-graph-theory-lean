@@ -26,6 +26,38 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_kempe_components(self):
+        d = self.db["kempe"]
+        a, b = d["initial"], d["finished"]
+        edges = d["edges"]
+        self.assertEqual(len(d["points"]), len(a))
+        self.assertEqual([v for u, v in edges if not u], [1, 2, 3, 4, 5])
+        self.assertEqual(a[:6], [0, 1, 2, 3, 4, 5])
+        self.assertTrue(all(a[u] != a[v] and b[u] != b[v] for u, v in edges))
+        for i, j, target in ((1, 4, {1, 4, 6, 7}), (2, 3, {2, 8, 9})):
+            component = {i}
+            for _ in a:
+                for u, v in edges:
+                    if {u, v} & component and {a[u], a[v]} == {i, j}:
+                        component.update([u, v])
+            self.assertEqual(component, target)
+        self.assertEqual(b, [2] + [5 - c if v in component else c
+                                   for v, c in enumerate(a) if v])
+
+    def test_monotone_blocks(self):
+        blocks = self.db["kempe"]["blocks"]
+        self.assertEqual(len(blocks), 5)
+        for m, row in enumerate(blocks, 1):
+            self.assertEqual(len(row), 5)
+            for n, seq in enumerate(row, 1):
+                self.assertEqual(sorted(seq), list(range(1, m*n + 1)))
+                for sign, limit in ((1, m), (-1, n)):
+                    lengths = []
+                    for i, x in enumerate(seq):
+                        lengths.append(1 + max((lengths[j] for j in range(i)
+                                               if sign * (x - seq[j]) > 0), default=0))
+                    self.assertEqual(max(lengths), limit)
+
     def test_hajos(self):
         data = self.db["hajos"]
         palette = data["colors"]
