@@ -795,6 +795,16 @@ def raceData : Json :=
     ("links",toJson ((links b i).map fun e => [e.1.val,e.2.val])),
     ("degree",toJson (List.ofFn (score b i)))])
 
+open Xu.Figure612 in
+def taitData : Json := Json.mkObj [
+  ("points",toJson (List.ofFn points)),
+  ("edges",toJson (List.ofFn fun e : E =>
+    [(edges e).1.val,(edges e).2.val,(pairs e).1.val,(pairs e).2.val])),
+  ("text",toJson (List.ofFn fun i => (colors i).val)),
+  ("samples",toJson (table.map fun c => Json.mkObj [
+    ("faces",toJson (List.ofFn fun i => (c i).val)),
+    ("lines",toJson (List.ofFn fun i => (induced c i).val+1))]))]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -978,6 +988,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/listPens.json") listPensData.compress
   IO.FS.writeFile (dir ++ "/atlas.json") atlasData.compress
   IO.FS.writeFile (dir ++ "/race.json") raceData.compress
+  IO.FS.writeFile (dir ++ "/tait.json") taitData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

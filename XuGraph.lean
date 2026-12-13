@@ -1035,7 +1035,9 @@ import XuGraph.Chapter06.CriticalComplete
 import XuGraph.Chapter06.CriticalCycles
 import XuGraph.Chapter06.CriticalDegree
 import XuGraph.Chapter06.CriticalSeparator
+import XuGraph.Chapter06.CubeTable
 import XuGraph.Chapter06.CubicColors
+import XuGraph.Chapter06.CubicCuts
 import XuGraph.Chapter06.DegreeBands
 import XuGraph.Chapter06.DegreeLayers
 import XuGraph.Chapter06.DegreeRarity
@@ -1059,11 +1061,13 @@ import XuGraph.Chapter06.EdgeTransfers
 import XuGraph.Chapter06.EdgeValues
 import XuGraph.Chapter06.EightCharges
 import XuGraph.Chapter06.EqualParts
+import XuGraph.Chapter06.FaceColors
 import XuGraph.Chapter06.FanCounts
 import XuGraph.Chapter06.FanDisjoint
 import XuGraph.Chapter06.FanExample
 import XuGraph.Chapter06.FanSequence
 import XuGraph.Chapter06.Figure610
+import XuGraph.Chapter06.Figure612
 import XuGraph.Chapter06.FirstCount
 import XuGraph.Chapter06.FirstLimit
 import XuGraph.Chapter06.FiveColor
@@ -1079,6 +1083,7 @@ import XuGraph.Chapter06.GrotzschMinimum
 import XuGraph.Chapter06.GrotzschTheorem
 import XuGraph.Chapter06.HajosGraph
 import XuGraph.Chapter06.HajosObstruction
+import XuGraph.Chapter06.HamiltonFaces
 import XuGraph.Chapter06.KYBoundary
 import XuGraph.Chapter06.KYCompress
 import XuGraph.Chapter06.KYCount
@@ -1123,6 +1128,10 @@ import XuGraph.Chapter06.SmallTriangleFree
 import XuGraph.Chapter06.SquareTable
 import XuGraph.Chapter06.StarOrder
 import XuGraph.Chapter06.SubdivisionCost
+import XuGraph.Chapter06.Tait
+import XuGraph.Chapter06.TaitBijection
+import XuGraph.Chapter06.TaitCubic
+import XuGraph.Chapter06.TaitCuts
 import XuGraph.Chapter06.Thomassen
 import XuGraph.Chapter06.Timetable
 import XuGraph.Chapter06.TopDegrees
@@ -1137,4 +1146,5 @@ import XuGraph.Chapter06.TwoDiagonals
 import XuGraph.Chapter06.UniqueEdges
 import XuGraph.Chapter06.Vizing
 import XuGraph.Chapter06.VizingAdjacency
+import XuGraph.Chapter06.WheelColors
 import XuGraph.Chapter07.Cayley

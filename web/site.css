@@ -1351,3 +1351,18 @@
 #rcSummary b{font-size:17px;color:var(--accent)}
 #rcReason{font-size:14px}
 @container (max-width:485px){#rcWork{grid-template-columns:1fr;gap:8px}#rcScores{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,auto);grid-template-columns:1fr 1fr;gap:0 7px}#rcScores>div{display:none}#rcScores button{padding:4px;grid-template-columns:16px 1fr 15px;gap:4px}#rcPlot svg{max-width:268px}#rcSummary{gap:5px 12px}}
+#taSteps{font-size:14px;font-variant-numeric:tabular-nums}
+#taModes{margin:10px 0 16px}
+#taWork{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(214px,1fr);align-items:center;max-width:675px;margin:auto;gap:22px}
+#taPlot svg{max-width:358px;display:block;margin:auto;width:100%}
+#taPlot text{text-anchor:middle;font:700 18px var(--mono)}
+#taPlot g[data-taedge]{cursor:pointer}
+#taPlot g[data-taedge]:hover circle{stroke:#163944;stroke-width:2}
+#taSide{text-align:center;font-size:14px}
+#taEdgeKeys .vizBar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px auto;max-width:250px}
+#taEdgeKeys button{font:14px var(--mono);padding:6px 0}
+#taEquation{margin:14px auto 10px;padding:10px 5px;background:var(--side);border-radius:8px}
+#taEquation b{display:inline-block;margin:6px 2px 0;padding:6px 8px;border-radius:6px;color:#17343c;font:600 19px var(--mono);min-width:38px}
+#taExplain{min-height:3.3em}
+@container(max-width:525px){#taWork{grid-template-columns:1fr;gap:9px}#taPlot svg{max-width:315px}#taEdgeKeys .vizBar{grid-template-columns:repeat(6,1fr);max-width:320px}#taExplain{min-height:0}}
+@container(max-width:335px){#taitPanel .vizBar button{font-size:12px;padding:5px}#taSteps,#taSide{font-size:13px}#taModes{gap:4px}#taEdgeKeys .vizBar{gap:3px}}

@@ -1933,6 +1933,74 @@ function initRace(id){
   draw();
 }
 
+const taitViews=new Map([["thm-6.3",0],["text-6.3-figure612",0],["text-6.3-bits",0],
+  ["text-6.3-unique",0],["text-6.3-cyclecover",1],["text-6.3-twocuts",2]]);
+function taitPanel(){
+  return '<figure class="viz" id="taitPanel"><div id="taSteps" class="vizBar"></div>'+
+    '<div id="taModes" class="vizBar"></div><div id="taWork"><div id="taPlot"></div>'+
+    '<div id="taSide"><div id="taEdgeKeys"></div><div id="taEquation" aria-live="polite"></div>'+
+    '<div id="taExplain"></div></div></div><figcaption>图 6.12(b)　外部面的颜色固定为 00。'+
+    '选一条边，查看两侧的面色如何确定边色。</figcaption></figure>';
+}
+function initTait(id){
+  const {points,edges,samples,text}=db.tait,initial=samples.findIndex(s=>s.faces.join()===text.join());
+  const pens=["#163944","#975200","#1857aa","#872f64"],fills=["#eaf0ec","#ffdf99","#b5dcff","#f2c2d8"];
+  const tags=[[150,-9],[150,56],[239,142],[150,231],[61,142],[152,146]];
+  const bits=n=>n.toString(2).padStart(2,"0"),panel=$("taitPanel");
+  let row=initial,mode=taitViews.get(id),edge=8;
+  function draw(){
+    const {faces,lines}=samples[row],n=samples.length,[,,f,g]=edges[edge],mask=[3,2,1][mode];
+    const value=k=>mode?+Boolean(k&mask):k,show=k=>mode?String(value(k)):bits(k);
+    $("taSteps").innerHTML=pairButton("tarow",initial,"教材染色",row===initial)+
+      pairButton("taprev",0,"上一种")+'<span>'+(row+1)+' / '+n+'</span>'+pairButton("tanext",0,"下一种");
+    $("taModes").innerHTML=["面色与边色","第一个坐标","第二个坐标"].map((m,i)=>pairButton("tamode",i,m,mode===i)).join("");
+    const face=k=>fills[mode?value(faces[k])*2:faces[k]];
+    const rims=faces.map((c,i)=>{
+      if(!i)return '<rect x="-4" y="-27" width="308" height="321" rx="13" fill="'+face(i)+'"/>';
+      const quad=i===5?[4,5,6,7]:[i-1,i%4,i%4+4,i+3];
+      return '<polygon points="'+quad.map(v=>points[v].join(",")).join(" ")+'" fill="'+face(i)+'"/>';
+    });
+    const labels=tags.map(([x,y],i)=>{
+      const selected=f===i||g===i;
+      return '<g transform="translate('+x+' '+y+')">'+(selected?
+        '<rect x="-20" y="-13" width="40" height="26" rx="7" fill="white" stroke="#163944" stroke-width="1.6"/>':"")+
+        '<text y="6" fill="#19343a">'+show(faces[i])+'</text></g>';
+    });
+    const strokes=edges.map(([i,j],e)=>{
+      const [x,y]=points[i],[a,b]=points[j],on=!!(lines[e]&mask),ink=mode?(on?"#12545c":"#768987"):pens[lines[e]];
+      const path=' d="M'+x+' '+y+'L'+a+' '+b+'"',selected=e===edge;
+      return '<g data-taedge="'+e+'"><path'+path+' stroke="transparent" stroke-width="25"/>'+
+        (selected?'<path'+path+' stroke="#162e35" stroke-width="11"/><path'+path+' stroke="white" stroke-width="8"/>':"")+
+        '<path'+path+' stroke="'+ink+'" stroke-width="'+(on?4.5:1.7)+'" '+(on?"":' stroke-dasharray="5 4"')+'/>'+
+        '<circle cx="'+((x+a)/2)+'" cy="'+((y+b)/2)+'" r="13" fill="transparent"/>'+
+        (!mode||selected?'<g transform="translate('+((x+a)/2)+' '+((y+b)/2)+')"><circle r="11" fill="'+ink+
+        '" stroke="white" stroke-width="'+(selected?2:1)+'"/><text y="5" style="font-size:15px" fill="white">'+value(lines[e])+'</text></g>':"")+'</g>';
+    });
+    const nodes=points.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="6" fill="white" stroke="#17343c" stroke-width="2.5"/>');
+    $("taPlot").innerHTML='<svg viewBox="-4 -27 308 321" role="img" aria-label="图 6.12(b)">'+
+      [...rims,...labels,...strokes,...nodes].join("")+'</svg>';
+    $("taEdgeKeys").innerHTML='<div>所选的边</div><div class="vizBar">'+edges.map((_,i)=>
+      pairButton("taedge",i,"e"+(i+1),edge===i)).join("")+'</div>';
+    const chip=i=>'<b style="background:'+face(i)+'">'+show(faces[i])+'</b>';
+    $("taEquation").innerHTML='<div>面色逐位模 2 相加</div><div>'+chip(f)+' ⊕ '+chip(g)+' = <b style="color:white;background:'+
+      (mode?"#12545c":pens[lines[edge]])+'">'+show(lines[edge])+'</b></div>';
+    $("taExplain").textContent=mode?"加粗的 "+lines.filter(k=>k&mask).length+" 条边构成一个偶度子图。"+
+      "所选边两侧的面色在这一位上取值"+(value(lines[edge])?"不同。":"相同。"):
+      "边色 "+lines[edge]+"　两个坐标中至少有一个不同。";
+  }
+  panel.onclick=e=>{
+    const t=e.target.closest("button,[data-taedge]");if(!t)return;
+    const [k,s]=Object.entries(t.dataset)[0],v=+s,focus=document.activeElement===t;
+    if(k==="tarow")row=v;
+    if(k==="tamode")mode=v;
+    if(k==="taedge")edge=v;
+    if(k==="taprev"||k==="tanext")row=(row+(k==="taprev"?-1:1)+samples.length)%samples.length;
+    draw();
+    if(focus)panel.querySelector('button[data-'+k+'="'+s+'"]')?.focus({preventScroll:true});
+  };
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -5787,6 +5855,7 @@ function renderDetail() {
     (listPensViews.has(r.id)?listPensPanel():"")+
     (atlasViews.has(r.id)?atlasPanel():"")+
     (raceViews.has(r.id)?racePanel():"")+
+    (taitViews.has(r.id)?taitPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -5841,6 +5910,7 @@ function renderDetail() {
   if($("listPensPanel"))initListPens(r.id);
   if($("atlasPanel"))initAtlas(r.id);
   if($("racePanel"))initRace(r.id);
+  if($("taitPanel"))initTait(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

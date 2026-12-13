@@ -139,6 +139,25 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(degree[0], 2+2*step)
                 self.assertEqual(degree[0]-max(degree[1:]), 2*step-int(not mode and step > 0))
 
+    def test_tait_cube(self):
+        data = self.db["tait"]
+        edges, table = data["edges"], data["samples"]
+        self.assertEqual(len(data["points"]), 8)
+        self.assertEqual(len(edges), 12)
+        self.assertEqual(len(table), 24)
+        expected = {(0, *p) for p in itertools.product(range(4), repeat=5)
+                    if all((0, *p)[i] != (0, *p)[j] for _, _, i, j in edges)}
+        self.assertEqual({tuple(c["faces"]) for c in table}, expected)
+        self.assertEqual(len({tuple(c["lines"]) for c in table}), 24)
+        self.assertEqual(next(c["lines"] for c in table if c["faces"] == data["text"]),
+                         [1, 3, 1, 3] * 2 + [2] * 4)
+        for row in table:
+            faces, lines = row["faces"], row["lines"]
+            self.assertEqual([faces[u] ^ faces[v] for _, _, u, v in edges], lines)
+            for i in range(8):
+                self.assertEqual(sorted(c for (x, y, _, _), c in zip(edges, lines, strict=True)
+                                        if i in (x, y)), [1, 2, 3])
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

@@ -1594,25 +1594,37 @@ text-6.2-prefer	6.2	268	补充		在线图中给相邻的边规定先后次序	�
 text-6.2-threepairs	6.2	268	补充		在 K₃,₃ 中逐轮选取匹配	K₃,₃ 的每条边都有 3 种可选颜色。依次处理颜色 1 至 5，每轮在尚未染色且列表中含有当前颜色的边中选取一个匹配。五轮分别给 3、2、1、2、1 条边染色。每轮所选的匹配都是相应有向图的核。	Xu.UGraph.Lists33.rank Xu.UGraph.Lists33.pens Xu.UGraph.Lists33.prefer Xu.UGraph.Lists33.ready Xu.UGraph.Lists33.paint Xu.UGraph.Lists33.rank_ok Xu.UGraph.Lists33.lists Xu.UGraph.Lists33.choices Xu.UGraph.Lists33.rounds Xu.UGraph.Lists33.checked	proved
 conj-6.2-list	6.2	268	猜想		列表边染色猜想	任一有限无环图的列表边色数都等于它的边色数。已证 2 部图的情形。若猜想成立，由 χₜ≤χ′ₗ+2 可推出习题 6.2.10(d) 的上界。	Xu.UGraph.ListEdgeConjecture Xu.UGraph.ListEdgeConjecture.total	stated
 problem-6.2.11	6.2	268	习题	6.2.11	列表点色数与列表边色数	设 G 为有限无环图。(a) χ≤χₗ≤Δ+1。(b) 若 G 有边，则 χ′ₗ≤2Δ−1 且 χ′ₗ<2χ′。原文最后一式 χₜ≤χₗ+2 有星 K₁,₄ 反例，改为 χₜ≤χ′ₗ+2 后成立。(c) 列表边色数等于线图的列表点色数。(d) 平面 2 部图的列表点色数至多为 3。(e) 平面图的列表点色数至多为 5。(f) 2 部图的列表边色数等于边色数。	Xu.UGraph.Loopless.list_lower Xu.UGraph.Loopless.list_upper Xu.UGraph.Loopless.edge_list_strict Xu.UGraph.edge_list_empty Xu.UGraph.star_list_counterexample Xu.UGraph.Loopless.total_edge_list Xu.UGraph.edge_list_line Xu.UGraph.Planar.bip_lists Xu.UGraph.Planar.five_lists Xu.UGraph.Bipartite.edge_list	corrected
-def-6.3-p268-1	6.3	268	术语		面染色			indexed
-def-6.3-p268-2	6.3	268	术语		面k色可染			indexed
-def-6.3-p269-1	6.3	269	术语		面色数			indexed
-def-6.3-p269-2	6.3	269	术语		四色问题			indexed
-thm-6.3	6.3	269	定理	6.3	Tait 定理			indexed
+def-6.3-p268-1	6.3	268	术语		面染色	用 k 种颜色给平图的每个面指定一种颜色。有公共边的两个不同的面必须异色。仅有公共顶点的两个面可以同色。	Xu.UGraph.Representation.FaceColoring Xu.UGraph.Representation.face_proper	defined
+def-6.3-p268-2	6.3	268	术语		面k色可染	存在面 k 染色的平图称为面 k 色可染的。允许某些颜色未被使用。	Xu.UGraph.Representation.FaceColorable Xu.UGraph.Representation.face_colorable	defined
+text-6.3-shared	6.3	268	补充		两个不同的面有公共边的判据	从几何对偶图中删去环，每组重边只保留一条。所得简单图的两个顶点相邻，当且仅当原平图中对应的两个面不同且有公共边。	Xu.UGraph.Representation.common_edge Xu.UGraph.Representation.face_proper	proved
+def-6.3-p269-1	6.3	269	术语		面色数	给平图的面染色所需的最少颜色数，记作 χ*(G)。每个有限平图至少有一个面，故 χ*(G)≥1。	Xu.UGraph.Representation.faceChi Xu.UGraph.Representation.face_le Xu.UGraph.Representation.face_pos	defined
+def-6.3-p269-2	6.3	269	术语		四色问题	每个有限平图是否都可以用四种颜色给面染色，使有公共边的两个不同的面异色？	Xu.UGraph.Tait.FourFaces Xu.UGraph.Tait.FourPoints	defined
+thm-6.3	6.3	269	定理	6.3	Tait 定理	任一有限平图的面色数至多为 4，当且仅当任一 2 边连通的 3 正则简单平面图的边色数为 3。这里等价的是两个全称命题。对单个无环、无割边的 3 正则平图，也有 χ*≤4 当且仅当 χ′=3。	Xu.UGraph.Tait.tait Xu.UGraph.Tait.CubicEdges Xu.UGraph.Tait.to_edges Xu.UGraph.Tait.to_points Xu.UGraph.Tait.to_faces Xu.UGraph.Tait.equivalence	proved
+eq-6.3.1	6.3	269	公式	6.3.1	对偶图的点色数与原图的面色数	若 G 无割边，则 χ*(G)=χ(G*)。有割边时，对偶图有环，因而不存在正常点染色。删去对偶图的环且每组重边只保留一条后，所得图的点色数始终等于原图的面色数。代码中对空集取自然数下确界得到的 0 不表示可用 0 种颜色染色。	Xu.UGraph.Representation.face_chi Xu.UGraph.Representation.bridgeless_chi Xu.UGraph.Representation.bridge_exception	corrected
+text-6.3-five	6.3	269	补充		用五色定理估计面色数	对偶图删去环和多余的重边后仍为平面图，应用五色定理得到 χ*(G)≤5。	Xu.UGraph.Representation.face_five	proved
+text-6.3-bits	6.3	269	补充		用两个二元坐标表示面色	用模 2 的二元向量表示面色。对无环、无割边的 3 正则平图，将每条边两侧的面色逐位模 2 相加，所得非零向量给出该边的颜色。与同一顶点关联的三条边颜色互不相同。	Xu.UGraph.Tait.toBits Xu.UGraph.Tait.ofBits Xu.UGraph.Tait.bits Xu.UGraph.Tait.difference Xu.UGraph.Tait.ink Xu.UGraph.Tait.ink_at Xu.UGraph.Tait.ink_bits Xu.UGraph.Tait.edge_from_faces	proved
+text-6.3-figure612	6.3	269	补充		图 6.12 中立方体的面染色与边染色	图 6.12(b) 是立方体的一个平面表示。将外部面的颜色固定为 00，恰有 24 种面 4 染色，对应于 24 种边 3 染色。颜色有编号，互换不同颜色计为不同染色。	Xu.Figure612.edges Xu.Figure612.pairs Xu.Figure612.points Xu.Figure612.valid Xu.Figure612.block Xu.Figure612.faces Xu.Figure612.geometry Xu.Figure612.regular Xu.Figure612.colors Xu.Figure612.strokes Xu.Figure612.induced Xu.Figure612.example612 Xu.Figure612.edge_bijection Xu.Figure612.candidates Xu.Figure612.candidates_iff Xu.Figure612.table Xu.Figure612.mem_table Xu.Figure612.table_complete Xu.Figure612.checked	proved
+text-6.3-unique	6.3	269	补充		固定一个面的颜色后由边染色还原面染色	对无环的 3 正则平图，给定正常边 3 染色，再指定一个面的颜色为 00，即可唯一确定其余各面的颜色，使每条边两侧面色逐位模 2 之和等于边色。唯一性由几何对偶图的连通性保证。	Xu.UGraph.Tait.faces_from_edges Xu.UGraph.Tait.normalized_cut Xu.UGraph.Tait.unique_ink Xu.UGraph.Tait.difference_cancel	proved
+text-6.3-cyclecover	6.3	270	补充		3 正则图的边 3 染色与偶度子图	无环 3 正则图有正常边 3 染色，当且仅当存在两个各顶点度均为偶数的支撑子图，其边集之并是全图的边集。取第一、二种颜色的边，再取第一、三种颜色的边，即得这样的两个支撑子图。	Xu.UGraph.Tait.cubic_cover Xu.UGraph.Tait.pair_even Xu.UGraph.Tait.cover_paints Xu.UGraph.Tait.edge_three Xu.UGraph.Tait.face_cover	proved
+text-6.3-twocuts	6.3	270	补充		两个边割与点 4 染色	图有正常点 4 染色，当且仅当存在两个边割，其并为全图的边集。允许边割为空。这两个边割分别由颜色的两个二元坐标给出。	Xu.UGraph.Tait.paint Xu.UGraph.Tait.paint_eq Xu.UGraph.Tait.paint_cuts Xu.UGraph.Tait.four_cuts Xu.UGraph.Tait.from_dual	proved
+text-6.3-cubic	6.3	270	补充		三角剖分图对偶图的连通度	阶至少为 4 的极大平面图的几何对偶图是 3 连通的 3 正则简单平面图。若删去至多两个顶点后图不连通，将其余顶点分成无边相连的两侧，再将删去的顶点分到两侧，使横跨两侧的边数最少。每个被删去的顶点至多关联一条横跨两侧的边，与边连通度至少为 3 矛盾。	Xu.UGraph.Tait.dual_two Xu.UGraph.Tait.dual_three Xu.UGraph.Tait.low_connectivity Xu.UGraph.Tait.flip_budget	proved
+text-6.3-dualcolors	6.3	270	补充		四色问题的点染色与面染色两种表述	每个平图都能用四种颜色给面染色，等价于每个无环平面图都能用四种颜色给点染色。从面染色到点染色的证明先把简单平面图补成三角剖分图，再对其几何对偶图作边染色。	Xu.UGraph.Tait.faces_points Xu.UGraph.Tait.simple_four Xu.UGraph.Tait.from_three	proved
 def-6.3-p271-1	6.3	271	术语		构形			indexed
 def-6.3-p271-2	6.3	271	术语		不可免完备集			indexed
+text-6.3-figure613	6.3	271	补充		图 6.13 中完全图与轮的面色数	K₄ 和 W₆ 的面色数均为 4。一般地，对 n≥4，轮 Wₙ 的面色数在 n 为偶数时为 4，在 n 为奇数时为 3。	Xu.UGraph.Wheel.figure613 Xu.UGraph.Wheel.first_complete Xu.UGraph.Wheel.face_formula Xu.UGraph.Representation.SelfDual.chi Xu.UGraph.apex_chi Xu.UGraph.apex_paint Xu.UGraph.Iso.same_chi Xu.UGraph.Iso.coloring_iff	proved
 def-6.3-p273-1	6.3	273	术语		可约构形			indexed
 def-6.3-p273-2	6.3	273	术语		Fritsch图			indexed
 def-6.3-p273-3	6.3	273	术语		Soifer图			indexed
-problem-6.3.1	6.3	274	习题	6.3.1				indexed
-problem-6.3.2	6.3	274	习题	6.3.2				indexed
-problem-6.3.3	6.3	274	习题	6.3.3				indexed
-problem-6.3.4	6.3	274	习题	6.3.4				indexed
-problem-6.3.5	6.3	275	习题	6.3.5				indexed
-problem-6.3.6	6.3	275	习题	6.3.6				indexed
-problem-6.3.7	6.3	275	习题	6.3.7				indexed
-problem-6.3.8	6.3	275	习题	6.3.8				indexed
-problem-6.3.9	6.3	275	习题	6.3.9				indexed
+text-6.3-hamilton	6.3	274	补充		Tait 的 Hamilton 圈假设与 Tutte 的反例	若每个 3 正则 3 连通简单平面图均为 Hamilton 图，则由习题 6.2.6 和 6.3.6 可推出四色定理。但第 3 章中的 Tutte 图是这一假设的反例。	Xu.UGraph.Tait.HamiltonClaim Xu.UGraph.Tait.hamilton_implies_four Xu.Figure612.hamilton_claim_false	proved
+problem-6.3.1	6.3	274	习题	6.3.1	面 2 色可染与偶度顶点	平图无割边且面色数至多为 2，当且仅当每个顶点的度均为偶数。对偶图的全部边构成一个边割，恰好对应原图的全部边构成偶度子图。	Xu.UGraph.Representation.face_two Xu.UGraph.two_cut	proved
+problem-6.3.2	6.3	274	习题	6.3.2	三角剖分图的点染色与 3 正则平图的面染色			indexed
+problem-6.3.3	6.3	274	习题	6.3.3	Hamilton 平图的面 4 染色	Hamilton 平图的面色数至多为 4。给定一个 Hamilton 圈，圈上的边对应对偶图中的一个边割。不在圈上的边在对偶图中构成林，因而可用另一个边割覆盖。这两个边割给出所求的面染色。	Xu.UGraph.Hamiltonian.face_four Xu.UGraph.HamiltonEdges.four Xu.UGraph.HamiltonEdges.dual_forest	proved
+problem-6.3.4	6.3	274	习题	6.3.4	无割边的 3 正则简单平图的面染色	要证明每个平图的面色数至多为 4，只需对每个无割边的 3 正则简单平图证明这个结论。	Xu.UGraph.Tait.CubicFaces Xu.UGraph.Tait.cubic_faces Xu.UGraph.Tait.no_bridge	proved
+problem-6.3.5	6.3	275	习题	6.3.5	直线划分的区域只需两种颜色			indexed
+problem-6.3.6	6.3	275	习题	6.3.6	四色问题与 Tait 猜想	四色问题的肯定回答等价于每个 3 正则 3 连通简单平面图的边色数均为 3。	Xu.UGraph.Tait.ThreeEdges Xu.UGraph.Tait.tait_three Xu.UGraph.Tait.restrict_three Xu.UGraph.Tait.three_to_two	proved
+problem-6.3.7	6.3	275	习题	6.3.7	Soifer 图与 Fritsch 图中的 Kempe 换色			indexed
+problem-6.3.8	6.3	275	习题	6.3.8	四种构形组成的不可免完备集			indexed
+problem-6.3.9	6.3	275	习题	6.3.9	最小反例的连通度与三角剖分			indexed
 def-6.4-p275-1	6.4	275	术语		整数流			indexed
 def-6.4-p275-2	6.4	275	术语		k流			indexed
 thm-6.4.1	6.4	275	定理	6.4.1	含圈有向图的整数流			indexed
