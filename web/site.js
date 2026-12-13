@@ -2126,6 +2126,123 @@ function initRimInk(id){
   draw();
 }
 
+const inkFlowViews=new Map([
+  ["problem-6.3.2",-1],["text-6.3-cubes",-1],["text-6.4-figure618",0],["eq-6.4.3",0],
+  ["prop-6.4.2",0],["prop-6.4.8",1],["text-6.4-figure622",1],["problem-6.4.4",3],
+  ["text-6.4-figure623",4],["thm-6.4.6",4],["text-6.4-figure624",5],["conj-6.4.1",5]]);
+function inkFlowPanel(){
+  return '<figure class="viz" id="inkFlowPanel"><div id="ifModes" class="vizBar"></div>'+
+    '<div id="ifWork"><div id="ifPlot"></div><div id="ifStudy">'+
+    '<div id="ifNav" class="vizBar"></div><div id="ifReport" aria-live="polite"></div>'+
+    '<div id="ifKeys" class="vizBar"></div></div></div><figcaption id="ifGuide"></figcaption></figure>';
+}
+function initInkFlow(id){
+  const panel=$("inkFlowPanel"),d=db.inkFlow,cubes=inkFlowViews.get(id)<0,
+    titles=["图 6.18","图 6.22(a)","图 6.22(b)","图 6.22(c)","图 6.23","图 6.24"],
+    tags=["正向与反向","正 4 流 f","辅助 2 流 f′","3 流 (f+f′)/2","边 3 染色","Petersen 图的正 5 流"],
+    parts=[[0,1,5,4],[1,8,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]],
+    regions=[...parts,...parts.map(p=>p.map(v=>v+9)),[8,1,0,3,2,8,17,11,12,9,10,17]],
+    fills=["#d3eee7","#ffdfa8","#d2e0ff","#ffdfa8","#d2e0ff","#d3eee7"],
+    stroke=["var(--minor)","#ac3168","#b46406","#2467b3"],hot="var(--accent)",
+    vertex=i=>"x"+String(i+1).split("").map(c=>"₀₁₂₃₄₅₆₇₈₉"[+c]).join(""),
+    fmt=n=>String(n).replace("-","−");
+  let step=Math.max(0,inkFlowViews.get(id)),pick=cubes?1:0,flips=new Set();
+  const text=(x,y,s,c="var(--ink)",size=17)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+c+'">'+s+'</text>';
+  const dot=([x,y],r,c,b="none")=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+b+'" stroke-width="2"/>';
+  function edge([x,y],[a,b],c,w,r,arrow=true,dash=false){
+    const l=Math.hypot(a-x,b-y),u=(a-x)/l,v=(b-y)/l,t=a-u*r,z=b-v*r;
+    return '<path d="M'+x+' '+y+'L'+t+' '+z+'" stroke="'+c+'" stroke-width="'+w+'"'+(dash?' stroke-dasharray="6 4"':'')+'/>'+
+      (arrow?'<path fill="'+c+'" d="M'+t+' '+z+'l'+(-11*u+4.8*v)+' '+(-11*v-4.8*u)+'l'+(-9.6*v)+' '+(9.6*u)+'Z"/>':'');
+  }
+  function drawCubes(){
+    panel.classList.add("ifCubes");
+    const pts=d.points.map(([a,b])=>[300+9*a,134-9*b]),face=regions[pick],
+      includes=(a,b)=>face.some((v,j)=>v===a&&face[(j+1)%face.length]===b);
+    $("ifModes").innerHTML=["面 3 染色","模 3 流"].map((s,i)=>pairButton("ifmode",i,s,step===i)).join("");
+    const polygons=regions.slice(0,10).map((p,i)=>'<polygon data-ifpick="'+i+'" points="'+p.map(v=>pts[v]).join(" ")+
+      '" fill="'+(step?"var(--tint)":fills[i%5+1])+'"/>').join("");
+    const arcs=d.arcs.map(([a,b,f])=>edge(pts[a],pts[b],!f?"#a23751":!step&&(includes(a,b)||includes(b,a))?"#154f4c":step?hot:"#5b696c",
+      !f||(!step&&(includes(a,b)||includes(b,a)))?5:2.3,7,!!step&&!!f,!f)).join("");
+    const labels=regions.slice(0,10).map((p,i)=>{
+      const [x,y]=p.reduce(([x,y],j)=>[x+pts[j][0]/p.length,y+pts[j][1]/p.length],[0,0]);
+      return text(x,y,[2,3,2,3,1][i%5],"#193948",23);
+    }).join("");
+    $("ifPlot").innerHTML='<svg role="img" aria-label="两个立方体图与割边" viewBox="0 0 600 275">'+
+      '<rect data-ifpick="10" width="600" height="275" rx="10" fill="'+(step?"var(--surface)":fills[0])+'"/>'+
+      polygons+arcs+pts.map(p=>dot(p,6,step?"var(--ink)":"#263a45")).join("")+
+      (step?text(300,115,"0","var(--warn)",23):labels+text(300,40,"1","#193948",23))+'</svg>';
+    $("ifNav").innerHTML=step?"":pairButton("ifpick",(pick+10)%11,"上一个面")+'<span>'+(pick===10?"外部面":"第 "+(pick+1)+" 个面")+'</span>'+pairButton("ifpick",(pick+1)%11,"下一个面");
+    $("ifKeys").innerHTML=step?"":pairButton("ifpick",1,"左侧五度面",pick===1)+pairButton("ifpick",10,"外部面",pick===10)+pairButton("ifpick",6,"右侧五度面",pick===6);
+    $("ifReport").innerHTML=step?"<b>割边的流量为 0</b>，其余各弧的流量均为 1。各顶点的净流出量都能被 3 整除。":
+      '<b>面度 '+face.length+'　颜色 '+(pick===10?1:[2,3,2,3,1][pick%5])+'</b>　'+(pick===10?"环绕两图的外部面边界两次经过割边。":"共有两个五度面、八个四度面和一个十二度面。");
+    $("ifGuide").textContent="虚线表示割边。"+(step?"所有顶点的度都等于 3。":"数字表示面色。选择一个面，查看它的边界。");
+  }
+  function draw(){
+    if(cubes){drawCubes();return;}
+    const pet=step===5,paint=step===4,pts=pet?Array.from({length:10},(_,j)=>{
+      const a=j*2*Math.PI/5,r=j<5?168:86;return [190+r*Math.sin(a),187-r*Math.cos(a)];
+    }):[[160,28],[26,260],[160,182],[294,260]];
+    const arcs=(pet?d.pet:step?d.full:d.start).map(([a,b,f],i)=>!step&&flips.has(i)?[b,a,-f]:
+      [a,b,step===2?d.unit[i]:step===3?d.half[i]:paint?d.paint[i]:f]);
+    $("ifModes").innerHTML=titles.map((s,i)=>pairButton("ifmode",i,s,i===step)).join("");
+    $("ifNav").innerHTML=pairButton("ifmode",(step+5)%6,"上一步")+'<span>'+(step+1)+' / 6</span>'+pairButton("ifmode",(step+1)%6,"下一步");
+    let lines="",labels="";
+    arcs.forEach(([a,b,z],i)=>{
+      const p=pts[a],q=pts[b],bold=pet?a===pick||b===pick:paint?pick===i:step===1||step===3?Math.abs(z)%2:!!z,
+        c=paint?stroke[z]:z<0?"var(--warn)":bold?hot:"var(--minor)",
+        x=(p[0]+q[0])/2,y=(p[1]+q[1])/2;
+      lines+=edge(p,q,c,bold?paint?5:3.6:1.7,paint?0:17,!paint,z===0);
+      if(!step||paint)lines+='<path d="M'+p+'L'+q+'" stroke="transparent" stroke-width="18" data-ifpick="'+i+'"/>';
+      labels+='<g'+(!step||paint?' data-ifpick="'+i+'"':'')+'>'+dot([x,y],pet?10:13,paint?c:"var(--surface)")+
+        text(x,y,fmt(z),paint?"white":c,pet?16:17)+'</g>';
+    });
+    const nodes=pts.map((p,i)=>{
+      const active=pet&&pick===i;
+      return '<g'+(pet?' data-ifpick="'+i+'"':'')+'>'+dot(p,16,active?hot:"var(--surface)","var(--ink)")+
+        text(...p,vertex(i),active?"var(--surface)":"var(--ink)",pet?15:17)+'</g>';
+    }).join("");
+    $("ifPlot").innerHTML='<svg role="img" aria-label="'+tags[step]+'" viewBox="'+(pet?"0 0 380 350":"0 0 320 286")+'">'+lines+labels+nodes+'</svg>';
+    const names=arcs.map(([a,b])=>vertex(a)+(paint?"":"→")+vertex(b)),
+      balance=i=>[0,1].map(j=>arcs.reduce((s,e)=>e[j]===i?s+e[2]:s,0));
+    let help="",keys="",info="";
+    if(!step||paint){
+      keys=names.map((n,j)=>pairButton("ifpick",j,n,paint?j===pick:flips.has(j))).join("");
+      if(!step)keys+=pairButton("ifreset",0,"恢复原图");
+    }else if(pet)keys=pts.map((_,j)=>pairButton("ifpick",j,vertex(j),j===pick)).join("");
+    if(paint){
+      const c=d.paint[pick];
+      info='<b>'+names[pick]+'　颜色 '+c+'</b><br>'+["两个偶子图共有","只在第二个偶子图中","只在第一个偶子图中"][c-1]+
+        '<br>f = '+d.full[pick][2]+'　(f+f′)/2 = '+d.half[pick];
+      help="选择一条边，核对它在两个偶子图中的归属。每个顶点处三种颜色各出现一次。";
+    }else{
+      const rows=pet?[pick]:[0,1,2,3];
+      info='<table><thead><tr><th>顶点</th><th>流出量</th><th>流入量</th><th>净流出量</th></tr></thead><tbody>'+
+        rows.map(i=>{const [a,b]=balance(i);return '<tr><th>'+vertex(i)+'</th><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td><td>'+fmt(a-b)+'</td></tr>';}).join("")+'</tbody></table>';
+      if(!step)info+=(arcs.every(e=>e[2]>0)?"正 4 流":"全非零 4 流")+"　负值弧数 "+arcs.filter(e=>e[2]<0).length;
+      help=["点选一条弧，将它反向并将流量改为相反数。","加粗的弧上流量为奇数，构成第一个偶子图。",
+        "在第一个偶子图中给各弧赋值 1 或 −1，其余弧赋值 0。","加粗的弧上流量为奇数，构成第二个偶子图。","",
+        "点选一个顶点，查看关联弧的流量。每条弧上的流量都是 1 至 4 中的整数。"][step];
+    }
+    $("ifKeys").innerHTML=keys;
+    $("ifReport").innerHTML='<strong>'+tags[step]+'</strong>'+info;
+    $("ifGuide").textContent=help;
+  }
+  panel.onclick=e=>{
+    const el=e.target.closest("[data-ifmode],[data-ifpick],[data-ifreset]");if(!el)return;
+    const {ifmode,ifpick,ifreset}=el.dataset;
+    if(ifmode!=null){step=+ifmode;if(!cubes)pick=0;}
+    if(ifpick!=null){
+      if(!cubes&&!step)flips.has(+ifpick)?flips.delete(+ifpick):flips.add(+ifpick);
+      else pick=+ifpick;
+    }
+    if(ifreset!=null)flips.clear();
+    const key=Object.keys(el.dataset)[0],parent=el.parentElement;
+    draw();
+    if(!e.detail)parent.querySelector('button[data-'+key+'="'+el.dataset[key]+'"]')?.focus({preventScroll:true});
+  };
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -5983,6 +6100,7 @@ function renderDetail() {
     (taitViews.has(r.id)?taitPanel():"")+
     (auditViews.has(r.id)?auditPanel():"")+
     (rimInkViews.has(r.id)?rimInkPanel():"")+
+    (inkFlowViews.has(r.id)?inkFlowPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -6040,6 +6158,7 @@ function renderDetail() {
   if($("taitPanel"))initTait(r.id);
   if($("auditPanel"))initAudit(r.id);
   if($("rimInkPanel"))initRimInk(r.id);
+  if($("inkFlowPanel"))initInkFlow(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

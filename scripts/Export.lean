@@ -826,6 +826,21 @@ open Xu.RimPalette in
 def rimInkData : Json := toJson ([1,2,3,4].map fun n => (table n).map fun f => Json.mkObj
   [("rim",toJson (List.ofFn fun i => (f i).val+1)),("free",toJson ((free f).map fun i => i.val+1))])
 
+open Xu.FlowFigures in
+def inkFlowData : Json :=
+  let vertex := fun v : Bool × Fin 5 => v.2.val + if v.1 then 5 else 0
+  let ids := (List.finRange 3).flatMap fun t => (List.finRange 5).map fun i => (t,i)
+  Json.mkObj [
+    ("start",toJson (List.ofFn fun i => [((left.tail i).val : ℤ),(left.head i).val,first i])),
+    ("full",toJson (List.ofFn fun i => [((Xu.FlowFigures.main.tail i).val : ℤ),
+      (Xu.FlowFigures.main.head i).val,positive i])),
+    ("unit",toJson (List.ofFn unit)),("half",toJson (List.ofFn half)),
+    ("paint",toJson (List.ofFn fun i => (colors i).val+1)),
+    ("pet",toJson (ids.map fun i => [(vertex (arrows.tail i) : ℤ),vertex (arrows.head i),|values i|])),
+    ("points",toJson (List.ofFn Xu.Grid.Flow.points)),
+    ("arcs",toJson (List.ofFn fun i => [((Xu.Grid.Flow.arcs i).1.val : ℤ),(Xu.Grid.Flow.arcs i).2.val,
+      Xu.Grid.Flow.amount i]))]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1012,6 +1027,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/tait.json") taitData.compress
   IO.FS.writeFile (dir ++ "/audit.json") auditData.compress
   IO.FS.writeFile (dir ++ "/rimInk.json") rimInkData.compress
+  IO.FS.writeFile (dir ++ "/inkFlow.json") inkFlowData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

@@ -1626,8 +1626,9 @@ text-6.3-interference	6.3	273	补充		先后两次换色时第二个双色分支
 text-6.3-reducible	6.3	273	正文		构形 O、P、Q 的可约性	最小图是简单图，不能含 O。若含 P，删去中心后给其余顶点作点 4 染色，中心尚有一种颜色可用。若含 Q，必要时先对一个双色分支换色。故 O、P、Q 都可约。	Xu.UGraph.DiskPattern.O_reducible Xu.UGraph.DiskPattern.P_reducible Xu.UGraph.DiskPattern.Q_reducible Xu.UGraph.MinimumFour.four_neighbors Xu.UGraph.MinimumFour.no_P Xu.UGraph.MinimumFour.no_Q Xu.UGraph.MinimumFour.five_at_every_vertex	proved
 text-6.3-criterion	6.3	273	正文		构形 R 的可约性与点四色定理	若存在阶至少为 4 的三角剖分图的不可免完备集，且其中每个构形都可约，则点四色定理成立。对图 6.14 的构形集，O、P、Q 的可约性已经独立证明，R 的可约性与点四色定理等价。	Xu.UGraph.DiskPattern.criterion Xu.UGraph.DiskPattern.last_iff	proved
 text-6.3-hamilton	6.3	274	补充		Tait 的 Hamilton 圈假设与 Tutte 的反例	若每个 3 正则 3 连通简单平面图均为 Hamilton 图，则由习题 6.2.6 和 6.3.6 可推出四色定理。但第 3 章中的 Tutte 图是这一假设的反例。	Xu.UGraph.Tait.HamiltonClaim Xu.UGraph.Tait.hamilton_implies_four Xu.Figure612.hamilton_claim_false	proved
+text-6.3-cubes	6.3	274	补充		两个立方体图之间加一条割边	在两个立方体图中各细分一条边，再用一条边连接两个新顶点。所得平图有 18 个顶点、27 条边、11 个面。新加的边是割边。每个顶点的度都是 3，面 3 色可染，但有奇度面。	Xu.Grid.Flow.arcs Xu.Grid.Flow.points Xu.Grid.Flow.valid Xu.Grid.Flow.cubes Xu.Grid.Flow.connected Xu.Grid.Flow.middle Xu.Grid.Flow.regions Xu.Grid.Flow.residue Xu.DGraph.ModFlow.color_faces Xu.Grid.Flow.example_cubic	proved
 problem-6.3.1	6.3	274	习题	6.3.1	面 2 色可染与偶度顶点	平图无割边且面色数至多为 2，当且仅当每个顶点的度均为偶数。对偶图的全部边构成一个边割，恰好对应原图的全部边构成偶度子图。	Xu.UGraph.Representation.face_two Xu.UGraph.two_cut	proved
-problem-6.3.2	6.3	274	习题	6.3.2	三角剖分图的点染色与 3 正则平图的面染色			indexed
+problem-6.3.2	6.3	274	习题	6.3.2	三角剖分图的点染色与 3 正则平图的面染色	(a) 阶至少为 3 的三角剖分图点 3 色可染，当且仅当各顶点的度都是偶数。若把 2 阶完全图也算作三角剖分图，它便是反例。(b) 对 3 正则平图，各面的度都是偶数，当且仅当图无割边且面 3 色可染。原题中仅要求面 3 色可染，下面给出有割边的反例。	Xu.UGraph.Representation.triangles_three Xu.Grid.Flow.two Xu.UGraph.Representation.cubic_faces Xu.UGraph.Representation.cubic_faces_iff Xu.Grid.Flow.example_cubic	corrected
 problem-6.3.3	6.3	274	习题	6.3.3	Hamilton 平图的面 4 染色	Hamilton 平图的面色数至多为 4。给定一个 Hamilton 圈，圈上的边对应对偶图中的一个边割。不在圈上的边在对偶图中构成林，因而可用另一个边割覆盖。这两个边割给出所求的面染色。	Xu.UGraph.Hamiltonian.face_four Xu.UGraph.HamiltonEdges.four Xu.UGraph.HamiltonEdges.dual_forest	proved
 problem-6.3.4	6.3	274	习题	6.3.4	无割边的 3 正则简单平图的面染色	要证明每个平图的面色数至多为 4，只需对每个无割边的 3 正则简单平图证明这个结论。	Xu.UGraph.Tait.CubicFaces Xu.UGraph.Tait.cubic_faces Xu.UGraph.Tait.no_bridge	proved
 text-6.3-line	6.3	275	补充		有公共边界线段的两个不同区域恰由一条直线分隔	同一区域内各点在每条直线的同一侧。反之，若两点在每条直线的同一侧，则连接它们的线段不与任何直线相交，故两点在同一区域。若两个不同区域的公共边界上有两个不同的点，则分隔这两个区域的直线必须经过这两点，故恰有一条。	Xu.Arrangement.Line.cont Xu.Arrangement.Line.affine Xu.Arrangement.positive Xu.Arrangement.sign Xu.Arrangement.sign_mem Xu.Arrangement.one_cell Xu.Arrangement.on_line Xu.Arrangement.Neighbors.erase	proved
@@ -1640,39 +1641,66 @@ problem-6.3.6	6.3	275	习题	6.3.6	四色问题与 Tait 猜想	四色问题的�
 problem-6.3.7	6.3	275	习题	6.3.7	Soifer 图与 Fritsch 图中的 Kempe 换色	在 Soifer 图与 Fritsch 图中，均可给 G−u 作点 4 染色，使第 273 页按原染色确定两个双色分支再同时换色的做法失效。若第一次换色后重新确定第二个分支，则对图中所选的初始染色，两图都能给 u 染颜色 2。两图都是 Kempe 论证的反例。	Xu.KempeAudit.Soifer.failure Xu.KempeAudit.Fritsch.failure Xu.KempeAudit.Soifer.neighbors Xu.KempeAudit.Soifer.chains Xu.KempeAudit.Soifer.changes Xu.KempeAudit.Fritsch.neighbors Xu.KempeAudit.Fritsch.chains Xu.KempeAudit.Fritsch.changes Xu.KempeAudit.Soifer.blocked_swaps Xu.KempeAudit.Fritsch.blocked_swaps Xu.KempeAudit.Soifer.recompute Xu.KempeAudit.Fritsch.recompute Xu.KempeAudit.Soifer.success Xu.KempeAudit.Fritsch.success	proved
 problem-6.3.8	6.3	275	习题	6.3.8	四种构形组成的不可免完备集	按第 3 章的定义，K₃ 是三角剖分图，却不含图 6.14 中的任何一个构形。O 有重边，P、Q、R 的阶都至少为 4。将范围限制为阶至少为 4 的三角剖分图后，单用 P、Q、R 就已足够。	Xu.UGraph.DiskPattern.unavoidable Xu.UGraph.DiskPattern.no_O Xu.UGraph.DiskPattern.order_round Xu.UGraph.DiskPattern.three_exception Xu.UGraph.DiskPattern.threshold	corrected
 problem-6.3.9	6.3	275	习题	6.3.9	最小反例的连通度与三角剖分	若最小图存在，则它是 5 连通的三角剖分图。先证明它是极大平面图，再对顶点数至多为 4 的分离集，证明两侧的染色能够拼合。这里没有使用四色定理。	Xu.UGraph.MinimumFour.maximal Xu.UGraph.MinimumFour.six Xu.UGraph.MinimumFour.connected_five Xu.UGraph.MinimumFour.exercise	proved
-def-6.4-p275-1	6.4	275	术语		整数流			indexed
-def-6.4-p275-2	6.4	275	术语		k流			indexed
-thm-6.4.1	6.4	275	定理	6.4.1	含圈有向图的整数流			indexed
-def-6.4-p276-1	6.4	276	术语		修正图			indexed
-def-6.4-p276-2	6.4	276	术语		修正流			indexed
-def-6.4-p276-3	6.4	276	术语		无向图的整数流			indexed
-def-6.4-p276-4	6.4	276	术语		全非零流			indexed
-def-6.4-p276-5	6.4	276	术语		正流			indexed
-prop-6.4.1	6.4	276	命题	6.4.1	改变定向与整数流			indexed
-prop-6.4.2	6.4	276	命题	6.4.2	全非零流与正流			indexed
-thm-6.4.2	6.4	277	定理	6.4.2	2 流定理			indexed
-prop-6.4.3	6.4	277	命题	6.4.3	整数流的奇偶性			indexed
-def-6.4-p278-1	6.4	278	术语		模k流			indexed
-def-6.4-p278-2	6.4	278	术语		修正模k流			indexed
-prop-6.4.4	6.4	278	命题	6.4.4	改变定向与模流			indexed
-prop-6.4.5	6.4	278	命题	6.4.5	从模流构造正整数流			indexed
-prop-6.4.6	6.4	279	命题	6.4.6	全非零模流与整数流			indexed
-thm-6.4.3	6.4	279	定理	6.4.3	全非零流与全非零模流的等价性			indexed
-prop-6.4.7	6.4	279	命题	6.4.7	全非零 3 流与定向			indexed
-thm-6.4.4	6.4	280	定理	6.4.4	3 流定理			indexed
-thm-6.4.5	6.4	280	定理	6.4.5	平图的面染色与全非零流			indexed
-cor-6.4.5	6.4	282	推论	6.4.5	面的 4 色染色与全非零 4 流			indexed
-prop-6.4.8	6.4	282	命题	6.4.8	两个偶子图与全非零 4 流			indexed
-thm-6.4.6	6.4	283	定理	6.4.6	3 正则图的流与染色			indexed
-conj-6.4.1	6.4	284	猜想	6.4.1	5 流猜想			indexed
-conj-6.4.2	6.4	284	猜想	6.4.2	4 流猜想			indexed
-thm-6.4.7	6.4	284	定理	6.4.7	4 边连通图的全非零 4 流			indexed
-conj-6.4.3	6.4	284	猜想	6.4.3	3 流猜想			indexed
-problem-6.4.1	6.4	284	习题	6.4.1				indexed
-problem-6.4.2	6.4	284	习题	6.4.2				indexed
-problem-6.4.3	6.4	284	习题	6.4.3				indexed
-problem-6.4.4	6.4	284	习题	6.4.4				indexed
-problem-6.4.5	6.4	284	习题	6.4.5				indexed
+def-6.4-p275-1	6.4	275	术语		整数流	给有向图的每条弧赋一个整数，使每个顶点的流出量等于流入量。整数可以为负数。这里所说的流在所有顶点都满足平衡条件。	Xu.DGraph.IntegerFlow Xu.DGraph.netFlux	defined
+def-6.4-p275-2	6.4	275	术语		k流	设 k 为正整数。若整数流 f 在每条弧 a 上都有 |f(a)|<k，则称 f 为 k 流。允许流量为 0。	Xu.DGraph.KFlow Xu.UGraph.HasKFlow	defined
+thm-6.4.1	6.4	275	定理	6.4.1	含圈有向图的整数流	若有向图的基础图含圈，则对每个 k≥2 都存在一个不恒为零的 k 流。圈外的弧可以取值 0。	Xu.DGraph.cycle_kflow	proved
+eq-6.4.1	6.4	275	公式	6.4.1	整数流在各顶点的平衡条件	将各弧的流量按编号排成列向量，用关联矩阵左乘该向量，所得向量在顶点 x 处的分量为 f⁺(x)−f⁻(x)。整数边向量是整数流当且仅当所有这些分量均为 0。	Xu.DGraph.IntegerFlow Xu.DGraph.integer_iff Xu.DGraph.netFlux_sums Xu.DGraph.integral_balance	proved
+eq-6.4.2	6.4	275	公式	6.4.2	由圈的正向定义整数流	选定一个圈的正向，沿正向的弧取值 1，反向的弧取值 −1，不在圈上的弧取值 0。所得向量是非零的 2 流。	Xu.DGraph.arrowSum Xu.DGraph.arrow_real Xu.DGraph.arrow_values Xu.DGraph.arrow_flow	proved
+text-6.4-mono	6.4	275	正文		增大 k 对流的影响	若 ℓ≥k，则任一 k 流也是 ℓ 流。各弧的流量保持不变，全非零的条件也保持不变。	Xu.DGraph.KFlow.mono Xu.DGraph.NZFlow.mono Xu.UGraph.HasNZFlow.mono	proved
+def-6.4-p276-1	6.4	276	术语		修正图	给定有向图 D 及弧集 F，将 F 中的弧全部反向，其余弧不变，所得有向图记为 D_F。	Xu.DGraph.reverseEdges Xu.DGraph.reverse_twice Xu.DGraph.same_graph	defined
+def-6.4-p276-2	6.4	276	术语		修正流	将反向弧的流量改为原流量的相反数，其余各弧的流量保持不变。	Xu.DGraph.revise Xu.DGraph.revise_twice	defined
+def-6.4-p276-3	6.4	276	术语		无向图的整数流	无向图 G 有整数流，是指 G 的某个定向有整数流。类似地定义 G 有 k 流。讨论非零性时还须说明要求流不恒为零，还是要求每条边上的流量都非零。	Xu.UGraph.HasIntegerFlow Xu.UGraph.HasKFlow	defined
+def-6.4-p276-4	6.4	276	术语		全非零流	若每条弧上的流量都不为 0，则称为全非零流。无向图有全非零 k 流，当且仅当它的任一定向都有全非零 k 流。	Xu.DGraph.NZFlow Xu.UGraph.HasNZFlow	defined
+def-6.4-p276-5	6.4	276	术语		正流	若每条弧上的流量都大于 0，则称为正流。正 k 流只取 1 至 k−1 中的整数。	Xu.DGraph.PositiveFlow Xu.UGraph.HasPositiveFlow	defined
+prop-6.4.1	6.4	276	命题	6.4.1	改变定向与整数流	同一个无向图的两个定向可通过将部分弧反向互相得到。给定一个定向上的 k 流，可得到另一个定向上的 k 流，且对应弧上的流量绝对值相等。	Xu.DGraph.reorientation Xu.DGraph.KFlow.change Xu.UGraph.IsOrientation.flow_iff	proved
+prop-6.4.2	6.4	276	命题	6.4.2	全非零流与正流	无向图有全非零 k 流，当且仅当它有正 k 流。将所有取负值的弧反向，并取原流量的绝对值，即得正 k 流。	Xu.DGraph.NZFlow.positive Xu.DGraph.PositiveFlow.nz Xu.UGraph.nz_iff_positive	proved
+eq-6.4.3	6.4	276	公式	6.4.3	改变部分弧的方向时修正流量	将一条弧反向会同时改变它在关联矩阵中对应列的符号与流量的符号。因此各点的净流出量不变，每条弧上流量的绝对值也不变。	Xu.DGraph.netFlux_rev Xu.DGraph.IntegerFlow.reverse Xu.DGraph.KFlow.reverse Xu.DGraph.NZFlow.reverse	proved
+eq-6.4.4	6.4	276	公式	6.4.4	离开和进入同一顶点集的流量	对任意顶点子集 X，离开 X 的各弧上的流量之和等于进入 X 的各弧上的流量之和。在 X 内部的弧分别计入流入量与流出量，求差时相消。	Xu.DGraph.cycle_iff_all_cuts Xu.DGraph.IntegerFlow.cuts Xu.DGraph.netFlux_cut	proved
+text-6.4-figure618	6.4	276	正文		图 6.18 中的两个 4 阶竞赛图	将弧 x₁→x₃ 反向，同时将 −2 改为 2，便把左图中的全非零 4 流变为右图中的正 4 流。可任选其他弧作同样的修正。	Xu.FlowFigures.left Xu.FlowFigures.first Xu.FlowFigures.main Xu.FlowFigures.positive Xu.FlowFigures.left_tournament Xu.FlowFigures.revised	proved
+text-6.4-bridge	6.4	276	正文		割边的流量与 k 的下界	割边上的流量必为 0。有全非零 k 流的图没有割边。若图有边，则还须有 k≥2。	Xu.DGraph.IntegerFlow.bridge Xu.DGraph.NZFlow.no_bridge Xu.UGraph.HasNZFlow.no_bridge Xu.DGraph.NZFlow.two	proved
+thm-6.4.2	6.4	277	定理	6.4.2	2 流定理	无向图有全非零 2 流，当且仅当它是无割边的偶图。实际上，各顶点的度均为偶数即可推出图中没有割边。	Xu.DGraph.two_iff Xu.UGraph.two_iff_even Xu.UGraph.two_iff_even_no_bridge	proved
+prop-6.4.3	6.4	277	命题	6.4.3	整数流的奇偶性	整数流中所有取奇数值的边构成偶子图。固定顶点 x，流出量与流入量同奇偶，故在 x 处取奇数值的出弧数与入弧数同奇偶。	Xu.DGraph.IntegerFlow.odd Xu.DGraph.odd_support_even	proved
+eq-6.4.5	6.4	277	公式	6.4.5	模 k 流的平衡条件	在每个顶点 x，条件 f⁺(x)≡f⁻(x)（模 k）等价于 k 整除其净流出量。将任意一条弧的流量换成模 k 同余的整数，条件仍然成立。	Xu.DGraph.mod_iff Xu.DGraph.IntegerFlow.modFlow Xu.DGraph.ModFlow.congr	proved
+def-6.4-p278-1	6.4	278	术语		模k流	给每条弧赋一个整数，使每个顶点的流出量与流入量模 k 同余。第 277 页末行的“整数流”在这里按整数边向量理解。若已满足整数流的平衡条件，则对每个 k 都自动满足同余条件。	Xu.DGraph.ModFlow Xu.UGraph.HasModFlow	defined
+def-6.4-p278-2	6.4	278	术语		修正模k流	将弧集 F 中各弧反向，并将相应流量 f(a) 改为 k−f(a)，其余弧保持不变。	Xu.DGraph.reviseMod	defined
+prop-6.4.4	6.4	278	命题	6.4.4	改变定向与模流	给定无向图的任意两个定向，一个定向上的模 k 流都可修正为另一个定向上的模 k 流。全非零的条件在修正后仍成立。	Xu.DGraph.ModFlow.change Xu.DGraph.NZMod.change Xu.UGraph.IsOrientation.mod_iff Xu.UGraph.IsOrientation.nzmod_iff	proved
+prop-6.4.5	6.4	278	命题	6.4.5	由正的模 k 流得到正 k 流	给定模 k 流 f，若每条弧 a 都满足 0<f(a)<k，则存在弧集 F，使得 D_F 上的修正模 k 流恰好是正 k 流。原书证明使用的强连通性不一定成立，下方另列反例。	Xu.DGraph.ModFlow.positive Xu.DGraph.residue_lift	proved
+eq-6.4.6	6.4	278	公式	6.4.6	修正模 k 流	在模 k 意义下，k−f(a) 与 −f(a) 同余，故修正后的向量是修正图上的模 k 流。	Xu.DGraph.revise_mod Xu.DGraph.ModFlow.reverse Xu.DGraph.ModFlow.revised	proved
+eq-6.4.7	6.4	278	公式	6.4.7	沿一条有向路修正后各点的净流出量	将有向路上每条弧的流量减去 k，起点 x 的净流出量减少 k，终点 y 的净流出量增加 k，其余顶点的净流出量不变。将该有向路上的弧全部反向并将流量改为相反数，即得教材的修正方式。	Xu.DGraph.lessPath Xu.DGraph.lessPath_formula Xu.DGraph.ModFlow.decrease	proved
+def-6.4-p278-3	6.4	278	术语		全非零模 k 流	模 k 流在每条弧上的值都不被 k 整除时，称为全非零模 k 流。例如，3 是非零整数，却是模 3 的零元。	Xu.DGraph.NZMod Xu.UGraph.HasNZMod	defined
+text-6.4-cross	6.4	278	补充		正的模 3 流与强连通性	在 K₃,₃ 中将每条边从左部指向右部，并令每条弧取值 1。每个顶点的净流出量都是 3 或 −3，故得到正的全非零模 3 流。但右部顶点均没有出弧，有向图不是强连通的。	Xu.ModObstruction.cross Xu.ModObstruction.plain Xu.ModObstruction.positive Xu.ModObstruction.zero_class	corrected
+text-6.4-descent	6.4	278	补充		从净流出量为正的点到达净流出量为负的点	从净流出量为正的点 x 出发，沿流量为正的弧可达的点中必有一点 y 的净流出量为负。否则可达集各点的净流出量之和为正，但没有正流弧离开可达集。沿从 x 到 y 的有向路修正后，各点净流出量的绝对值之和恰好减少 2k。	Xu.DGraph.loss Xu.DGraph.positive_flux Xu.DGraph.deficit_path Xu.DGraph.ModFlow.drop Xu.DGraph.ModFlow.smaller	proved
+prop-6.4.6	6.4	279	命题	6.4.6	Tutte 的模 k 流提升定理	设 k 为正整数。给定有向图上的任一模 k 流 f，存在 k 流 g，使得对每条弧 a，g(a) 与 f(a) 模 k 同余。这里允许某些弧的剩余类为 0。	Xu.DGraph.ModFlow.lift Xu.DGraph.ModFlow.smaller Xu.Congruent	proved
+thm-6.4.3	6.4	279	定理	6.4.3	全非零流与全非零模流的等价性	对任意正整数 k，无向图有全非零 k 流，当且仅当它有全非零模 k 流。逐边取同余代表时，非零剩余类不可能变成 0。	Xu.DGraph.NZFlow.modular Xu.DGraph.NZMod.lift Xu.UGraph.nz_iff_mod	proved
+prop-6.4.7	6.4	279	命题	6.4.7	全非零 3 流与定向	无向图有全非零 3 流，当且仅当可给各边定向，使各点的出度与入度模 3 同余。将正 3 流中取值 2 的弧反向并改取 1 即可得到这样的定向。	Xu.DGraph.ones_mod Xu.DGraph.PositiveFlow.ones Xu.UGraph.three_orientation	proved
+text-6.4-reduce	6.4	279	补充		逐边选取同余的整数代表	每条弧先取 0 至 k−1 中的同余代表。在所有绝对值小于 k 的同余代表组成的向量中，选一个使各点净流出量的绝对值之和最小的向量。若还有不平衡的点，沿一条路修正即可使该和严格减小。	Xu.DGraph.residue_lift Xu.DGraph.ModFlow.congr Xu.DGraph.ModFlow.lift	proved
+thm-6.4.4	6.4	280	定理	6.4.4	3 流定理	3 正则无向图有全非零 3 流，当且仅当它是 2 部图。在命题 6.4.7 所给的定向中，每个顶点的出度或入度必为 0。反过来，把所有边从一部指向另一部即可。	Xu.DGraph.cubic_mod Xu.DGraph.cubic_bip Xu.UGraph.Cubic.orient_mod Xu.UGraph.Cubic.three_flow	proved
+thm-6.4.5	6.4	280	定理	6.4.5	平图的面染色与全非零流	对任意正整数 k，有限平图有全非零 k 流，当且仅当它没有割边且面 k 色可染。利用几何对偶图的连通性可去掉原图连通的假设。	Xu.UGraph.Representation.dual_color_flow Xu.UGraph.Representation.face_flow Xu.UGraph.Representation.face_flow_all Xu.DGraph.Coherent.color_iff	proved
+eq-6.4.8	6.4	280	公式	6.4.8	由两侧面色之差确定边上的流量	以编号 0 至 k−1 表示面色。每条边上流量的绝对值等于它两侧面色之差的绝对值。把取负值的弧反向后得到正 k 流。	Xu.DGraph.fromColors Xu.DGraph.colors_size Xu.DGraph.Coherent.flow Xu.DGraph.NZFlow.positive	proved
+text-6.4-signs	6.4	280	补充		原图与几何对偶图的定向和符号	给原图和几何对偶图任意定向，可对每条边指定一个符号 ±1，使对偶图上的势差向量逐边乘以相应的符号后恰好得到原图上的所有圈向量。由此不必预先规定各条边哪一侧为左侧。	Xu.DGraph.plane_signs Xu.DGraph.Coherent.other Xu.DGraph.Coherent.image	proved
+eq-6.4.9	6.4	281	公式	6.4.9	由面色得到的流在各顶点的有向和	根据各边两侧的面色所确定的流量，在每个顶点处按出弧取正、入弧取负求和，所得的和均为 0。这里用关联矩阵表示图 6.20 中的符号。	Xu.DGraph.Coherent.balance Xu.DGraph.integer_iff	proved
+eq-6.4.10	6.4	281	公式	6.4.10	由流量逐边确定相邻面的颜色	将指定的一个面的颜色取为 0。相邻两面的颜色之差模 k 同余于它们公共边上的流量或其相反数，符号由定向确定。	Xu.DGraph.Coherent.color Xu.DGraph.residue_colors Xu.DGraph.proper_of_tension	proved
+eq-6.4.11	6.4	281	公式	6.4.11	沿两条路得到的面色相同	在几何对偶图中，任意两条起点相同、终点也相同的链上，按方向求得的流量和相等。因此沿不同的路给同一面染色，结果相同。	Xu.DGraph.Coherent.path_independent Xu.DGraph.Coherent.path_color	proved
+text-6.4-potential	6.4	281	补充		给一个面指定颜色 0 后求其余各面的颜色	几何对偶图上的整数势可由实数势逐点向下取整得到。将各点的势减去同一基准值，再取模 k 的最小非负剩余，即得面色。沿对偶图中的任一条路均可计算两端的面色差。	Xu.DGraph.Coherent.potential Xu.DGraph.integer_potential Xu.DGraph.Coherent.path_color Xu.DGraph.signValue	proved
+cor-6.4.5	6.4	282	推论	6.4.5	面 4 色可染与全非零 4 流	对无割边平图，面 4 色可染当且仅当它有全非零 4 流。	Xu.UGraph.Representation.four_flow	proved
+prop-6.4.8	6.4	282	命题	6.4.8	两个偶子图与全非零 4 流	无向图有全非零 4 流，当且仅当可用两个偶子图覆盖所有边。对全非零 4 流 f，先取流量为奇数的边得第一个偶子图，再作在这些边上取值 ±1、其余边取值 0 的流 f′，取 (f+f′)/2 中流量为奇数的边即得第二个偶子图。	Xu.DGraph.NZFlow.halve Xu.DGraph.even_supported Xu.UGraph.TwoEven Xu.UGraph.four_two_even	proved
+eq-6.4.12	6.4	282	公式	6.4.12	沿对偶图的圈计算流量的有向和	对偶图中任一圈上的流量按方向求和为 0。对偶图的圈对应于原图的键，原图中离开与进入该割一侧的流量相等。沿对偶图中任意闭链的有向和也为 0。	Xu.DGraph.tension_path Xu.DGraph.Coherent.period Xu.DGraph.IntegerFlow.cuts	proved
+thm-6.4.6	6.4	283	定理	6.4.6	3 正则图的流与染色	无环 3 正则无向图有全非零 4 流，当且仅当它的边色数为 3。无需另加 2 边连通的条件。	Xu.UGraph.Tait.cubic_cover Xu.UGraph.Tait.edge_three Xu.UGraph.Cubic.four_flow	proved
+text-6.4-figure622	6.4	283	正文		图 6.22 中的三个流与两个偶子图	三图中各弧的方向相同。图 (a) 的正 4 流为 f，图 (b) 的 2 流为 f′，图 (c) 的 3 流为 (f+f′)/2。图 (a) 和图 (c) 中各取流量为奇数的边，得到两个偶子图。	Xu.FlowFigures.positive Xu.FlowFigures.unit Xu.FlowFigures.half Xu.FlowFigures.auxiliary	proved
+text-6.4-figure623	6.4	283	正文		图 6.23 中的边 3 染色	两个偶子图共有的边染颜色 1，只在第二个偶子图中的边染颜色 2，只在第一个偶子图中的边染颜色 3。每个顶点处三种颜色各出现一次。	Xu.FlowFigures.colors Xu.FlowFigures.colored	proved
+text-6.4-figure624	6.4	283	正文		图 6.24 中 Petersen 图的全非零 5 流	Petersen 图有全非零 k 流当且仅当 k≥5。其边色数为 4，故没有全非零 4 流。图 6.24 给出一个正 5 流。	Xu.FlowFigures.petals Xu.FlowFigures.values Xu.FlowFigures.oriented Xu.FlowFigures.five Xu.FlowFigures.threshold Xu.UGraph.Figure67.minimum	proved
+conj-6.4.1	6.4	284	猜想	6.4.1	5 流猜想	每个 3 正则 3 连通简单图都有全非零 5 流。本条仅将第 284 页的猜想表述为 Lean 命题。	Xu.UGraph.FiveFlowQuestion	stated
+conj-6.4.2	6.4	284	猜想	6.4.2	4 流猜想	不含 Petersen 图的细分图的无割边连通简单图有全非零 4 流。本条仅有形式化陈述。	Xu.UGraph.FourFlowQuestion	stated
+thm-6.4.7	6.4	284	定理	6.4.7	4 边连通图的全非零 4 流	每个 4 边连通无向图都有全非零 4 流。由边不交支撑树的划分判据，可取两棵边不交的支撑树。分别由这两棵树得到两个偶子图，其并覆盖所有边。	Xu.UGraph.edge_disjoint_trees Xu.UGraph.SpanningTree.even_complement Xu.UGraph.four_of_trees Xu.UGraph.KEdgeConnected.four_flow	proved
+conj-6.4.3	6.4	284	猜想	6.4.3	3 流猜想	每个 4 边连通简单图都有全非零 3 流。本条仅有形式化陈述。平面图的情形已另行证明。	Xu.UGraph.ThreeFlowQuestion	stated
+text-6.4-planefive	6.4	284	正文		无割边平面图的全非零 5 流	每个无割边平面图都有全非零 5 流。对几何对偶图应用五色定理得到原平图的面 5 染色，再用定理 6.4.5。	Xu.UGraph.Planar.five_flow Xu.UGraph.Representation.face_five	proved
+text-6.4-trees	6.4	284	补充		取基本圈的对称差覆盖余树中的边	固定一棵支撑树，对余树中的每条边取它相对于该树的基本圈。将所有这些圈的边集取对称差，余树中的每条边恰出现一次，所得子图各顶点的度都为偶数。	Xu.UGraph.fundamental_sum Xu.UGraph.SpanningTree.even_complement	proved
+text-6.4-planethree	6.4	284	正文		4 边连通平图的面 3 染色与全非零 3 流	4 边连通平图的几何对偶图既无环也不含三角形，否则原图就有不超过 3 条边的非空边割。由 Grötzsch 定理可知对偶图点 3 色可染，故原图面 3 色可染，从而有全非零 3 流。	Xu.UGraph.no_triangle_of_even Xu.UGraph.Representation.dual_no_triangle Xu.UGraph.Representation.face_three_of_four Xu.UGraph.Planar.three_flow	proved
+problem-6.4.1	6.4	284	习题	6.4.1	割上流量相等、2 流定理和修正模流	对顶点子集内各顶点的平衡条件求和得到式 (6.4.4)。由偶图的平衡定向得到 2 流定理。逐边取同余代表并修正得到定理 6.4.3。改变定向时按式 (6.4.6) 修正即得命题 6.4.4。	Xu.DGraph.IntegerFlow.cuts Xu.UGraph.two_iff_even_no_bridge Xu.UGraph.nz_iff_mod Xu.DGraph.ModFlow.change	proved
+problem-6.4.2	6.4	284	习题	6.4.2	两个流的合成与全非零流的分解	设 k₁、k₂ 为正整数，两个流在同一定向下表示。(a) 若 k₁ 流 f₁ 与 k₂ 流 f₂ 的非零边集之并是全图的边集，则 k₂f₁+f₂ 和 f₁+k₁f₂ 均为全非零 k₁k₂ 流。(b) 反过来，可从任一全非零 k₁k₂ 流得到满足上述条件的两个流。	Xu.DGraph.combine_both Xu.DGraph.NZFlow.factors Xu.DGraph.IntegerFlow.reduce Xu.DGraph.KFlow.combine_nz	proved
+problem-6.4.3	6.4	284	习题	6.4.3	把非负 k 流分解为非负 2 流	每个非负 k 流都可逐边写成 k−1 个非负 2 流之和。先求与原流模 k−1 同余的 (k−1) 流，两者之差除以 k−1 后只取值 0 或 1。减去这个 2 流后，再对所得非负 (k−1) 流用归纳法。	Xu.DGraph.split_step Xu.DGraph.nonnegative_split Xu.DGraph.nonnegative_components	proved
+problem-6.4.4	6.4	284	习题	6.4.4	模 2k 流中取奇数值的边	给定模 2k 流 f，由所有取奇数值的边组成的子图是偶图。先将 f 按模 2 提升为 2 流，它恰好在原来取奇数值的边上取非零值。	Xu.DGraph.ModFlow.odd Xu.DGraph.IntegerFlow.odd	proved
+problem-6.4.5	6.4	284	习题	6.4.5	用三个偶子图覆盖所有边	存在覆盖所有边的两个偶子图，当且仅当存在覆盖所有边的三个偶子图，且每条边至多被覆盖两次。从两个偶子图出发，取它们的对称差为第三个。从三个偶子图出发，分别将前两个的边集与第三个的边集取对称差。	Xu.UGraph.TwoEven Xu.UGraph.ThreeEven Xu.UGraph.two_even_three Xu.UGraph.four_three_even	proved
 problem-6.4.6	6.4	284	习题	6.3.6	8 流定理	原书在习题 6.4 末尾沿用了上一节的题号。此处保留印刷编号。		indexed
 problem-6.4.7	6.4	284	习题	6.3.7	6 流定理	原书在习题 6.4 末尾沿用了上一节的题号。此处保留印刷编号。		indexed
 def-7.1-p288-1	7.1	288	术语		边同构映射			indexed

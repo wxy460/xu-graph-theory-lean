@@ -207,6 +207,47 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(r["free"], sorted(colors.difference(r["rim"])))
         self.assertEqual([sum(not r["free"] for r in rows) for rows in tables], [0, 0, 24, 120])
 
+    def test_ink_flow(self):
+        d = self.db['inkFlow']
+
+        def balances(edges, n, mod=0):
+            result = [0] * n
+            for a, b, z in edges:
+                self.assertTrue(0 <= a < n and 0 <= b < n and a != b)
+                result[a] += z
+                result[b] -= z
+            self.assertEqual([x % mod if mod else x for x in result], [0] * n)
+
+        for tag, n, k in [('start', 4, 4), ('full', 4, 4), ('pet', 10, 5)]:
+            edges = d[tag]
+            self.assertEqual(len(edges) * 2, 3 * n)
+            self.assertEqual(len({frozenset(e[:2]) for e in edges}), len(edges))
+            self.assertTrue(all(0 < (abs(z) if tag == 'start' else z) < k for _, _, z in edges))
+            balances(edges, n)
+            for i in range(n):
+                self.assertEqual(sum(i in e[:2] for e in edges), 3)
+        self.assertEqual(d['full'], [[b,a,-f] if f < 0 else [a,b,f] for a,b,f in d['start']])
+        for tag, k in [('unit',2), ('half',3)]:
+            self.assertEqual(len(d[tag]), 6)
+            self.assertTrue(all(abs(v) < k for v in d[tag]))
+            balances([[a,b,z] for (a,b,_),z in zip(d['full'],d[tag])], 4)
+        self.assertEqual(len(d['paint']), 6)
+        for i, (_, _, f) in enumerate(d['full']):
+            self.assertEqual(2*d['half'][i], f+d['unit'][i])
+            self.assertEqual(d['paint'][i], {(1,1):1,(0,1):2,(1,0):3}[f%2,d['half'][i]%2])
+        for i in range(4):
+            self.assertEqual(sorted(c for e,c in zip(d['full'],d['paint']) if i in e[:2]), [1,2,3])
+        self.assertEqual(len(d['points']), 18)
+        self.assertEqual(len(d['arcs']), 27)
+        self.assertEqual([e for e in d['arcs'] if not e[2]], [[8,17,0]])
+        balances(d['arcs'], 18, 3)
+        from collections import Counter
+        faces = [[0,1,5,4],[1,8,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]]
+        faces += [[v+9 for v in p] for p in faces]
+        faces += [[8,1,0,3,2,8,17,11,12,9,10,17]]
+        counts = Counter(frozenset((a,b)) for p in faces for a,b in zip(p, p[1:]+p[:1]))
+        self.assertEqual(counts, {frozenset(e[:2]):2 for e in d['arcs']})
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

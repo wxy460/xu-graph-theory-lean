@@ -1035,6 +1035,7 @@ import XuGraph.Chapter06.ColorExamples
 import XuGraph.Chapter06.ColorFan
 import XuGraph.Chapter06.ColorFigures
 import XuGraph.Chapter06.ColorOrientation
+import XuGraph.Chapter06.ColorPotentials
 import XuGraph.Chapter06.ColorTable
 import XuGraph.Chapter06.ComplementStars
 import XuGraph.Chapter06.ConfigWheel
@@ -1054,6 +1055,7 @@ import XuGraph.Chapter06.DegreeTail
 import XuGraph.Chapter06.DegreeTies
 import XuGraph.Chapter06.DescendingPaths
 import XuGraph.Chapter06.DiskPattern
+import XuGraph.Chapter06.DualColoring
 import XuGraph.Chapter06.EdgeAtlas
 import XuGraph.Chapter06.EdgeConventions
 import XuGraph.Chapter06.EdgeExamples
@@ -1070,7 +1072,10 @@ import XuGraph.Chapter06.EdgeTransfers
 import XuGraph.Chapter06.EdgeValues
 import XuGraph.Chapter06.EightCharges
 import XuGraph.Chapter06.EqualParts
+import XuGraph.Chapter06.EvenCover
 import XuGraph.Chapter06.FaceColors
+import XuGraph.Chapter06.FaceFlow
+import XuGraph.Chapter06.FacePeriods
 import XuGraph.Chapter06.FanCounts
 import XuGraph.Chapter06.FanDisjoint
 import XuGraph.Chapter06.FanExample
@@ -1080,7 +1085,12 @@ import XuGraph.Chapter06.Figure612
 import XuGraph.Chapter06.FirstCount
 import XuGraph.Chapter06.FirstLimit
 import XuGraph.Chapter06.FiveColor
+import XuGraph.Chapter06.FlowArithmetic
+import XuGraph.Chapter06.FlowDescent
+import XuGraph.Chapter06.FlowDrawings
+import XuGraph.Chapter06.FlowQuestions
 import XuGraph.Chapter06.FourCritical
+import XuGraph.Chapter06.FourEdges
 import XuGraph.Chapter06.Fritsch
 import XuGraph.Chapter06.GTMerge
 import XuGraph.Chapter06.GTSquare
@@ -1095,6 +1105,8 @@ import XuGraph.Chapter06.HajosGraph
 import XuGraph.Chapter06.HajosObstruction
 import XuGraph.Chapter06.HamiltonFaces
 import XuGraph.Chapter06.Heawood
+import XuGraph.Chapter06.ImbalancePath
+import XuGraph.Chapter06.IntegerFlow
 import XuGraph.Chapter06.KYBoundary
 import XuGraph.Chapter06.KYCompress
 import XuGraph.Chapter06.KYCount
@@ -1119,6 +1131,7 @@ import XuGraph.Chapter06.ListTotal
 import XuGraph.Chapter06.MinimumFour
 import XuGraph.Chapter06.MinimumTriangulation
 import XuGraph.Chapter06.MinorColor
+import XuGraph.Chapter06.ModFlow
 import XuGraph.Chapter06.MonotoneBlocks
 import XuGraph.Chapter06.MonotonePaths
 import XuGraph.Chapter06.MovedEdges
@@ -1131,6 +1144,9 @@ import XuGraph.Chapter06.PentagonFrame
 import XuGraph.Chapter06.PentagonPaint
 import XuGraph.Chapter06.PlaneBipLists
 import XuGraph.Chapter06.PlaneFiveLists
+import XuGraph.Chapter06.PlaneGirth
+import XuGraph.Chapter06.PlaneSigns
+import XuGraph.Chapter06.PlaneThree
 import XuGraph.Chapter06.PrescribedColors
 import XuGraph.Chapter06.RaceTables
 import XuGraph.Chapter06.RareMaximum
@@ -1138,6 +1154,7 @@ import XuGraph.Chapter06.Recompute
 import XuGraph.Chapter06.Reducible
 import XuGraph.Chapter06.RegularCut
 import XuGraph.Chapter06.RenameVertices
+import XuGraph.Chapter06.RevisedFlow
 import XuGraph.Chapter06.RimPalette
 import XuGraph.Chapter06.RoundPairs
 import XuGraph.Chapter06.SequentialColor
@@ -1145,6 +1162,7 @@ import XuGraph.Chapter06.Simultaneous
 import XuGraph.Chapter06.SmallSupport
 import XuGraph.Chapter06.SmallTriangleFree
 import XuGraph.Chapter06.Soifer
+import XuGraph.Chapter06.SplitFlow
 import XuGraph.Chapter06.SquareTable
 import XuGraph.Chapter06.StarOrder
 import XuGraph.Chapter06.SubdivisionCost
@@ -1153,6 +1171,8 @@ import XuGraph.Chapter06.TaitBijection
 import XuGraph.Chapter06.TaitCubic
 import XuGraph.Chapter06.TaitCuts
 import XuGraph.Chapter06.Thomassen
+import XuGraph.Chapter06.ThreeObstructions
+import XuGraph.Chapter06.ThreeOrientation
 import XuGraph.Chapter06.Timetable
 import XuGraph.Chapter06.TopDegrees
 import XuGraph.Chapter06.TotalBipartite
@@ -1162,10 +1182,12 @@ import XuGraph.Chapter06.TotalComplete
 import XuGraph.Chapter06.TotalStars
 import XuGraph.Chapter06.TreeColors
 import XuGraph.Chapter06.TriangleBundles
+import XuGraph.Chapter06.TutteLift
 import XuGraph.Chapter06.TwoDiagonals
 import XuGraph.Chapter06.TwoRim
 import XuGraph.Chapter06.Unavoidable
 import XuGraph.Chapter06.UniqueEdges
+import XuGraph.Chapter06.UnitCircuits
 import XuGraph.Chapter06.Vizing
 import XuGraph.Chapter06.VizingAdjacency
 import XuGraph.Chapter06.WheelColors

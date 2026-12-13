@@ -1401,3 +1401,24 @@
 #riFree:empty{display:none}
 #riHelp{min-height:3.4em;color:var(--minor)}
 @container(max-width:490px){#riWork{grid-template-columns:1fr;gap:2px}#riPlot svg{max-width:237px}#rimInkPanel button{padding:4px 7px}}
+
+#ifWork{display:grid;align-items:center;grid-template-columns:minmax(0,1.35fr) minmax(226px,1fr);gap:8px;max-width:695px;margin:12px auto}
+#ifPlot svg{display:block;margin:auto;width:100%;max-width:380px}
+#ifPlot text{font-family:var(--mono);font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#ifPlot [data-ifpick]{cursor:pointer}
+#ifPlot [data-ifpick]:hover{filter:brightness(.89)}
+#ifStudy{text-align:center;font-size:14px;line-height:1.7;min-width:0}
+#ifReport{margin:10px auto;padding:8px 6px;background:var(--tint);border-radius:7px;text-wrap:balance}
+#ifReport strong{display:block;color:var(--accent);font-size:15px;margin-bottom:4px}
+#ifReport table{border-collapse:collapse;font-size:13px;min-width:96%;margin:4px auto 6px;font-variant-numeric:tabular-nums;table-layout:fixed}
+#ifReport th,#ifReport td{padding:3px 1px;text-align:center;font-weight:normal;border-bottom:1px solid var(--border)}
+#ifReport th{font-weight:600}
+#ifKeys:empty,#ifNav:empty{display:none}
+#inkFlowPanel button{font-size:13px;padding:4px 7px}
+#ifKeys button{font-size:14px}
+#inkFlowPanel.ifCubes #ifWork{display:block}
+#inkFlowPanel.ifCubes #ifPlot svg{max-width:590px}
+#inkFlowPanel.ifCubes #ifStudy{margin:9px auto 0}
+#inkFlowPanel.ifCubes #ifReport{max-width:520px}
+@container(max-width:508px){#ifWork{grid-template-columns:100%;gap:6px}#ifPlot svg{max-height:279px}#ifStudy{max-width:328px;margin:auto;width:100%}#inkFlowPanel .vizBar{gap:5px}}
+@container(max-width:340px){#inkFlowPanel button{font-size:12px;padding:4px 5px}#ifStudy{font-size:13px}#ifReport table{font-size:12px}}
