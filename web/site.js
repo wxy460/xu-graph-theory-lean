@@ -1373,7 +1373,9 @@ const tileViews={
   "eq-4.7.1":2,"eq-4.7.2":11,"eq-4.7.3":11,"eq-4.7.4":11,"eq-4.7.5":11,
   "text-4.7-matrix":11,"text-4.7-cramer":11,"text-4.7-unique":11,"text-4.7-figure432":11,
   "text-4.7-double":11,"ex-4.7":11,"problem-4.7.1":2,"problem-4.7.2":11,
-  "text-4.7-dehn":2,"problem-4.7.3":10,"problem-4.7.5":2
+  "text-4.7-dehn":2,"problem-4.7.3":10,"problem-4.7.5":2,
+  "thm-4.7.1":12,"text-4.7-null":12,"text-4.7-grid":2,"text-4.7-connect":2,
+  "text-4.7-work":11,"text-4.7-cover":11
 };
 function tileTable(id){
   const rows=db.flows.tiling.counts[id.endsWith("42")?0:1];
@@ -1384,14 +1386,14 @@ function tileTable(id){
 function tilePanel(){
   const labels=["图 4.29 · 33 × 32","图 4.30 · 112 × 112","图 4.31(a) · 69 × 61","Sprague · 55 阶",
     "Tutte · 26 阶","Wilson · 25 阶","820 × 504 · 14 阶","820 × 504 · 16 阶","154 × 154 · 22 阶",
-    "253 × 253 · 24 阶","逐步拼接","图 4.32(b) · 66 × 64"];
+    "253 × 253 · 24 阶","逐步拼接","图 4.32(b) · 66 × 64","流量为零的弧"];
   return '<figure id="tilePanel" class="viz"><div class="vizBar"><select id="tileFigure" aria-label="选择剖分">'+
     labels.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join("")+'</select>'+
     '<button id="tileZoom" aria-pressed="false">放大选中部分</button><button id="tileMode">弧号</button></div>'+
     '<div id="tileSteps" class="vizBar"><button id="tilePrev">上一步</button><b id="tileStep"></b>'+
     '<button id="tileNext">下一步</button></div><div id="tileBoth"><div id="tilePlot"></div><div id="tileNet"></div></div>'+
     '<div id="tileInfo"></div><div class="vizBar">'+
-    '<button id="tileBefore">上一个</button><select id="tileIndex" aria-label="按边长选择"></select>'+
+    '<button id="tileBefore">上一个</button><select id="tileIndex" aria-label="选择正方形或弧"></select>'+
     '<button id="tileAfter">下一个</button></div><div id="tileRead" aria-live="polite"></div>'+
     '<details id="tileEq"><summary>系数矩阵与右端项</summary><div id="tileMatrix"></div>'+
     '横线以上为删去收点所在行的关联矩阵 K，以下为基本圈矩阵 C。选中一列可查看对应的弧。</details>'+
@@ -1413,7 +1415,7 @@ function tileAssembly(seeds,n){
   return {w:W+H,h:W+H,d,pieces:a.concat([[W,0,H],[0,H,W]],move(flip(b),W,H))};
 }
 function initTiles(id){
-  const {figures,seeds,lines}=db.flows.tiling;
+  const {figures,seeds,lines,zero}=db.flows.tiling;
   const sel=$("tileFigure"),idx=$("tileIndex"),plot=$("tilePlot");
   const gcd=(a,b)=>b?gcd(b,a%b):a;
   let n=1,zoom=false,tiling,sorted;
@@ -1421,15 +1423,16 @@ function initTiles(id){
   const panel=$("tilePanel"),net=$("tileNet"),eq=$("tileEq");
   const sub=i=>"₁₂₃₄₅₆₇₈₉"[i];
   let numbers=false;
+  const network=()=>({2:lines[0],11:lines[1],12:zero})[sel.value];
   function diagram(i){
-    const b=+sel.value===11,data=+sel.value===2?lines[0]:b?lines[1]:null;
+    const b=+sel.value===11,data=network(),z=data===zero;
     panel.classList.toggle("withNet",!!data);
     net.hidden=$("tileInfo").hidden=$("tileMode").hidden=!data;
     eq.hidden=!b;
     if(!data)return;
-    const {order,ends,amounts,p}=data,e=order[i],[u,v]=ends[e];
-    const name=j=>b?"x"+sub(j):["x","x₁","x₂","x₃","x₄","y"][j];
-    const pts=b?[[228,38],[52,154],[98,354],[231,211],[403,154],[360,354]]:
+    const {order,ends,amounts,p}=data,e=i<0?amounts.indexOf(0):order[i],[u,v]=ends[e];
+    const name=j=>z?String(j):b?"x"+sub(j):["x","x₁","x₂","x₃","x₄","y"][j];
+    const pts=z?[[230,38],[230,365],[53,202],[407,202]]:b?[[228,38],[52,154],[98,354],[231,211],[403,154],[360,354]]:
       [[228,38],[50,209],[222,148],[406,195],[257,262],[228,365]];
     const arc=([a,c],j)=>{
       const [x,y]=pts[a],[m,k]=pts[c],d=Math.hypot(m-x,k-y),dx=(m-x)/d,dy=(k-y)/d;
@@ -1441,7 +1444,7 @@ function initTiles(id){
     };
     const vertex=([x,y],j)=>'<g class="pole '+(j===u||j===v?"now":"")+'"><circle cx="'+x+'" cy="'+y+'" r="28"/>'+
       '<text x="'+x+'" y="'+(y-10)+'">'+name(j)+'</text><text x="'+x+'" y="'+(y+11)+'">'+p[j]+'</text></g>';
-    net.innerHTML='<svg viewBox="0 0 460 403" role="img" aria-label="图 '+(b?"4.32(b)":"4.31(c)")+'">'+
+    net.innerHTML='<svg viewBox="0 0 460 403" role="img" aria-label="'+(z?"流量为零的弧":b?"图 4.32(b)":"图 4.31(c)")+'">'+
       ends.map(arc).join("")+pts.map(vertex).join("")+'</svg>';
     $("tileMode").textContent=numbers?"流量":"弧号";
     $("tileInfo").textContent="a"+sub(e)+"　"+name(u)+" → "+name(v)+"　"+p[u]+" − "+p[v]+" = "+amounts[e];
@@ -1453,12 +1456,16 @@ function initTiles(id){
         '<th scope="col" class="'+(a===e?"now":"")+'"><button data-current="'+a+'">a'+sub(a)+'</button></th>').join("")+
         '<th>σ</th></tr></thead><tbody>'+[...data.K,...data.C].map(row).join("")+'</tbody></table>';
     }
+    if(z){
+      $("tileHint").textContent="顶点旁的数字表示顶点势。弧 2→3 两端的势相同，流量为零，没有对应的正方形。其余四条弧各对应一个单位正方形。";
+      return;
+    }
     $("tileHint").textContent+="顶点旁的数字表示高度。点选一条弧或一个小正方形，即可查看两者的对应关系。";
   }
   function choose(e){
     const t=e.target.closest("[data-current]");
     if(!t)return;
-    const list=lines[+sel.value===2?0:1].order;
+    const list=network().order;
     idx.value=String(list.indexOf(+t.dataset.current));
     show();
     if(t.tagName==="BUTTON")eq.querySelector('button[data-current="'+t.dataset.current+'"]').focus({preventScroll:true});
@@ -1467,7 +1474,9 @@ function initTiles(id){
   $("tileMode").onclick=()=>{numbers=!numbers;show();};
 
   function show(){
-    const {w,h,pieces,d=1}=tiling,i=+idx.value,[x,y,s]=pieces[i];
+    const {w,h,pieces,d=1}=tiling,i=+idx.value,[x,y,s]=pieces[i]||[0,0,0];
+    $("tileZoom").disabled=i<0;
+    if(i<0)zoom=false;
     const val=(a,b=d)=>a%b===0?String(a/b):(a/gcd(a,b))+"/"+(b/gcd(a,b));
     const a=Math.max(w,h),span=Math.min(a,Math.min(3.5*s,1.65*s+.08*a)),pad=(zoom?span:a)/120;
     const lo=(m,v)=>Math.max(0,Math.min(v+(s-span)/2,Math.max(m-span,0)));
@@ -1483,12 +1492,12 @@ function initTiles(id){
     };
     plot.innerHTML='<svg role="img" aria-label="'+sel.selectedOptions[0].textContent+'" viewBox="'+
       [-pad,-pad,vw+2*pad,vh+2*pad].map(px).join(" ")+'">'+pieces.map(label).join("")+
-      '<rect class="locator" x="'+px(x-l)+'" y="'+px(y-t)+'" width="'+px(s)+'" height="'+px(s)+'" vector-effect="non-scaling-stroke"/>'+
-      (s<scale/25?'<circle cx="'+px(x+s/2-l)+'" cy="'+px(y+s/2-t)+'" r="'+px(scale/38)+'" vector-effect="non-scaling-stroke"/>':"")+'</svg>';
+      (i<0?"":'<rect class="locator" x="'+px(x-l)+'" y="'+px(y-t)+'" width="'+px(s)+'" height="'+px(s)+'" vector-effect="non-scaling-stroke"/>'+
+      (s<scale/25?'<circle cx="'+px(x+s/2-l)+'" cy="'+px(y+s/2-t)+'" r="'+px(scale/38)+'" vector-effect="non-scaling-stroke"/>':""))+'</svg>';
     $("tileZoom").textContent=zoom?"恢复全图":"放大选中部分";
     $("tileZoom").setAttribute("aria-pressed",String(zoom));
-    const metrics=[["阶",pieces.length],["宽 × 高",val(w)+" × "+val(h)],["边长",val(s)],
-      ["左上角","("+val(x)+", "+val(y)+")"],["面积之和",val(pieces.reduce((a,p)=>a+p[2]**2,0),d*d)]];
+    const metrics=[["阶",pieces.length],["宽 × 高",val(w)+" × "+val(h)],i<0?["流量",0]:["边长",val(s)],
+      i<0?["对应的正方形","无"]:["左上角","("+val(x)+", "+val(y)+")"],["面积之和",val(pieces.reduce((a,p)=>a+p[2]**2,0),d*d)]];
     $("tileRead").innerHTML=metrics.map(([k,v])=>'<span>'+k+' <b>'+v+'</b></span>').join("");
     $("tileHint").textContent=(+sel.value===10?"上方和下方各有一个矩形，分别补上一个正方形。为了便于比较，图中保留了缩放为单位正方形之前的尺寸。":"")+
       "左上角为原点，横坐标向右增大，纵坐标向下增大。点选正方形查看边长和位置。";
@@ -1496,7 +1505,7 @@ function initTiles(id){
   }
   function load(){
     const i=+sel.value;
-    tiling=i===10?tileAssembly(seeds,n):i===11?{w:66,h:64,pieces:figures[0].pieces.map(p=>p.map(v=>2*v))}:[...figures,...seeds][i];
+    tiling=i===12?zero.square:i===10?tileAssembly(seeds,n):i===11?{w:66,h:64,pieces:figures[0].pieces.map(p=>p.map(v=>2*v))}:[...figures,...seeds][i];
     eq.open=i===11&&(id.startsWith("eq-")||id==="ex-4.7");
     $("tileSteps").hidden=i!==10;
     $("tileStep").textContent="第 "+n+" 步";
@@ -1504,7 +1513,10 @@ function initTiles(id){
     $("tileNext").disabled=n===6;
     const {pieces,d=1}=tiling;
     sorted=pieces.map((_,j)=>j).sort((a,b)=>pieces[a][2]-pieces[b][2]);
+    if(i===12)sorted.unshift(-1);
     idx.innerHTML=sorted.map(j=>{
+      if(j<0)return '<option value="-1">a₅ · 流量为 0</option>';
+      if(i===12)return '<option value="'+j+'">a'+sub(j)+' · 边长 1</option>';
       const s=pieces[j][2],f=gcd(s,d);
       return '<option value="'+j+'">边长 '+(s/f)+(f===d?"":"/"+(d/f))+'</option>';
     }).join("");

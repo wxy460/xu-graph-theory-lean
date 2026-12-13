@@ -669,6 +669,8 @@ import XuGraph.Chapter04.CostUpdates
 import XuGraph.Chapter04.CubeConnectivity
 import XuGraph.Chapter04.CubePaths
 import XuGraph.Chapter04.CubeRotation
+import XuGraph.Chapter04.CurrentCorners
+import XuGraph.Chapter04.CurrentRectangle
 import XuGraph.Chapter04.CurrentSystem
 import XuGraph.Chapter04.CutFamilies
 import XuGraph.Chapter04.CutValue
@@ -712,7 +714,9 @@ import XuGraph.Chapter04.ForestPacks
 import XuGraph.Chapter04.GlobalConnectivity
 import XuGraph.Chapter04.GlobalCuts
 import XuGraph.Chapter04.GreedyPairs
+import XuGraph.Chapter04.GridBranches
 import XuGraph.Chapter04.GuanCriterion
+import XuGraph.Chapter04.HorizontalGraph
 import XuGraph.Chapter04.IndexedCuts
 import XuGraph.Chapter04.InfiniteCaps
 import XuGraph.Chapter04.IrrationalOptimum
@@ -727,6 +731,7 @@ import XuGraph.Chapter04.LabellingMethod
 import XuGraph.Chapter04.LastEntrance
 import XuGraph.Chapter04.LightestShipments
 import XuGraph.Chapter04.LineConnectivity
+import XuGraph.Chapter04.LineGrid
 import XuGraph.Chapter04.LocalCuts
 import XuGraph.Chapter04.Mader
 import XuGraph.Chapter04.MatchedCuts
@@ -788,6 +793,7 @@ import XuGraph.Chapter04.ShortDiameter
 import XuGraph.Chapter04.ShortRoutes
 import XuGraph.Chapter04.Shortcut
 import XuGraph.Chapter04.ShortestAugment
+import XuGraph.Chapter04.SignedDual
 import XuGraph.Chapter04.SlowTransport
 import XuGraph.Chapter04.SmallConnectivity
 import XuGraph.Chapter04.SpecifiedGain
@@ -797,8 +803,10 @@ import XuGraph.Chapter04.SpragueData
 import XuGraph.Chapter04.SpragueSquares
 import XuGraph.Chapter04.SquaredRectangle
 import XuGraph.Chapter04.SquaredSquares
+import XuGraph.Chapter04.StripComponents
 import XuGraph.Chapter04.StrongOrientation
 import XuGraph.Chapter04.Successive
+import XuGraph.Chapter04.TerminalCurrent
 import XuGraph.Chapter04.TightArcs
 import XuGraph.Chapter04.TightPrices
 import XuGraph.Chapter04.TightShores
@@ -811,11 +819,14 @@ import XuGraph.Chapter04.TileCounts
 import XuGraph.Chapter04.TileDiagram
 import XuGraph.Chapter04.TileExceptions
 import XuGraph.Chapter04.TileFigures
+import XuGraph.Chapter04.TileGrid
 import XuGraph.Chapter04.TileIntervals
 import XuGraph.Chapter04.TileLines
 import XuGraph.Chapter04.TilePanels
 import XuGraph.Chapter04.TileScales
 import XuGraph.Chapter04.TileSeparation
+import XuGraph.Chapter04.TileSeparators
+import XuGraph.Chapter04.TileStrips
 import XuGraph.Chapter04.TransportExercises
 import XuGraph.Chapter04.TransportPlans
 import XuGraph.Chapter04.TreePartition
@@ -823,6 +834,7 @@ import XuGraph.Chapter04.TrimReturns
 import XuGraph.Chapter04.TutteContraction
 import XuGraph.Chapter04.TwoCliques
 import XuGraph.Chapter04.TwoPasses
+import XuGraph.Chapter04.UncutRectangle
 import XuGraph.Chapter04.UndirectedExample
 import XuGraph.Chapter04.UndirectedPostal
 import XuGraph.Chapter04.UnitBounds

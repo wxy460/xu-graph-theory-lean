@@ -69,6 +69,19 @@ class SiteTests(unittest.TestCase):
                     for r in incidence:
                         self.assertEqual(sum(t*u for t, u in zip(row, r)), 0)
 
+    def test_zero_current(self):
+        case = self.db["flows"]["tiling"]["zero"]
+        rect = case["square"]
+        self.assertEqual((rect["w"], rect["h"]), (2, 2))
+        self.assertEqual(sorted(rect["pieces"]), [[i, j, 1] for i in range(2) for j in range(2)])
+        self.assertEqual(case["order"], [i for i, f in enumerate(case["amounts"]) if f])
+        self.assertEqual(case["ends"][-1], [2, 3])
+        self.assertEqual(case["amounts"][-1], 0)
+        for i, (a, b) in enumerate(case["ends"]):
+            self.assertEqual(case["p"][a] - case["p"][b], case["amounts"][i])
+        for (_, y, side), i in zip(rect["pieces"], case["order"]):
+            self.assertEqual([2-y, side], [case["p"][case["ends"][i][0]], case["amounts"][i]])
+
     def test_fleury_choices(self):
         data = self.db["flows"]["post"]["fleury"]
         edges, steps = data["ends"], data["steps"]

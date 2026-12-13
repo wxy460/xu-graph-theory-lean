@@ -110,5 +110,23 @@ theorem impossible {E : Type*} [Fintype E] (R : Squared E) (i : Fin 5 ≃ E) :
   intro e
   exact (R.side_pos (i 4)).ne' ((e 4).trans (zero_edge current))
 
+def pieces : Fin 4 → Piece := ![⟨0,0,1⟩,⟨1,0,1⟩,⟨0,1,1⟩,⟨1,1,1⟩]
+
+theorem certificate : Certificate pieces 2 2 := by
+  unfold Certificate CheckAt
+  decide +kernel
+
+def square := fromGrid pieces 2 2 (by decide) certificate
+
+theorem after_removal : square.width = 2 ∧ square.height = 2 ∧
+    (∀ i, square.current i = g i.castSucc ∧ (square.tile i).top =
+      2 - (potential (D.tail i.castSucc) : ℝ)) ∧ g 4 = 0 := by
+  have a : ∀ i, ((pieces i).s : ℤ) = amounts i.castSucc ∧
+      ((pieces i).y : ℤ) = 2 - potential (D.tail i.castSucc) := by decide
+  refine ⟨by norm_num [square,fromGrid],by norm_num [square,fromGrid],fun i => ?_,zero_edge current⟩
+  change ((pieces i).s : ℝ) = (amounts i.castSucc : ℝ) ∧
+    ((pieces i).y : ℝ) = 2 - (potential (D.tail i.castSucc) : ℝ)
+  exact_mod_cast a i
+
 end NullCurrent
 end Xu
