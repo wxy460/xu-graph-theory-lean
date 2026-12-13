@@ -1449,12 +1449,14 @@ const matchViews={
   "cor-5.1.1.1":1,"cor-5.1.1.3":3,"problem-5.1.8":3,"eq-5.1.4":0,
   "def-5.1-p216-1":4,"eq-5.1.2":4,"thm-5.1.2":4,"cor-5.1.2.1":4,"cor-5.1.2.2":4,
   "text-5.1-figure55":4,"text-5.1-figure56":5,"cor-5.1.2.3":5,"def-5.1-p225-2":5,
-  "def-5.1-p225-3":5,"problem-5.1.11":5
+  "def-5.1-p225-3":5,"problem-5.1.11":9,"text-5.1-petersen":9,"text-5.1-factors":5,
+  "text-5.1-figure57":6,"def-5.1-p220-1":6,"def-5.1-p220-2":6,"def-5.1-p220-3":7,
+  "def-5.1-p220-4":7,"def-5.1-p220-5":8,"text-5.1-numbers":8,"text-5.1-minimal":6
 };
 function matchPanel(){
   return '<figure class="viz" id="matchPanel"><div class="vizBar">'+
-    '<select id="matchFig" aria-label="图">'+["5.1(a)","5.1(b)","5.2","5.3","5.5","5.6"].map((n,i)=>
-      '<option value="'+i+'">图 '+n+'</option>').join("")+
+    '<select id="matchFig" aria-label="图">'+["5.1(a)","5.1(b)","5.2","5.3","5.5","5.6","5.7(a)","5.7(b)","5.7(c)","Petersen 图"].map((n,i)=>
+      '<option value="'+i+'">'+(i===9?n:"图 "+n)+'</option>').join("")+
     '</select><span class="vizBar" id="matchModes"></span></div>'+
     '<div id="matchPlot"></div><div class="vizBar" id="matchTools"></div>'+
     '<div id="matchInfo" aria-live="polite"></div><figcaption id="matchCaption"></figcaption></figure>';
@@ -1574,15 +1576,64 @@ function initMatch(id){
       set(edges.filter(e=>e[2]===i).map(([a,b])=>X(a)+X(b)))+'</div>').join("");
     caption.textContent="点选一条边，查看它所在的完备匹配。";
   }
+  function covers(){
+    const cycle=fig===8,edges=cycle?seq(5).map(i=>[i,(i+1)%5]):data.cover.edges;
+    const pos=cycle?seq(5).map(i=>[180+142*Math.sin(i*2*Math.PI/5),170-142*Math.cos(i*2*Math.PI/5)]):
+      [[170,30],[70,102],[270,102],[44,182],[170,182],[296,182],[70,268],[270,268]];
+    const M=cycle?[0,2]:data.cover.matching,matching=mode===1;
+    const uncovered=edges.filter(([x,y])=>!chosen.has(x)&&!chosen.has(y));
+    const selected=seq(pos.length).filter(v=>chosen.has(v)),minimal=selected.every(v=>
+      edges.some(([x,y])=>(x===v&&!chosen.has(y))||(y===v&&!chosen.has(x))));
+    const paths=edges.map(([a,b],i)=>segment(pos[a],pos[b],matching?(M.includes(i)?"picked":""):
+      chosen.has(a)||chosen.has(b)?"hit":"near gone")).join("");
+    const vertices=pos.map((xy,i)=>{
+      const on=matching?M.some(j=>edges[j].includes(i)):chosen.has(i);
+      return vertex(xy,i,on?"selected":"",matching?"":action("cover",i,"顶点 "+i,on));
+    }).join("");
+    svg(cycle?360:340,cycle?320:300,paths+vertices);
+    modes.innerHTML=button("mode",0,"点覆盖",!matching)+button("mode",1,"最大匹配",matching);
+    tools.innerHTML=matching?"":button("op","start","恢复")+button("op","none","清空");
+    info.classList.toggle("fail",!matching&&uncovered.length>0);
+    const label=uncovered.length?"未覆盖的边　"+uncovered.map(([a,b])=>a+"−"+b).join("，"):
+      chosen.size===3?"最小点覆盖":minimal?"极小点覆盖":"还可删去一个顶点。";
+    info.innerHTML=matching?"<b>α′ = "+M.length+"</b>　"+M.map(j=>edges[j].join("−")).join("，"):
+      '<b>所选顶点　'+set(selected)+'</b><div>'+label+'</div>';
+    caption.textContent=matching?"α′ = "+M.length+"　β = 3":"点选顶点，将它加入点覆盖或从中删去。虚线表示尚未覆盖的边。";
+  }
+  function petersen(){
+    const {edges,chosen:groups}=data.petersen;
+    const pos=seq(10).map(i=>{
+      const a=i*2*Math.PI/5,r=i<5?174:84;
+      return [200+r*Math.sin(a),200-r*Math.cos(a)];
+    });
+    const slots=[round,mode],line=e=>edges[e].join("−");
+    const tag=e=>Number(groups[round].includes(e))+2*Number(groups[mode].includes(e));
+    const part=seq(edges.length).sort((a,b)=>tag(a)-tag(b));
+    const paths=part.map(e=>{
+      const [i,j]=edges[e];
+      return segment(pos[i],pos[j],["","picked","other","common"][tag(e)]);
+    }).join("");
+    const common=part.at(-1);
+    svg(400,370,paths+pos.map((p,i)=>vertex(p,i,edges[common].includes(i)?"neighbor":"")).join(""));
+    const pickers=slots.map((s,i)=>'<span class="pairPick"><b>'+["第一组","第二组"][i]+'</b>'+
+      seq(6).map(j=>button(i?"second":"first",j,"M"+sub(j+1),s===j)).join("")+'</span>');
+    modes.innerHTML="";
+    tools.innerHTML=pickers.join("");
+    info.classList.remove("fail");
+    info.innerHTML='<b>公共边　'+line(common)+'</b>'+slots.map(i=>'<div>M'+sub(i+1)+' = '+
+      set(groups[i].map(line))+'</div>').join("");
+    caption.textContent="从六个完备匹配中任选两个。两种颜色分别标出所选匹配，加粗的线段表示它们的公共边。";
+  }
   function draw(){
-    if(fig<4)hall();else if(fig===4)cubic();else factors();
+    if(fig<4)hall();else if(fig===4)cubic();else if(fig===5)factors();else if(fig<9)covers();else petersen();
   }
   function reset(){
-    chosen=new Set(fig<4?data.hall[fig].S:[0]);round=0;
+    chosen=new Set(fig<4?data.hall[fig].S:fig>=6&&fig<9?data.cover.sets[fig-6]:[0]);round=0;
   }
   function start(){
     mode=fig===3?0:fig===2&&!["thm-5.1.1"].includes(id)?2:1;
     if(id==="eq-5.1.4"&&fig===0)mode=2;
+    if(fig>=6&&fig<9)mode=0;
     reset();draw();
   }
   select.value=fig;select.onchange=()=>{fig=+select.value;start();};
@@ -1598,6 +1649,8 @@ function initMatch(id){
     const d=el.dataset,key=Object.keys(d)[0],val=d[key];
     if(key==="mode")mode=+val;
     else if(key==="round")round=+val;
+    else if(key==="first"){if(+val===mode)mode=round;round=+val;}
+    else if(key==="second"){if(+val===round)round=mode;mode=+val;}
     else if(key==="op"){
       if(val==="start")reset();else chosen=new Set(val==="all"?seq(data.hall[fig].n):[]);
     }else if(chosen.has(+val))chosen.delete(+val);else chosen.add(+val);

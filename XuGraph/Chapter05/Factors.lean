@@ -60,12 +60,16 @@ theorem Resolution.factorable [Fintype I] [Nonempty I] {f : E → I} (a : G.Reso
   rw [one_factor g.1.1]
   simpa only [coe_filter,mem_univ,true_and,Equiv.eq_symm_apply] using g
 
-theorem Factorable.regular (h : G.Factorable k) : ∃ n, 0 < n ∧ G.Regular (n*k) := by
-  obtain ⟨n,p,f,t⟩ := h
-  refine ⟨n,p,fun x => ?_⟩
+theorem regular_of_partition {f : E → Fin n}
+    (t : ∀ i, G.Factor k (univ.filter (fun e => f e = i))) : G.Regular (n*k) := by
+  intro x
   have a := sum_congr (s₁ := univ) (s₂ := univ) rfl (fun i _ => t i x)
   simp only [degreeOn,sum_filter,sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul] at a
   rw [sum_comm] at a
   simpa only [sum_ite_eq,mem_univ,if_true,degree] using a
+
+theorem Factorable.regular (h : G.Factorable k) : ∃ n, 0 < n ∧ G.Regular (n*k) := by
+  obtain ⟨n,p,f,t⟩ := h
+  exact ⟨n,p,regular_of_partition t⟩
 
 end Xu.UGraph

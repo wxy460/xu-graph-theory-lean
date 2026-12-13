@@ -1017,3 +1017,11 @@
 #dominoCount .pale{background:var(--lightTile);color:#153633}
 #dominoNote{text-align:center}
 @container(max-width:360px){#dominoCount{font-size:13px;gap:5px}#dominoPlot text{font-size:15px}}
+#matchPlot .medge.other{stroke:var(--keyword);opacity:1;stroke-width:5;stroke-dasharray:9 3}
+#matchPlot .medge.common{stroke:var(--warn);opacity:1;stroke-width:9}
+#matchTools:has(.pairPick){flex-direction:column}
+#matchTools .pairPick{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+#matchTools .pairPick b{color:var(--accent);font-size:14px;letter-spacing:.04em;margin-right:4px}
+#matchTools .pairPick:last-child b{color:var(--keyword)}
+#matchTools .pairPick:last-child button[aria-pressed=true]{background:var(--keyword)}
+@container(max-width:380px){#matchTools .pairPick button{padding:5px}#matchTools .pairPick{gap:3px}}

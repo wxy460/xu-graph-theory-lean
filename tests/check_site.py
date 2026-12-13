@@ -26,6 +26,31 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_perfect_matching_intersections(self):
+        d = self.db["matching"]["petersen"]
+        edges = d["edges"]
+        def perfect(m):
+            return sorted(v for e in m for v in edges[e]) == list(range(10))
+        chosen = {tuple(m) for m in d["chosen"]}
+        self.assertEqual(len(edges), 15)
+        self.assertEqual(len(chosen), 6)
+        self.assertEqual(chosen, {m for m in itertools.combinations(range(15), 5) if perfect(m)})
+        for a, b in itertools.combinations(chosen, 2):
+            self.assertEqual(len(set(a) & set(b)), 1)
+
+    def test_figure57(self):
+        d = self.db["matching"]["cover"]
+        for i, cover in enumerate(d["sets"]):
+            n = 8 if i < 2 else 5
+            edges = d["edges"] if i < 2 else [(j, (j + 1) % n) for j in range(n)]
+            covers = [set(c) for k in range(n + 1) for c in itertools.combinations(range(n), k)
+                      if all(a in c or b in c for a, b in edges)]
+            self.assertIn(set(cover), covers)
+            self.assertFalse(any(c < set(cover) for c in covers))
+            self.assertEqual(len(covers[0]), 3)
+            self.assertEqual(len(cover), 4 if i == 0 else 3)
+        self.assertEqual(len({v for i in d["matching"] for v in d["edges"][i]}), 6)
+
     def test_domino_packing(self):
         boards = self.db["matching"]["boards"]
         self.assertEqual([b["n"] for b in boards], [4, 8, 8])

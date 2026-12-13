@@ -622,7 +622,23 @@ def dominoData (n : ℕ) (b : Bool) : Json :=
   Json.mkObj [("n",toJson n),("cells",toJson occupied),("tiles",toJson steps)]
 
 open Xu in
+def petersenPairs : Json :=
+  let es := (List.finRange 3).flatMap fun i => (List.finRange 5).map fun j => (i,j)
+  let tag := fun v : Bool × Fin 5 => (if v.1 then 5 else 0) + v.2.val
+  let pairs := es.map fun e => Sym2.lift (β := ℕ × ℕ)
+    ⟨fun x y => (min (tag x) (tag y),max (tag x) (tag y)),
+     fun _ _ => Prod.ext (min_comm ..) (max_comm ..)⟩ (petersen.ends e)
+  let selected := List.ofFn fun i =>
+    (es.filter (· ∈ PetersenMatches.choice i)).map (fun e => 5*e.1.val + e.2.val)
+  Json.mkObj [("edges",toJson pairs),("chosen",toJson selected)]
+
+open Xu in
 def matchingExamples : Json := Json.mkObj [
+  ("petersen",petersenPairs),
+  ("cover",Json.mkObj [("edges",toJson (List.ofFn fun e =>
+     ((Figure57.edges e).1.val,(Figure57.edges e).2.val))),
+     ("sets",toJson [arcIds Figure57.a,arcIds Figure57.b,arcIds Figure57.c]),
+     ("matching",toJson (arcIds Figure57.m))]),
   ("boards",Json.arr #[dominoData 4 false,dominoData 8 false,dominoData 8 true]),
   ("hall",Json.arr #[matchTable Figure51.a,matchTable Figure51.b,
     matchTable Figure52.D,matchTable Figure53.D]),
