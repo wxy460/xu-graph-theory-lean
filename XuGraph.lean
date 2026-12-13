@@ -1098,8 +1098,11 @@ import XuGraph.Chapter06.FlowQuestions
 import XuGraph.Chapter06.FlowRoutes
 import XuGraph.Chapter06.FlowSummands
 import XuGraph.Chapter06.FlowTransfer
+import XuGraph.Chapter06.FourAdjacency
+import XuGraph.Chapter06.FourColorTheorem
 import XuGraph.Chapter06.FourCritical
 import XuGraph.Chapter06.FourEdges
+import XuGraph.Chapter06.FourRegions
 import XuGraph.Chapter06.Fritsch
 import XuGraph.Chapter06.GTMerge
 import XuGraph.Chapter06.GTSquare

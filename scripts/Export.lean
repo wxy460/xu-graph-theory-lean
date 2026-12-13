@@ -992,6 +992,17 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   let names := (← IO.FS.readFile (dir ++ "/names")).trimAscii.toString.splitOn "\n"
   let roots := names.toArray.map String.toName
   let deps ← Audit.audit (← getEnv) roots
+  let fourNames := #[``FourColor.theReducibility, ``FourColor.four_color_hypermap,
+    ``FourColor.RealPlane.four_color_finite, ``Xu.UGraph.MapFour.four, ``Xu.UGraph.MapFour.points,
+    ``Xu.UGraph.MapFour.cubic, ``Xu.UGraph.MapFour.fifth, ``Xu.UGraph.MapFour.plane_flow]
+  for n in fourNames do
+    let actual ← collectAxioms n
+    let allowed := #[``propext, ``Quot.sound, ``Classical.choice]
+    unless actual.all allowed.contains do
+      throwError "unexpected dependency for {n}: {actual}"
+    if roots.contains n then
+      unless actual.size == (deps n).size && actual.all (deps n).contains do
+        throwError "axiom audit mismatch for {n}"
   if (← IO.getEnv "XUGRAPH_CROSSCHECK") == some "1" then
     for n in roots do
       let expected ← collectAxioms n

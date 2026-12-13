@@ -6077,6 +6077,10 @@ function renderDetail() {
     '<div class="meta"><span class="pill '+r.state+'">'+states[r.state]+'</span><span>纸书第 '+r.page+' 页</span>'+
     '<button id="readPage" title="选择本地 PDF 对照阅读">PDF 第 '+(Number(r.page)+db.pdfOffset)+' 页 ↗</button></div>'+
     '<p class="note">'+escapeHTML(r.note || "已收录本条的编号或术语及起始页。暂无对应的 Lean 声明。")+'</p>'+
+    (names(r).some(n=>n.startsWith("Xu.UGraph.MapFour."))?
+      '<div id="fourProof" class="meta"><a rel="noopener" target="_blank" href="'+repo+'/blob/'+rev+'/vendor/README.md">四色定理的证明来源与移植说明 ↗</a>'+
+      '<a rel="noopener" target="_blank" href="https://github.com/RBarish-UTokyo/FourColorTheorem-Lean4/blob/20fa34599f5189dd569d96dd22f306c94ab1c446/FourColor/FourColorThm.lean#L49">上游证明 ↗</a>'+
+      '<a href="#text-6.3-regions">教材中的面与平面区域</a></div>':'')+
     (formula[r.id]?'<div class="formula">'+formula[r.id]+'</div>':'')+
     (r.id==="ex-1.1.3"?'<figure class="diagram">'+graph(true)+'<figcaption>Petersen 图 · 10 个顶点，15 条边</figcaption></figure>':'')+
     (r.id==="problem-1.1.1"?'<div class="figures">'+db.drawings.map(drawExercise).join("")+'</div>':'')+

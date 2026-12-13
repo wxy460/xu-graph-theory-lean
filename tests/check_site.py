@@ -32,6 +32,22 @@ class SiteTests(unittest.TestCase):
         self.assertIn("diagonalPanel", functions)
         self.assertCountEqual(functions, set(functions))
 
+    def test_four_color_bridge(self):
+        rows = {r["id"]: r for r in self.db["targets"]}
+        for key, proof in [("text-6.3-four", "four"), ("text-6.3-four", "face_coloring"),
+                           ("text-6.3-four", "points"), ("text-6.3-edges", "cubic"),
+                           ("text-6.3-edges", "three_connected"), ("text-6.3-nocounter", "fifth"),
+                           ("text-6.4-planefour", "plane_flow")]:
+            name = "Xu.UGraph.MapFour." + proof
+            self.assertEqual(rows[key]["state"], "proved")
+            self.assertIn(name, rows[key]["declarations"].split())
+            decl = self.db["declarations"][name]
+            self.assertCountEqual(decl["axioms"], ["propext", "Quot.sound", "Classical.choice"])
+            self.assertEqual(decl["path"], "XuGraph/Chapter06/FourColorTheorem.lean")
+        html = (SITE / "targets.html").read_text(encoding="utf-8")
+        self.assertIn("vendor/README.md", html)
+        self.assertIn("20fa34599f5189dd569d96dd22f306c94ab1c446/FourColor/FourColorThm.lean#L49", html)
+
     def test_list_coloring(self):
         a = self.db["listPens"]
         p = a["pairs"]

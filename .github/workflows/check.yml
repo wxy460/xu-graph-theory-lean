@@ -16,7 +16,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 330
+    env:
+      LEAN_NUM_THREADS: 3
     steps:
       - uses: actions/checkout@v6
         with:
@@ -28,7 +30,14 @@ jobs:
       - name: Download mathlib dependencies
         run: |
           lake --version
-          lake exe cache get $(git grep -h '^import Mathlib\.' -- 'XuGraph/*.lean' 'scripts/Export.lean' | awk '{print $2}' | sort -u)
+          lake exe cache get $(git grep -h '^import Mathlib\.' -- 'XuGraph/*.lean' 'vendor/FourColor/*.lean' 'scripts/Export.lean' | awk '{print $2}' | sort -u)
+      - uses: actions/cache@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: |
+            .lake/build/lib/lean/FourColor*
+            .lake/build/ir/FourColor*
+          key: four-kernel-${{ runner.os }}-${{ hashFiles('lean-toolchain','lakefile.toml','lake-manifest.json','vendor/**/*.lean') }}
       - uses: actions/cache@v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
@@ -39,6 +48,7 @@ jobs:
           key: lake-main-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-${{ hashFiles('XuGraph/**/*.lean') }}
           restore-keys: |
             lake-main-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-
+            lake-main-${{ runner.os }}-
       - name: Check the catalog and build Lean and HTML
         run: |
           python3 scripts/edge_atlas.py --check

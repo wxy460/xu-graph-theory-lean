@@ -1,0 +1,5 @@
+vendor/FourColor/** linguist-vendored=true -text -whitespace
+vendor/FourColor.lean linguist-vendored=true -text
+vendor/LICENSE -text
+vendor/NOTICE -text
+vendor/LICENSES/CeCILL-B.txt -text -whitespace
