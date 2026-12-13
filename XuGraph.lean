@@ -884,6 +884,7 @@ import XuGraph.Chapter05.BondySets
 import XuGraph.Chapter05.Checkerboard
 import XuGraph.Chapter05.Christofides
 import XuGraph.Chapter05.ChvatalErdos
+import XuGraph.Chapter05.Cities
 import XuGraph.Chapter05.CosetMatching
 import XuGraph.Chapter05.CoverEdgeBound
 import XuGraph.Chapter05.CoverFacts
@@ -903,10 +904,13 @@ import XuGraph.Chapter05.Domino
 import XuGraph.Chapter05.EdgeCover
 import XuGraph.Chapter05.EqualityGraphs
 import XuGraph.Chapter05.EquitableMatchings
+import XuGraph.Chapter05.EulerList
+import XuGraph.Chapter05.Exercise551
 import XuGraph.Chapter05.FactorPrinciples
 import XuGraph.Chapter05.Factors
 import XuGraph.Chapter05.Figure513
 import XuGraph.Chapter05.Figure521
+import XuGraph.Chapter05.Figure522
 import XuGraph.Chapter05.Figure54
 import XuGraph.Chapter05.Figure57
 import XuGraph.Chapter05.GaleShapley
@@ -976,6 +980,7 @@ import XuGraph.Chapter05.SharpConnectivity
 import XuGraph.Chapter05.Sides
 import XuGraph.Chapter05.StableExample
 import XuGraph.Chapter05.Stochastic
+import XuGraph.Chapter05.SwapCities
 import XuGraph.Chapter05.SwitchMass
 import XuGraph.Chapter05.ThinTrails
 import XuGraph.Chapter05.TourBound
@@ -993,6 +998,7 @@ import XuGraph.Chapter05.Tutte
 import XuGraph.Chapter05.TutteBarrier
 import XuGraph.Chapter05.TutteInduction
 import XuGraph.Chapter05.TwoFactors
+import XuGraph.Chapter05.TwoOpt
 import XuGraph.Chapter05.UniversalVertices
 import XuGraph.Chapter05.WeightedBoard
 import XuGraph.Chapter06.Color

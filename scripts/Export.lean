@@ -709,8 +709,42 @@ def assignmentData := Json.mkObj [
   ("cases",toJson ([original,first,second,workers,A,B].map assignmentExample)),
   ("book",toJson ([bookMax,bookOther,bookMin].map fun p => List.ofFn fun i => (p i).val))]
 
+open Xu Xu.Salesman in
+def salesmanData {n m : ℕ} (G : DGraph (Fin 6) (Fin n)) (w : Fin n → ℕ)
+    (K : DGraph (Fin 6) (Fin m)) (d : Fin 6 → Fin 6 → ℕ)
+    (M : List (Fin 6 × Fin 6)) (tour : List (Fin 6)) (trip : List (Fin 6))
+    (opt : List (List (Fin 6))) (original : List (Fin 6)) (other : List (Fin 6))
+    (turns : List (List (Fin 6))) : Json :=
+  let entry := fun (q : List (Fin 6)) => Json.mkObj [
+    ("path",toJson (List.map Fin.val (0 :: (q ++ [0])))),
+    ("weight",toJson (via d 0 q 0))]
+  let shrink := fun (v : List (Fin 6)) => entry (shortcut 0 v.tail.dropLast)
+  Json.mkObj [
+    ("edges",toJson (List.ofFn fun i => (((G.tail i).val,(G.head i).val),w i))),
+    ("d",toJson (List.ofFn fun i => List.ofFn (d i))),
+    ("T",toJson ((TreeRuns.primSteps K (prices K d) 0).map fun e =>
+      ((K.tail e).val,(K.head e).val))),
+    ("M",toJson (M.map fun e => (e.1.val,e.2.val))),
+    ("euler",toJson ((tour :: [other]).filterMap fun l =>
+      if l.isEmpty then none else some (List.map Fin.val l,shrink l))),
+    ("route",toJson (List.map Fin.val trip)),("direct",toJson (List.map Fin.val original)),
+    ("opts",toJson (opt.map entry)),("moves",toJson (turns.map entry))]
+
+open Xu.Salesman.Figure522 in
+def example522 := salesmanData graph weight complete distance pairs euler.vertices
+  expanded.vertices optimalOrders original.vertices [] []
+
+open Xu.Salesman.Exercise551 in
+def problem551 := salesmanData graph weight complete distance pairs euler.vertices
+  expanded.vertices optimalOrders original.vertices [] []
+
+open Xu.Salesman.Cities in
+def problem552 := salesmanData complete price complete distance pairs euler.vertices
+  [] optimalOrders [] other.vertices turns
+
 open Xu in
 def matchingExamples : Json := Json.mkObj [
+  ("sales",toJson [example522,problem551,problem552]),
   ("assignment",assignmentData),("jobs",jobExamples),("stable",stableData),
   ("hungarian",Json.arr #[
     matchingRecord Hungarian.fig514 Hungarian.initial514 false,

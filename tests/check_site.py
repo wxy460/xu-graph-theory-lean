@@ -26,6 +26,63 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_salesman(self):
+        examples = self.db["matching"]["sales"]
+        self.assertEqual(len(examples), 3)
+        vs = range(6)
+        for idx, c in enumerate(examples):
+            raw = [[0 if i == j else float("inf") for j in vs] for i in vs]
+            for (x, y), v in c["edges"]:
+                raw[x][y] = raw[y][x] = v
+            d = [row[:] for row in raw]
+            for k, i, j in itertools.product(vs, repeat=3):
+                d[i][j] = min(d[i][j], d[i][k] + d[k][j])
+            self.assertEqual(d, c["d"])
+            tree, match = c["T"], c["M"]
+            reached = {0}
+            for a, b in tree:
+                self.assertNotEqual(a in reached, b in reached)
+                self.assertEqual(d[a][b], min(d[i][j] for i in reached for j in set(vs) - reached))
+                reached.update([a, b])
+            self.assertEqual(reached, set(vs))
+            self.assertEqual(sum(d[i][j] for i, j in tree), [8, 8, 122][idx])
+            odd = [x for x in vs if sum(x in e for e in tree) % 2]
+            self.assertEqual(sorted(itertools.chain.from_iterable(match)), odd)
+            self.assertEqual(sum(d[i][j] for i, j in match), [4, 6, 72][idx])
+            self.assertEqual(min(d[i][j] + d[k][l] for i, j, k, l in itertools.permutations(odd)),
+                             [4, 6, 72][idx])
+            orders = [(0, *p, 0) for p in itertools.permutations(range(1, 6))]
+            def cost(path, weights):
+                return sum(weights[i][j] for i, j in zip(path, path[1:]))
+            best = min(cost(p, d) for p in orders)
+            self.assertEqual(best, [12, 13, 192][idx])
+            self.assertEqual(sorted(list(p) for p in orders if cost(p, d) == best),
+                             sorted(o["path"] for o in c["opts"]))
+            self.assertTrue(all(o["weight"] == best for o in c["opts"]))
+            for walk, tour in c["euler"]:
+                self.assertEqual(sorted(map(sorted, zip(walk, walk[1:]))), sorted(map(sorted, tree + match)))
+                self.assertEqual(walk[0], walk[-1])
+                self.assertEqual(list(dict.fromkeys(walk)) + [0], tour["path"])
+                self.assertEqual(cost(tour["path"], d), tour["weight"])
+                self.assertLessEqual(tour["weight"], cost(walk, d))
+            if idx < 2:
+                direct = [list(p) for p in orders if cost(p, raw) < float("inf")]
+                self.assertCountEqual(direct, [c["direct"], c["direct"][::-1]])
+                self.assertEqual(cost(c["direct"], raw), 13)
+                self.assertEqual(set(c["route"]), set(vs))
+                self.assertEqual(c["route"][0], c["route"][-1])
+                self.assertEqual(cost(c["route"], raw), c["euler"][0][1]["weight"])
+            else:
+                self.assertEqual([s["weight"] for s in c["moves"]], [237, 210, 193, 192])
+                for s in c["moves"]:
+                    self.assertIn(tuple(s["path"]), orders)
+                    self.assertEqual(s["weight"], cost(s["path"], d))
+                for prev, nxt in zip(c["moves"], c["moves"][1:]):
+                    p = prev["path"]
+                    trials = [p[:i] + p[i:j][::-1] + p[j:] for i, j in itertools.combinations(range(1, 7), 2)]
+                    self.assertIn(nxt["path"], trials)
+                    self.assertEqual(min(cost(q, d) for q in trials), nxt["weight"])
+
     def test_job_sequences(self):
         data = self.db["matching"]["jobs"]
         self.assertEqual(len(data["tables"]), 3)

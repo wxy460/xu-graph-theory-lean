@@ -1612,6 +1612,213 @@ function initStable(id){
   draw();
 }
 
+const salesViews = {"ex-5.5":0,"text-5.5-figure522":0,"text-5.5-printed":1,
+  "text-5.5-prim":2,"text-5.5-pairs":3,"text-5.5-euler":4,"text-5.5-expanded":6,
+  "text-5.5-lower":10,"text-5.5-bound":10,"text-5.5-choice":5,"text-5.5-swap":9,
+  "def-5.5-p248-3":2,"thm-5.5.2":5,"eq-5.5.1":4,"eq-5.5.2":2,"eq-5.5.3":3,
+  "problem-5.5.1":6,"problem-5.5.2":5,"problem-5.5.3":8,"problem-5.5.4":2};
+function salesPanel(){
+  return '<figure class="viz" id="salesPanel"><div class="vizBar"><select id="salesExample" aria-label="选择图">'+
+    '<option value="0">例 5.5 · 图 5.22</option><option value="1">习题 5.5.1</option>'+
+    '<option value="2">习题 5.5.2 与 5.5.3</option></select><select id="salesStage" aria-label="选择步骤"></select></div>'+
+    '<div id="salesWork"><div id="salesDrawing"></div><div id="salesMatrix"></div></div>'+
+    '<div class="vizBar" id="salesActions"></div><div id="salesReport" aria-live="polite"></div>'+
+    '<div id="salesPath" class="vizBar"></div><figcaption id="salesNote"></figcaption></figure>';
+}
+function initSales(id){
+  const sel=$("salesExample"),stage=$("salesStage"),panel=$("salesPanel");
+  const cases=db.matching.sales,vs=[0,1,2,3,4,5],X=i=>"x"+"₁₂₃₄₅₆"[i];
+  const xy=[[48,178],[171,228],[294,178],[294,72],[171,22],[48,72]];
+  const tag=([a,b])=>6*Math.min(a,b)+Math.max(a,b);
+  const eq=(e,f)=>tag(e)===tag(f),has=(list,e)=>list.some(f=>eq(e,f)),sum=a=>a.reduce((x,y)=>x+y,0);
+  const legs=q=>q.slice(1).map((v,i)=>[q[i],v]),label=e=>e.map(X).join("−");
+  const names=["原图的最优圈","两点间的最短路","最小树","奇度点的完备匹配","Euler 回","略去重复顶点","还原为货郎链","全部最优顺序","交换两条边","自行试换","最优圈的权的下界"];
+  let f=["problem-5.5.1","text-5.5-swap"].includes(id)?1:
+    ["problem-5.5.2","problem-5.5.3","text-5.5-choice"].includes(id)?2:0;
+  let mode=salesViews[id],pair=[1,3],leg=-1,choice=0,printed=false,at=0,opt=0,cuts=[],test=[];
+  function reset(){
+    sel.value=f;
+    const valid=i=>!(i===10&&f!==0||i===8&&f!==2||[0,6].includes(i)&&f===2);
+    if(!valid(mode))mode=f===2?5:0;
+    stage.innerHTML=names.map((s,i)=>valid(i)?'<option value="'+i+'">'+s+'</option>':"").join("");
+    stage.value=mode;
+    pair=f===2?[0,3]:[1,3];leg=-1;choice=0;printed=false;at=0;opt=0;cuts=[];
+    test=(cases[f].moves[0]||cases[f].euler[0][1]).path.slice();
+    draw();
+  }
+  function draw(){
+    const data=cases[f],{edges,d,T,M,opts,direct,moves}=data;
+    const [walk,cycle]=data.euler[choice],odd=M.flat(),labels=[],hints=[];
+    const metric=([a,b])=>d[a][b],source=e=>edges.find(([z])=>eq(z,e))?.[1];
+    const cost=(p,weight=metric)=>sum(legs(p).map(weight));
+    const btn=(k,v,t,on,off)=>'<button data-'+k+'="'+v+'"'+(on==null?"":' aria-pressed="'+on+'"')+(off?" disabled":"")+'>'+t+'</button>';
+    const path=(i,j)=>{
+      const list=[i];
+      while(i!==j){
+        const a=source([i,j])===d[i][j]?j:vs.find(k=>source([i,k])+d[k][j]===d[i][j]);
+        if(a===undefined||list.includes(a))throw new Error("Invalid shortest path data");
+        list.push(a);i=a;
+      }
+      return list;
+    };
+    let q=[],controls="",newEdges=[],oldEdges=[],candidates=[],bold=[],muted=[],directWeights=false;
+    const optimum=opts[0].weight,tree=sum(T.map(metric)),match=sum(M.map(metric));
+    if(mode===0){
+      q=direct;directWeights=true;
+      labels.push("原图的最优圈　权 "+cost(q,source)+"　·　最优链　权 "+optimum);
+      hints.push("加粗的边构成原图中唯一的 Hamilton 圈，反向走仍算同一个圈。");
+    }else if(mode===1){
+      q=path(...pair);directWeights=true;
+      labels.push("最短路　"+q.map(X).join(" → ")+"　距离 "+metric(pair));
+      if(f===0){
+        controls=btn("print",0,"按原图计算",!printed)+btn("print",1,"印刷矩阵",printed);
+        hints.push("图 5.22(b) 将第 2 行第 4 列印成 4。原图中 x₂ 与 x₄ 之间有权为 3 的边，两个方向的距离都是 3。");
+      }else if(source(pair)>metric(pair)) hints.push("直接相连的边权为 "+source(pair)+"，经其他顶点的路更短。");
+    }else if(mode===2||mode===3){
+      bold=T;newEdges=mode===3?M:[];
+      labels.push("最小树　"+T.map(metric).join(" + ")+" = "+tree);
+      labels.push(mode===2?"奇度点　"+odd.slice().sort().map(X).join("、"):
+        "完备匹配　"+M.map(label).join("、")+"　权 "+match);
+      hints.push(mode===2?"按 Prim 算法选边的顺序列出边权。双圈标出奇度点。":
+        "虚线表示匹配边。若它也是树边，则作为重边保留两条。");
+    }else if(mode===4||mode===5||mode===6){
+      q=mode===4?walk:mode===5?cycle.path:data.route;
+      directWeights=mode===6;
+      if(f===2)controls=data.euler.map((_,i)=>btn("choice",i,"第"+"一二"[i]+"条 Euler 回",i===choice)).join("");
+      labels.push("Euler 回　"+tree+" + "+match+" = "+(tree+match)+"　·　略去重复顶点后　"+cycle.weight);
+      if(mode===6)labels.push("原图的货郎链　权 "+cost(q,source)+"　·　最优链　权 "+optimum);
+      if(mode===4)hints.push("端点相同的两条重边分开画出，分别计权。");
+      if(mode===5)hints.push("按第一次经过的顺序保留顶点，最后回到起点。"+(f===2?"两条 Euler 回略去重复顶点后，所得圈的权不同。":""));
+      if(mode===6)hints.push(f===0?"将 x₃−x₄ 换成 x₃−x₂−x₄。":"将 x₃−x₅ 和 x₄−x₆ 分别换成 x₃−x₂−x₅ 和 x₄−x₁−x₆。");
+    }else if(mode===7){
+      q=opts[opt].path;
+      controls=btn("opt",(opt+opts.length-1)%opts.length,"上一个")+"<span>第 "+(opt+1)+" 个，共 "+opts.length+" 个</span>"+btn("opt",(opt+1)%opts.length,"下一个");
+      labels.push("距离完全图的最优圈　权 "+optimum);
+      hints.push("固定起点 x₁，枚举其余五个顶点的 120 种顺序。这里将两个方向分别列出。");
+    }else if(mode===8){
+      q=moves[at].path;
+      controls=moves.map((s,i)=>btn("at",i,(i===0?"起始　":"")+s.weight,i===at)).join(" → ");
+      labels.push("当前圈的权　"+moves[at].weight+"　·　最优值　"+optimum);
+      if(at+1<moves.length){
+        const follow=legs(moves[at+1].path);
+        oldEdges=legs(q).filter(e=>!has(follow,e));newEdges=follow.filter(e=>!has(legs(q),e));
+        hints.push("下一步删去 "+oldEdges.map(label).join("、")+"，加入虚线所示的 "+newEdges.map(label).join("、")+"。");
+      }else hints.push("没有能使总权严格减少的两边交换。此处已达到最优值。");
+    }else if(mode===10){
+      bold=T.filter(e=>!e.includes(2));
+      newEdges=vs.filter(i=>i!==2).map(i=>[2,i]).sort((a,b)=>metric(a)-metric(b)).slice(0,2);
+      const small=sum(bold.map(metric)),add=newEdges.map(metric);
+      labels.push("删去 x₃ 后的最小树　权 "+small+"　·　最优值　"+optimum);
+      labels.push("下界　"+small+" + "+add.join(" + ")+" = "+(small+sum(add)));
+      hints.push("实线表示删去 x₃ 后的最小树。虚线表示与 x₃ 关联的两条权最小的边。");
+    }else{
+      q=test;
+      const swapped=(i,j)=>[...q.slice(0,i+1),...q.slice(i+1,j+1).reverse(),...q.slice(j+1)];
+      for(let i=0;i<6;i++)for(let j=i+2;j<6;j++)if(j-i!==5&&cost(swapped(i,j))<cost(q))candidates.push([i,j]);
+      labels.push("当前圈的权　"+cost(q)+"　·　最优值　"+optimum);
+      let delta=0;
+      if(cuts.length===2){
+        const after=swapped(...cuts);
+        delta=cost(q)-cost(after);oldEdges=cuts.map(i=>legs(q)[i]);newEdges=legs(after).filter(e=>!has(legs(q),e));
+        labels.push(newEdges.length?"换边后　"+cost(after)+(delta>0?"　减少 "+delta:"　没有改善"):"两条边有公共端点。");
+      }else if(cuts.length)oldEdges=[legs(q)[cuts[0]]];
+      controls=btn("apply",0,"换边",null,delta<=0)+btn("hint",0,"提示",null,!candidates.length)+btn("reset",0,"重置");
+      hints.push(candidates.length?"在下方选两条边。总权严格减少时才可换边。":cost(q)>optimum?
+        "任意一次两边交换都不能减少总权，但还有更短的圈。":"已达到最优值。");
+    }
+    if(q.length){
+      bold=legs(q);
+      if(mode!==9&&leg>=0){
+        const e=bold[leg];
+        labels.push("第 "+(leg+1)+" 步　"+e.map(X).join(" → ")+"　权 "+(directWeights?source(e):metric(e))+"　累计 "+cost(q.slice(0,leg+2),directWeights?source:metric));
+      }
+    }
+    if(directWeights)muted=edges.map(e=>e[0]).filter(e=>!has(bold,e));
+    const focus=mode===1?[pair]:mode!==9&&leg>=0?[bold[leg]]:[];
+    const color=e=>has(focus,e)?"picked":has(oldEdges,e)?"lost":has(bold,e)?"used":has(newEdges,e)?"added":"";
+    const group=bold.concat(newEdges),seen=new Set(),strokes=muted.concat(group),printedAt=[];
+    let diagram="",nodes="",weights="";
+    function line([a,b],kind,rail=0,caption=false){
+      let [x,y]=xy[a],[u,v]=xy[b],dx=u-x,dy=v-y,D=Math.hypot(dx,dy);
+      const ox=-dy/D,oy=dx/D,c=(x+u)/2+rail*ox,h=(y+v)/2+rail*oy;
+      diagram+='<path class="'+kind+'" d="M'+x+' '+y+' Q'+c+' '+h+' '+u+' '+v+'"/>';
+      if(caption){
+        let best=-Infinity,tx,ty;
+        for(const t of [.5,.41,.59,.33,.67,.26,.74,.2,.8]){
+          const L=(1-t)*(1-t),R=2*t*(1-t),px=x*L+c*R+u*t*t,py=y*L+h*R+v*t*t;
+          const dist=([s,r])=>Math.hypot(px-s,py-r);
+          let gap=Math.min(18,...xy.map(pt=>dist(pt)-16),...printedAt.map(pt=>dist(pt)-12));
+          for(const e of strokes){
+            if(eq(e,[a,b]))continue;
+            const [i,j]=xy[e[0]],[g,k]=xy[e[1]],sx=g-i,sy=k-j;
+            const t0=Math.max(0,Math.min(1,((px-i)*sx+(py-j)*sy)/(sx*sx+sy*sy)));
+            gap=Math.min(gap,dist([i+t0*sx,j+t0*sy]));
+          }
+          if(gap>best){best=gap;tx=px;ty=py}
+        }
+        printedAt.push([tx,ty]);
+        weights+='<text class="salesCost '+kind+'" x="'+tx+'" y="'+ty+'">'+
+            (directWeights?source([a,b]):d[a][b])+'</text>';
+      }
+    }
+    muted.forEach(e=>line(e,"faint",0,mode===0));
+    group.forEach((e,i)=>{
+      const twice=group.filter(t=>eq(e,t)).length>1;
+      const turn=twice?(e[0]<e[1]?1:-1)*(seen.has(tag(e))?29:-29):0;
+      const now=i>=bold.length?"added":has(oldEdges,e)?"lost":
+        (mode!==9&&leg===i||mode===1)?"picked":"used";
+      line(e,now,turn,!twice||mode!==4||leg<0||leg===i);
+      seen.add(tag(e));
+    });
+    vs.forEach(i=>{
+      const ring=[2,3].includes(mode)&&odd.includes(i),here=focus.length&&focus[0].includes(i);
+      nodes+='<g transform="translate('+xy[i].join(",")+')" class="'+(here?"picked":"")+'">'+
+        (ring?'<circle r="21" class="ring"/>':"")+'<circle r="16"/><text>'+X(i)+'</text></g>';
+    });
+    $("salesDrawing").innerHTML='<svg viewBox="0 -3 342 256" role="img" aria-label="'+names[mode]+'">'+diagram+weights+nodes+'</svg>';
+    const board=vs.map(i=>'<tr><th scope="row">'+X(i)+'</th>'+vs.map(j=>{
+      const err=printed&&mode===1&&f===0&&i===1&&j===3;
+      const kind=err?"lost":color([i,j]),v=err?4:mode===0?(i===j?0:source([i,j])??"–"):d[i][j];
+      return '<td><button data-matrix="'+(i*6+j)+'" class="'+kind+'" aria-label="'+X(i)+" 到 "+X(j)+"　"+v+'">'+v+'</button></td>';
+    }).join("")+'</tr>').join("");
+    $("salesMatrix").innerHTML='<table><caption>'+(mode===0?"原图的边权":mode===1&&printed?"图 5.22(b) 印刷矩阵":"最短路距离")+'</caption><thead><tr><td></td>'+
+      vs.map(i=>'<th scope="col">'+X(i)+'</th>').join("")+'</tr></thead><tbody>'+board+'</tbody></table>';
+    $("salesActions").innerHTML=controls;
+    $("salesReport").innerHTML=labels.map(t=>"<div>"+t+"</div>").join("");
+    $("salesPath").innerHTML=mode===9?legs(q).map((e,i)=>btn("cut",i,label(e),cuts.includes(i))).join(""):
+      q.length>1?btn("leg",-1,"全程",leg===-1)+legs(q).map(([i,j],k)=>btn("leg",k,X(i)+"→"+X(j),leg===k)).join(""):"";
+    if(mode===1||mode===0)hints.push("点选矩阵中的数值，可查看相应的最短路。");
+    if(f===1)hints.push("习题图未标注顶点，从左下角起沿图的外沿逆时针依次编号。");
+    $("salesNote").textContent=hints.join("");
+  }
+  sel.onchange=()=>{f=+sel.value;reset()};
+  stage.onchange=()=>{mode=+stage.value;leg=-1;cuts=[];draw()};
+  panel.addEventListener("click",event=>{
+    const button=event.target.closest("button");
+    if(!button)return;
+    const key=Object.keys(button.dataset)[0],v=+button.dataset[key];
+    if(key==="matrix"){pair=[Math.floor(v/6),v%6];mode=1;stage.value=mode;leg=-1;}
+    if(key==="leg")leg=v;
+    if(key==="print")printed=!!v;
+    if(key==="choice"){choice=v;leg=-1;}
+    if(key==="at"){at=v;leg=-1;}
+    if(key==="opt"){opt=v;leg=-1;}
+    if(key==="cut")cuts=cuts.includes(v)?cuts.filter(i=>i!==v):[...cuts.slice(-1),v].sort((a,b)=>a-b);
+    if(key==="apply"){test.splice(cuts[0]+1,cuts[1]-cuts[0],...test.slice(cuts[0]+1,cuts[1]+1).reverse());cuts=[];}
+    if(key==="reset"){test=(cases[f].moves[0]||cases[f].euler[choice][1]).path.slice();cuts=[];}
+    if(key==="hint"){
+      const d=cases[f].d,weight=a=>sum(legs(a).map(([i,j])=>d[i][j]));
+      for(let i=0;i<6;i++)for(let j=i+2;j<6;j++){
+        const trial=[...test.slice(0,i+1),...test.slice(i+1,j+1).reverse(),...test.slice(j+1)];
+        if(weight(trial)<weight(test))cuts=[i,j];
+      }
+    }
+    draw();
+    if(event.detail===0)panel.querySelector('[data-'+key+'="'+v+'"]')?.focus({preventScroll:true});
+  });
+  reset();
+}
+
 function assignmentPanel(){
   return '<figure class="viz" id="assignPanel"><div class="vizBar"><select aria-label="矩阵" id="assignCase">'+
     ["图 5.16 与图 5.17","习题 5.4.3 的矩阵 W","习题 5.4.3 的矩阵 W′","习题 5.4.4","习题 5.4.5 的矩阵 A","习题 5.4.5 的矩阵 B"]
@@ -4561,6 +4768,7 @@ function renderDetail() {
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
     (Object.hasOwn(boardViews,r.id)?dominoPanel():"")+
+    (Object.hasOwn(salesViews,r.id)?salesPanel():"")+
     (r.section==="5.4"&&r.state!=="indexed"?(scheduleIds.has(r.id)||marriageIds.has(r.id)?
       pairingPanel(marriageIds.has(r.id)):assignmentPanel()):"")+
     (Object.hasOwn(matchViews,r.id)?matchPanel():"")+
@@ -4605,6 +4813,7 @@ function renderDetail() {
   if($("flowPanel"))initFlow(r.id);
   if($("dominoPanel"))initDomino(r.id);
   if($("pairSelect"))(marriageIds.has(r.id)?initStable:initJobs)(r.id);
+  else if($("salesPanel"))initSales(r.id);
   else if($("assignPanel"))initAssignment(r.id);
   if($("matchPanel"))initMatch(r.id);
   if($("descentPanel"))initDescent(descentViews[r.id]);

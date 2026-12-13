@@ -1079,3 +1079,34 @@
 #assignPanel:has(#pairSelect) #assignGraph text{font-size:17px}
 @container(max-width:413px){#jobRoute{gap:2px}#jobRoute button,.jobPart{padding:4px 5px}.jobCost{font-size:12px}.jobCost:after{font-size:16px}}
 @container(max-width:300px){#jobRoute{gap:1px}#jobRoute button,.jobPart{padding:5px 3px;font-size:14px}.jobCost:after{font-size:14px}#assignPanel:has(#pairSelect) #assignBoard table{font-size:14px}}
+
+#salesWork{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;margin:12px auto;gap:10px;max-width:740px}
+#salesDrawing,#salesMatrix{min-width:0}
+#salesDrawing svg{width:100%;display:block;margin:auto;max-width:375px}
+#salesDrawing path{stroke:var(--minor);fill:none;stroke-width:3.5}
+#salesDrawing path.faint{stroke-width:1.8;opacity:.5}
+#salesDrawing path.used{stroke:var(--accent)}
+#salesDrawing path.picked,#salesDrawing path.lost{stroke:var(--warn);stroke-width:5}
+#salesDrawing path.added{stroke:var(--keyword);stroke-dasharray:6 4}
+#salesDrawing circle{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+#salesDrawing .ring,#salesDrawing g.picked circle{fill:var(--gold);stroke:var(--warn)}
+#salesDrawing text{text-anchor:middle;dominant-baseline:central;fill:var(--ink);font:600 18px system-ui,sans-serif}
+#salesDrawing text.salesCost{font-size:16px;paint-order:stroke;stroke:var(--surface);stroke-width:6;stroke-linejoin:round}
+#salesDrawing text.faint{fill:var(--minor)}
+#salesDrawing text.added{fill:var(--keyword)}
+#salesDrawing text.picked,#salesDrawing text.lost{fill:var(--warn)}
+#salesMatrix table{width:100%;margin:auto;max-width:314px;border-spacing:3px;table-layout:fixed;font-size:15px;font-variant-numeric:tabular-nums}
+#salesMatrix caption{color:var(--minor);font-size:13px}
+#salesMatrix th{color:var(--minor);font-weight:500}
+#salesMatrix td{padding:0}
+#salesMatrix button{display:block;width:100%;padding:0;line-height:2.1;border-radius:5px;color:var(--ink);background:var(--side)}
+#salesMatrix button.used{color:var(--accent);font-weight:600;background:var(--tint);box-shadow:inset 0 0 0 1px var(--accent)}
+#salesMatrix button.picked,#salesMatrix button.lost{box-shadow:inset 0 0 0 2px var(--warn);background:var(--gold);color:var(--warn);font-weight:650}
+#salesMatrix button.added{outline:2px dashed var(--keyword);outline-offset:-2px}
+#salesMatrix button:is(:focus-visible,:hover){background:var(--accent);color:var(--surface)}
+#salesReport{margin-top:10px;padding:8px 11px;background:var(--tint);color:var(--accent);line-height:1.8;text-align:center;border-radius:6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#salesPanel figcaption{text-align:center}
+#salesPath:not(:empty){margin-top:10px;gap:4px}
+#salesPath button{padding:4px 6px}
+@container(max-width:510px){#salesWork{grid-template-columns:minmax(0,1fr);gap:5px}#salesDrawing svg{max-height:200px}#salesMatrix table{max-width:281px;border-spacing:2px}#salesMatrix button{line-height:1.85}}
+@container(max-width:360px){#salesPanel .vizBar select,#salesPanel .vizBar button{font-size:13px;padding:4px 6px}#salesReport{font-size:14px;padding:7px 4px}#salesDrawing svg{max-height:162px}#salesMatrix table{font-size:14px}#salesPath button{padding:4px}}
