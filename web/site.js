@@ -1612,6 +1612,66 @@ function initStable(id){
   draw();
 }
 
+const diagonalViews=new Set(["problem-6.1.9","text-6.1-threeways","text-6.1-fivestar","text-6.1-diagonals"]);
+function diagonalPanel(){
+  return '<figure id="diagonalPanel" class="viz"><div id="diagTabs" class="vizBar"></div>'+
+    '<div id="diagPair" aria-live="polite"></div><div id="diagSteps" class="vizBar"></div>'+
+    '<div id="diagWhy"></div><figcaption>圆内的数字表示颜色。两条重边分别画出。</figcaption></figure>';
+}
+function initDiagonals(id){
+  const panel=$("diagonalPanel"),{points,edges,rows}=db.diagonals,btn=pairButton;
+  const sets=[rows,rows.filter(r=>r[0]===r[2]),rows.filter(r=>r[1]===r[3])];
+  let mode=id==="text-6.1-diagonals"?0:1,step=0;
+  function picture(r,fuse){
+    const p=points.map(v=>v.slice()),i=mode-1,j=mode+1,letters="abcduv".split("");
+    if(fuse){
+      if(mode===1){p[0]=[155,125];p[1]=[42,43];p[3]=[268,43]}
+      else p[1]=[155,62];
+      p[j]=p[i];letters[i]+=letters[j];
+    }
+    const paths=edges.map(([a,b],n)=>{
+      const [x,y]=p[a],[u,v]=p[b],curve=fuse&&n<4;
+      const bend=curve?"Q"+((x+u)/2+(y-v)*.29)+","+((y+v)/2+(u-x)*.29):"L";
+      return '<path d="M'+x+','+y+bend+' '+u+','+v+'"'+(mode===1&&n>=4?' class="heavy"':'')+'/>';
+    }).join("");
+    const dots=p.map(([x,y],v)=>{
+      if(fuse&&v===j)return "";
+      const focus=mode&&(v===i||v===j);
+      const label=(v===4||v===5)?32:(v===3&&!fuse)?32:-29;
+      return '<g transform="translate('+x+' '+y+')">'+(focus?'<circle class="ring" r="21"/>':"")+
+        '<circle r="17" fill="'+["","#006b5a","#a3441a","#4058ac"][r[v]]+'"/><text>'+r[v]+
+        '</text><text class="name" y="'+label+'">'+letters[v]+'</text></g>';
+    }).join("");
+    const title=fuse?"合并后":"原图",aria=letters.map((s,v)=>fuse&&v===j?"":s+" "+r[v]).filter(Boolean).join("、");
+    return '<div><svg role="img" aria-label="'+title+'　'+aria+'" viewBox="0 -14 310 310">'+paths+dots+'</svg><b>'+title+'</b></div>';
+  }
+  function render(){
+    const group=sets[mode],n=group.length,r=group[step];
+    $("diagTabs").innerHTML=["原图","合并 a 与 c","合并 b 与 d"].map((t,i)=>btn("diag",i,t+" · "+sets[i].length,mode===i)).join("");
+    $("diagPair").innerHTML=picture(r,false)+(mode?picture(r,true):"");
+    $("diagSteps").innerHTML=btn("shift",-1,"上一种")+'<select id="diagSelect" aria-label="方案">'+
+      group.map((row,k)=>'<option value="'+k+'"'+(k===step?" selected":"")+'>'+row.join(" · ")+'</option>').join("")+
+      '</select>'+btn("shift",1,"下一种")+'<span>第 '+(step+1)+' 种，共 '+n+' 种</span>';
+    $("diagWhy").textContent=mode===1?"合并后，加粗的三条边构成三角形。":mode===2?
+      "没有长为 3 的路连接这两点，合并后仍不含三角形。":"";
+  }
+  panel.onclick=e=>{
+    const b=e.target.closest("button");
+    if(!b)return;
+    if(b.hasAttribute("data-diag")){mode=+b.dataset.diag;step=0}
+    else{const n=sets[mode].length;step=(step+n+(+b.dataset.shift))%n}
+    render();
+    const k=b.hasAttribute("data-diag")?"diag":"shift";
+    panel.querySelector('[data-'+k+'="'+b.dataset[k]+'"]').focus({preventScroll:true});
+  };
+  $("diagSteps").onchange=e=>{
+    step=+e.target.value;
+    render();
+    $("diagSelect").focus({preventScroll:true});
+  };
+  render();
+}
+
 const countViews=new Set(["def-6.1-p262-1","problem-6.1.10","text-6.1-square","text-6.1-contract","text-6.1-tree","text-6.1-casestable"]);
 function chromaPanel(){
   return '<figure class="viz" id="chromaPanel"><div class="vizBar" id="countPalette"></div>'+
@@ -5174,6 +5234,7 @@ function renderDetail() {
     (Object.hasOwn(boardViews,r.id)?dominoPanel():"")+
     (["text-6.1-kempe","text-6.1-figure66","text-6.1-swap","thm-6.1.4"].includes(r.id)?kempePanel():"")+
     (["text-6.1-blocks","text-6.1-order","ex-6.1.4"].includes(r.id)?monotonePanel():"")+
+    (diagonalViews.has(r.id)?diagonalPanel():"")+
     (countViews.has(r.id)?chromaPanel():"")+
     (Object.hasOwn(colorViews,r.id)?colorPanel():"")+
     (["text-6.1-hajos","text-6.1-pairs"].includes(r.id)?hajosPanel():"")+
@@ -5221,6 +5282,7 @@ function renderDetail() {
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
   if($("dominoPanel"))initDomino(r.id);
+  if($("diagonalPanel"))initDiagonals(r.id);
   if($("chromaPanel"))initChromaPanel(r.id);
   if($("kempePanel"))initKempe();
   if($("monotonePanel"))initMonotone(r.id);

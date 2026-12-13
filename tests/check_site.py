@@ -29,8 +29,26 @@ class SiteTests(unittest.TestCase):
     def test_distinct_script_functions(self):
         html = (SITE / "targets.html").read_text()
         functions = re.findall(r"^(?:async )?function (\w+)\(", html, re.M)
-        self.assertIn("chromaPanel", functions)
+        self.assertIn("diagonalPanel", functions)
         self.assertCountEqual(functions, set(functions))
+
+    def test_diagonal_coloring(self):
+        d = self.db["diagonals"]
+        self.assertEqual((len(d["points"]), len(d["edges"])), (6, 7))
+        colors = [list(row) for row in itertools.product(range(1, 4), repeat=6)
+                  if all(row[u] != row[v] for u, v in d["edges"])]
+        self.assertEqual(d["rows"], colors)
+        self.assertEqual(len(colors), 42)
+        for i, j, count, triangles in ((0, 2, 24, 1), (1, 3, 30, 0)):
+            self.assertEqual(sum(row[i] == row[j] for row in colors), count)
+            keep = [v for v in range(6) if v != j]
+            def f(v):
+                return i if v == j else v
+            merged = {frozenset([f(a), f(b)]) for a, b in d["edges"]}
+            self.assertEqual(len(merged), 5)
+            self.assertEqual(sum(all(frozenset(pair) in merged
+                                     for pair in itertools.combinations(t, 2))
+                                 for t in itertools.combinations(keep, 3)), triangles)
 
     def test_chromatic_polynomial(self):
         rows = self.db["pathColors"]

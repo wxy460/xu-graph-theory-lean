@@ -766,6 +766,13 @@ def pathTables : Json :=
     List.ofFn fun j => (fromRow r j).val+1)
 
 open Xu in
+def diagonalData : Json :=
+  let colors := Diagonals.rows.map fun row => List.ofFn fun i => (Diagonals.colors row i).val + 1
+  Json.mkObj [("points",toJson (List.ofFn Diagonals.points)),
+    ("edges",toJson (List.ofFn fun i => ((Diagonals.edges i).1.val,(Diagonals.edges i).2.val))),
+    ("rows",toJson colors)]
+
+open Xu in
 def kempeData : Json :=
   let blocks := List.ofFn fun (a : Fin 5) => List.ofFn fun (b : Fin 5) =>
     List.ofFn fun (i : Fin ((a.val+1)*(b.val+1))) => (Erdos.descendingBlocks i).val + 1
@@ -915,6 +922,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/mst.json") mstData.compress
   IO.FS.writeFile (dir ++ "/paths.json") pathData.compress
   IO.FS.writeFile (dir ++ "/colors.json") colorData.compress
+  IO.FS.writeFile (dir ++ "/diagonals.json") diagonalData.compress
   IO.FS.writeFile (dir ++ "/pathColors.json") pathTables.compress
   IO.FS.writeFile (dir ++ "/kempe.json") kempeData.compress
   IO.FS.writeFile (dir ++ "/hajos.json") hajosData.compress

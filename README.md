@@ -29,6 +29,10 @@
 
 [习题 4.7.6](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-4.7.6) 的递降证明参考 [Timothy Chu 的极小反例法](https://arxiv.org/pdf/1412.5431#page=2)。两道题均先证明各小块的方向受到原图形的限制。[习题 4.7.7](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-4.7.7) 以图 4.30 为底面，演示为什么最小块的顶面上还需要更小的立方体。
 
+## 第 6.1 节的 Grötzsch 定理
+
+[习题 6.1.9](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-6.1.9) 要求证明不含三角形的平面图可以用 3 种颜色染色。证明参考 Kostochka 和 Yancey 的论文 [Ore’s Conjecture for k = 4 and Grötzsch Theorem](https://arxiv.org/pdf/1209.1173)。项目先证明[临界 4 色图的边数下界](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-6.1-ky)，再从边数估计和 Euler 公式得到四边形面。为说明哪一对对角顶点可以合并，另给出一幅可逐一查看 [42 种染色](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-6.1-diagonals)的图。
+
 ## 怎样理解进度
 
 | 标记 | 含义 |
