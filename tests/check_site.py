@@ -653,6 +653,37 @@ class SiteTests(unittest.TestCase):
                     seen |= {b for a,b in links if a in seen}
                 self.assertEqual(len(seen), len(labels))
 
+    def test_five_transposition_networks(self):
+        d, full = self.db["swapFamily"], self.db["swapShow"]
+        for n, key in [(2, "two"), (3, "three")]:
+            labels = [row[0] for row in d[key]]
+            self.assertCountEqual(labels, map(list, itertools.permutations(range(1, n+1))))
+            for row in d[key]:
+                self.assertEqual(len(row), n*(n-1)//2+1)
+                for (i,j), dest in zip(itertools.combinations(range(n), 2), row[1:]):
+                    p = list(row[0])
+                    p[i], p[j] = p[j], p[i]
+                    self.assertEqual(p, dest)
+        for name, second in (("star",2), ("bubble",3)):
+            order = d[name]
+            self.assertCountEqual(order, range(6))
+            for i,v in enumerate(order):
+                self.assertEqual(d["three"][v][1 if i%2 == 0 else second], d["three"][order[(i+1)%6]][0])
+        self.assertEqual(d["masks"], [7,41,30,45,63,52])
+        rings = []
+        for mask,size in zip(d["masks"], [36,36,48,48,72,36]):
+            links = {(tuple(r[0]),tuple(r[j+1])) for r in full["rows"] for j in full["sets"][mask]}
+            self.assertEqual(len(links), 2*size)
+            self.assertEqual(links, {(b,a) for a,b in links})
+            seen = {(1,2,3,4)}
+            for _ in range(24):
+                seen |= {b for a,b in links if a in seen}
+            self.assertEqual(len(seen), 24)
+            rings.append(links)
+        def conj(p):
+            return tuple((1,3,2,4)[p[i]-1] for i in (0,2,1,3))
+        self.assertEqual({(conj(a),conj(b)) for a,b in rings[2]}, rings[3])
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

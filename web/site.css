@@ -1783,3 +1783,20 @@
 #anPlot g[role=button]:is(:hover,:focus-visible) rect{stroke:var(--warn);stroke-width:3.5}
 #anSteps :is(span,b){display:block;font:14px/1.5 var(--mono)}
 #anSteps b,#anRead{font-weight:600;color:var(--accent)}
+#swapFamilyPanel{text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+#swapFamilyPanel button[aria-pressed=true]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+#sfParams,#sfSummary,#sfRead,#sfActions{margin-top:8px}
+#sfPlot{max-width:100%;overflow:auto;overscroll-behavior-x:contain}
+#sfPlot svg{display:block;width:100%;margin:10px auto}
+#sfPlot path{fill:none;stroke:var(--minor);stroke-width:1.8;opacity:.75}
+#sfPlot .sfHot path{stroke:var(--accent);stroke-width:5;opacity:1}
+#sfPlot rect{stroke:var(--minor);stroke-width:1.6;fill:var(--surface)}
+#sfPlot .sfNear rect{fill:var(--tint);stroke:var(--accent);stroke-width:3}
+#sfPlot .sfHere rect{fill:var(--accent);stroke:var(--accent)}
+#sfPlot text{text-anchor:middle;dominant-baseline:middle;fill:var(--ink);font:600 21px var(--mono);pointer-events:none}
+#sfPlot .sfHere text{fill:var(--surface)}
+#sfPlot g[role=button]{cursor:pointer;outline:none}
+#sfPlot g[role=button]:is(:hover,:focus-visible) rect{stroke:var(--warn);stroke-width:4}
+#sfMoves button{font:14px/1.45 var(--mono)}
+#sfMoves b{display:block}
+#sfRead{font-weight:600;color:var(--accent)}

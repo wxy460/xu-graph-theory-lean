@@ -3625,6 +3625,127 @@ function initAltNet(id){
   draw();
 }
 
+const swapFamilyViews=new Map([
+  ["def-7.4-p321-1",0],["def-7.4-p321-2",1],["def-7.4-p322-1",2],["def-7.4-p322-2",3],["def-7.4-p322-3",4],
+  ["ex-7.4.5",0],["text-7.4-figure722",0],["text-7.4-figure723",1],["text-7.4-figure724",2],
+  ["text-7.4-swapsquare",2],["text-7.4-swaplabel",1],["text-7.4-swapfamily",4]
+]);
+function swapFamilyPanel(){
+  return '<figure class="viz" id="swapFamilyPanel"><div id="sfModes" class="vizBar"></div>'+
+    '<div id="sfParams" class="vizBar"></div><div id="sfSummary"></div><div id="sfPlot"></div>'+
+    '<div id="sfMoves" class="vizBar"></div><div id="sfRead" aria-live="polite"></div>'+
+    '<div id="sfActions" class="vizBar"></div><figcaption id="sfHelp"></figcaption></figure>';
+}
+function initSwapFamily(id){
+  const el=$("swapFamilyPanel"),d=db.swapFamily,all=db.swapShow,
+    tabs=["图 7.22 星图","图 7.23 泡泡图","图 7.24 广义星图","泡泡圈图","完全对换图"],
+    btn=(k,i,t,a=null,o=false)=>'<button data-sf="'+k+'" data-i="'+i+'"'+(a===null?"":' aria-pressed="'+a+'"')+(o?" disabled":"")+'>'+t+'</button>',
+    hex=[[158,28],[273,92],[273,215],[158,279],[43,215],[43,92]],
+    faces=["1234 2134 3124 1324 2314 3214","4231 2431 3421 4321 2341 3241",
+      "3412 1432 4132 3142 1342 4312","2413 1423 4123 2143 1243 4213"],
+    bubbles={4123:[454,45],1423:[370,94],4213:[538,94],1243:[370,177],2413:[538,177],2143:[454,226],
+      1234:[331,265],2134:[418,310],1324:[244,310],1342:[139,310],1432:[85,243],4132:[38,310],
+      4312:[38,410],3142:[139,410],3124:[244,410],2314:[418,410],3412:[85,477],3214:[331,455],
+      2341:[454,494],3241:[370,543],2431:[538,543],3421:[370,626],4231:[538,626],4321:[454,675]},
+    ring=["1234 1324 4321 4231","3412 2413 2143 3142","2134 2431 3421 3124","4312 1342 1243 4213"],
+    extra="1432 2314 1423 2341 4123 3241 4132 3214".split(" "),
+    conj=(p,a,b)=>[...p].map((_,i)=>p[i===a?b:i===b?a:i]).map(x=>+x===a+1?b+1:+x===b+1?a+1:x).join(""),
+    repr=p=>mode===3?conj(p,1,2):mode===2&&k===3?conj(p,0,3):p;
+  let mode=swapFamilyViews.get(id),n=id==="text-7.4-swaplabel"?3:4,k=2,big=false,hide=false,
+    path=[n===3?"123":"1234"],last="",moves=[],steps,labels,pairs;
+  function coords(){
+    const pos={};
+    if(n===2)return [300,96,mode===0?{21:[48,48],12:[252,48]}:{12:[48,48],21:[252,48]}];
+    if(n===3){
+      (mode===0?d.star:d.bubble).forEach((i,j)=>pos[labels[i]]=hex[j]);
+      return [316,307,pos];
+    }
+    if(mode===0||mode===2&&k!==2){
+      faces.forEach((s,j)=>s.split(" ").forEach((p,i)=>{
+        pos[repr(p)]=[40+(j%2)*412+[94,188,188,94,0,0][i],30+(j>=2?355:0)+[0,79,166,245,166,79][i]];
+      }));
+      return [680,660,pos];
+    }
+    if(mode===1)return [682,720,bubbles];
+    if(mode===4){
+      const counts=[0,0];
+      labels.forEach(p=>{
+        let s=0;
+        for(let i=0;i<4;i++)for(let j=0;j<i;j++)if(p[i]<p[j])s=1-s;
+        pos[p]=[s?402:42,32+counts[s]++*49];
+      });
+      return [444,603,pos];
+    }
+    ring.forEach((s,j)=>s.split(" ").forEach((p,i)=>{
+      const r=236-j*59;
+      pos[repr(p)]=[370+(i===0||i===3?-r:r),340+(i<2?-r:r)];
+    }));
+    extra.forEach((p,i)=>pos[repr(p)]=[370+[-93,93,331,331,93,-93,-331,-331][i],340+[-312,-312,-88,88,312,312,88,-88][i]]);
+    return [740,680,pos];
+  }
+  function draw(){
+    const rows=n===2?d.two:n===3?d.three:all.rows,cur=path.at(-1),
+      which=mode!==2?mode:k===1?0:k===2?2:5,
+      title=mode===2?"GS₄,"+"₀₁₂₃"[k]:["S","B","","MB","CT"][mode]+"₀₁₂₃₄"[n];
+    labels=rows.map(r=>r[0].join(""));
+    steps=Object.fromEntries(rows.map((r,i)=>[labels[i],r.slice(1).map(a=>a.join(""))]));
+    pairs=all.pairs.filter(([a,b])=>b<n).map(([a,b])=>"("+(a+1)+","+(b+1)+")");
+    moves=n===2?[0]:n===3?(mode?[0,2]:[0,1]):all.sets[d.masks[which]];
+    const nbrs=moves.map(j=>steps[cur][j]),[w,h,pos]=coords(),
+      match=n===3||n===4&&(which===2||which===3),
+      partner=n===3?conj(cur,0,1):conj(cur,1,2);
+    $("sfModes").innerHTML=tabs.map((s,i)=>btn("mode",i,s,mode===i)).join("");
+    $("sfParams").innerHTML=(mode<2?[2,3,4].map(i=>btn("n",i,"n = "+i,n===i)).join(""):
+      mode===2?[1,2,3].map(i=>btn("k",i,"k = "+i,k===i)).join(""):"")+
+      (n===4?btn("size",0,big?"还原":"放大",big)+btn("hide",0,"只看关联边",hide):"");
+    $("sfSummary").textContent=title+"　顶点数 "+labels.length+"　边数 "+labels.length*moves.length/2+"　度 "+moves.length;
+    let svg='<svg viewBox="0 0 '+w+' '+h+'" style="max-width:'+w+'px;'+(big?'min-width:'+w+'px':'')+'" role="group" aria-label="'+title+'">',hot="";
+    const curves=which===1?{"4123-4132":"Q42 -58 38 310","4213-4231":"Q780 360 538 626","4312-4321":"Q42 778 454 675"}:
+      which===0||which===5?{"2134-4132":"Q430 330 228 551","1243-3241":"Q250 330 452 109"}:{};
+    for(const a of labels)for(const j of moves){
+      const b=steps[a][j];if(a>b)continue;
+      const on=a===cur||b===cur;if(hide&&!on)continue;
+      let p=a,q=b;
+      if(repr(a)>repr(b)){p=b;q=a}
+      const curve=n===4&&curves[repr(p)+"-"+repr(q)];
+      const edge='<path d="M'+pos[p].join(" ")+" "+(curve||"L"+pos[q].join(" "))+'"/>';
+      if(on)hot+=edge;else svg+=edge;
+    }
+    svg+='<g class="sfHot">'+hot+'</g>';
+    for(const p of labels){
+      svg+='<g role="button" aria-label="起点 '+p+'" aria-pressed="'+(cur===p)+'" tabindex="0" data-sf="start" data-i="'+p+
+        '" class="'+(p===cur?"sfHere":nbrs.includes(p)?"sfNear":"")+'" transform="translate('+pos[p].join(" ")+')">'+
+        '<rect x="-33" y="-17" width="66" height="34" rx="6"/><text y="1">'+p+'</text></g>';
+    }
+    $("sfPlot").innerHTML=svg+"</svg>";
+    if(big)$("sfPlot").scrollLeft=pos[cur][0]-$("sfPlot").clientWidth/2;
+    $("sfMoves").innerHTML=moves.map((j,i)=>btn("move",j,pairs[j]+'<b>→ '+nbrs[i]+'</b>')).join("");
+    $("sfRead").textContent=(last?path.at(-2)+" · "+last+" = "+cur:"当前顶点 "+cur)+"　已走 "+(path.length-1)+" 步";
+    $("sfActions").innerHTML=btn("back",0,"退一步",null,path.length===1)+btn("one",0,"返回单位元")+
+      (match?btn("match",0,"对应到 "+(n===3?(mode?"S₃":"B₃"):(mode===2?"MB₄":"GS₄,₂"))+" 的 "+partner):"");
+    $("sfHelp").textContent="点选一个顶点可改变起点。选择一个对换，将置换中相应的两项互换。粗线标出与当前顶点关联的边。"+
+      (match?"按同构重排后，两图中位置相同的顶点互相对应。":"")+(hide?"其余的边已隐藏。":"");
+  }
+  function act(b){
+    const a=b.dataset.sf,i=+b.dataset.i,cur=path.at(-1);
+    last="";
+    if(a==="mode"){mode=i;if(i>=2)n=4;path=[cur.length===n?cur:"1234"];hide=false}
+    if(a==="match"){mode=n===3?1-mode:5-mode;k=2;path=[n===3?conj(cur,0,1):conj(cur,1,2)]}
+    if(a==="n"){n=i;path=["1234".slice(0,n)];hide=false;big=false}
+    if(a==="k"){k=i;path=[cur]}
+    if(a==="start")path=[b.dataset.i];
+    if(a==="one")path=["1234".slice(0,n)];
+    if(a==="back")path.pop();
+    if(a==="size")big=!big;
+    if(a==="hide")hide=!hide;
+    if(a==="move"){last=pairs[i];path.push(steps[cur][i])}
+    draw();el.querySelector('[data-sf="'+a+'"][data-i="'+i+'"]')?.focus({preventScroll:true});
+  }
+  el.addEventListener("click",e=>{const b=e.target.closest("[data-sf]");if(b)act(b)});
+  el.addEventListener("keydown",e=>{if(e.target.matches("g[data-sf]")&&["Enter"," "].includes(e.key)){e.preventDefault();act(e.target)}});
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -7501,6 +7622,7 @@ function renderDetail() {
     (boxRingViews.has(r.id)?boxRingPanel():"")+
     (swapShowViews.has(r.id)?swapShowPanel():"")+
     (altNetViews.has(r.id)?altNetPanel():"")+
+    (swapFamilyViews.has(r.id)?swapFamilyPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -7573,6 +7695,7 @@ function renderDetail() {
   if($("boxRingPanel"))initBoxRing(r.id);
   if($("swapShowPanel"))initSwapShow(r.id);
   if($("altNetPanel"))initAltNet(r.id);
+  if($("swapFamilyPanel"))initSwapFamily(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
