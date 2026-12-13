@@ -694,6 +694,9 @@ import XuGraph.Chapter04.FastTransport
 import XuGraph.Chapter04.Figure412
 import XuGraph.Chapter04.Figure43
 import XuGraph.Chapter04.FinitePhases
+import XuGraph.Chapter04.FleuryCuts
+import XuGraph.Chapter04.FleuryExample
+import XuGraph.Chapter04.FleurySearch
 import XuGraph.Chapter04.FlippedArcs
 import XuGraph.Chapter04.Flow
 import XuGraph.Chapter04.FlowCoordinates
@@ -706,6 +709,7 @@ import XuGraph.Chapter04.ForestPacks
 import XuGraph.Chapter04.GlobalConnectivity
 import XuGraph.Chapter04.GlobalCuts
 import XuGraph.Chapter04.GreedyPairs
+import XuGraph.Chapter04.GuanCriterion
 import XuGraph.Chapter04.IndexedCuts
 import XuGraph.Chapter04.InfiniteCaps
 import XuGraph.Chapter04.IrrationalOptimum
@@ -729,6 +733,7 @@ import XuGraph.Chapter04.MeanCycles
 import XuGraph.Chapter04.MengerLine
 import XuGraph.Chapter04.NegativeCycles
 import XuGraph.Chapter04.NumericLabels
+import XuGraph.Chapter04.OddPost
 import XuGraph.Chapter04.OppositeRoutes
 import XuGraph.Chapter04.OrderedDegrees
 import XuGraph.Chapter04.OrientationQuotas
@@ -743,6 +748,7 @@ import XuGraph.Chapter04.Peyrat
 import XuGraph.Chapter04.PostageExamples
 import XuGraph.Chapter04.PostalCertificate
 import XuGraph.Chapter04.PostalCuts
+import XuGraph.Chapter04.PostalCycles
 import XuGraph.Chapter04.PostalDecomposition
 import XuGraph.Chapter04.PostalExamples
 import XuGraph.Chapter04.PostalExistence
@@ -795,6 +801,8 @@ import XuGraph.Chapter04.TrimReturns
 import XuGraph.Chapter04.TutteContraction
 import XuGraph.Chapter04.TwoCliques
 import XuGraph.Chapter04.TwoPasses
+import XuGraph.Chapter04.UndirectedExample
+import XuGraph.Chapter04.UndirectedPostal
 import XuGraph.Chapter04.UnitBounds
 import XuGraph.Chapter04.UnitFlow
 import XuGraph.Chapter04.VertexMenger

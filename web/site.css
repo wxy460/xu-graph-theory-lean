@@ -885,3 +885,8 @@
 #postK{min-width:38px}
 #postRead{gap:6px 10px}
 }
+#postGraph .walked{opacity:.45}
+#postGraph .outside{opacity:.38}
+#postGraph .outside:hover,#postGraph .walked:hover{opacity:1}
+#postCircles select{font-variant-numeric:tabular-nums}
+@container(max-width:400px){#postCircles select{font-size:13px;padding:4px 2px}}

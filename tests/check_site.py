@@ -26,6 +26,67 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_fleury_choices(self):
+        data = self.db["flows"]["post"]["fleury"]
+        edges, steps = data["ends"], data["steps"]
+        self.assertEqual(len(edges), len(steps))
+        self.assertEqual(len(steps), len(data["choices"]))
+        at, left = 0, set(range(len(edges)))
+        for (edge, rev), options in zip(steps, data["choices"]):
+            incident = sorted(i for i in left if at in edges[i])
+            self.assertEqual(incident, [i for i, _, _ in options])
+            for i, detour, valid in options:
+                reached = {at}
+                for _ in range(6):
+                    for j in left - {i}:
+                        if reached.intersection(edges[j]):
+                            reached.update(edges[j])
+                self.assertEqual(detour, reached.issuperset(edges[i]))
+                self.assertEqual(valid, detour or len(incident) == 1)
+            self.assertEqual(edge, next(i for i, _, a in options if a))
+            left.remove(edge)
+            self.assertEqual(edges[edge][rev], at)
+            at = edges[edge][1-rev]
+        self.assertEqual(at, 0)
+        self.assertFalse(left)
+
+    def test_guan_cycles(self):
+        data = self.db["flows"]["post"]["guan"]
+        edges, w, price = data["ends"], data["w"], data["price"]
+        at, used = 0, []
+        for i, rev in data["steps"]:
+            self.assertEqual(edges[i][rev], at)
+            at = edges[i][1-rev]
+            used.append(i)
+        self.assertEqual(at, 0)
+        extra = set(data["extra"])
+        self.assertEqual(sorted(used), sorted([*range(11), *extra]))
+        self.assertEqual(sum(w[i] for i in used), 37)
+        self.assertEqual(sum(w[i] for i in extra), price[5]-price[0])
+        for i, (x, y) in enumerate(edges):
+            self.assertLessEqual(abs(price[y]-price[x]), w[i])
+        neighbors = [[] for _ in range(6)]
+        for i, (a, b) in enumerate(edges):
+            neighbors[a].append((i, b))
+            neighbors[b].append((i, a))
+        self.assertEqual([i for i, row in enumerate(neighbors) if len(row) % 2], [0, 5])
+        found = set()
+
+        def extend(first, u, vertices, path):
+            for i, v in neighbors[u]:
+                if v == first and len(path) >= 2:
+                    found.add(frozenset(path + [i]))
+                elif v > first and v not in vertices:
+                    extend(first, v, vertices | {v}, path + [i])
+
+        for i in range(6):
+            extend(i, i, {i}, [])
+        self.assertEqual(len(data["cycles"]), 38)
+        self.assertEqual(len(found), 38)
+        self.assertEqual(found, set(map(frozenset, data["cycles"])))
+        for c in found:
+            self.assertLessEqual(2 * sum(w[i] for i in c & extra), sum(w[i] for i in c))
+
     def test_postman_tours(self):
         data = self.db["flows"]["post"]
         for name, length, cost in [

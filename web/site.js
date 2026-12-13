@@ -1367,6 +1367,127 @@ const labelViews=new Set(["ex-4.4.1","ex-4.4.2","text-4.4-early","text-4.4-queue
 const postViews=new Set(["thm-4.6.1","ex-4.6.1","def-4.6-p198-4","problem-4.6.2","ex-4.6.2",
   "text-4.6-figure423","text-4.6-figure425","text-4.6-figure426","text-4.6-figure427","text-4.6-counts",
   "problem-4.6.3","text-4.6-pieces","def-4.6-p200-1","def-4.6-p201-1","text-4.6-copies"]);
+const undirectedMailViews=new Set(["def-4.6-p202-1","problem-4.6.1","problem-4.6.4","problem-4.6.5",
+  ...["detour","live","repeat","toggle","pair","cycles"].map(k=>"text-4.6-"+k)]);
+function initUndirectedPost(id){
+  const fleury=["def-4.6-p202-1","problem-4.6.1","text-4.6-detour","text-4.6-live"].includes(id);
+  const d=fleury?db.flows.post.fleury:db.flows.post.guan,{ends,steps,choices,w,price,extra}=d;
+  const cycles=fleury?[]:d.cycles.slice().sort((a,b)=>a.length-b.length);
+  const route=steps.map(([i,t])=>t?ends[i].slice().reverse():ends[i]);
+  const points=fleury?[[44,224],[262,292],[398,156],[330,40],[330,408],[616,224]]:
+    [[44,206],[244,206],[416,206],[330,42],[330,370],[616,206]];
+  const v=i=>"x"+"₁₂₃₄₅₆"[i],name=i=>ends[i].map(v).join("—"),sum=l=>l.reduce((a,i)=>a+w[i],0);
+  const metric=(a,b)=>'<span>'+a+' <b>'+b+'</b></span>',N=steps.length;
+  let k=0,c=0,mode=["problem-4.6.4","text-4.6-cycles","text-4.6-toggle"].includes(id)?2:
+    ["text-4.6-repeat","text-4.6-pair"].includes(id)?1:0;
+  $("postName").textContent=fleury?"习题 4.6.1":"习题 4.6.5";
+  const buttons=["postA","postB","postC"];
+  if(fleury){
+    $("postA").textContent="转到第 9 步";
+    $("postA").onclick=()=>{k=8;draw();};
+    $("postB").hidden=$("postC").hidden=$("postDetails").hidden=true;
+    if(id==="text-4.6-detour")k=8;
+  }else{
+    buttons.forEach((key,j)=>{
+      $(key).textContent=["最优邮路","重复边","逐圈核对"][j];
+      $(key).onclick=()=>{mode=j;draw();};
+    });
+    $("postBar").insertAdjacentHTML("afterend",'<div class="vizBar" id="postCircles">'+
+      '<button id="postBefore">上一个圈</button><select id="postCycle" aria-label="选择圈"></select>'+
+      '<button id="postAfter">下一个圈</button></div>');
+    const menu=$("postCycle");
+    menu.innerHTML=cycles.map((l,i)=>'<option value="'+i+'">'+(i+1)+' / '+cycles.length+'</option>').join("");
+    menu.onchange=()=>{c=+menu.value;draw();};
+    $("postBefore").onclick=()=>{c=(c+cycles.length-1)%cycles.length;draw();};
+    $("postAfter").onclick=()=>{c=(c+1)%cycles.length;draw();};
+    $("postDetails").querySelector("thead tr").innerHTML="<th>边</th><th>权</th><th>势差的绝对值</th><th>重复次数</th>";
+    $("postProof").textContent="顶点势　"+price.map((p,i)=>v(i)+" = "+p).join("，");
+    $("postDetails").querySelector("tbody").innerHTML=ends.map(([a,b],i)=>
+      '<tr'+(extra.includes(i)?' class="active"':'')+'><td>'+name(i)+'</td><td>'+w[i]+'</td><td>'+
+      Math.abs(price[a]-price[b])+'</td><td>'+Number(extra.includes(i))+'</td></tr>').join("");
+    $("postDetails").open=id==="text-4.6-pair";
+  }
+  function draw(){
+    const B=cycles[c],moving=mode===0,here=k?route[k-1][1]:0;
+    if(!fleury){
+      buttons.forEach((s,j)=>$(s).setAttribute("aria-pressed",String(j===mode)));
+      $("postCircles").hidden=mode!==2;
+      $("postCycle").value=c;
+    }
+    $("postBar").hidden=!moving;
+    const current=fleury&&k<N?choices[k]:[],good=current.filter(t=>t[2]).map(t=>t[0]),
+      skip=current.filter(t=>!t[2]).map(t=>t[0]);
+    const lines=[],labels=[],ord=steps.map(t=>t[0]);
+    const list=moving?ord:ends.map((_,i)=>i);
+    list.forEach((i,j)=>{
+      const [a,b]=ends[i],[x,y]=points[a],[u,z]=points[b],dx=u-x,dy=z-y,len=Math.hypot(dx,dy);
+      const rep=extra?.includes(i),copy=moving?j!==ord.indexOf(i):rep;
+      const active=moving?(fleury?good.includes(i):j<k):mode===1?rep:B.includes(i);
+      const pick=fleury?skip.includes(i):moving?j===k-1:mode===2&&active&&rep;
+      const style=[copy?"copy":"",active?"seen branch":"",pick?"now":"",
+        fleury&&j<k?"walked":"",mode===2&&!active?"outside":""].join(" ");
+      const off=moving&&rep?(copy?26:-26):0,ox=-off*dy/len,oy=off*dx/len;
+      const xy=t=>[x+dx*t+4*t*(1-t)*ox,y+dy*t+4*t*(1-t)*oy];
+      const forward=moving&&route[j][0]===a,t=forward?1-35/len:35/len,[tx,ty]=xy(t);
+      const angle=Math.atan2(dy+4*(1-2*t)*oy,dx+4*(1-2*t)*ox)*180/Math.PI+(forward?0:180);
+      const label=fleury?j+1:w[i],bw=String(label).length*13+10,desc=name(i)+"　"+label;
+      const attr=' class="'+style+'" data-post-arc="'+j+'"';
+      lines.push('<g'+attr+'><title>'+desc+'</title><path d="M'+x+' '+y+'Q'+((x+u)/2+2*ox)+' '+((y+z)/2+2*oy)+' '+u+' '+z+'"/>'+
+        (moving&&j===k-1?'<polygon points="-9,-6 9,0 -9,6" transform="translate('+tx+' '+ty+') rotate('+angle+')"/>':'')+'</g>');
+      const [px,py]=xy(.5);
+      labels.push('<g'+attr+' transform="translate('+px+' '+py+')"><title>'+desc+'</title><rect x="'+(-bw/2)+
+        '" y="-15" width="'+bw+'" height="30" rx="5"/><text>'+label+'</text></g>');
+    });
+    const vertices=points.map(([x,y],i)=>'<g class="vertex '+(moving&&here===i?"current":"")+
+      '" transform="translate('+x+' '+y+')"><circle r="23"/><text>'+v(i)+'</text></g>');
+    $("postGraph").innerHTML='<svg viewBox="0 0 660 '+(fleury?448:412)+'" role="img" aria-label="'+
+      $("postName").textContent+'">'+lines.join("")+labels.join("")+vertices.join("")+'</svg>';
+    $("postGraph").querySelectorAll("[data-post-arc]").forEach(g=>g.onclick=()=>{
+      const j=+g.dataset.postArc;
+      if(moving)k=j+1;
+      else {
+        const start=mode===2?c+1:0;
+        c=(start+cycles.map((_,i)=>cycles[(start+i)%cycles.length]).findIndex(l=>l.includes(j)))%cycles.length;
+        mode=2;
+      }
+      draw();
+    });
+    $("postK").textContent=k+" / "+N;
+    $("postReset").disabled=$("postPrev").disabled=!k;
+    $("postEnd").disabled=$("postNext").disabled=k===N;
+    if(moving){
+      $("postRead").innerHTML=metric("当前顶点",v(here))+metric("已走边数",k)+
+        (fleury?"":metric("累计权",sum(ord.slice(0,k)))+metric("总权",sum(ord)));
+      const info=fleury?(k===N?"回到起点，所有边恰好走过一次。":
+        (current.length===1?"只剩一条边可选　":"可选的边　")+good.map(name).join("、")+
+        (skip.length?"<br>暂不选的割边　"+skip.map(name).join("、"):"")):
+        k?route[k-1].map(v).join(" → ")+"　权 "+w[ord[k-1]]:"起点　"+v(0);
+      $("postOrder").innerHTML='<strong>'+info+'</strong>'+(k?'<div>'+[0,...route.slice(0,k).map(t=>t[1])].map(v).join(" → ")+'</div>':"");
+      $("postHint").textContent=(fleury?"边上的数字表示行走次序。":"边上的数字是权，虚线表示新增的副本。")+"点选一条边可跳到经过它的那一步。";
+    }else if(mode===1){
+      $("postRead").innerHTML=metric("原图",sum(list))+metric("重复边",sum(extra))+metric("总权",sum(ord));
+      $("postOrder").textContent=extra.map(name).join("，");
+      $("postHint").textContent="点选一条边，查看经过它的圈。";
+    }else{
+      const shared=B.filter(i=>extra.includes(i)),total=sum(B),part=sum(shared);
+      const walk=[ends[B[0]][0]],left=new Set(B);
+      while(left.size){
+        const a=walk.at(-1),i=[...left].find(j=>ends[j].includes(a));
+        if(i===undefined)break;
+        walk.push(ends[i].find(v=>v!==a));left.delete(i);
+      }
+      $("postRead").innerHTML=metric("圈权",total)+metric("圈中重复边的权之和",part)+
+        metric("改变重复边集后增加的权",total-2*part);
+      $("postOrder").innerHTML='<strong>'+walk.map(v).join(" — ")+'</strong><div>2 × '+part+' ≤ '+total+'</div>';
+      $("postHint").textContent="加粗的边组成当前选取的圈，其中虚线表示重复边。点选一条边，查看经过它的圈。";
+    }
+  }
+  for(const [btn,step] of [["postReset",()=>0],["postPrev",()=>k-1],["postNext",()=>k+1],["postEnd",()=>N]])
+    $(btn).onclick=()=>{k=step();draw();};
+  $("postZoom").onclick=()=>$("postZoom").setAttribute("aria-pressed",String($("postScroll").classList.toggle("zoom")));
+  draw();
+}
+
 function postPanel(){
   return '<figure class="viz" id="postPanel"><div class="vizBar" id="postModes"><strong id="postName"></strong>'+
     '<button id="postA"></button><button id="postB"></button><button id="postC"></button>'+
@@ -3294,7 +3415,7 @@ function renderDetail() {
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
-    (postViews.has(r.id)?postPanel():"")+
+    ((postViews.has(r.id)||undirectedMailViews.has(r.id))?postPanel():"")+
     (priceViews.has(r.id)?pricePanel():"")+
     (sequenceViews.has(r.id)?sequencePanel():"")+
     (labelViews.has(r.id)?labelPanel():"")+
@@ -3329,7 +3450,7 @@ function renderDetail() {
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
-  if($("postPanel"))initPost(r.id);
+  if($("postPanel"))(undirectedMailViews.has(r.id)?initUndirectedPost:initPost)(r.id);
   if($("pricePanel"))initPrices(r.id);
   if($("sequencePanel"))initSequence(r.id);
   if($("labelPanel"))initLabels(r.id);

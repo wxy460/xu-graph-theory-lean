@@ -551,8 +551,29 @@ def postalData {n m : ℕ} (D : Xu.DGraph (Fin n) (Fin m)) (w counts : Fin m →
   Json.mkObj [("ends",treeArcs D),("w",toJson (List.ofFn w)),("tour",toJson (tour.map Fin.val)),
     ("copies",toJson (List.ofFn counts)),("rho",toJson (List.ofFn D.rho)),("price",toJson (List.ofFn π))]
 
+open Xu Exercise461 in
+def fleuryData : Json :=
+  let order := List.finRange 12
+  let choices := (List.range tour.length).map fun k =>
+    let used := ((tour.take k).map Prod.fst).toFinset
+    let F := Finset.univ \ used
+    let x := D.paired.tail tour[k]!
+    let edges := (Marking.lists D order x).filter fun a => decide (a.1 ∈ F)
+    edges.map fun a => [a.1.val,(D.hasDetour order (F.erase a.1) x (D.paired.head a)).toNat,
+      (D.accepts order F x a).toNat]
+  Json.mkObj [("ends",treeArcs D),("choices",toJson choices),
+    ("steps",toJson (tour.map fun a => [a.1.val,a.2.toNat]))]
+
+open Xu Exercise465 in
+def undirectedMail : Json :=
+  Json.mkObj [("ends",treeArcs D),("w",toJson (List.ofFn w)),("price",toJson (List.ofFn price)),
+    ("steps",toJson (tour.map fun a => [a.1.val,a.2.toNat])),
+    ("extra",toJson (((List.finRange 11).filter (· ∈ extra)).map Fin.val)),
+    ("cycles",toJson (cycles.map (List.map Fin.val)))]
+
 open Xu in
 def postmen : Json := Json.mkObj [
+  ("fleury",fleuryData),("guan",undirectedMail),
   ("book",entrances Figure421.D Figure421.tree Figure421.tour),
   ("exercise",entrances Exercise462.D Exercise462.tree Exercise462.tour),
   ("balance",postalData Figure423.D Figure423.w Figure423.n Figure423.π Figure423.tour),
