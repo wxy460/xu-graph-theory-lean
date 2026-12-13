@@ -963,6 +963,40 @@ function initSplit(){
   option.onchange=removed.onchange=show;
   show();
 }
+const shortcutViews=new Set(["lem-p175","text-4.2-remove","text-4.2-flip"]);
+function shortcutPanel(){
+  return '<figure id="shortcutPanel" class="viz"><div class="vizBar" id="removalTabs"></div>'+
+    '<div id="removalGraph"></div><div id="removalFact" aria-live="polite"></div><figcaption id="removalNote"></figcaption></figure>';
+}
+function initShortcut(){
+  const {ends,paths}=db.flows.shortcut,bar=$("removalTabs");
+  const points=[[35,140],[168,47],[474,233],[168,233],[321,233],[321,47],[474,47],[607,140]];
+  const verts=p=>[0,...p.map(i=>ends[i][1])].join(" → ");
+  const labels=["原图","删最短路","删上方的路","删下方的路"];
+  bar.innerHTML=labels.map((s,i)=>'<button data-remove="'+i+'">'+s+'</button>').join("");
+  function show(j){
+    const removed=paths[j-1]||[],keep=paths.slice(1).filter(p=>!p.some(e=>removed.includes(e)));
+    const reached=new Set([0]);
+    for(const v of reached)ends.forEach(([a,b],i)=>{if(a===v&&!removed.includes(i))reached.add(b);});
+    const active=keep.flat();
+    bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.remove===j)));
+    const arc=([a,b],i)=>{
+      const [x,y]=points[a],[u,v]=points[b],mx=(x+u)/2,my=(y+v)/2;
+      const k=removed.includes(i)?"gone":active.includes(i)?"kept":"";
+      return '<g class="'+k+'" data-rarc="'+i+'"><title>'+a+' → '+b+'</title><path d="M'+x+' '+y+' L'+u+' '+v+'"/>'+
+        '<polygon points="-8,-6 8,0 -8,6" transform="translate('+mx+' '+my+') rotate('+(Math.atan2(v-y,u-x)*180/Math.PI)+')"/></g>';
+    };
+    const node=([x,y],i)=>'<g class="'+(reached.has(i)?"lit":"off")+'" transform="translate('+x+' '+y+')"><circle r="23"/><text>'+i+'</text></g>';
+    $("removalGraph").innerHTML='<svg viewBox="0 0 642 280" role="img" aria-label="'+labels[j]+'">'+ends.map(arc).join("")+points.map(node).join("")+'</svg>';
+    $("removalFact").innerHTML='<div><b>λ(0, 7) = '+keep.length+'</b>　从 0 可达的顶点　{'+[...reached].sort().join(", ")+'}</div>'+
+      (j?'<div class="deleted">删去的弧　'+removed.map(e=>ends[e].join("→")).join("、")+'</div>':"")+
+      (keep.length?keep.map(p=>'<div>保留的路　'+verts(p)+'</div>').join(""):"<div>从 0 已无法到达 7。</div>");
+    $("removalNote").textContent=j?"虚线表示删去的弧。":"原图中两条加粗的路没有公共弧。";
+  }
+  bar.querySelectorAll("button").forEach(b=>b.onclick=()=>show(+b.dataset.remove));
+  show(0);
+}
+
 const separatorViews=new Set(["def-4.2-p166-1","def-4.2-p171-1","def-4.2-p171-2","def-4.2-p171-3","def-4.2-p171-4",
   "text-4.2-figure45","text-4.2-figure46","text-4.2-figure47","text-4.2-select","eq-4.2.4","eq-4.2.5","thm-4.2.2","cor-4.2.2","problem-4.2.1"]);
 function separatorPanel(){
@@ -2529,6 +2563,7 @@ function renderDetail() {
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
+    (shortcutViews.has(r.id)?shortcutPanel():"")+
     (separatorViews.has(r.id)?separatorPanel():"")+
     (contractionViews.has(r.id)?contractionPanel():"")+
     (gridViews[r.id]?gridPanel():"")+
@@ -2556,6 +2591,7 @@ function renderDetail() {
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
+  if($("shortcutPanel"))initShortcut();
   if($("separatorPanel"))initSeparator(r.id);
   if($("shrinkPanel"))initContraction();
   if($("gridPanel"))initGrid(gridViews[r.id],r.id);

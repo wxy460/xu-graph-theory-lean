@@ -83,6 +83,29 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(len(opt), 10)
         self.assertIn([0, 1, 2, 3], opt)
 
+    def test_shortest_deletion(self):
+        graph = self.db["flows"]["shortcut"]
+        edges = graph["ends"]
+        shortest, top, bottom = graph["paths"]
+        self.assertEqual([len(shortest), len(top), len(bottom)], [3, 4, 4])
+        self.assertFalse(set(top) & set(bottom))
+        self.assertEqual(len(edges), len({tuple(pair) for pair in edges}))
+        def paths(x, seen):
+            if x == 7:
+                yield []
+            for i, (a, b) in enumerate(edges):
+                if a == x and b not in seen:
+                    for tail in paths(b, seen | {b}):
+                        yield [i] + tail
+        self.assertCountEqual(list(paths(0, {0})), graph["paths"])
+        for gone, expected in [([], 2), (shortest, 0), (top, 1), (bottom, 1)]:
+            cuts = []
+            for bits in range(64):
+                side = {0} | {v+1 for v in range(6) if bits & (1 << v)}
+                cuts.append(sum(i not in gone and a in side and b not in side
+                                for i, (a, b) in enumerate(edges)))
+            self.assertEqual(min(cuts), expected)
+
     def test_split_paths_and_separators(self):
         flows = self.db["flows"]
         d = flows["split"]

@@ -474,7 +474,9 @@ def flowExamples : Json := Json.mkObj [
   ("book",flowData Figure41.network Figure41.f),
   ("exercise",flowData Problem411.network Problem411.f),
   ("unit",flowData Figure43.network Figure43.f),
-  ("packing",toJson Figure43.routes),("split",splitExamples)]
+  ("packing",toJson Figure43.routes),("split",splitExamples),
+  ("shortcut",Json.mkObj [("ends",numberedPairs Shortcut.D.ends),
+    ("paths",toJson ((Shortcut.p :: Shortcut.L).map (fun p => p.edges.map Fin.val)))])]
 
 open Xu.Pouring in
 def jugData (a b c : ℕ) (schedule : List (State × ℕ)) (solution : List State) : Json :=

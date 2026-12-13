@@ -646,3 +646,21 @@
 #flowArcs{padding:1px 12px;overflow-wrap:anywhere;line-height:1.9}
 #flowSide{min-width:0;max-width:100%}
 @container(max-width:480px){#flowModes strong{width:100%;text-align:center}#flowModes button{font-size:13px;padding:4px 7px}#flowSide{order:-1;width:100%}#flowPlot text{font-size:21px}#flowPlot .node text{font-size:25px}#flowTotals,#flowArcs{font-size:13px}}
+#shortcutPanel{font-size:14px}
+#removalTabs{justify-content:center}
+#removalGraph{max-width:650px;margin:8px auto}
+#removalGraph svg{display:block;width:100%}
+#removalGraph [data-rarc]{color:var(--minor)}
+#removalGraph path{stroke:currentColor;stroke-width:2.2;fill:none}
+#removalGraph .kept{color:var(--accent)}
+#removalGraph .kept path{stroke-width:4}
+#removalGraph .gone,#removalFact .deleted{color:var(--warn)}
+#removalGraph .gone path{stroke-dasharray:9 7;stroke-width:3}
+#removalGraph polygon{fill:currentColor}
+#removalGraph circle{fill:var(--surface);stroke:var(--minor);stroke-width:2}
+#removalGraph text{dominant-baseline:central;text-anchor:middle;font:600 23px system-ui;fill:var(--ink)}
+#removalGraph .lit circle{fill:var(--accent);stroke:var(--accent)}
+#removalGraph .lit text{fill:var(--surface)}
+#removalFact{line-height:1.85;padding:8px 12px;margin-top:12px;background:var(--tint);border-radius:6px}
+#removalFact b{color:var(--accent)}
+@container(max-width:460px){#removalTabs{display:grid;grid-template-columns:1fr 1fr}#removalTabs button{font-size:13px;padding:6px 4px}#removalGraph text{font-size:27px}#removalFact{font-size:13px}}
