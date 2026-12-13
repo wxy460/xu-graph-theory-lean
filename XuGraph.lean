@@ -907,6 +907,7 @@ import XuGraph.Chapter05.Factors
 import XuGraph.Chapter05.Figure513
 import XuGraph.Chapter05.Figure54
 import XuGraph.Chapter05.Figure57
+import XuGraph.Chapter05.GaleShapley
 import XuGraph.Chapter05.Gallai
 import XuGraph.Chapter05.HallFigures
 import XuGraph.Chapter05.HallOn
@@ -920,6 +921,10 @@ import XuGraph.Chapter05.IndependenceBounds
 import XuGraph.Chapter05.Independent
 import XuGraph.Chapter05.IndependentFigures
 import XuGraph.Chapter05.IndependentValues
+import XuGraph.Chapter05.JobFigures
+import XuGraph.Chapter05.JobMatching
+import XuGraph.Chapter05.JobSequence
+import XuGraph.Chapter05.JobTables
 import XuGraph.Chapter05.Konig
 import XuGraph.Chapter05.KonigHall
 import XuGraph.Chapter05.KonigNetwork
@@ -948,6 +953,7 @@ import XuGraph.Chapter05.PetersenMatches
 import XuGraph.Chapter05.Ports
 import XuGraph.Chapter05.PositiveComponent
 import XuGraph.Chapter05.ProductLowerBound
+import XuGraph.Chapter05.Proposals
 import XuGraph.Chapter05.QuasiKernel
 import XuGraph.Chapter05.RegularFactors
 import XuGraph.Chapter05.RegularMatching
@@ -960,6 +966,7 @@ import XuGraph.Chapter05.SearchFrame
 import XuGraph.Chapter05.SearchTrail
 import XuGraph.Chapter05.SharpConnectivity
 import XuGraph.Chapter05.Sides
+import XuGraph.Chapter05.StableExample
 import XuGraph.Chapter05.Stochastic
 import XuGraph.Chapter05.SwitchMass
 import XuGraph.Chapter05.ThinTrails

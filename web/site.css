@@ -1064,3 +1064,18 @@
 #assignPanel figcaption{text-align:center}
 @container(max-width:530px){#assignWork{grid-template-columns:minmax(0,1fr);gap:8px}#assignGraph svg{max-height:185px}#assignBoard table{max-width:305px;border-spacing:2px}#assignBoard td,#assignBoard th{height:30px}}
 @container(max-width:355px){#assignPanel .vizBar{gap:4px}#assignPanel .vizBar button{font-size:13px;padding:4px 6px}#assignBoard table{font-size:15px}#assignInfo{padding:8px 4px;font-size:14px}#assignGraph svg{max-height:153px}}
+
+#jobRoute{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-size:15px;margin-bottom:12px;gap:4px}
+#jobRoute:empty{display:none}
+#jobRoute button,.jobPart{padding:6px 11px;border:1px solid var(--border);border-radius:7px;font-weight:600;text-align:center}
+#jobRoute button:not([aria-pressed=true]),.jobPart{background:var(--bg);color:var(--ink)}
+#jobRoute button[data-block]{font-size:13px;padding:4px 8px}
+.jobCost{display:inline-flex;flex-direction:column;align-items:center;color:var(--minor);line-height:1;font-size:13px}
+.jobCost:after{content:"→";font-size:19px;color:var(--accent)}
+#assignBoard td.issue{outline:2px dashed var(--warn);outline-offset:-3px;background:var(--gold);color:var(--warn)}
+#assignBoard td.issue.chosen{background:var(--warn);color:var(--surface);outline-color:var(--surface)}
+#assignGraph line.exception{stroke:var(--warn);stroke-width:5;stroke-dasharray:8 6}
+#assignGraph line.in:has(~line.exception){stroke-width:3.4}
+#assignPanel:has(#pairSelect) #assignGraph text{font-size:17px}
+@container(max-width:413px){#jobRoute{gap:2px}#jobRoute button,.jobPart{padding:4px 5px}.jobCost{font-size:12px}.jobCost:after{font-size:16px}}
+@container(max-width:300px){#jobRoute{gap:1px}#jobRoute button,.jobPart{padding:5px 3px;font-size:14px}.jobCost:after{font-size:14px}#assignPanel:has(#pairSelect) #assignBoard table{font-size:14px}}

@@ -26,6 +26,72 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_job_sequences(self):
+        data = self.db["matching"]["jobs"]
+        self.assertEqual(len(data["tables"]), 3)
+        for c, (best, count, preferred) in zip(data["tables"], [(5, 2, 32), (5, 1, 13), (3, 1, 1)]):
+            t = c["board"]
+            paths = {}
+            for p in itertools.permutations(range(len(t))):
+                moves = list(zip(p, p[1:]))
+                paths[p] = [sum(t[x][y] for x, y in moves), all(t[x][y] <= t[y][x] for x, y in moves)]
+            self.assertEqual(len(paths), len(c["routes"]))
+            self.assertEqual(paths, {tuple(p): [v, b] for p, v, b in c["routes"]})
+            self.assertEqual(min(x for x, _ in paths.values()), best)
+            self.assertEqual(sum(int(v) for _, v in paths.values()), preferred)
+            self.assertEqual(sorted(p for p, (k, _) in paths.items() if k == best), sorted(map(tuple, c["best"])))
+            self.assertEqual(len(c["best"]), count)
+        self.assertEqual(min(x for x, b in paths.values() if b), 4)
+        t = data["tables"][0]["board"]
+        self.assertEqual([sum(t[i][j] for i, j in zip(p, p[1:])) for p in data["book"]], [13, 21, 5, 5])
+        self.assertEqual(set(map(tuple, data["book"][2:])), set(map(tuple, data["tables"][0]["best"])))
+        cycle = dict(data["cycle"])
+        self.assertEqual((len(cycle), len(set(cycle.values()))), (5, 5))
+        self.assertEqual((cycle[1], cycle[4]), (4, 1))
+        w = [[v if i != j else 5 for j, v in enumerate(row)] for i, row in enumerate(t)]
+        self.assertEqual(data["switched"], [[5-v for v in row] for row in w])
+        for k, (x, y) in enumerate(data["labels"]):
+            slack = {(i, j): x[i]+y[j]-v for i, row in enumerate(data["switched"]) for j, v in enumerate(row)}
+            self.assertGreaterEqual(min(slack.values()), 0)
+            self.assertEqual({e for e, s in slack.items() if not s},
+                             set(map(tuple, data["drawn"])) - (set() if k else {(1, 2)}))
+        m = dict(data["actual"])
+        self.assertEqual(sum(w[i][j] for i, j in m.items()), 8)
+        self.assertEqual(m.pop(4), 1)
+        p = data["book"][3]
+        self.assertEqual(m, dict(zip(p, p[1:])))
+
+    def test_stable_matching(self):
+        data = self.db["matching"]["stable"]
+        w = self.db["matching"]["assignment"]["cases"][0]["board"]
+        self.assertEqual(len(data["pairs"]), 120)
+        self.assertEqual(set(tuple(t["p"]) for t in data["pairs"]), set(itertools.permutations(range(5))))
+        for c in data["pairs"]:
+            p = c["p"]
+            self.assertEqual(sum(w[i][j] for i, j in enumerate(p)), c["score"])
+            both, either = set(), set()
+            for i, z in itertools.product(range(5), repeat=2):
+                j = p[z]
+                a, b = w[i][j]-w[i][p[i]], w[i][j]-w[z][j]
+                if min(a, b) > 0:
+                    both.add((i, j))
+                if min(a, b) >= 0 and max(a, b) > 0:
+                    either.add((i, j))
+            self.assertEqual(set(map(tuple, c["both"])), both)
+            self.assertEqual(set(map(tuple, c["either"])), either)
+            self.assertTrue(either)
+        self.assertEqual([c["score"] for c in data["pairs"] if not c["both"]], [14]*8)
+        tried, held = set(), {}
+        self.assertEqual(len(data["run"]), 10)
+        for (i, j), m in data["run"]:
+            choices = [(a, b) for a in range(5) for b in range(5) if a not in held.values() and (a, b) not in tried]
+            self.assertEqual(max(choices, key=lambda e: w[e[0]][e[1]]), (i, j))
+            tried.add((i, j))
+            if j not in held or w[held[j]][j] < w[i][j]:
+                held[j] = i
+            self.assertEqual(sorted((x, y) for y, x in held.items()), sorted(map(tuple, m)))
+        self.assertEqual(held, {j: i for i, j in enumerate(data["result"])})
+
     def test_assignment_steps(self):
         data = self.db["matching"]["assignment"]
         results = [(4, 14), (18, 35), (5, 19), (5, 20), (30, 47), (0, 35)]

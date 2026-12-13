@@ -675,6 +675,35 @@ def assignmentExample (w : Board 5 ℤ) :=
     ("peak",toJson a),("maximum",assignmentRun w),("minimum",assignmentRun swap),
     ("high",toJson (best w)),("low",toJson (best swap))]
 
+open Xu.Assignment Xu.Assignment.Jobs in
+def jobData {n} (t : Board (n+1) ℕ) (k : ℕ) :=
+  let seq := fun p : Order n => List.ofFn fun i => (p i).val
+  Json.mkObj [("board",toJson (List.ofFn fun i => List.ofFn (t i))),
+    ("routes",toJson ((orders (n+1)).map fun p =>
+      Json.arr #[toJson (seq p),toJson (cost t p),toJson (decide (Follows t p))])),
+    ("best",toJson ((routes t k).map seq))]
+
+open Xu.Assignment Xu.Assignment.Jobs in
+def jobExamples :=
+  Json.mkObj [("tables",Json.arr #[jobData exampleTable 5,jobData exerciseTable 5,jobData small 3]),
+    ("book",toJson ([id,reverseMiddle,viaFive,viaSix].map fun p => List.ofFn fun i => (p i).val)),
+    ("cycle",toJson (assignedEdges withCycle)),("drawn",toJson (assignedEdges drawn)),
+    ("switched",toJson (List.ofFn fun i => List.ofFn (switched i))),
+    ("actual",toJson (assignedEdges (kuhnMunkres switched).answer)),
+    ("labels",toJson ([printed,corrected].map fun u => (List.ofFn u.x,List.ofFn u.y)))]
+
+open Xu.Assignment Xu.Assignment.Cases Xu.Assignment.Deferred in
+def stableData :=
+  let row := fun p : I → I => List.ofFn fun i => (p i).val
+  let find := fun p : I → I => fun criterion : I → I → Bool =>
+    ((allEdges 5).filter fun e => criterion e.1 e.2).map fun e => (e.1.val,(p e.2).val)
+  Json.mkObj [("pairs",toJson ((orders 5).map fun p =>
+    Json.mkObj [("p",toJson (row p)),("score",toJson (score original p)),
+      ("both",toJson (find p fun x z => decide (Blocks original original p x z))),
+      ("either",toJson (find p fun x z => decide (StrongBlock original original p x z)))])),
+    ("run",toJson (exampleRun.steps.map fun z =>
+      ((z.1.1.val,z.1.2.val),assignedEdges z.2))),("result",toJson (row exampleResult))]
+
 open Xu.Assignment.Cases in
 def assignmentData := Json.mkObj [
   ("cases",toJson ([original,first,second,workers,A,B].map assignmentExample)),
@@ -682,7 +711,7 @@ def assignmentData := Json.mkObj [
 
 open Xu in
 def matchingExamples : Json := Json.mkObj [
-  ("assignment",assignmentData),
+  ("assignment",assignmentData),("jobs",jobExamples),("stable",stableData),
   ("hungarian",Json.arr #[
     matchingRecord Hungarian.fig514 Hungarian.initial514 false,
     matchingRecord Hungarian.fig515 Hungarian.initial515 false,

@@ -1442,6 +1442,176 @@ function initDomino(id){
   $("dominoNet").onclick=()=>{net=true;draw();};
   draw();
 }
+const scheduleIds=new Set(["def-5.4-p241-1","ex-5.4.4","text-5.4-figure518","text-5.4-shorter","text-5.4-sequence",
+  "text-5.4-figure519a","text-5.4-recover","text-5.4-figure519b","text-5.4-paths","text-5.4-six","problem-5.4.6"]);
+const marriageIds=new Set(["def-5.4-p244-1","text-5.4-figure520","text-5.4-stable","algorithm-5.4-deferred","text-5.4-ties"]);
+function pairingPanel(stable){
+  const opts=stable?["全部婚配","8 种弱稳定方案","10 种最高分方案","Gale–Shapley 算法"]:["例 5.4.4","习题 5.4.6","三个零件的反例","图 5.19"];
+  return '<figure class="viz" id="assignPanel"><div class="vizBar"><select aria-label="'+(stable?"婚配":"加工顺序")+'" id="pairSelect">'+
+    opts.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join("")+
+    '</select><span class="vizBar" id="pairMode"></span></div><div id="assignTabs" class="vizBar"></div>'+
+    '<div id="assignWork"><div id="assignBoard"></div><div id="assignGraph"></div></div>'+
+    '<div id="jobRoute"></div><div id="assignTools" class="vizBar"></div><div id="assignInfo" aria-live="polite"></div>'+
+    '<figcaption id="assignCaption"></figcaption></figure>';
+}
+function pairButton(k,i,t,sel){
+  return '<button data-'+k+'="'+i+'"'+(sel===undefined?'':' aria-pressed="'+sel+'"')+'>'+t+'</button>';
+}
+function pairStep(cur,n,first=false){
+  return (first?pairButton("step",0,"从头开始"):"")+pairButton("step",(cur+n-1)%n,first?"上一步":"前一个")+
+    '<span>'+(cur+1)+' / '+n+'</span>'+pairButton("step",(cur+1)%n,first?"下一步":"后一个");
+}
+function pairClick(handler){
+  $("assignPanel").onclick=e=>{
+    const b=e.target.closest("button");if(!b)return;
+    const [k,v]=Object.entries(b.dataset)[0],restore=b===document.activeElement;
+    handler(k,+v);
+    if(restore&&k!=="step")$("assignPanel").querySelector('[data-'+k+'="'+v+'"]')?.focus({preventScroll:true});
+  };
+}
+function drawPairing({board,title,labels,M,edges=[],alert=[],here=[],X,Y,letters}){
+  const idx=board.map((_,i)=>i);
+  const has=(a,i,j)=>a.some(e=>e[0]===i&&e[1]===j);
+  const line=([i,j],cls)=>'<line class="'+cls+'" x1="'+(25+i*306/(idx.length-1))+'" x2="'+
+    (25+j*306/(idx.length-1))+'" y1="25" y2="183"/>';
+  const vertex=(i,k,f)=>'<g class="'+(here.some(e=>e[k]===i)?"here":"")+'" transform="translate('+
+    (25+i*306/(idx.length-1))+' '+(25+k*158)+')"><circle r="19"/><text>'+f(i)+'</text></g>';
+  $("assignBoard").innerHTML='<table aria-label="'+title+'"><thead><tr><th>'+letters+'</th>'+
+    idx.map(j=>'<th scope="col">'+Y(j)+'</th>').join("")+(labels?'<th scope="col">ℓ</th>':"")+
+    '</tr></thead><tbody>'+idx.map(i=>'<tr><th scope="row">'+X(i)+'</th>'+idx.map(j=>
+      '<td class="'+[has(M,i,j)?"chosen":"",has(edges,i,j)?"tight":"",has(alert,i,j)?"issue":""].join(" ")+'">'+
+      board[i][j]+'</td>').join("")+(labels?'<td class="dual">'+labels[0][i]+'</td>':"")+'</tr>').join("")+
+    (labels?'<tr><th scope="row">ℓ</th>'+labels[1].map(z=>'<td class="dual">'+z+'</td>').join("")+'<td></td></tr>':"")+
+    '</tbody></table>';
+  $("assignGraph").innerHTML='<svg viewBox="0 0 356 208" role="img" aria-label="'+title+'">'+
+    edges.map(e=>line(e,"edge")).join("")+M.map(e=>line(e,"in")).join("")+alert.map(e=>line(e,"exception")).join("")+
+    idx.map(i=>vertex(i,0,X)+vertex(i,1,Y)).join("")+'</svg>';
+}
+function initJobs(id){
+  const d=db.matching.jobs,sel=$("pairSelect"),tools=$("assignTools"),info=$("assignInfo"),caption=$("assignCaption");
+  const J=i=>"J"+"₁₂₃₄₅₆"[i],X=i=>J(i)+"′",Y=i=>J(i)+"″",b=pairButton;
+  let f={"problem-5.4.6":1,"text-5.4-shorter":2,"text-5.4-figure519a":3,"text-5.4-recover":3,
+    "text-5.4-figure519b":3,"text-5.4-paths":3,"text-5.4-six":3}[id]||0;
+  let option={"text-5.4-figure519b":1,"text-5.4-paths":2,"text-5.4-six":3}[id]||0;
+  let label=+(id!=="text-5.4-figure519b"),mode=+(id==="text-5.4-figure518"),cur=0,pick=-1;
+  sel.value=f;
+  const eq=(a,p)=>a.join()===p.join();
+  function list(){
+    return d.tables[f].routes.filter(z=>!mode||z[2]).sort((a,b)=>a[1]-b[1]||a[0].join().localeCompare(b[0].join()));
+  }
+  function go(p){
+    mode=0;
+    cur=list().findIndex(z=>eq(z[0],p));
+  }
+  function draw(){
+    const fig=f===3,c=d.tables[fig?0:f],t=c.board,rows=[],paths=fig?[]:list(),item=fig?null:paths[cur];
+    const p=fig?d.book[option===1?2:3]:item[0],cyc=fig&&!option,full=fig&&option===3;
+    const M=cyc?d.cycle:full?d.actual:p.slice(1).map((j,i)=>[p[i],j]);
+    const l=fig&&!cyc?d.labels[label]:null;
+    const edges=l?d.switched.flatMap((row,i)=>row.flatMap((v,j)=>l[0][i]+l[1][j]===v?[[i,j]]:[])):
+      t.flatMap((row,i)=>row.flatMap((v,j)=>i!==j&&v<=t[j][i]?[[i,j]]:[]));
+    const alert=cyc?d.cycle.filter(([i,j])=>d.cycle.some(([x,y])=>x===j&&y===i)):
+      M.filter(a=>!edges.some(e=>eq(a,e)));
+    $("pairMode").innerHTML=fig?(cyc?"":["印刷标号","修正标号"].map((s,i)=>b("label",i,s,label===i)).join("")):
+      ["全部顺序","只沿图 D 的弧"].map((s,i)=>b("mode",i,s,mode===i)).join("");
+    $("assignTabs").innerHTML=fig?["匹配 M′","末件为 6","末件为 5","六阶完备匹配"].map((a,i)=>b("option",i,a,i===option)).join(""):
+      (f===0?d.book.slice(0,2).map((a,i)=>b("example",i,"教材顺序 "+(i+1),eq(p,a))).join(""):"")+
+      c.best.map((a,i)=>b("best",i,"最优顺序"+(c.best.length>1?" "+(i+1):""),eq(p,a))).join("");
+    drawPairing({board:l?d.switched:t,title:l?"变换后的矩阵":"调整时间",labels:l,M,edges,alert,here:alert,X,Y,letters:l?"W′":"T"});
+    $("jobRoute").innerHTML=cyc||full?"":p.map((x,i)=>(i?'<span class="jobCost">'+t[p[i-1]][x]+'</span>':"")+
+      (fig?'<span class="jobPart">'+J(x)+'</span>':b("job",i,J(x),i===pick))).join("");
+    tools.innerHTML=fig?"":pairStep(cur,paths.length);
+    if(cyc){
+      rows.push("有向圈　"+J(1)+" → "+J(4)+" → "+J(1),"匹配的权　"+M.reduce((s,[i,j])=>s+t[i][j],0));
+      caption.textContent="虚线标出有向圈对应的两条匹配边。";
+    }else if(fig){
+      rows.push("W′ 下的权　"+M.reduce((s,[i,j])=>s+d.switched[i][j],0)+"　 W 下的权　"+M.reduce((s,[i,j])=>s+t[i][j],0));
+      const diff=d.drawn.filter(e=>!edges.some(a=>eq(a,e)));
+      rows.push("等子图　"+edges.length+" 条边"+(diff.length?"　"+X(1)+Y(2)+" 不在等子图中":""));
+      caption.textContent=(full?"删去 "+X(4)+Y(1)+" 后得到末件为 5 的顺序。":"")+
+        "边框标出等子图中的边，底色标出匹配。虚线表示不在等子图中的匹配边。";
+    }else{
+      rows.push("用时　"+M.map(([i,j])=>t[i][j]).join(" + ")+" = "+item[1]+" 分钟","最短时间　"+paths[0][1]+" 分钟");
+      if(alert.length)rows.push("图 D 中没有弧 "+alert.map(([i,j])=>J(i)+"→"+J(j)).join("、"));
+      caption.textContent="依次选中两个零件，即可交换它们的位置。边框标出图 D 的弧，底色标出加工顺序中相继加工的两件。";
+    }
+    info.innerHTML=rows.map(s=>"<div>"+s+"</div>").join("");
+  }
+  if(id==="ex-5.4.4")go(d.book[2]);
+  sel.onchange=()=>{f=+sel.value;pick=-1;cur=mode=option=0;draw();};
+  pairClick((k,v)=>{
+    if(k==="job"){
+      if(pick===-1)pick=v;
+      else{
+        const a=list()[cur][0].slice();
+        [a[pick],a[v]]=[a[v],a[pick]];
+        go(a);pick=-1;
+      }
+    }else{
+      pick=-1;
+      if(k==="step")cur=v;
+      if(k==="mode"){mode=v;cur=0;}
+      if(k==="option")option=v;
+      if(k==="label")label=v;
+      if(k==="example")go(d.book[v]);
+      if(k==="best")go(d.tables[f].best[v]);
+    }
+    draw();
+  });
+  draw();
+}
+function initStable(id){
+  const {stable:d,assignment:a}=db.matching,sel=$("pairSelect"),tools=$("assignTools"),info=$("assignInfo");
+  const b=pairButton,X=i=>"x"+"₁₂₃₄₅"[i],Y=i=>"y"+"₁₂₃₄₅"[i],w=a.cases[0].board;
+  let f=["text-5.4-stable","algorithm-5.4-deferred"].includes(id)?3:id==="text-5.4-ties"?1:0,cur=0,issue=0,strong=0;
+  sel.value=f;
+  const opts=()=>d.pairs.filter(q=>f===1?!q.both.length:f===2?q.score===14:true)
+    .sort((i,j)=>i.p.join().localeCompare(j.p.join()));
+  function chosen(p){cur=opts().findIndex(q=>q.p.join()===p.join());}
+  function draw(){
+    const sim=f===3,q=sim?null:opts()[cur],step=sim?d.run[cur]:null,rows=[];
+    const M=sim?step[1]:q.p.map((j,i)=>[i,j]),issues=sim?[]:strong?q.either:q.both;
+    const eq=(p,r)=>p[0]===r[0]&&p[1]===r[1];
+    const alert=sim?(M.some(e=>eq(e,step[0]))?[]:[step[0]]):issues.slice(issue,issue+1);
+    $("pairMode").innerHTML=sim?"":["弱稳定","强稳定"].map((s,i)=>b("rule",i,s,strong===i)).join("");
+    $("assignTabs").innerHTML=sim?"":b("preset",0,"教材方案",q.p.join()===a.book[0].join())+
+      b("preset",1,"程序所得方案",q.p.join()===d.result.join());
+    drawPairing({board:w,title:"心仪矩阵",M,alert,here:sim?[step[0]]:alert,X,Y,letters:"W"});
+    tools.innerHTML=pairStep(cur,sim?d.run.length:opts().length,sim);
+    const vis=$("jobRoute");
+    vis.innerHTML="";
+    if(sim){
+      const [i,j]=step[0],old=cur&&d.run[cur-1][1].find(e=>e[1]===j);
+      const result=alert.length?"拒绝":old?"改选":"暂时接受";
+      rows.push(X(i)+" 向 "+Y(j)+" 提出请求　"+Y(j)+result,"当前匹配　"+M.length+" 对");
+      if(cur===d.run.length-1)rows.push("弱稳定　总分　"+w.reduce((s,row,x)=>s+row[d.result[x]],0));
+      tools.querySelectorAll("button")[1].disabled=cur===0;
+      tools.querySelectorAll("button")[2].disabled=cur===d.run.length-1;
+    }else{
+      rows.push("总分　"+q.score+"　"+(issues.length?"不满足":"满足")+(strong?"强稳定":"弱稳定")+"条件");
+      if(issues.length){
+        const [i,j]=issues[issue],z=q.p.indexOf(j);
+        vis.innerHTML=issues.map(([x,y],m)=>b("block",m,X(x)+" "+Y(y),m===issue)).join("");
+        rows.push(q.both.some(e=>eq(e,[i,j]))?"双方都严格改善":"一方严格改善，另一方无差别",
+          X(i)+"　"+w[i][q.p[i]]+" → "+w[i][j]+"　　 "+Y(j)+"　"+w[z][j]+" → "+w[i][j]);
+      }
+    }
+    info.innerHTML=rows.map(s=>"<div>"+s+"</div>").join("");
+    $("assignCaption").textContent="双方共用教材的同一张评分表，均以分数较高者为优。"+
+      (sim?"圈出正在处理的请求，虚线表示拒绝。":issues.length?"选取上方的一对顶点，查看双方改配前后的评分。":"");
+  }
+  if(!f)chosen(a.book[0]);
+  sel.onchange=()=>{f=+sel.value;cur=issue=strong=0;draw();};
+  pairClick((k,v)=>{
+    if(k==="rule"){strong=v;issue=0;}
+    if(k==="block")issue=v;
+    if(k==="step"){cur=v;issue=0;}
+    if(k==="preset"){f=0;sel.value=f;chosen(v?d.result:a.book[0]);issue=0;}
+    draw();
+  });
+  draw();
+}
+
 function assignmentPanel(){
   return '<figure class="viz" id="assignPanel"><div class="vizBar"><select aria-label="矩阵" id="assignCase">'+
     ["图 5.16 与图 5.17","习题 5.4.3 的矩阵 W","习题 5.4.3 的矩阵 W′","习题 5.4.4","习题 5.4.5 的矩阵 A","习题 5.4.5 的矩阵 B"]
@@ -4391,7 +4561,8 @@ function renderDetail() {
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
     (Object.hasOwn(boardViews,r.id)?dominoPanel():"")+
-    (r.section==="5.4"&&r.state!=="indexed"?assignmentPanel():"")+
+    (r.section==="5.4"&&r.state!=="indexed"?(scheduleIds.has(r.id)||marriageIds.has(r.id)?
+      pairingPanel(marriageIds.has(r.id)):assignmentPanel()):"")+
     (Object.hasOwn(matchViews,r.id)?matchPanel():"")+
     (Object.hasOwn(descentViews,r.id)?descentPanel(descentViews[r.id]):"")+
     (levelViews.has(r.id)?levelPanel():"")+
@@ -4433,7 +4604,8 @@ function renderDetail() {
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
   if($("dominoPanel"))initDomino(r.id);
-  if($("assignPanel"))initAssignment(r.id);
+  if($("pairSelect"))(marriageIds.has(r.id)?initStable:initJobs)(r.id);
+  else if($("assignPanel"))initAssignment(r.id);
   if($("matchPanel"))initMatch(r.id);
   if($("descentPanel"))initDescent(descentViews[r.id]);
   if($("levelPanel"))initLevels();
