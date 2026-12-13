@@ -17,6 +17,16 @@
 
 每个声明都可以展开查看完整类型和公理依赖。源码链接定位到生成网页时的提交和行号。单独复制的片段可能依赖所在文件的导入、变量和命名空间。
 
+## 第 4.7 节的方化矩形
+
+[习题 4.7.3](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-4.7.3) 给出了 Dehn 定理的证明。习题后的括注还提到 Sprague 定理。点击[完美方化的充要条件](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-sprague)，可以逐步查看证明中用到的拼接。图中每个小正方形都可点选，也可以按边长从小到大依次查看。
+
+图 4.29 至图 4.31 的坐标按教材重建。另三个历史例子的边长取自 Stuart E. Anderson [论文的图 4 和图 5](https://squaring.net/downloads/cpss.pdf#page=7)及[25 阶简单完美正方形数据表](https://squaring.net/sq/ss/spss/o25/spsso25.txt)中的 503A。数据表采用整数边长。为得到第 205 页所写的尺寸，项目将 Wilson 的例子按 112/503 缩放。
+
+项目借鉴了 [Sprague 的拼接方法](https://djm.cc/sprague.pdf)，另选了四个起始剖分。两种矩形取自 [David Moews 的数据表](https://djm.cc/simple-perfect-rects-to-16.txt)，将 14 阶的 205×126 矩形放大 4 倍，使它与 16 阶的 820×504 矩形同样大。另两种正方形分别取自 [22 阶表](https://squaring.net/sq/ss/spss/o22/spsso22.txt)中边长为 154、首行边长为 61、52、41 的剖分和 [24 阶表](https://squaring.net/sq/ss/spss/o24/spsso24.txt)中边长为 253、首行边长为 104、77、72 的剖分。
+
+按表中次序，每次把下一个正方形放在尚未覆盖部分的最上方，若有多个位置就取最左边的一个。[坐标表](XuGraph/Chapter04/SpragueData.lean)直接存入项目。Lean 检查每个小正方形的位置、边长和整个剖分的覆盖关系。[拼接证明](XuGraph/Chapter04/SpragueSquares.lean)适用于任意步数，网页只演示前几步。构建不需要下载上述数据。
+
 ## 怎样理解进度
 
 | 标记 | 含义 |

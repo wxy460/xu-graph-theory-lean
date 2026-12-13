@@ -890,3 +890,24 @@
 #postGraph .outside:hover,#postGraph .walked:hover{opacity:1}
 #postCircles select{font-variant-numeric:tabular-nums}
 @container(max-width:400px){#postCircles select{font-size:13px;padding:4px 2px}}
+
+#tilePanel [hidden]{display:none}
+#tileSteps{margin-top:8px;font-size:14px}
+#tilePlot{max-width:451px;margin:10px auto}
+#tilePlot svg{display:block;width:100%;overflow:hidden}
+#tilePlot g{cursor:pointer}
+#tilePlot rect{fill:var(--side);stroke:var(--minor);stroke-width:1.2}
+#tilePlot g:nth-child(3n+1) rect{fill:var(--tint)}
+#tilePlot g:nth-child(3n) rect{fill:var(--surface)}
+#tilePlot g.focused rect,#tilePlot g:hover rect{fill:var(--gold)}
+#tilePlot text{text-anchor:middle;dominant-baseline:central;fill:var(--ink);font-family:var(--mono);pointer-events:none}
+#tilePlot .focused text{fill:var(--warn);font-weight:700}
+#tilePlot .locator,#tilePlot circle{fill:none;stroke:var(--warn);stroke-width:2.4;pointer-events:none}
+#tilePlot circle{stroke-width:1.5;stroke-dasharray:3 2}
+#tileRead{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 17px;border-radius:6px;padding:9px;background:var(--code);font-size:14px;font-variant-numeric:tabular-nums}
+#tileRead b{color:var(--accent)}
+.tileCounts>div{overflow-x:auto}
+.tileCounts table{width:100%;text-align:center;border-collapse:collapse;white-space:nowrap}
+.tileCounts td,.tileCounts th{padding:5px 8px;border:1px solid var(--border)}
+.tileCounts th{background:var(--tint);color:var(--accent)}
+@container(max-width:360px){#tilePanel .vizBar :is(select,button){font-size:13px;padding:5px 6px}}

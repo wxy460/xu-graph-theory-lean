@@ -26,6 +26,25 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_squared_rectangles(self):
+        data = self.db["flows"]["tiling"]
+        spec = [(33, 32, 9), (112, 112, 21), (69, 61, 9), (4205, 4205, 55),
+                (608, 608, 26), (503, 503, 25), (820, 504, 14), (820, 504, 16),
+                (154, 154, 22), (253, 253, 24)]
+        examples = data["figures"] + data["seeds"]
+        self.assertEqual(len(examples), len(spec))
+        for item, (w, h, n) in zip(examples, spec):
+            tiles = item["pieces"]
+            self.assertEqual((item["w"], item["h"], len(tiles)), (w, h, n))
+            self.assertEqual(len({s for _, _, s in tiles}), n)
+            self.assertEqual(sum(s*s for _, _, s in tiles), w*h)
+            for x, y, s in tiles:
+                self.assertTrue(0 <= x < x+s <= w and 0 <= y < y+s <= h)
+            for (x, y, s), (u, v, t) in itertools.combinations(tiles, 2):
+                self.assertTrue(x+s <= u or u+t <= x or y+s <= v or v+t <= y)
+        self.assertEqual([p[0] for p in data["counts"][0]], list(range(9, 19)))
+        self.assertEqual([p[0] for p in data["counts"][1]], list(range(21, 32)))
+
     def test_fleury_choices(self):
         data = self.db["flows"]["post"]["fleury"]
         edges, steps = data["ends"], data["steps"]

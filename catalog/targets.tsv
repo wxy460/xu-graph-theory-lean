@@ -1122,21 +1122,35 @@ problem-4.6.2	4.6	203	习题	4.6.2	用支撑外向树构造 Euler 有向回	以 
 problem-4.6.3	4.6	203	习题	4.6.3	求有向图的最优邮路	原图 10 条弧的权之和为 21。新增 9 条弧的总权为 16，所得邮路总权为 37。由顶点势给出的下界也是 37，故此邮路最优。	Xu.Exercise463.D Xu.Exercise463.w Xu.Exercise463.n Xu.Exercise463.tour Xu.Exercise463.totals Xu.Exercise463.result Xu.DGraph.post_certificate	proved
 problem-4.6.4	4.6	203	习题	4.6.4	无向图最优邮路的判据	在各边权均为正的有限连通无向图中，邮路最优当且仅当每条边至多走两次，且每个圈中重复边的权之和不超过该圈总权的一半。下图用习题 4.6.5 的邮路逐圈核对第二个条件。	Xu.UGraph.repeatedEdges Xu.UGraph.CycleHalf Xu.UGraph.guan_criterion	proved
 problem-4.6.5	4.6	203	习题	4.6.5	求无向图的最优邮路	只有 x₁ 和 x₆ 是奇度点。图中 11 条边的权之和为 31。依次连接 x₁、x₅、x₃、x₆ 的三条边各多走一次，增加的权为 1+3+2=6。由顶点势给出的下界也是 6，故最优邮路的总权为 37。	Xu.Exercise465.D Xu.Exercise465.w Xu.Exercise465.price Xu.Exercise465.tour Xu.Exercise465.extra Xu.Exercise465.pair Xu.Exercise465.totals Xu.Exercise465.lower Xu.Exercise465.result	proved
-def-4.7-p204-1	4.7	204	术语		方化矩形			indexed
-def-4.7-p204-2	4.7	204	术语		方化矩形的阶			indexed
-def-4.7-p204-3	4.7	204	术语		复合与简单方化矩形			indexed
-def-4.7-p204-4	4.7	204	术语		完美方化矩形			indexed
+def-4.7-p204-1	4.7	204	术语		方化矩形	将矩形剖分为有限个正方形，至少两个。取矩形左上角为原点，向右、向下为坐标轴正方向。原矩形和各小正方形均计入左边和上边，不计入右边和下边。按此约定，原矩形中的每一点恰好属于一个小正方形。	Xu.Tiling.Tile Xu.Tiling.Tile.Inside Xu.Tiling.Tile.Fits Xu.Tiling.Cover Xu.Tiling.Tiles Xu.Tiling.Tiles.unique Xu.Tiling.Tiles.disjoint Xu.Tiling.Squared Xu.Tiling.Squared.IsSquare Xu.Tiling.Squared.area	defined
+def-4.7-p204-2	4.7	204	术语		方化矩形的阶	剖分所得的小正方形的个数。改变整个图形的尺度不改变阶。	Xu.Tiling.Squared.order	defined
+def-4.7-p204-3	4.7	204	术语		复合与简单方化矩形	若能从全部小正方形中选出至少两个但不全选，且它们在原位置恰好构成一个矩形，则称原剖分为复合的，否则称为简单的。两个正方形拼成的矩形按此定义是简单的。	Xu.Tiling.Squared.Compound Xu.Tiling.Squared.Simple Xu.Tiling.NoInnerCorners Xu.Tiling.Squared.simple_of_corners Xu.Tiling.Squared.two_simple	defined
+def-4.7-p204-4	4.7	204	术语		完美方化矩形	任意两个不同的小正方形的边长都不相等。比较剖分时，允许统一缩放、旋转和翻转。	Xu.Tiling.Squared.Perfect Xu.Tiling.Squared.Similar Xu.Tiling.Squared.scale Xu.Tiling.Squared.Perfect.scale	defined
+text-4.7-figure429	4.7	204	正文		图 4.29 中的 33×32 简单完美矩形	这 9 个小正方形的边长分别为 1、4、7、8、9、10、14、15、18，恰好拼成 33×32 的矩形。剖分既简单又完美。核验覆盖时，只需检查各个角点处的等式。	Xu.Figure429.pieces Xu.Figure429.certificate Xu.Figure429.rectangle Xu.Figure429.dimensions Xu.Figure429.perfect Xu.Figure429.simple Xu.Tiling.Certificate Xu.Tiling.certified Xu.Tiling.grid_perfect Xu.Tiling.grid_simple	proved
+text-4.7-table42	4.7	204	正文		表 4.2 中 9 至 18 阶简单完美矩形的数目	按相似关系计数。此处按简单完美矩形理解表 4.2，已录入 9 至 18 阶的数目并写出对应命题，尚未证明这些数目。	Xu.Tiling.table42 Xu.Tiling.Squared.Count Xu.Tiling.Squared.RectangleCounts	stated
+text-4.7-sprague55	4.7	204	正文		边长为 4205 的 55 阶完美正方形	Sprague 的剖分由 55 个边长互异的小正方形组成，外面的大正方形边长为 4205。	Xu.Sprague55.pieces Xu.Sprague55.certificate Xu.Sprague55.rectangle Xu.Sprague55.perfect Xu.Sprague55.dimensions	proved
+text-4.7-tutte26	4.7	205	正文		边长为 608 的 26 阶完美正方形	Tutte 的剖分由 26 个边长互异的小正方形组成，外面的大正方形边长为 608。	Xu.Tutte26.pieces Xu.Tutte26.certificate Xu.Tutte26.rectangle Xu.Tutte26.perfect Xu.Tutte26.dimensions	proved
+text-4.7-wilson25	4.7	205	正文		25 阶完美正方形的两种尺度	公开数据表中 Wilson 的 25 阶简单完美正方形边长为 503。将各边长同乘 112/503，即得与正文所述尺寸相同的 25 阶完美正方形。此时小正方形的边长不再全是整数。	Xu.Wilson25.pieces Xu.Wilson25.certificate Xu.Wilson25.rectangle Xu.Wilson25.perfect Xu.Wilson25.simple Xu.Wilson25.dimensions Xu.Wilson25.scaled Xu.Wilson25.scaled_dimensions	proved
+text-4.7-figure430	4.7	205	正文		图 4.30 中的 21 阶简单完美正方形	21 个边长互异的小正方形恰好拼成一个边长为 112 的正方形。这是一个简单剖分。	Xu.Figure430.pieces Xu.Figure430.certificate Xu.Figure430.rectangle Xu.Figure430.dimensions Xu.Figure430.perfect Xu.Figure430.simple	proved
+text-4.7-minimum	4.7	205	正文		完美正方形的最低阶及该阶剖分的唯一性	图 4.30 给出了 21 阶的例子。所有完美正方形的阶都至少为 21，以及任一 21 阶完美正方形都与图 4.30 相似，这两个命题尚待证明。	Xu.Tiling.Squared.LeastPerfectSquare Xu.Tiling.Squared.UniquePerfectSquare	stated
+text-4.7-table43	4.7	205	正文		表 4.3 中简单完美正方形的数目	按相似关系计数。已录入 21 至 31 阶简单完美正方形的数目并写出对应命题，尚未证明这些数目。	Xu.Tiling.table43 Xu.Tiling.Squared.Count Xu.Tiling.Squared.SquareCounts	stated
 thm-4.7.1	4.7	206	定理	4.7.1	方化矩形与 3 连通平面图			indexed
+text-4.7-figure431	4.7	206	正文		图 4.31(a) 中的 69×61 简单完美矩形	9 个小正方形的边长分别为 2、5、7、9、16、25、28、33、36。它们拼成的矩形宽 69、高 61，剖分既简单又完美。	Xu.Figure431.pieces Xu.Figure431.certificate Xu.Figure431.rectangle Xu.Figure431.dimensions Xu.Figure431.perfect Xu.Figure431.simple	proved
 ex-4.7	4.7	207	例	4.7	利用水平图构造方化矩形			indexed
 def-4.7-p209-1	4.7	209	术语		完美等边三角形			indexed
 def-4.7-p209-2	4.7	209	术语		完美立方体			indexed
-problem-4.7.1	4.7	209	习题	4.7.1				indexed
-problem-4.7.2	4.7	209	习题	4.7.2				indexed
-problem-4.7.3	4.7	209	习题	4.7.3				indexed
-problem-4.7.4	4.7	209	习题	4.7.4				indexed
-problem-4.7.5	4.7	209	习题	4.7.5				indexed
-problem-4.7.6	4.7	209	习题	4.7.6				indexed
-problem-4.7.7	4.7	209	习题	4.7.7				indexed
+text-4.7-sprague	4.7	209	正文		完美方化的充要条件	宽和高均为正的矩形能被完美方化，当且仅当宽与高之比为有理数。充分性的证明先把矩形划分为相同大小的正方形，再逐个完美方化，每次避开之前已使用的所有小正方形的边长。	Xu.Sprague.sprague Xu.Sprague.avoid Xu.Tiling.PerfectSize Xu.Tiling.Avoids Xu.Tiling.Avoids.sprague Xu.Tiling.Avoids.commensurable Xu.Tiling.Avoids.grid Xu.Tiling.Avoids.copies Xu.Tiling.Avoids.beside Xu.Tiling.Avoids.perfect	proved
+text-4.7-dehn	4.7	209	补充		小正方形的边长与原矩形的高之比	任一小正方形的边长与原矩形的高之比也是有理数。若从实数到实数的有理数域上线性映射 f 把矩形的高映到 0，则对各小正方形边长 sᵢ 有 ∑ᵢ f(sᵢ)²=0，故每个 f(sᵢ) 都是 0。	Xu.Tiling.Squared.rational_sides Xu.Tiling.Tiles.piece_ratio	proved
+text-4.7-seeds	4.7	209	补充		拼接时用到的四种剖分	取同为 820×504 的两种完美剖分，分别含 14 个和 16 个小正方形。另取边长分别为 154 和 253 的两个完美正方形，分别为 22 阶和 24 阶。	Xu.Sprague.SeedA.pieces Xu.Sprague.SeedA.dimensions Xu.Sprague.SeedA.certificate Xu.Sprague.SeedA.perfect Xu.Sprague.SeedB.pieces Xu.Sprague.SeedB.dimensions Xu.Sprague.SeedB.certificate Xu.Sprague.SeedB.perfect Xu.Sprague.SeedC.pieces Xu.Sprague.SeedC.dimensions Xu.Sprague.SeedC.certificate Xu.Sprague.SeedC.perfect Xu.Sprague.SeedD.pieces Xu.Sprague.SeedD.dimensions Xu.Sprague.SeedD.certificate Xu.Sprague.SeedD.perfect Xu.Sprague.seeds	proved
+text-4.7-scales	4.7	209	补充		两组剖分中的小正方形边长互异	从两种 820×504 的剖分出发。每一步把宽 W、高 H 的两个矩形分别转置，在右边各拼上一个边长为 W 的正方形，分别采用 22 阶和 24 阶剖分。新矩形的宽为 W+H，高为 W。两个矩形中所有小正方形的边长仍互不相同。	Xu.Sprague.first_panel Xu.Sprague.second_panel Xu.Sprague.assemble Xu.Sprague.panels_separate Xu.Sprague.no_collision Xu.Sprague.no_initial_collision Xu.Sprague.bounds Xu.Sprague.scale_checks Xu.Sprague.start_checks Xu.Tiling.Paved.beside Xu.Tiling.Paved.flip Xu.Tiling.Paved.above Xu.Tiling.Paved.scale	proved
+text-4.7-pool	4.7	209	补充		怎样避开指定的有限多个边长	在第 n 步的两个矩形旁分别拼上边长为 H 和 W 的两个正方形，拼成边长为 W+H 的正方形，再把它缩放成单位正方形。对于任一指定的边长，只有有限多个 n 会用到它。因此可同时避开任意有限多个边长。	Xu.Sprague.large Xu.Sprague.form Xu.Sprague.gap Xu.Sprague.ratio_unique Xu.Sprague.unique_match Xu.Sprague.finite_bad Xu.Sprague.avoid	proved
+problem-4.7.1	4.7	209	习题	4.7.1	水平剖分线之间的流			indexed
+problem-4.7.2	4.7	209	习题	4.7.2	解图 4.32(b) 的方程并还原矩形			indexed
+problem-4.7.3	4.7	209	习题	4.7.3	方化矩形的长宽比	方化矩形的宽与高之比为有理数。设宽为 w、高为 h，小正方形边长为 sᵢ。任取两个从实数到实数的有理数域上线性映射 f、g，有 ∑ᵢ f(sᵢ)g(sᵢ)=f(w)g(h)。交换 f、g 后左端不变，由此推出 w、h 在有理数域上线性相关。	Xu.Tiling.Squared.dehn Xu.Tiling.Tiles.rational Xu.Tiling.Cover.dehn Xu.Tiling.Cover.commute Xu.Tiling.ratio_of_annihilators Xu.Tiling.integrate_bands	proved
+problem-4.7.4	4.7	209	习题	4.7.4	完美方化矩形的最低阶			indexed
+problem-4.7.5	4.7	209	习题	4.7.5	构造另一个 9 阶简单完美矩形	取图 4.31(a) 的剖分即可。它与图 4.29 都是 9 阶简单完美矩形，但长宽比分别为 69/61 和 33/32，两者不相似。	Xu.Tiling.Squared.two_nines Xu.Figure431.pieces Xu.Figure431.dimensions Xu.Figure431.simple Xu.Figure431.perfect Xu.Figure429.dimensions	proved
+problem-4.7.6	4.7	209	习题	4.7.6	不存在完美等边三角形			indexed
+problem-4.7.7	4.7	209	习题	4.7.7	不存在完美立方体			indexed
 def-5.1-p213-1	5.1	213	术语		匹配	在无环图中取非空边集，要求其中任意两条不同边都没有公共端点。保留教材对非空性的要求。	Xu.UGraph.Loopless Xu.UGraph.Matching	defined
 def-5.1-p213-2	5.1	213	术语		饱和点	与匹配中的某条边关联的顶点。	Xu.UGraph.Saturated	defined
 def-5.1-p213-3	5.1	213	术语		非饱和点			indexed

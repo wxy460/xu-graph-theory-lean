@@ -1364,6 +1364,108 @@ const packingViews=new Set(["thm-4.2.1","eq-4.2.1","eq-4.2.2","eq-4.2.3","text-4
 const labelViews=new Set(["ex-4.4.1","ex-4.4.2","text-4.4-early","text-4.4-queue","text-4.4-stamp",
   "text-4.4-table","text-4.4-backtrack","text-4.4-capacity","text-4.4-increase","def-4.4-p187-1",
   "thm-4.4.1","thm-4.4.2","eq-4.4.1","problem-4.4.1","problem-4.4.2","problem-4.4.3"]);
+const tileViews={
+  "def-4.7-p204-1":0,"def-4.7-p204-2":0,"def-4.7-p204-3":1,"def-4.7-p204-4":2,
+  "text-4.7-figure429":0,"text-4.7-figure430":1,"text-4.7-figure431":2,"text-4.7-minimum":1,
+  "text-4.7-sprague55":3,"text-4.7-tutte26":4,"text-4.7-wilson25":5,
+  "text-4.7-seeds":6,"text-4.7-scales":10,"text-4.7-pool":10,"text-4.7-sprague":10,
+  "text-4.7-dehn":2,"problem-4.7.3":10,"problem-4.7.5":2
+};
+function tileTable(id){
+  const rows=db.flows.tiling.counts[id.endsWith("42")?0:1];
+  return '<figure class="viz tileCounts"><div><table>'+["阶数","数目"].map((s,i)=>
+    '<tr><th scope="row">'+s+'</th>'+rows.map(v=>'<td>'+v[i]+'</td>').join("")+'</tr>').join("")+
+    '</table></div><figcaption>按教材表格列出，未核验计数。</figcaption></figure>';
+}
+function tilePanel(){
+  const labels=["图 4.29 · 33 × 32","图 4.30 · 112 × 112","图 4.31(a) · 69 × 61","Sprague · 55 阶",
+    "Tutte · 26 阶","Wilson · 25 阶","820 × 504 · 14 阶","820 × 504 · 16 阶","154 × 154 · 22 阶",
+    "253 × 253 · 24 阶","逐步拼接"];
+  return '<figure id="tilePanel" class="viz"><div class="vizBar"><select id="tileFigure" aria-label="选择剖分">'+
+    labels.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join("")+'</select>'+
+    '<button id="tileZoom" aria-pressed="false">放大选中部分</button></div>'+
+    '<div id="tileSteps" class="vizBar"><button id="tilePrev">上一步</button><b id="tileStep"></b>'+
+    '<button id="tileNext">下一步</button></div><div id="tilePlot"></div><div class="vizBar">'+
+    '<button id="tileBefore">上一个</button><select id="tileIndex" aria-label="按边长选择"></select>'+
+    '<button id="tileAfter">下一个</button></div><div id="tileRead" aria-live="polite"></div>'+
+    '<figcaption id="tileHint"></figcaption></figure>';
+}
+function tileAssembly(seeds,n){
+  const d=3542;
+  const scale=(pieces,k)=>pieces.map(p=>p.map(v=>v*k));
+  const flip=ps=>ps.map(([x,y,s])=>[y,x,s]);
+  const move=(ps,a,b)=>ps.map(([x,y,s])=>[x+a,y+b,s]);
+  let {w,h}=seeds[0], [a,b]=seeds.slice(0,2).map(t=>scale(t.pieces,d));
+  for(let i=0;i<n;i++){
+    const grow=(ps,t)=>flip(ps).concat(move(scale(t.pieces,w*(d/t.w)),d*h,0));
+    a=grow(a,seeds[2]);
+    b=grow(b,seeds[3]);
+    [w,h]=[w+h,w];
+  }
+  const W=w*d,H=h*d;
+  return {w:W+H,h:W+H,d,pieces:a.concat([[W,0,H],[0,H,W]],move(flip(b),W,H))};
+}
+function initTiles(id){
+  const {figures,seeds}=db.flows.tiling;
+  const sel=$("tileFigure"),idx=$("tileIndex"),plot=$("tilePlot");
+  const gcd=(a,b)=>b?gcd(b,a%b):a;
+  let n=1,zoom=false,tiling,sorted;
+  sel.value=String(tileViews[id]);
+  function show(){
+    const {w,h,pieces,d=1}=tiling,i=+idx.value,[x,y,s]=pieces[i];
+    const val=(a,b=d)=>a%b===0?String(a/b):(a/gcd(a,b))+"/"+(b/gcd(a,b));
+    const a=Math.max(w,h),span=Math.min(a,Math.min(3.5*s,1.65*s+.08*a)),pad=(zoom?span:a)/120;
+    const lo=(m,v)=>Math.max(0,Math.min(v+(s-span)/2,Math.max(m-span,0)));
+    const view=zoom?[lo(w,x),lo(h,y),Math.min(span,w),Math.min(span,h)]:[0,0,w,h];
+    const [l,t,vw,vh]=view,scale=Math.max(vw,vh),px=v=>512*v/scale;
+    const label=([u,v,z],j)=>{
+      if(u+z<l||u>l+vw||v+z<t||v>t+vh)return "";
+      const name=val(z),font=Math.min(scale/23,z*1.2/(name.length+1));
+      const can=font>scale/41&&u+z/2>=l&&u+z/2<=l+vw&&v+z/2>=t&&v+z/2<=t+vh;
+      return '<g data-square="'+j+'" data-coords="'+[u,v,z].join(",")+'" class="'+(i===j?"focused":"")+'"><title>边长 '+name+' · ('+val(u)+', '+val(v)+')</title>'+
+        '<rect x="'+px(u-l)+'" y="'+px(v-t)+'" width="'+px(z)+'" height="'+px(z)+'" vector-effect="non-scaling-stroke"/>'+
+        (can?'<text x="'+px(u+z/2-l)+'" y="'+px(v+z/2-t)+'" font-size="'+px(font)+'">'+name+'</text>':"")+'</g>';
+    };
+    plot.innerHTML='<svg role="img" aria-label="'+sel.selectedOptions[0].textContent+'" viewBox="'+
+      [-pad,-pad,vw+2*pad,vh+2*pad].map(px).join(" ")+'">'+pieces.map(label).join("")+
+      '<rect class="locator" x="'+px(x-l)+'" y="'+px(y-t)+'" width="'+px(s)+'" height="'+px(s)+'" vector-effect="non-scaling-stroke"/>'+
+      (s<scale/25?'<circle cx="'+px(x+s/2-l)+'" cy="'+px(y+s/2-t)+'" r="'+px(scale/38)+'" vector-effect="non-scaling-stroke"/>':"")+'</svg>';
+    $("tileZoom").textContent=zoom?"恢复全图":"放大选中部分";
+    $("tileZoom").setAttribute("aria-pressed",String(zoom));
+    const metrics=[["阶",pieces.length],["宽 × 高",val(w)+" × "+val(h)],["边长",val(s)],
+      ["左上角","("+val(x)+", "+val(y)+")"],["面积之和",val(pieces.reduce((a,p)=>a+p[2]**2,0),d*d)]];
+    $("tileRead").innerHTML=metrics.map(([k,v])=>'<span>'+k+' <b>'+v+'</b></span>').join("");
+    $("tileHint").textContent=(+sel.value===10?"上方和下方各有一个矩形，分别补上一个正方形。为了便于比较，图中保留了缩放为单位正方形之前的尺寸。":"")+
+      "左上角为原点，横坐标向右增大，纵坐标向下增大。点选正方形查看边长和位置。";
+  }
+  function load(){
+    const i=+sel.value;
+    tiling=i===10?tileAssembly(seeds,n):[...figures,...seeds][i];
+    $("tileSteps").hidden=i!==10;
+    $("tileStep").textContent="第 "+n+" 步";
+    $("tilePrev").disabled=n===0;
+    $("tileNext").disabled=n===6;
+    const {pieces,d=1}=tiling;
+    sorted=pieces.map((_,j)=>j).sort((a,b)=>pieces[a][2]-pieces[b][2]);
+    idx.innerHTML=sorted.map(j=>{
+      const s=pieces[j][2],f=gcd(s,d);
+      return '<option value="'+j+'">边长 '+(s/f)+(f===d?"":"/"+(d/f))+'</option>';
+    }).join("");
+    zoom=false;
+    show();
+  }
+  const jump=step=>{idx.selectedIndex=(idx.selectedIndex+step+sorted.length)%sorted.length;show();};
+  plot.onclick=e=>{const g=e.target.closest("[data-square]");if(g){idx.value=g.dataset.square;show();}};
+  $("tileZoom").onclick=()=>{zoom=!zoom;show();};
+  $("tilePrev").onclick=()=>{n--;load();};
+  $("tileNext").onclick=()=>{n++;load();};
+  $("tileBefore").onclick=()=>jump(-1);
+  $("tileAfter").onclick=()=>jump(1);
+  sel.onchange=load;
+  idx.onchange=show;
+  load();
+}
+
 const postViews=new Set(["thm-4.6.1","ex-4.6.1","def-4.6-p198-4","problem-4.6.2","ex-4.6.2",
   "text-4.6-figure423","text-4.6-figure425","text-4.6-figure426","text-4.6-figure427","text-4.6-counts",
   "problem-4.6.3","text-4.6-pieces","def-4.6-p200-1","def-4.6-p201-1","text-4.6-copies"]);
@@ -3415,6 +3517,8 @@ function renderDetail() {
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
+    (Object.hasOwn(tileViews,r.id)?tilePanel():"")+
+    (["text-4.7-table42","text-4.7-table43"].includes(r.id)?tileTable(r.id):"")+
     ((postViews.has(r.id)||undirectedMailViews.has(r.id))?postPanel():"")+
     (priceViews.has(r.id)?pricePanel():"")+
     (sequenceViews.has(r.id)?sequencePanel():"")+
@@ -3450,6 +3554,7 @@ function renderDetail() {
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
+  if($("tilePanel"))initTiles(r.id);
   if($("postPanel"))(undirectedMailViews.has(r.id)?initUndirectedPost:initPost)(r.id);
   if($("pricePanel"))initPrices(r.id);
   if($("sequencePanel"))initSequence(r.id);

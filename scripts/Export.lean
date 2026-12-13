@@ -580,8 +580,22 @@ def postmen : Json := Json.mkObj [
   ("extra",postalData Exercise463.D Exercise463.w Exercise463.n Exercise463.π Exercise463.tour),
   ("paths",toJson (Figure423.paths.map fun p => p.path.edges.map Fin.val))]
 
+def tileData {n : ℕ} (w h : ℕ) (p : Fin n → Xu.Tiling.Piece) : Json :=
+  Json.mkObj [("w",toJson w),("h",toJson h),
+    ("pieces",toJson (List.ofFn fun i => [(p i).x,(p i).y,(p i).s]))]
+
+open Xu in
+def tilingExamples : Json := Json.mkObj [
+  ("figures",Json.arr #[tileData 33 32 Figure429.pieces, tileData 112 112 Figure430.pieces,
+    tileData 69 61 Figure431.pieces, tileData 4205 4205 Sprague55.pieces,
+    tileData 608 608 Tutte26.pieces, tileData 503 503 Wilson25.pieces]),
+  ("seeds",Json.arr #[tileData 820 504 Sprague.SeedA.pieces, tileData 820 504 Sprague.SeedB.pieces,
+    tileData 154 154 Sprague.SeedC.pieces, tileData 253 253 Sprague.SeedD.pieces]),
+  ("counts",toJson [Tiling.table42, Tiling.table43])]
+
 open Xu in
 def flowExamples : Json := Json.mkObj [
+  ("tiling",tilingExamples),
   ("post",postmen),
   ("prices",Json.mkObj [
     ("example",costsData Figure419.T Figure419.b Figure419.π (some Figure419.book)
