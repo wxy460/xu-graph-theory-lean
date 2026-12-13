@@ -1313,3 +1313,24 @@
 @media(prefers-color-scheme:dark){#lpPlot path[stroke^="#"]{filter:brightness(1.45)}}
 @container(max-width:315px){#lpGrid th{padding-inline:2px}#lpGrid table{border-spacing:2px}#lpGrid td{padding-inline:1px}#lpGrid button[data-lpedge]{width:26cqw}#lpGrid button[data-lpedge] .lpChip{font-size:12px;width:6.6cqw;height:22px}#lpControls button{font-size:13px;padding:5px}#lpControls{gap:4px}}
 @container(max-width:585px){#lpWork{grid-template-columns:minmax(0,1fr);gap:10px}#lpPlot svg{max-height:202px}#lpPlot text{font-size:22px}#lpGrid td{padding-block:2px}}
+#atWork{display:flex;gap:12px 22px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px auto 12px}
+#atFilter:not(:empty),#atRows{margin-top:8px}
+#atPicture{width:min(310px,100%);flex:0 1 310px}
+#atPicture svg{display:block;width:100%}
+#atPicture text{font:600 17px var(--mono);text-anchor:middle;pointer-events:none}
+#atPicture [data-atpt]{cursor:pointer;outline:none}
+#atPicture [data-atpt]:hover circle,#atPicture [data-atpt]:focus-visible circle{stroke:var(--accent);stroke-width:4px}
+#atMatrix{max-width:100%;font:600 15px var(--mono);color:var(--minor);--cell:min(31px,9cqw)}
+#atMatrix table{border-spacing:2px;table-layout:fixed}
+#atMatrix th,#atMatrix td{padding:0;width:var(--cell);height:var(--cell);text-align:center}
+#atMatrix td{background:var(--side);border-radius:4px}
+#atMatrix td.atDiag{background:var(--border)}
+#atMatrix button{display:block;background:none;border:0;padding:0;font:inherit;border-radius:4px}
+#atMatrix button:hover{outline:2px solid var(--accent)}
+#atMatrix span{display:grid;place-items:center;width:var(--cell);height:var(--cell);border-radius:4px}
+#atPens button{display:flex;align-items:center;gap:6px}
+#atPens i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px var(--surface)}
+#atNumber{display:flex;justify-content:center;gap:2px 14px;flex-wrap:wrap;font-variant-numeric:tabular-nums;margin-top:12px}
+#atNumber b{color:var(--accent)}
+#atBound{text-align:center;margin-top:5px}
+@container(max-width:380px){#atMatrix{--cell:min(29px,8.7cqw);font-size:13px}#atWork{gap:3px}#atPens button{padding:4px 7px}#atNumber,#atBound{font-size:14px}#atlasPanel .vizBar{gap:5px}}

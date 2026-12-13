@@ -777,6 +777,18 @@ def listPensData : Json :=
     ("chosen",toJson (edges.map Lists33.paint)),
     ("rank",toJson (edges.map fun e => (Lists33.rank e).val+1))]
 
+open Xu.UGraph.Atlas Xu.UGraph.Figure610 in
+def atlasData : Json :=
+  let plane {n m k : ℕ} (pos : Fin n → Xu.Grid.Point) (edge : Fin m → Fin n × Fin n)
+      (ink : Fin m → Fin k) := Json.mkObj [
+    ("points",toJson (List.ofFn pos)),
+    ("edges",toJson (List.ofFn fun e => [(edge e).1.val,(edge e).2.val,(ink e).val+1]))]
+  Json.mkObj [("cards",toJson (cards.map fun C => Json.mkObj [
+    ("key",toJson C.key),("d",toJson C.d),("k",toJson C.k),
+    ("table",toJson (List.ofFn fun i : Fin C.n => List.ofFn fun j : Fin C.n => C.color i j))])),
+    ("plane",toJson [plane D2.pos D2.edge D2.ink,plane D3.pos D3.edge D3.ink,
+      plane D4.pos D4.edge D4.ink,plane D5.pos D5.edge D5.ink])]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -958,6 +970,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/paths.json") pathData.compress
   IO.FS.writeFile (dir ++ "/colors.json") colorData.compress
   IO.FS.writeFile (dir ++ "/listPens.json") listPensData.compress
+  IO.FS.writeFile (dir ++ "/atlas.json") atlasData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

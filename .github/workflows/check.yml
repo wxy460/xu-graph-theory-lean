@@ -41,6 +41,7 @@ jobs:
             lake-main-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-
       - name: Check the catalog and build Lean and HTML
         run: |
+          python3 scripts/edge_atlas.py --check
           python3 -m unittest discover -s tests -v
           python3 scripts/build.py
           python3 tests/check_site.py -v

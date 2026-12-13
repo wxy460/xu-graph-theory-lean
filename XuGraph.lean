@@ -1001,6 +1001,13 @@ import XuGraph.Chapter05.TwoFactors
 import XuGraph.Chapter05.TwoOpt
 import XuGraph.Chapter05.UniversalVertices
 import XuGraph.Chapter05.WeightedBoard
+import XuGraph.Chapter06.AtlasBound
+import XuGraph.Chapter06.AtlasCards
+import XuGraph.Chapter06.AtlasExtend
+import XuGraph.Chapter06.AtlasLookup
+import XuGraph.Chapter06.AtlasProof
+import XuGraph.Chapter06.AtlasSignature
+import XuGraph.Chapter06.AtlasSteps
 import XuGraph.Chapter06.Brooks
 import XuGraph.Chapter06.BrooksGreedy
 import XuGraph.Chapter06.BrooksPair
@@ -1029,6 +1036,7 @@ import XuGraph.Chapter06.CriticalDegree
 import XuGraph.Chapter06.CriticalSeparator
 import XuGraph.Chapter06.CubicColors
 import XuGraph.Chapter06.DescendingPaths
+import XuGraph.Chapter06.EdgeAtlas
 import XuGraph.Chapter06.EdgeConventions
 import XuGraph.Chapter06.EdgeExamples
 import XuGraph.Chapter06.EdgeExchange
@@ -1044,6 +1052,7 @@ import XuGraph.Chapter06.FanCounts
 import XuGraph.Chapter06.FanDisjoint
 import XuGraph.Chapter06.FanExample
 import XuGraph.Chapter06.FanSequence
+import XuGraph.Chapter06.Figure610
 import XuGraph.Chapter06.FiveColor
 import XuGraph.Chapter06.FourCritical
 import XuGraph.Chapter06.GTMerge

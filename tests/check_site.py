@@ -58,6 +58,70 @@ class SiteTests(unittest.TestCase):
                     self.assertTrue(any(i//3 == j//3 and order[j] < order[i] or
                                         i%3 == j%3 and order[j] > order[i] for j in match))
 
+    def test_labelled_atlas(self):
+        cards = self.db["atlas"]["cards"]
+        for n in range(1, 7):
+            pairs = list(itertools.combinations(range(n), 2))
+            addr = {(i, j): 1 << k for k, (i, j) in enumerate(pairs)}
+            addr.update({(j, i): a for (i, j), a in list(addr.items())})
+            seen = set()
+            for card in cards:
+                if card["key"][0] != n:
+                    continue
+                edges = [(i, j) for i, j in pairs if card["table"][i][j]]
+                orbit = {sum(addr[p[i], p[j]] for i, j in edges)
+                         for p in itertools.permutations(range(n))}
+                self.assertTrue(seen.isdisjoint(orbit))
+                seen.update(orbit)
+
+            def connected(mask):
+                reach = {0}
+                for _ in range(n-1):
+                    for (i, j) in pairs:
+                        if mask & addr[i, j] and (i in reach or j in reach):
+                            reach.update((i, j))
+                return len(reach) == n
+            self.assertEqual(seen, {a for a in range(1 << len(pairs)) if connected(a)})
+
+    def test_connected_edge_atlas(self):
+        from collections import Counter
+        cards, plane = self.db["atlas"]["cards"], self.db["atlas"]["plane"]
+        self.assertEqual(len(cards), 143)
+        self.assertEqual(len({tuple(c["key"]) for c in cards}), len(cards))
+        self.assertEqual(Counter(c["key"][0] for c in cards),
+                         {1: 1, 2: 1, 3: 2, 4: 6, 5: 21, 6: 112})
+        self.assertEqual(Counter(c["key"][0] for c in cards if c["k"] > c["d"]),
+                         {3: 1, 5: 4, 6: 3})
+        for card in cards:
+            n, key = card["key"]
+            a = card["table"]
+            self.assertEqual(len(a), n)
+            self.assertEqual([a[i][i] for i in range(n)], [0]*n)
+            self.assertTrue(all(len(r) == n for r in a))
+            nbr = [{j for j, c in enumerate(row) if c} for row in a]
+            self.assertTrue(all(nbr[i] & set(range(i)) for i in range(1, n)))
+            self.assertEqual(max(map(len, nbr)), card["d"])
+            self.assertEqual({c for row in a for c in row if c}, set(range(1, card["k"]+1)))
+            self.assertEqual(key, sum((1+len(r)+len(nbr[j])+2*len(r & nbr[j]))**2
+                                      for r in nbr for j in r))
+            for i, row in enumerate(a):
+                self.assertEqual(row, [r[i] for r in a])
+                self.assertEqual(len(set(row)-{0}), len(nbr[i]))
+            if card["k"] != card["d"]:
+                self.assertEqual(card["k"], card["d"]+1)
+                b = n if n % 2 else n-1
+                self.assertGreater(sum(bool(a[i][j]) for i, j in itertools.combinations(range(b), 2)),
+                                   card["d"] * (b//2))
+        self.assertEqual(len(plane), 4)
+        for d, data in enumerate(plane, 2):
+            n, edges = len(data["points"]), data["edges"]
+            self.assertEqual(len(edges), d*(n//2)+1)
+            for i in range(n):
+                pens = [c for x, y, c in edges if i in (x, y)]
+                self.assertEqual(len(set(pens)), len(pens))
+                self.assertLessEqual(len(pens), d)
+            self.assertEqual({c for _, _, c in edges}, set(range(1, d+2)))
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

@@ -1715,6 +1715,172 @@ function initListPens(id){
   draw();
 }
 
+const atlasViews=new Map([
+  ["text-6.2-figure69",0],["def-6.2-p266-1",0],["problem-6.2.3",0],
+  ["text-6.2-attach",1],["text-6.2-score",1],["text-6.2-lookup",1],
+  ["text-6.2-overfull",0],["text-6.2-figure610",2]
+]);
+function atlasPanel(){
+  return '<figure class="viz" id="atlasPanel"><div class="vizBar" id="atModes"></div>'+
+    '<div class="vizBar" id="atFilter"></div><div class="vizBar" id="atRows"></div>'+
+    '<div id="atWork"><div id="atPicture"></div><div id="atMatrix"></div></div>'+
+    '<div id="atPens" class="vizBar"></div><div id="atNumber" aria-live="polite"></div>'+
+    '<div id="atBound"></div><figcaption id="atHint"></figcaption></figure>';
+}
+function initAtlas(id){
+  const {cards,plane}=db.atlas,panel=$("atlasPanel"),fig=cards.filter(g=>g.k>g.d);
+  const dark=matchMedia("(prefers-color-scheme:dark)").matches;
+  const ink=dark?["var(--minor)","#65d9be","#ffa384","#9fabff","#e69cea","#f6cd6b","#7ecffa"]:
+    ["var(--minor)","#007360","#be431e","#384bb4","#883589","#926000","#096393"];
+  const list=n=>Array.from({length:n},(_,i)=>i);
+  let mode=atlasViews.get(id),order=0,kind=0,idx=mode===2?1:mode===1?23:id==="text-6.2-overfull"?6:0;
+  let chosen=0,point=-1,base=null,adj=[],changed=false;
+  const cls=k=>k===1?"第一类图":"第二类图";
+  const category=g=>g.k===g.d?1:2;
+  const rows=()=>mode===0?fig:mode===2?plane:cards.filter(g=>(!order||g.key[0]===order)&&(!kind||category(g)===kind));
+  function load(){
+    const group=rows();
+    idx=(idx+group.length)%group.length;
+    base=group[idx];
+    if(mode===2){
+      adj=base.points.map(()=>base.points.map(()=>0));
+      for(const [i,j,c] of base.edges)adj[i][j]=adj[j][i]=c;
+    }else adj=base.table.map(r=>r.map(Number));
+    chosen=0;point=-1;changed=false;
+    draw();
+  }
+  function identify(){
+    const n=adj.length,items=list(n),degrees=adj.map(r=>r.filter(Boolean).length);
+    const reach=new Set([0]);
+    for(const i of reach)for(const j of items)if(adj[i][j])reach.add(j);
+    if(reach.size<n)return null;
+    let key=0;
+    for(const i of items)for(const j of items)if(adj[i][j]){
+      const pairs=items.filter(x=>adj[i][x]&&adj[j][x]).length;
+      key+=(1+degrees[i]+degrees[j]+2*pairs)**2;
+    }
+    const g=cards.find(t=>t.key[0]===n&&t.key[1]===key);
+    const p=[];
+    function match(i){
+      if(i===n)return true;
+      for(const j of items){
+        if(p.includes(j)||g.table[j].filter(Boolean).length!==degrees[i])continue;
+        if(!p.every((y,x)=>Boolean(g.table[j][y])===Boolean(adj[i][x])))continue;
+        p.push(j);
+        if(match(i+1))return true;
+        p.pop();
+      }
+      return false;
+    }
+    if(!g||!match(0))return null;
+    return {g,permutation:p,table:p.map(i=>p.map(j=>g.table[i][j]))};
+  }
+  function positions(n){
+    if(mode===2)return base.points;
+    if(mode===0&&n===6)return [[170,95],[290,174],[245,313],[95,313],[50,174],[170,26]];
+    if(n===1)return [[170,170]];
+    return list(n).map(i=>{
+      const a=2*Math.PI*i/n-(n===2?Math.PI/2:0);
+      return [170+143*Math.sin(a),170-143*Math.cos(a)];
+    });
+  }
+  function draw(){
+    const n=adj.length,group=rows(),items=list(n),grid=mode===2,fix=grid?null:identify();
+    const connected=grid||!!fix,t=grid?adj:(fix?fix.table:adj),p=positions(n);
+    const ds=t.map(r=>r.filter(Boolean).length),d=Math.max(...ds),k=grid?idx+3:(fix?fix.g.k:0),
+      m=ds.reduce((a,b)=>a+b,0)/2,r=Math.floor((n-1)/2),over=k>d;
+    const block=items.filter(i=>over?(grid||fix.permutation[i]<=2*r):ds[i]===d);
+    $("atModes").innerHTML=["图 6.9","连通简单图","图 6.10"].map((s,i)=>pairButton("atmode",i,s,mode===i)).join("");
+    const count=g=>g.key[0]===order;
+    $("atFilter").innerHTML=mode===1?'<select aria-label="阶" id="atOrder">'+
+      list(7).map(x=>'<option value="'+x+'"'+(order===x?" selected":"")+'>'+(x?x+" 阶":"全部阶数")+'</option>').join("")+
+      '</select><select id="atKind" aria-label="图的类别">'+["全部","第一类图","第二类图"].map((s,i)=>
+        '<option value="'+i+'"'+(kind===i?" selected":"")+
+        (i&&order&&!cards.some(g=>count(g)&&category(g)===i)?" disabled":"")+'>'+s+'</option>').join("")+"</select>":"";
+    $("atRows").innerHTML=pairButton("atnav",-1,"前一个")+'<select aria-label="同构类" id="atIndex">'+group.map((g,i)=>
+      '<option value="'+i+'"'+(i===idx?" selected":"")+'>'+(grid?"Δ = "+(i+2):"第 "+(i+1)+" 个，共 "+group.length+" 个")+'</option>').join("")+
+      '</select>'+pairButton("atnav",1,"后一个")+(changed?pairButton("atreset",0,"恢复原图"):"");
+    let dim="",lit="",labels="",within=0;
+    for(const i of items){
+      const [x,y]=p[i];
+      const live=point===i,spot=connected&&block.includes(i),marked=chosen===0||t[i].includes(chosen);
+      const fill=live?"var(--accent)":spot?(over?"var(--gold)":"var(--tint)"):"var(--surface)";
+      const stroke=live?"var(--accent)":spot&&over?"var(--warn)":"var(--ink)";
+      const size=grid&&idx===3?13:17;
+      labels+='<g '+(grid?'':'data-atpt="'+i+'" tabindex="0" role="button" aria-pressed="'+live+'"')+
+        ' aria-label="顶点 '+(i+1)+'" opacity="'+(marked?1:.6)+'"><circle cx="'+x+'" cy="'+y+'" r="'+size+
+        '" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+(spot?2.7:1.6)+'"/>'+
+        '<text x="'+x+'" y="'+y+'" dy=".34em" fill="'+(live?"var(--surface)":"var(--ink)")+'">'+(i+1)+'</text></g>';
+      for(let j=i+1;j<n;j++)if(t[i][j]){
+        if(block.includes(i)&&block.includes(j))within++;
+        const c=connected?t[i][j]:0,active=!chosen||chosen===c;
+        const line='<path data-hue="'+c+'" d="M'+x+' '+y+'L'+p[j].join(" ")+'" stroke="'+
+          (active?ink[c]:"var(--border)")+'" stroke-width="'+(active?chosen?6:3.5:2)+'"/>';
+        if(active)lit+=line;else dim+=line;
+      }
+    }
+    $("atPicture").innerHTML='<svg role="group" aria-label="'+n+' 阶图" viewBox="0 0 340 '+(grid?295:340)+'">'+dim+lit+labels+'</svg>';
+    const targets=items.map(i=>'<th>'+(i+1)+'</th>').join("");
+    $("atMatrix").innerHTML='<table aria-label="边染色表"><thead><tr><th></th>'+targets+'</tr></thead><tbody>'+
+      items.map(i=>'<tr><th>'+(i+1)+'</th>'+items.map(j=>{
+        if(i===j)return '<td class="atDiag"></td>';
+        const c=t[i][j],s=c?(connected?c:"·"):"";
+        const inside=c&&(!chosen||c===chosen);
+        const cell='<span style="background:'+(inside?ink[connected?c:0]:"transparent")+';color:'+
+          (inside?(dark?"#132127":"#fff"):"var(--minor)")+'">'+s+'</span>';
+        return '<td>'+(grid?cell:'<button aria-label="'+(c?"删去":"添加")+'边 '+(i+1)+' '+(j+1)+'" data-atpair="'+i+'-'+j+'">'+cell+'</button>')+'</td>';
+      }).join("")+'</tr>').join("")+'</tbody></table>';
+    $("atPens").innerHTML=!k?"":list(k+1).map(i=>pairButton("atpen",i,i?
+      '<i style="background:'+ink[i]+'"></i>'+i:"全部颜色",i===chosen)).join("");
+    $("atNumber").innerHTML='<b>'+(changed?"已修改　":"")+(connected?cls(over?2:1):"图已不连通")+'</b><span>'+n+' 个顶点</span><span>'+
+      m+' 条边</span><span>Δ = '+d+'</span>'+(connected?'<span>χ′ = '+k+'</span>':"")+
+      (fix?'<span>平方和 '+fix.g.key[1]+'</span>':"");
+    $("atBound").textContent=!connected?"再加边使图连通，即可重新查表。":!m?"平凡图没有边，无需染色。":
+      over?"每种颜色至多染其中 "+r+" 条边，"+d+" 种颜色至多染 "+(r*d)+" 条边，而这 "+block.length+" 个顶点间有 "+within+" 条边。":
+      "最大度顶点关联的 "+d+" 条边须染上不同的颜色。";
+    $("atHint").textContent=(grid?"平面表示中各顶点的位置由整数坐标给出。":"依次选取两个不同顶点，或点选表格中的一格，可在两点之间加边或删边。")+
+      (connected&&m?"有底色的顶点给出下界。表中数字为边的颜色编号，空格表示没有边。点选一种颜色，可查看对应的匹配。":"");
+  }
+  function toggle(i,j){
+    adj[i][j]=adj[j][i]=adj[i][j]?0:1;
+    changed=adj.some((row,x)=>row.some((v,y)=>Boolean(v)!==Boolean(base.table[x][y])));
+    chosen=0;point=-1;draw();
+  }
+  panel.onchange=e=>{
+    if(e.target.id==="atIndex")idx=Number(e.target.value);
+    else if(e.target.id==="atOrder"){order=Number(e.target.value);if(!rows().length)kind=0;idx=0}
+    else if(e.target.id==="atKind"){kind=Number(e.target.value);idx=0}
+    else return;
+    const key=e.target.id;
+    load();$(key).focus({preventScroll:true});
+  };
+  panel.onclick=e=>{
+    const a=e.target.closest("button,[data-atpt]");
+    if(!a)return;
+    const b=a.dataset;
+    if("atmode" in b){mode=+b.atmode;order=0;kind=0;idx=mode===2?1:0;load()}
+    else if("atnav" in b){idx+=+b.atnav;load()}
+    else if("atpen" in b){chosen=+b.atpen;draw()}
+    else if("atreset" in b)load();
+    else if("atpair" in b)toggle(...b.atpair.split("-").map(Number));
+    else if("atpt" in b){
+      const i=+b.atpt;
+      if(point>=0&&point!==i)toggle(point,i);
+      else{point=point===i?-1:i;draw()}
+    }
+    if(e.detail===0){
+      const key=Object.keys(b)[0];
+      panel.querySelector('[data-'+key+'="'+b[key]+'"]')?.focus({preventScroll:true});
+    }
+  };
+  panel.onkeydown=e=>{
+    if(e.target.matches("[data-atpt]")&&["Enter"," "].includes(e.key)){
+      e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+    }
+  };
+  load();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -5567,6 +5733,7 @@ function renderDetail() {
     (["text-6.1-kempe","text-6.1-figure66","text-6.1-swap","thm-6.1.4"].includes(r.id)?kempePanel():"")+
     (["text-6.1-blocks","text-6.1-order","ex-6.1.4"].includes(r.id)?monotonePanel():"")+
     (listPensViews.has(r.id)?listPensPanel():"")+
+    (atlasViews.has(r.id)?atlasPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -5619,6 +5786,7 @@ function renderDetail() {
   if($("flowPanel"))initFlow(r.id);
   if($("dominoPanel"))initDomino(r.id);
   if($("listPensPanel"))initListPens(r.id);
+  if($("atlasPanel"))initAtlas(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
