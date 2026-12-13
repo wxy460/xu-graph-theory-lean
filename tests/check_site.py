@@ -26,6 +26,46 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_independence_and_complement(self):
+        w = self.db["matching"]["wheel"]
+        edges = list(map(set, w["edges"]))
+        self.assertEqual(len(edges), 10)
+        points = set(range(6))
+        independent = [set(a) for n in range(1, 7) for a in itertools.combinations(points, n)
+                       if not any(e <= set(a) for e in edges)]
+        maximal = [s for s in independent if not any(s < t for t in independent)]
+        self.assertEqual([len(s) for s in maximal], [1, 2, 2, 2, 2, 2])
+        self.assertEqual(w["sets"], [[0], [1, 3]])
+        for s in map(set, w["sets"]):
+            self.assertIn(s, maximal)
+            self.assertTrue(all(e & (points - s) for e in edges))
+
+    def test_matching_extension(self):
+        d = self.db["matching"]["completion"]
+        self.assertEqual((len(d["edges"]), len(d["M"])), (7, 4))
+        def points(a):
+            return {v for i in a for v in d["edges"][i]}
+        self.assertEqual(len(points(d["M"])), 8)
+        self.assertEqual(set(d["U"]), set(range(10)) - points(d["M"]))
+        self.assertFalse(any(len(points(a)) == 10 for a in itertools.combinations(range(7), 5)))
+        self.assertEqual([list(a) for a in itertools.combinations(range(7), 6) if len(points(a)) == 10],
+                         d["covers"])
+
+    def test_longer_cycle(self):
+        rows = self.db["matching"]["change"]
+        self.assertEqual(len(rows), 6)
+        for j, (edges, (old, new)) in enumerate(rows, 2):
+            self.assertEqual(set(old) - set(new), {0, j})
+            self.assertEqual(set(new) - set(old), {9, 10, 11, 12})
+            for n, cycle in ((9, old), (11, new)):
+                path = [0]
+                for e in cycle:
+                    u, v = edges[e]
+                    self.assertIn(path[-1], (u, v))
+                    path.append(u + v - path[-1])
+                self.assertEqual((len(path), path[-1]), (n + 1, 0))
+                self.assertEqual(set(path), set(range(n)))
+
     def test_barrier_example(self):
         data = self.db["matching"]["barrier"]
         edges = {tuple(sorted(e)) for triangle in data for row in triangle for e in row}

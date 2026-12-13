@@ -641,6 +641,16 @@ def barrierExample : Json :=
 
 open Xu in
 def matchingExamples : Json := Json.mkObj [
+  ("wheel",Json.mkObj [("edges",toJson (List.ofFn fun i =>
+     ((Figure59.edges i).1.val,(Figure59.edges i).2.val))),
+     ("sets",toJson [arcIds Figure59.first,arcIds Figure59.second])]),
+  ("completion",Json.mkObj [("edges",toJson (List.ofFn fun i =>
+     ((Figure510.edges i).1.val,(Figure510.edges i).2.val))),
+     ("M",toJson (arcIds Figure510.M)),("U",toJson (arcIds Figure510.U)),
+     ("covers",toJson [arcIds Figure510.left,arcIds Figure510.right])]),
+  ("change",toJson (List.ofFn fun i =>
+     (List.ofFn (fun e => ((Figure512.endpoints i e).1.val,(Figure512.endpoints i e).2.val)),
+      [Figure512.rim.map (fun p => p.1.val),(Figure512.longer i).map (fun p => p.1.val)]))),
   ("barrier",barrierExample),
   ("petersen",petersenPairs),
   ("cover",Json.mkObj [("edges",toJson (List.ofFn fun e =>

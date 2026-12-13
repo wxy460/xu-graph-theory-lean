@@ -1254,33 +1254,49 @@ text-5.1-edgecut	5.1	226	补充		辅助有向图中的边不交路与割	图 5.2
 text-5.1-ports	5.1	226	补充		由分离集得到 Hall 条件	在有向图中取不同顶点 x、y，且无弧 x→y。令 k=κ(x,y)。在 2 部图的左部放入 k 个 x 的副本，右部放入 k 个 y 的副本。其他各点在两部各有一份。按原弧从左向右连边，再将同一中间顶点的两份相连。若左部所取点集含有 x 的副本而其邻集不含 y 的副本，则邻集中左部对应点未被选中的中间顶点构成分离集。	Xu.DGraph.HallPath.src Xu.DGraph.HallPath.dst Xu.DGraph.HallPath.link Xu.DGraph.HallPath.neighbors Xu.DGraph.HallPath.separates Xu.DGraph.HallPath.hall_count Xu.DGraph.HallPath.choices Xu.DGraph.HallPath.hall_hyp	proved
 text-5.1-perm	5.1	226	补充		从双射取出内点不交的路	Hall 定理给出两部之间的双射。把每对相配顶点从左向右连成一条弧，合并同一原顶点的各个副本。每个中间顶点恰有一条出弧和一条入弧。给每条弧都赋流量 1，从中取出 k 条从 x 到 y 的边不交路，它们也必内点不交。	Xu.marriage Xu.DGraph.HallPath.wiring Xu.DGraph.HallPath.net Xu.DGraph.HallPath.all_one Xu.DGraph.HallPath.has_port Xu.DGraph.HallPath.project Xu.DGraph.HallPath.project_path Xu.DGraph.HallPath.to_paths	proved
 problem-5.1.12	5.1	226	习题	5.1.12	匹配、连通性与网络流定理之间的推导	(a)、(b) 分别从 Tutte 定理和 König 定理推出 Hall 定理。(c)、(d) 分别从边形式 Menger 定理和整容量网络的最大流最小割定理推出 König 定理。(e) 从 Hall 定理推出点形式 Menger 定理。	Xu.UGraph.Sides.hall_from_tutte Xu.UGraph.Sides.hall_via_tutte Xu.UGraph.Sides.hall_from_konig Xu.UGraph.Sides.hall_via_konig Xu.UGraph.Sides.konig_from_edge_menger Xu.UGraph.Sides.konig_via_edge_menger Xu.UGraph.Sides.konig_from_unit_flow Xu.UGraph.Sides.konig_via_flow Xu.DGraph.HallPath.from_hall Xu.DGraph.HallPath.vertex_menger	proved
-def-5.2-p226-1	5.2	226	术语		独立集	无环图中任意两点均不相邻的非空顶点集。	Xu.UGraph.Independent	defined
-def-5.2-p226-2	5.2	226	术语		极大独立集	按包含关系极大的独立集。	Xu.UGraph.MaximalIndependent	defined
-def-5.2-p226-3	5.2	226	术语		最大独立集	顶点数最多的独立集。	Xu.UGraph.MaximumIndependent	defined
-def-5.2-p226-4	5.2	226	术语		独立数			indexed
-thm-5.2.1	5.2	226	定理	5.2.1	独立集与点覆盖的互补关系	图中有边且 S 非空时，S 是独立集当且仅当其补集是点覆盖。此处把第 220、226 页定义要求的非空条件写成显式假设。	Xu.UGraph.independent_iff_cover	proved
-def-5.2-p227-1	5.2	227	术语		边覆盖			indexed
-def-5.2-p227-2	5.2	227	术语		边覆盖数			indexed
-cor-5.2.1.1	5.2	227	推论	5.2.1.1	极大独立集与极小点覆盖			indexed
-cor-5.2.1.2	5.2	227	推论	5.2.1.2	独立数与点覆盖数之和			indexed
-thm-5.2.2	5.2	227	定理	5.2.2	匹配数与边覆盖数之和			indexed
-thm-5.2.3	5.2	228	定理	5.2.3	2 部图的独立数与边覆盖数			indexed
-thm-5.2.4	5.2	228	定理	5.2.4	独立数与最大度			indexed
-cor-5.2.4	5.2	229	推论	5.2.4	最小度条件下的独立数上界			indexed
-thm-5.2.5	5.2	229	定理	5.2.5	Chvátal–Erdős 定理			indexed
+def-5.2-p226-1	5.2	226	术语		独立集	无环图中，任意两点均不相邻的非空顶点集称为独立集。有向图中不计弧的方向。为讨论空集，另用 IndepOn 表示集合中没有相邻顶点。	Xu.UGraph.Independent Xu.DGraph.Independent Xu.UGraph.IndepOn	defined
+def-5.2-p226-2	5.2	226	术语		极大独立集	加入任一集合外的顶点后就不再独立的独立集。	Xu.UGraph.MaximalIndependent Xu.UGraph.maximal_independent_iff	defined
+def-5.2-p226-3	5.2	226	术语		最大独立集	在所有独立集中顶点数最多的独立集。每个最大独立集都是极大独立集。	Xu.UGraph.MaximumIndependent Xu.UGraph.MaximumIndependent.maximal	defined
+def-5.2-p226-4	5.2	226	术语		独立数	图 G 的最大独立集的顶点数，记为 α(G)。	Xu.UGraph.independenceNumber Xu.UGraph.independent_max Xu.UGraph.MaximumIndependent.number Xu.UGraph.independence_pos	defined
+thm-5.2.1	5.2	226	定理	5.2.1	独立集与点覆盖的互补关系	按第 220、226 页的非空约定，设无环图 G 至少有一条边，S 为非空顶点集，则 S 是独立集当且仅当其补集是点覆盖。若取 S 为空集，则 S 不是独立集，但其补集是点覆盖。若允许两类集合为空，等价关系对所有顶点子集都成立。	Xu.UGraph.independent_iff_cover Xu.UGraph.indep_iff_hits Xu.UGraph.empty_independent_exception	corrected
+text-5.2-figure59	5.2	226	正文		图 5.9 中的极大独立集与最大独立集	轮心 x₀ 单独构成极大独立集，但它不是最大独立集。{x₁,x₃} 是最大独立集。两者的补集分别是极小点覆盖和最小点覆盖。	Xu.Figure59.edges Xu.Figure59.G Xu.Figure59.first Xu.Figure59.second Xu.Figure59.limit Xu.Figure59.maximal Xu.Figure59.maximum Xu.Figure59.complement	proved
+text-5.2-values	5.2	226	正文		完全图、无边图、完全 2 部图和圈的独立数	对 ν 阶简单图 G，α(G)=1 当且仅当 G 是完全图，α(G)=ν 当且仅当 G 是无边图。完全 2 部图 Kₘ,ₙ 的独立数为 max{m,n}。n 阶圈的独立数为 ⌊n/2⌋。	Xu.UGraph.alpha_one Xu.UGraph.alpha_order Xu.UGraph.Sides.biclique_independence Xu.UGraph.cycle_independence	proved
+text-5.2-simple	5.2	226	正文		独立集与弧的方向及重边的关系	在无环图中，去掉弧的方向并在每组重边中只保留一条边，不改变独立集和独立数。	Xu.DGraph.independent_iff Xu.UGraph.Independent.reduced Xu.UGraph.reduced_independence	proved
+def-5.2-p227-1	5.2	227	术语		边覆盖	每个顶点都与非空边集 B 中至少一条边关联时，称 B 为边覆盖。	Xu.UGraph.EdgeCover	defined
+def-5.2-p227-2	5.2	227	术语		边覆盖数	对有边覆盖的图 G，最小边覆盖的边数称为边覆盖数，记为 β′(G)。	Xu.UGraph.edgeCoverNumber Xu.UGraph.MinimumEdgeCover.number	defined
+def-5.2-p227-3	5.2	227	术语		最小边覆盖	在所有边覆盖中所含边数最少的边覆盖。	Xu.UGraph.MinimumEdgeCover Xu.UGraph.minimum_edge_exists	defined
+cor-5.2.1.1	5.2	227	推论	5.2.1.1	极大独立集与极小点覆盖	在至少有一条边的无环图中，S 是极大独立集当且仅当其补集是极小点覆盖。	Xu.UGraph.maximal_iff_minimal	proved
+cor-5.2.1.2	5.2	227	推论	5.2.1.2	独立数与点覆盖数之和	对有限无环图，有 α(G)+β(G)=ν(G)。当图中有边时，最大独立集与最小点覆盖互为补集。无边图按 β(G)=0 计。	Xu.UGraph.maximum_iff_minimum Xu.UGraph.MaximumIndependent.complement Xu.UGraph.gallai_vertices	proved
+thm-5.2.2	5.2	227	定理	5.2.2	匹配数与边覆盖数之和	没有孤立点的有限无环图满足 α′(G)+β′(G)=ν(G)。给最大匹配的每个非饱和点添一条与它关联的边，得到最小边覆盖。反过来，每个最小边覆盖都包含一个最大匹配。	Xu.UGraph.gallai_edges Xu.UGraph.MaximumMatching.unmatched_indep Xu.UGraph.LargestIn.attach Xu.UGraph.LargestIn.complete Xu.UGraph.EdgeCover.gallai_lower Xu.UGraph.MaximumMatching.to_cover Xu.UGraph.MinimumEdgeCover.to_matching	proved
+text-5.2-exist	5.2	227	正文		边覆盖存在的充要条件	有限图有边覆盖当且仅当它没有孤立点，即 δ(G)>0。	Xu.UGraph.NoIsolates Xu.UGraph.incident_iff_pos Xu.UGraph.coverable Xu.UGraph.edge_cover_iff	proved
+text-5.2-equal	5.2	227	正文		匹配数与边覆盖数相等的充要条件	没有孤立点的无环图满足 α′(G)≤β′(G)，等号成立当且仅当图中有完备匹配。	Xu.UGraph.matching_edge_cover Xu.UGraph.PerfectMatching.edge_cover	proved
+text-5.2-star	5.2	227	正文		星的匹配数和边覆盖数	当 n≥1 时，星 K₁,ₙ 的匹配数为 1，边覆盖数为 n。每个 1 度点都迫使边覆盖包含与它关联的那条边。	Xu.UGraph.star_cover Xu.UGraph.biclique_numbers	proved
+text-5.2-figure510	5.2	227	正文		图 5.10 中从最大匹配得到最小边覆盖	仅取图 5.10 中画出的 10 个顶点和 7 条边。图中 4 条水平短边构成最大匹配。两个非饱和点中，上方的点有两条边可选，下方的点只有一条边可选。所得两个最小边覆盖都含 6 条边。	Xu.Figure510.G Xu.Figure510.edges Xu.Figure510.M Xu.Figure510.U Xu.Figure510.left Xu.Figure510.right Xu.Figure510.matching Xu.Figure510.covers Xu.Figure510.choices	proved
+thm-5.2.3	5.2	228	定理	5.2.3	2 部图的独立数与边覆盖数	对没有孤立点的有限 2 部图，独立数等于边覆盖数。由两个 Gallai 等式和 König 定理即得。	Xu.UGraph.Bipartite.independence_eq_cover	proved
+thm-5.2.4	5.2	228	定理	5.2.4	Bondy 定理与点连通度	设 G 是 ν 阶简单无向图，ν≥2。若任意两个不同的不相邻顶点的度数和均不小于 ν，则 α(G)≤κ(G)。	Xu.UGraph.DegreeSum Xu.UGraph.Independent.gap Xu.UGraph.alpha_bondy	proved
+eq-5.2.1	5.2	228	公式	5.2.1	同一独立集中两点的邻集之并	对独立集 I 中任意两顶点 x、y，它们的邻集与 I 均不相交，故 |N(x)∪N(y)|≤ν−|I|。	Xu.UGraph.BondyCut.union_indep	proved
+eq-5.2.2	5.2	228	公式	5.2.2	分离集两侧顶点的邻集之并	设删去 S 后剩余顶点分为 A、B 两个非空集合，两者之间没有边。设独立集 I 与 B 不交。若 x∈A∩I、z∈B，则 |N(x)∪N(z)|≤ν−|I|+|I∩S|−1。	Xu.UGraph.BondyCut.union_opposite	proved
+eq-5.2.3	5.2	228	公式	5.2.3	分离集两侧顶点的公共邻点	设 x∈A∩I、z∈B。两点的公共邻点只能在 S 中，且不属于 I，故 |N(x)∩N(z)|≤|S|−|I∩S|。	Xu.UGraph.BondyCut.common Xu.UGraph.BondyCut.inside	proved
+text-5.2-figure511	5.2	228	正文		图 5.11 中独立集与最小分离集的关系	若最大独立集 I 的顶点数大于分离集 S 的顶点数，由于 I 中任意两个不同顶点至少有 |I| 个公共邻点，I 在 S 外的顶点只能位于同一分支。再取另一分支中一点 z，用式 (5.2.2)、(5.2.3) 估计它与前一分支中独立集顶点的度数和，便得矛盾。	Xu.UGraph.neighborhood_sum Xu.UGraph.Independent.common_lower Xu.UGraph.Independent.gap_one	proved
+cor-5.2.4	5.2	229	推论	5.2.4	最小度条件下的独立数上界	若简单无向图 G 的阶 ν≥2，且 δ(G)≥ν/2，则 α(G)≤κ(G)。	Xu.UGraph.minDegree_sum Xu.UGraph.alpha_dirac	proved
+thm-5.2.5	5.2	229	定理	5.2.5	Chvátal–Erdős 定理	设 G 是 ν 阶简单无向图，ν≥3。若 κ(G)≥α(G)，则 G 是 Hamilton 图。若反设 G 不是 Hamilton 图，由一条最长圈及圈外的一个连通分支，可得到一个至少含 κ(G)+1 个顶点的独立集。	Xu.UGraph.chvatal_erdos Xu.UGraph.longest_round_exists Xu.UGraph.PartAfter.alpha_lower	proved
+text-5.2-after	5.2	229	正文		最长圈上与圈外分支相邻的顶点及其后继	设 H 是删去最长圈 C 上各点后所得的一个分支。C 上与 H 相邻的顶点构成分离集。沿 C 的一个方向取这些顶点的后继，它们两两不相邻。再加入 H 中任一点，仍得独立集。	Xu.UGraph.PartAfter.no_pass Xu.UGraph.PartAfter.separates Xu.UGraph.afterNeighbors Xu.UGraph.PartAfter.after_indep Xu.UGraph.PartAfter.after_count Xu.UGraph.PartAfter.after_insert	proved
+text-5.2-figure512	5.2	229	正文		图 5.12 中经过圈外分支的换边方法	若两个后继 yᵢ、yⱼ 相邻，删去 xᵢyᵢ 和 xⱼyⱼ，加入 yᵢyⱼ 及一条经过圈外分支的 (xᵢ,xⱼ) 路，就得到一个更长的圈。下图将经过圈外分支的路取为长为 3 的路，原圈长 9，新圈长 11。	Xu.Chain.Follows Xu.Chain.open_ring Xu.Chain.turn_segment Xu.Figure512.endpoints Xu.Figure512.G Xu.Figure512.original Xu.Figure512.longer Xu.Figure512.changed	proved
 def-5.2-p230-1	5.2	230	术语		控制集			indexed
 def-5.2-p230-2	5.2	230	术语		控制数			indexed
-problem-5.2.1	5.2	230	习题	5.2.1				indexed
-problem-5.2.2	5.2	230	习题	5.2.2				indexed
-problem-5.2.3	5.2	230	习题	5.2.3				indexed
-problem-5.2.4	5.2	230	习题	5.2.4				indexed
-problem-5.2.5	5.2	230	习题	5.2.5				indexed
-problem-5.2.6	5.2	230	习题	5.2.6				indexed
-problem-5.2.7	5.2	230	习题	5.2.7				indexed
-problem-5.2.8	5.2	230	习题	5.2.8				indexed
-problem-5.2.9	5.2	230	习题	5.2.9				indexed
-problem-5.2.10	5.2	230	习题	5.2.10				indexed
-problem-5.2.11	5.2	230	习题	5.2.11				indexed
+def-5.2-p230-3	5.2	230	术语		α 临界图			indexed
+def-5.2-p230-4	5.2	230	术语		β 临界图			indexed
+problem-5.2.1	5.2	230	习题	5.2.1	用子图的独立数刻画 2 部图			indexed
+problem-5.2.2	5.2	230	习题	5.2.2	极大独立集划分与完全图			indexed
+problem-5.2.3	5.2	230	习题	5.2.3	线图的独立数与原图的匹配数	无环图 G 至少有一条边时，G 的匹配恰好是线图 L(G) 的独立集，因而 α′(G)=α(L(G))。	Xu.UGraph.line_independent Xu.UGraph.line_number	proved
+problem-5.2.4	5.2	230	习题	5.2.4	三个充分条件的反例与定理间的推导	(a) 对 n≥1，完全 2 部图 Kₙ,ₙ₊₁ 的阶为 2n+1，δ=κ=n，α=n+1，任意两点的度数和至少为 2n，却没有 Hamilton 圈。这同时给出了三问的反例。(b) 分别由 Bondy 定理推出推论 5.2.4，由 Bondy 定理和 Chvátal–Erdős 定理推出 Ore 定理。	Xu.UGraph.chvatal_sharp Xu.UGraph.biclique_min Xu.UGraph.biclique_connectivity Xu.UGraph.alpha_dirac Xu.UGraph.ore_by_independence	proved
+problem-5.2.5	5.2	230	习题	5.2.5	奇数阶正则图的 Hamilton 圈			indexed
+problem-5.2.6	5.2	230	习题	5.2.6	全度顶点数与 Hamilton 圈			indexed
+problem-5.2.7	5.2	230	习题	5.2.7	独立数、最小度与点连通度			indexed
+problem-5.2.8	5.2	230	习题	5.2.8	两步可达的独立集			indexed
+problem-5.2.9	5.2	230	习题	5.2.9	α 临界图的简单性与点连通度			indexed
+problem-5.2.10	5.2	230	习题	5.2.10	β 临界图与点覆盖数的上界			indexed
+problem-5.2.11	5.2	230	习题	5.2.11	控制数与独立数			indexed
 def-5.3-p231-1	5.3	231	术语		交错路			indexed
 def-5.3-p231-2	5.3	231	术语		匹配的增广路			indexed
 def-5.3-p231-3	5.3	231	术语		人员安排问题			indexed
