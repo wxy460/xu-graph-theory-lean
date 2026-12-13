@@ -32,6 +32,27 @@ class SiteTests(unittest.TestCase):
         self.assertIn("diagonalPanel", functions)
         self.assertCountEqual(functions, set(functions))
 
+    def test_total_and_partite_tables(self):
+        cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
+                 (6, 4), (12, 9), (9, 7)]
+        for g, ((n, k), a) in enumerate(zip(cases, self.db["totalTables"], strict=True)):
+            self.assertEqual(len(a), n)
+            self.assertEqual(set(itertools.chain.from_iterable(a)) - {0}, set(range(1, k + 1)))
+            for i, row in enumerate(a):
+                self.assertEqual(len(row), n)
+                self.assertEqual(bool(row[i]), g < 7)
+                self.assertEqual(len([c for c in row if c]), len(set(row) - {0}))
+                for j in range(i):
+                    self.assertEqual(row[j], a[j][i])
+                    if g == 6:
+                        linked = j != (0 if i <= 4 else 1) or i == 1
+                    else:
+                        m = [1, 1, 1, 1, 1, 3, 0, 2, 3, 3][g]
+                        linked = i // m != j // m
+                    self.assertEqual(bool(row[j]), linked)
+                    if linked and g < 7:
+                        self.assertNotEqual(row[i], a[j][j])
+
     def test_vizing(self):
         data = self.db["fan"]
         self.assertEqual(data["edges"], [[0, i] for i in range(1, 6)] + [[i, i + 5] for i in range(1, 6)])

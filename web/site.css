@@ -1258,3 +1258,26 @@
 #vizingSteps button[data-mu]{min-width:34px}
 @container(max-width:600px){#vizingWork{flex-direction:column;gap:12px}#vizingPlot svg{max-height:244px}#vizingProof{max-width:353px;width:100%;min-width:0;font-size:14px;padding:8px 12px}#vizingProof div{min-height:32px}#vizingSteps span{flex-basis:100%}}
 @container(max-width:342px){#vizingProof b{width:20px;font:600 12px/20px system-ui}#vizingProof,#vizingApply,#vizingPanel button{font-size:13px}#vizingProof div{gap:4px}#vizingPanel button{padding:5px 6px}#vizingSteps{gap:4px}}
+#totalPanel{text-align:center}
+#totalViews{font-size:14px}
+#totalViews strong{font-weight:550;margin-right:5px}
+#totalWork{display:grid;grid-template-columns:1fr 1.06fr;gap:18px;max-width:810px;align-items:center;margin:18px auto}
+#totalGraph svg{display:block;width:100%;margin:auto;max-height:334px}
+#totalGraph path{paint-order:stroke}
+#totalGraph circle{stroke-width:2}
+#totalGraph text{font:600 17px system-ui;text-anchor:middle;dominant-baseline:central}
+#totalGrid{container-type:inline-size}
+#totalGrid table{border-collapse:separate;border-spacing:2px;margin:auto;color:var(--minor);font-variant-numeric:tabular-nums;font-size:14px;table-layout:fixed}
+#totalGrid :is(th,td){padding:0;min-width:18px;aspect-ratio:1;font-weight:500}
+#totalGrid td{background:var(--side);border-radius:4px}
+#totalPanel button[data-paint]:not([data-paint="0"]){display:grid;place-items:center;background:var(--pen);border:none;color:white;padding:0;font:600 14px system-ui;border-radius:4px;min-width:0;width:30px;aspect-ratio:1}
+#totalGrid button.diag{box-shadow:inset 0 0 0 2px var(--surface);border-radius:50%!important}
+#totalGrid:has([aria-pressed=true]) button[aria-pressed=false]{opacity:.21}
+#totalGrid button:hover{outline:2px solid var(--ink);outline-offset:0}
+#totalPaint button[aria-pressed=true]:not(:first-of-type){outline:2px solid var(--ink);outline-offset:2px}
+#totalPaint{font-size:14px;gap:8px}
+#totalResult{text-wrap:balance;background:var(--tint);color:var(--accent);border-radius:8px;padding:8px;margin-top:14px;font-size:15px;font-variant-numeric:tabular-nums}
+@media(prefers-color-scheme:dark){#totalGraph path[stroke-width="6"],#totalGraph path[stroke-width="4"],#totalGraph path[stroke-width="2.6"]{filter:brightness(1.38)}}
+@container(max-width:414px){#totalPanel #totalGrid table:has(tr>td:nth-child(10)) button[data-paint]{width:min(30px,calc((100cqw - 48px)/12));font-size:13px}#totalGrid :is(th,td){min-width:12px}#totalGrid table{font-size:13px}}
+@container(max-width:326px){#totalPanel #totalGrid table:has(tr>td:nth-child(9)) button[data-paint]{width:min(30px,calc((100cqw - 43px)/8))}#totalPanel #totalGrid table:has(tr>td:nth-child(10)) button[data-paint]{width:calc((100cqw - 43px)/9);font-size:12px}#totalPanel #totalGrid table:has(tr>td:nth-child(13)) button[data-paint]{width:calc((100cqw - 43px)/12);font-size:11px}}
+@container(max-width:548px){#totalWork{grid-template-columns:minmax(0,1fr);gap:10px;margin:13px auto}#totalGraph svg{max-height:221px}#totalViews button{padding-inline:6px}#totalViews,#totalPaint{gap:5px}#totalResult{font-size:14px;padding:7px 3px}#totalPaint>span{flex-basis:100%}#totalPanel #totalPaint button[data-paint]:not([data-paint="0"]){width:27px}}

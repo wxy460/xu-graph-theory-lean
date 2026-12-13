@@ -1612,6 +1612,82 @@ function initStable(id){
   draw();
 }
 
+const totalViews=new Map([
+  ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
+  ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
+  ["def-6.2-p267-2",2],["def-6.2-p267-3",3],["def-6.2-p267-6",1],
+  ["text-6.2-totalstar",4],["text-6.2-forest",6],["text-6.2-totalorder",6],
+  ["text-6.2-totaldense",6],["text-6.2-total8",6]
+]);
+function totalPanel(){
+  return '<figure class="viz" id="totalPanel"><div id="totalViews" class="vizBar"></div>'+
+    '<div id="totalWork"><div id="totalGraph"></div><div id="totalGrid"></div></div>'+
+    '<div class="vizBar" id="totalPaint"></div><div id="totalResult" aria-live="polite"></div>'+
+    '<figcaption id="totalHint"></figcaption></figure>';
+}
+function initTotal(id){
+  const names=["K₂","K₃","K₄","K₅","K₆","K₃,₃","8 阶图","K₂(3)","K₃(4)","K₃(3)"];
+  const ink=["var(--minor)","#007261","#ad3b20","#4151bd","#7f3599","#956100","#136489","#a82f61","#427122","#854939"];
+  const panel=$("totalPanel"),edge=totalViews.get(id)>=7,kind=edge?"边染色":"全染色";
+  let mode=totalViews.get(id),selected=0;
+  $("totalViews").innerHTML='<strong>'+kind+'</strong>'+names.map((s,i)=>edge===(i>=7)?pairButton("tableview",i,s,i===mode):"").join("");
+  function picture(a,n){
+    const coords=Array.from({length:n},(_,i)=>{
+      if(mode===5)return [i<3?42:318,40+138*(i%3)];
+      const angle=2*Math.PI*i/n-(n===2?Math.PI/2:0);
+      return [180+152*Math.sin(angle),180-152*Math.cos(angle)];
+    });
+    let dim="",lit="",labels="",count=0,vertices=0;
+    const degrees=Array(n).fill(0);
+    a.forEach((row,i)=>{
+      const [x,y]=coords[i];
+      row.forEach((c,j)=>{
+        if(j>=i||!c)return;
+        const [u,v]=coords[j],active=!selected||selected===c;
+        degrees[i]++;degrees[j]++;
+        const p='<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="'+(active?ink[c]:"var(--border)")+
+          '" stroke-width="'+(active?selected?6:n>8?2.6:4:1.5)+'"/>';
+        if(active){lit+=p;count++}else dim+=p;
+      });
+      const c=row[i],active=c&&(!selected||c===selected);
+      if(active)vertices++;
+      labels+='<g transform="translate('+x+' '+y+')"><circle r="'+(n>9?16:18)+'" fill="'+(active?ink[c]:"var(--surface)")+
+        '" stroke="'+(active?"var(--surface)":selected?"var(--minor)":"var(--ink)")+'"/><text fill="'+(active?"white":"var(--ink)")+'">'+i+'</text></g>';
+    });
+    $("totalGraph").innerHTML='<svg role="img" aria-label="'+names[mode]+' · '+kind+(selected?" · 颜色 "+selected:"")+
+      '" viewBox="0 0 360 360">'+dim+lit+labels+'</svg>';
+    const extra=edge&&selected?"　"+(2*count===n?"完备匹配":"匹配"):"";
+    const totals=selected?"颜色 "+selected:"最大度 "+Math.max(...degrees)+"　颜色数 "+Math.max(...a.flat());
+    $("totalResult").textContent=totals+(!edge||!selected?"　"+(selected?vertices:n)+" 个顶点":"")+"　"+count+" 条边"+extra;
+  }
+  function draw(){
+    const a=db.totalTables[mode],n=a.length,k=Math.max(...a.flat());
+    const make=(c,label,diag)=>'<button style="--pen:'+ink[c]+'" data-paint="'+c+'" aria-label="'+label+
+      '颜色 '+c+'" aria-pressed="'+(selected===c)+'"'+(diag?' class="diag"':'')+'>'+c+'</button>';
+    panel.querySelectorAll("[data-tableview]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.tableview===mode)));
+    let h='<table aria-label="'+names[mode]+' · '+kind+'"><thead><tr><th></th>'+a.map((_,i)=>'<th scope="col">'+i+'</th>').join("")+'</tr></thead><tbody>';
+    a.forEach((row,i)=>{
+      h+='<tr><th scope="row">'+i+'</th>'+row.map((c,j)=>'<td>'+(c?make(c,(i===j?"顶点 "+i:"边 "+i+"–"+j)+"　",i===j):"")+'</td>').join("")+'</tr>';
+    });
+    $("totalGrid").innerHTML=h+'</tbody></table>';
+    $("totalPaint").innerHTML='<span>按颜色查看</span>'+pairButton("paint",0,"全部",!selected)+
+      Array.from({length:k},(_,i)=>make(i+1,"",false)).join("");
+    $("totalHint").textContent=(edge?"每行中出现的颜色互不相同。表中空格表示没有相应的边。":"对角线上的数字是顶点的颜色，其余数字是相应边的颜色。")+
+      (edge?"点选带颜色的格子，可在图中查看相应的匹配。":"点选带颜色的格子，可在图中查看同色的顶点和边。");
+    picture(a,n);
+  }
+  panel.onclick=e=>{
+    const b=e.target.closest("button");
+    if(!b)return;
+    if(b.hasAttribute("data-tableview")){mode=+b.dataset.tableview;selected=0;draw();return}
+    const c=+b.dataset.paint;
+    selected=c===selected?0:c;
+    panel.querySelectorAll("[data-paint]").forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.paint===selected)));
+    picture(db.totalTables[mode],db.totalTables[mode].length);
+  };
+  draw();
+}
+
 const vizingViews=new Map([
   ...["thm-6.2.2","eq-6.2.3","text-6.2-available","text-6.2-fan","text-6.2-rotate","text-6.2-figure68"].map(k=>[k,0]),
   ...["text-6.2-multi","text-6.2-figure611","def-6.2-p267-4","def-6.2-p267-5","problem-6.2.7"].map(k=>[k,1])
@@ -5387,6 +5463,7 @@ function renderDetail() {
     (Object.hasOwn(boardViews,r.id)?dominoPanel():"")+
     (["text-6.1-kempe","text-6.1-figure66","text-6.1-swap","thm-6.1.4"].includes(r.id)?kempePanel():"")+
     (["text-6.1-blocks","text-6.1-order","ex-6.1.4"].includes(r.id)?monotonePanel():"")+
+    (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
     (diagonalViews.has(r.id)?diagonalPanel():"")+
@@ -5437,6 +5514,7 @@ function renderDetail() {
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
   if($("dominoPanel"))initDomino(r.id);
+  if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
   if($("diagonalPanel"))initDiagonals(r.id);
