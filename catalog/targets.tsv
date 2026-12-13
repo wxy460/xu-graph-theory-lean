@@ -1383,21 +1383,39 @@ problem-5.4.3	5.4	245	习题	5.4.3	两个加权完全 2 部图的最大权与最
 problem-5.4.4	5.4	245	习题	5.4.4	五名工人的最高与最低总效率	最高总效率为 20，唯一方案为 (1,4,3,5,2)。最低总效率为 5，共有 4 种方案，例如 (3,2,1,4,5)。括号内依次列出各工人所做工作的编号。	Xu.Assignment.Cases.workers Xu.Assignment.Cases.workers_results	proved
 problem-5.4.5	5.4	245	习题	5.4.5	矩阵的对角线及其权的极值	(a) A 中对角线的最大权和最小权分别为 47 和 30，B 中分别为 35 和 0。(b) 按题面定义，B 的主对角线权为 12，交换前两行所选的列后，权为 11。若限定所选元素均非零，则所有这样的对角线权都等于 35。	Xu.Assignment.Cases.A Xu.Assignment.Cases.B Xu.Assignment.Cases.A_results Xu.Assignment.Cases.B_results Xu.Assignment.Cases.different Xu.Assignment.Cases.nonzero_iff	corrected
 problem-5.4.6	5.4	245	习题	5.4.6	使调整机床的总时间最短的加工顺序	最优加工顺序为 (3,1,5,2,6,4)，相继两零件间的调整时间均为 1 分钟，共 5 分钟。对全部 720 种加工顺序逐一核验，只有这一种达到下界。	Xu.Assignment.Jobs.exerciseTable Xu.Assignment.Jobs.answer Xu.Assignment.Jobs.exercise_best Xu.Assignment.Jobs.routes Xu.Assignment.Jobs.mem_routes Xu.Assignment.Jobs.preferred Xu.Assignment.Jobs.mem_preferred Xu.Assignment.Jobs.count_paths	proved
-def-5.5-p246-1	5.5	246	术语		货郎担问题			indexed
-def-5.5-p246-2	5.5	246	术语		货郎链			indexed
-def-5.5-p246-3	5.5	246	术语		最优链			indexed
-def-5.5-p246-4	5.5	246	术语		最优圈			indexed
-lem-5.5	5.5	247	引理	5.5	加权完全图与最短路距离			indexed
-thm-5.5.1	5.5	247	定理	5.5.1	最优链与最优圈			indexed
-def-5.5-p248-1	5.5	248	算法		近似算法			indexed
-def-5.5-p248-2	5.5	248	术语		性能比			indexed
-def-5.5-p248-3	5.5	248	算法		Christofides近似算法			indexed
+def-5.5-p246-1	5.5	246	术语		货郎担问题	在有限加权连通无向图上，求一条经过每个顶点至少一次并回到起点的最小权闭链。另一个版本要求每个顶点恰经过一次，首尾重合的起点只计一次。	Xu.Salesman.Problem Xu.Salesman.Visits Xu.Salesman.via Xu.Salesman.BestTour	defined
+def-5.5-p246-2	5.5	246	术语		货郎链	经过每个顶点至少一次的闭链。顶点和边都可以重复经过。	Xu.Salesman.Route Xu.Salesman.covers_iff	defined
+def-5.5-p246-3	5.5	246	术语		最优链	权最小的货郎链。每次经过一条边都要计入该边的权。比较时允许起点不同。	Xu.Salesman.BestRoute Xu.Salesman.append_cost	defined
+def-5.5-p246-4	5.5	246	术语		最优圈	权最小的 Hamilton 圈。有限图中若有 Hamilton 圈，便有最优圈。连通图未必有 Hamilton 圈。	Xu.Salesman.BestCycle Xu.Salesman.Admissible Xu.Salesman.cycle_adj Xu.Salesman.list_cycle Xu.Salesman.hamilton_orders	defined
+text-5.5-figure521	5.5	246	正文		图 5.21 的最优圈与最优链	边 xy、xz、yz 的权分别为 1、1、3。最优圈 (x,y,z,x) 的权为 5，最优链 (x,y,x,z,x) 的权为 4。在按最短路距离赋权的完全图中，边 yz 的权为 2，最优圈的权为 4。	Xu.Salesman.Triangle.graph Xu.Salesman.Triangle.cost Xu.Salesman.Triangle.cyc Xu.Salesman.Triangle.trip Xu.Salesman.Triangle.cycle Xu.Salesman.Triangle.route Xu.Salesman.Triangle.length Xu.Salesman.Triangle.closure Xu.Salesman.Triangle.shortcut_edge	proved
+text-5.5-exist	5.5	246	正文		最优链的存在性与边权条件	有限连通无向图在边权非负时一定有最优链。若有负权边，走到负权边的一个端点后沿该边往返一次，便得到权更小的货郎链。对阶小于 3 的简单图，最优链存在也不保证有 Hamilton 圈。	Xu.Salesman.optimum_exists Xu.Salesman.negative_edge Xu.Salesman.small_no_cycle	corrected
+text-5.5-np	5.5	246	正文		货郎担问题的判定形式与 NP 完备性	判定形式询问是否存在权不超过给定整数的 Hamilton 圈。给简单图中的边赋权 1，给缺少的边赋权 2。所得完全图满足三角不等式，且存在权不超过图的阶的 Hamilton 圈，当且仅当原图有 Hamilton 圈。以原图的邻接矩阵编码这一特例，在 Hamilton 圈判定问题为 NP 完备的假设下，已证该特例为 NP 完备。一般判定形式的 NP 完备性仅有形式化陈述。	Xu.Complexity.encodeCosts Xu.Complexity.salesmanLanguage Xu.Complexity.SalesmanNPComplete Xu.Salesman.penalty Xu.Salesman.penalty_metric Xu.Salesman.hamilton_penalty Xu.Complexity.oneTwoLanguage Xu.Complexity.one_two Xu.Complexity.restricted_complete	partial
+def-5.5-p246-5	5.5	246	术语		加权图的三角不等式	设 d(x,y) 为两点间的最短路距离，则 d(x,y)≤d(x,z)+d(z,y)。原边 xy 的权可能大于 d(x,y)。讨论加权完全图时，将边权作为两点间的距离，并规定 d(x,x)=0。	Xu.Salesman.Distances Xu.Salesman.Represents Xu.Salesman.complete_closure Xu.Salesman.Closure.edge Xu.Salesman.Closure.triangle	defined
+lem-5.5	5.5	247	引理	5.5	加权完全图与最短路距离	设原图有限、连通，边权非负，阶至少为 3。将距离完全图中 Hamilton 圈的每条边换成原图中的一条最短路，得到同权货郎链。反之，从原图的一条最优链中按初次经过的次序取出各点，再回到起点，就得到距离完全图中同权的 Hamilton 圈。	Xu.Salesman.Closure.expand Xu.Salesman.Closure.to_route Xu.Salesman.Closure.expand_cycle Xu.Salesman.shortcut Xu.Salesman.shortcut_visits Xu.Salesman.shortcut_cost Xu.Salesman.Closure.from_route Xu.Salesman.Closure.compress_route	proved
+thm-5.5.1	5.5	247	定理	5.5.1	最优链与最优圈	设 G 是阶至少为 3 的有限连通无向图，边权非负。G 的最优链与按最短路距离赋权的完全图中的最优圈可以相互转化，且权相等。	Xu.Salesman.Closure.cycle_equivalence Xu.Salesman.Closure.best_of_route Xu.Salesman.Closure.route_of_best Xu.Salesman.Closure.optimum_iff Xu.Salesman.Represents.best_cycle Xu.Salesman.Represents.best_tour	proved
+text-5.5-closure	5.5	247	正文		用最短路距离构造加权完全图	对有限连通无向图，设边权非负。在相同的顶点集上作完全图，令边 xy 的权为原图中 x 到 y 的最短路距离。在对称有向图上，从每个顶点出发各运行一次 Moore–Dijkstra 算法，即可求出全部距离。	Xu.Salesman.Closure Xu.Salesman.Closure.shortest Xu.Salesman.Closure.unique Xu.Salesman.Closure.distances Xu.Salesman.from_dijkstra Xu.Salesman.closure_exists Xu.Salesman.Distances.edgeWeight Xu.Salesman.Distances.represents	proved
+def-5.5-p248-1	5.5	248	算法		近似算法	对最小化问题，若某算法求得可行解，且所得解的权总不超过最优值的 α 倍，就称该算法为 α 近似算法。这里刻画近似保证，运行时间另计。	Xu.Salesman.Approximation	defined
+def-5.5-p248-2	5.5	248	术语		性能比	最优圈的权为 L>0，算法求得的圈的权为 L₀。比值 L₀/L 称为性能比。	Xu.Salesman.ratio	defined
+def-5.5-p248-3	5.5	248	算法		Christofides近似算法	先求距离完全图及其最小树 T，再在 T 的奇度点集上求最小权完备匹配 M。将匹配边加入 T，取一个 Euler 回。按初次经过的次序保留各顶点，最后回到起点。代码允许任意符合条件的选择。求匹配的参考程序通过枚举排列求解，未实现教材引用的三次时间匹配算法。	Xu.Salesman.Christofides Xu.Salesman.minimum_exists Xu.Salesman.christofides_exists Xu.Salesman.Christofides.visits Xu.Salesman.Christofides.hamilton Xu.Salesman.Closure.approximate	defined
+text-5.5-original	5.5	248	正文		原图的边权与最短路距离相等的情形	若每条原边的权都等于两端点之间的最短路距离，且距离完全图中的某个最优圈只用原图的边，则它既是原图的最优圈，又是原图的最优链。	Xu.Salesman.original_cycle Xu.Salesman.optimal_on_original Xu.Salesman.lower_route	proved
+text-5.5-counter	5.5	248	正文		不满足三角不等式时最优链仍可为最优圈	四边形的四条边的权均为 1，两条对角线的权分别为 3 和 2。虽有 3>1+1，但沿四边形走一周仍同时是原图的最优圈和最优链，也是距离完全图中的最优圈，权都为 4。	Xu.Salesman.Square.graph Xu.Salesman.Square.cost Xu.Salesman.Square.length Xu.Salesman.Square.complete Xu.Salesman.Square.closure Xu.Salesman.Square.boundary Xu.Salesman.Square.counter	corrected
+text-5.5-count	5.5	248	正文		完全图中 Hamilton 圈的个数	对 ν≥3 的完全图，固定起点后有 (ν−1)! 种访问其余顶点的顺序。反向走同一个圈只计一次。每对互为逆序的排列只保留字典序较小的一个，故有 (ν−1)!/2 个不同的 Hamilton 圈。	Xu.Salesman.orders Xu.Salesman.mem_orders Xu.Salesman.count_orders Xu.Salesman.Visits.not_reverse Xu.Salesman.representatives Xu.Salesman.choose_direction Xu.Salesman.count_cycles Xu.Salesman.complete_cycle	proved
+text-5.5-pairs	5.5	248	正文		在最小树的奇度点集上求最小权完备匹配	非平凡树至少有两个奇度点，且奇度点的个数为偶数。可以把它们两两配对，每个点恰好用一次。这与完全图中恰好饱和这些顶点的匹配等价，且两种表示下的权相同。	Xu.Salesman.oddSet Xu.Salesman.odd_nonempty Xu.Salesman.even_set Xu.Salesman.Pairs Xu.Salesman.BestPairs Xu.Salesman.matching_iff Xu.Salesman.BestPairs.minimum Xu.Salesman.choosePairs Xu.Salesman.choosePairs_correct	proved
+text-5.5-exact	5.5	248	补充		枚举所有顺序求最优圈	指定起点，枚举其余顶点的全部排列，逐一计算回到起点时的总权并取最小值。改变起点不改变同一个圈的权。	Xu.Salesman.rotate Xu.Salesman.reroot Xu.Salesman.reverse_via Xu.Salesman.anchored_best Xu.Salesman.solve Xu.Salesman.solve_best Xu.Salesman.best_exists	proved
 ex-5.5	5.5	249	例	5.5	Christofides 算法示例			indexed
-thm-5.5.2	5.5	249	定理	5.5.2	Christofides 算法的性能比			indexed
-problem-5.5.1	5.5	251	习题	5.5.1				indexed
-problem-5.5.2	5.5	251	习题	5.5.2				indexed
-problem-5.5.3	5.5	251	习题	5.5.3				indexed
-problem-5.5.4	5.5	251	习题	5.5.4				indexed
+thm-5.5.2	5.5	249	定理	5.5.2	Christofides 算法的性能比	设完全图的阶至少为 3，边权非负且满足三角不等式，最优圈的权 L 为正。对 Christofides 算法的任一输出，均有 1≤L₀/L<3/2。这里即使有些边的权为 0，严格不等式仍成立。	Xu.Salesman.Christofides.ratio_bound Xu.Salesman.Christofides.bound Xu.Salesman.Christofides.strict Xu.Salesman.approximation	proved
+text-5.5-euler	5.5	249	正文		将匹配边加入最小树得到 Euler 图	最小树和匹配共有的边要保留两个副本。加边后每个奇度点的度加 1，其余顶点的度不变。所得图连通且各顶点的度均为偶数，因而有 Euler 回。	Xu.Salesman.merge Xu.Salesman.pairGraph Xu.Salesman.augment Xu.Salesman.pair_degree Xu.Salesman.merge_degree Xu.Salesman.augment_euler	proved
+text-5.5-zero	5.5	249	补充		允许零权边时的性能界	不作除法时，性能界可以写成 2L₀≤3L。若最优圈的权 L 为 0，输出圈的权也为 0，此时不定义性能比。	Xu.Salesman.Christofides.performance Xu.Salesman.mst_le_tour Xu.Salesman.Distances.nonneg_via	proved
+eq-5.5.1	5.5	250	公式	5.5.1	从 Euler 回中略去重复顶点后的权	设 C₀ 是将匹配边加入最小树后得到的 Euler 回，C 是略去重复顶点所得的圈。由三角不等式，w(C)≤w(C₀)=w(T)+w(M)。	Xu.Salesman.euler_cost Xu.Salesman.pair_sum Xu.Salesman.augment_cost Xu.Salesman.Distances.shorten Xu.Salesman.shortcut_augment	proved
+eq-5.5.2	5.5	250	公式	5.5.2	最小树的权小于最优圈的权	若边权均为正，从最优圈 C* 中删去任意一条边，就得到权严格较小的支撑树。若允许零权边而 w(C*)>0，可选择一条正权边删去。两种情形均有 w(T)<w(C*)。	Xu.Salesman.remove_arc Xu.Salesman.tour_tree Xu.Salesman.mst_lt_tour Xu.Salesman.positive_step Xu.Salesman.first_bound Xu.Salesman.mst_lt_of_positive	proved
+eq-5.5.3	5.5	250	公式	5.5.3	奇度点集上的最小权完备匹配与最优圈	在最优圈 C* 上只保留 T 的奇度点，按原顺序依次相连并回到起点，权不增加。交替选取相继的边得到两个完备匹配，其中权较小者至多占总权的一半，故 2w(M)≤w(C*)。	Xu.Salesman.subset_tour Xu.Salesman.alternating Xu.Salesman.cyclic_pairs Xu.Salesman.half_tour	proved
+text-5.5-penalty	5.5	250	正文		不要求三角不等式时的常数倍近似	对原图已有的边赋权 1，对缺少的边赋权 1+kν。若对正整数 k 存在 k 近似算法，检查其输出的权是否不超过 kν，即可判定原图是否有 Hamilton 圈。已证若该检查可在多项式时间内完成，且 Hamilton 圈判定问题为 NP 完备，则 P=NP。	Xu.Salesman.gap Xu.Salesman.unit_cost Xu.Salesman.distinguish Xu.Complexity.WithinFactor Xu.Complexity.testLength Xu.Complexity.factor_implies_p_np	proved
+text-5.5-bound	5.5	250	正文		删去一个顶点得到最优圈权的下界	固定顶点 x，删去它后在剩下的完全图上取最小树 T，再在原图中选取与 x 关联且权之和最小的两条不同边 e、f，则任意 Hamilton 圈 C 均满足 w(T)+w(e)+w(f)≤w(C)。	Xu.Salesman.omit_vertex Xu.Salesman.split_omit Xu.Salesman.map_via Xu.Salesman.one_tree	proved
+text-5.5-two	5.5	250	补充		恰有两个奇度点时的交替配对	若奇度点只有两个，在它们之间往返一次会两次经过同一条边。两组配对各取这条边一次，计算总权时计入两次，无需假设两组配对的边集不相交。	Xu.Salesman.group Xu.Salesman.cyclic_pairs Xu.Salesman.half_tour	proved
+problem-5.5.1	5.5	251	习题	5.5.1	在图中求一条近似最优货郎链			indexed
+problem-5.5.2	5.5	251	习题	5.5.2	六个城市的近似最优圈			indexed
+problem-5.5.3	5.5	251	习题	5.5.3	通过交换两条边改进给定的圈			indexed
+problem-5.5.4	5.5	251	习题	5.5.4	最优圈与最小树权的关系	在边权非负且满足三角不等式的完全图中，若 C 是最优圈，T 是最小树，则 w(C)≤2w(T)。将树的每条边复制一次，沿所得 Euler 回依次略去重复的顶点即可。该上界对任意支撑树均成立。	Xu.Salesman.double_euler Xu.Salesman.merge_cost Xu.Salesman.double_tree Xu.Salesman.double_tree_cycle	proved
 def-6.1-p255-1	6.1	255	术语		点染色	用 k 种颜色给顶点着色，使相邻顶点的颜色不同。颜色从 0 开始编号。	Xu.UGraph.Proper	defined
 def-6.1-p255-2	6.1	255	术语		点k色可染	存在一种满足相邻顶点颜色不同的 k 染色。	Xu.UGraph.Colorable	defined
 def-6.1-p255-3	6.1	255	术语		点色数	k 为点色数，当且仅当它是能给图的顶点正常染色的最小颜色数。	Xu.UGraph.HasChromaticNumber	defined

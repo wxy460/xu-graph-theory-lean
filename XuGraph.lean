@@ -882,6 +882,7 @@ import XuGraph.Chapter05.BipartiteIndependence
 import XuGraph.Chapter05.BondyConnectivity
 import XuGraph.Chapter05.BondySets
 import XuGraph.Chapter05.Checkerboard
+import XuGraph.Chapter05.Christofides
 import XuGraph.Chapter05.ChvatalErdos
 import XuGraph.Chapter05.CosetMatching
 import XuGraph.Chapter05.CoverEdgeBound
@@ -905,6 +906,7 @@ import XuGraph.Chapter05.EquitableMatchings
 import XuGraph.Chapter05.FactorPrinciples
 import XuGraph.Chapter05.Factors
 import XuGraph.Chapter05.Figure513
+import XuGraph.Chapter05.Figure521
 import XuGraph.Chapter05.Figure54
 import XuGraph.Chapter05.Figure57
 import XuGraph.Chapter05.GaleShapley
@@ -921,6 +923,7 @@ import XuGraph.Chapter05.IndependenceBounds
 import XuGraph.Chapter05.Independent
 import XuGraph.Chapter05.IndependentFigures
 import XuGraph.Chapter05.IndependentValues
+import XuGraph.Chapter05.Itinerary
 import XuGraph.Chapter05.JobFigures
 import XuGraph.Chapter05.JobMatching
 import XuGraph.Chapter05.JobSequence
@@ -943,7 +946,10 @@ import XuGraph.Chapter05.MatchingSize
 import XuGraph.Chapter05.MatrixCover
 import XuGraph.Chapter05.MengerBipartite
 import XuGraph.Chapter05.MengerPermutation
+import XuGraph.Chapter05.MetricClosure
 import XuGraph.Chapter05.OddComponents
+import XuGraph.Chapter05.OddMatching
+import XuGraph.Chapter05.OneTree
 import XuGraph.Chapter05.OutsideRound
 import XuGraph.Chapter05.Paired
 import XuGraph.Chapter05.Pairings
@@ -961,6 +967,8 @@ import XuGraph.Chapter05.ResidualTutte
 import XuGraph.Chapter05.RingSuccessors
 import XuGraph.Chapter05.RoundFigure
 import XuGraph.Chapter05.RoundRobin
+import XuGraph.Chapter05.SalesmanCycle
+import XuGraph.Chapter05.SalesmanRoute
 import XuGraph.Chapter05.SaturateLargest
 import XuGraph.Chapter05.SearchFrame
 import XuGraph.Chapter05.SearchTrail
@@ -970,6 +978,14 @@ import XuGraph.Chapter05.StableExample
 import XuGraph.Chapter05.Stochastic
 import XuGraph.Chapter05.SwitchMass
 import XuGraph.Chapter05.ThinTrails
+import XuGraph.Chapter05.TourBound
+import XuGraph.Chapter05.TourChecks
+import XuGraph.Chapter05.TourComparison
+import XuGraph.Chapter05.TourEuler
+import XuGraph.Chapter05.TourGap
+import XuGraph.Chapter05.TourOrders
+import XuGraph.Chapter05.TourPairing
+import XuGraph.Chapter05.TourTree
 import XuGraph.Chapter05.Transversal
 import XuGraph.Chapter05.TreeMatching
 import XuGraph.Chapter05.TriangularMatching
