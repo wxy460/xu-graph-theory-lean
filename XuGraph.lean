@@ -657,6 +657,7 @@ import XuGraph.Chapter04.DeleteNeighbors
 import XuGraph.Chapter04.DiameterConnectivity
 import XuGraph.Chapter04.DistanceLayers
 import XuGraph.Chapter04.EdgeConnectivity
+import XuGraph.Chapter04.EdgeDisjointTrees
 import XuGraph.Chapter04.EdgeMenger
 import XuGraph.Chapter04.EulerMenger
 import XuGraph.Chapter04.Extrema
@@ -675,6 +676,7 @@ import XuGraph.Chapter04.FlowIdentities
 import XuGraph.Chapter04.FlowPaths
 import XuGraph.Chapter04.FlowRemainder
 import XuGraph.Chapter04.FlowTable
+import XuGraph.Chapter04.ForestPacks
 import XuGraph.Chapter04.GlobalConnectivity
 import XuGraph.Chapter04.GlobalCuts
 import XuGraph.Chapter04.GreedyPairs
@@ -688,6 +690,7 @@ import XuGraph.Chapter04.MaxFlow
 import XuGraph.Chapter04.MengerLine
 import XuGraph.Chapter04.OppositeRoutes
 import XuGraph.Chapter04.OrderedDegrees
+import XuGraph.Chapter04.OrientationQuotas
 import XuGraph.Chapter04.PairRoutes
 import XuGraph.Chapter04.PairedFlow
 import XuGraph.Chapter04.ParameterTable
@@ -696,10 +699,13 @@ import XuGraph.Chapter04.PathPacking
 import XuGraph.Chapter04.PathRemoval
 import XuGraph.Chapter04.PendantExamples
 import XuGraph.Chapter04.Peyrat
+import XuGraph.Chapter04.PrescribeOutdegree
 import XuGraph.Chapter04.PrescribedVertices
+import XuGraph.Chapter04.QuotaRounding
 import XuGraph.Chapter04.RealizationBounds
 import XuGraph.Chapter04.RealizeParameters
 import XuGraph.Chapter04.RegularPartner
+import XuGraph.Chapter04.ReleasedEdges
 import XuGraph.Chapter04.RepresentativeCut
 import XuGraph.Chapter04.Representatives
 import XuGraph.Chapter04.Residual
@@ -715,6 +721,9 @@ import XuGraph.Chapter04.Shortcut
 import XuGraph.Chapter04.SmallConnectivity
 import XuGraph.Chapter04.SplitCut
 import XuGraph.Chapter04.SplitFigures
+import XuGraph.Chapter04.StrongOrientation
+import XuGraph.Chapter04.TightShores
+import XuGraph.Chapter04.TreePartition
 import XuGraph.Chapter04.TutteContraction
 import XuGraph.Chapter04.TwoCliques
 import XuGraph.Chapter04.UnitBounds
