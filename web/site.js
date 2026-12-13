@@ -963,6 +963,101 @@ function initSplit(){
   option.onchange=removed.onchange=show;
   show();
 }
+const fanViews=new Set(["def-4.3-p183-1","def-4.3-p183-2","def-4.3-p183-3","text-4.3-fan-tree",
+  "text-4.3-figure413","thm-4.3.3","ex-4.3.4","text-4.3-figure414","text-4.3-segment","text-4.3-length","ex-4.3.5"]);
+function fanPanel(){
+  return '<figure class="viz" id="fanPanel"><div class="vizBar" id="fanViews">'+
+    '<button data-fan="0">图 4.13</button><button data-fan="1">图 4.14</button></div>'+
+    '<div id="fanPlot"></div><div id="fanChoices" class="vizBar"></div>'+
+    '<div id="fanStats" role="status"></div><figcaption id="fanCaption"></figcaption></figure>';
+}
+function initFan(id){
+  const {four,six,cycles}=db.flows.fans, panel=$("fanPlot"),actions=$("fanChoices");
+  const pairs=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],tips=["y₁","y₂","y₃","y₄"],labels=["b","y","v","u","c","z"];
+  const names=["by","yv","uv","uc","cz","zb"];
+  let circle=["ex-4.3.4","text-4.3-figure414","text-4.3-segment","text-4.3-length","ex-4.3.5"].includes(id);
+  let edge=2,chosen=[1,2];
+  function update(){
+    const ends=circle?(edge<0?[]:[edge,(edge+1)%6]):chosen;
+    const selected=circle?edge:pairs.findIndex(p=>p.every(i=>chosen.includes(i)));
+    for(const el of panel.querySelectorAll("[data-arm]")){
+      const yes=ends.includes(+el.dataset.arm);
+      el.classList.toggle("selected",yes);
+      if(el.hasAttribute("role"))el.setAttribute("aria-pressed",String(yes));
+    }
+    for(const el of panel.querySelectorAll("[data-rim]")){
+      const omitted=+el.dataset.rim===edge;
+      el.classList.toggle("omitted",omitted);
+      el.setAttribute("aria-pressed",String(omitted));
+    }
+    panel.classList.toggle("centerOn",ends.length>0);
+    for(const b of actions.querySelectorAll("button"))b.setAttribute("aria-pressed",String(+b.dataset.choice===selected));
+    const status=$("fanStats");
+    if(circle){
+      status.textContent=edge<0?"原圈　·　圈长 6":"用长为 "+(cycles[edge].length-6)+" 的路代替边 "+names[edge]+
+        "，圈长由 6 增至 "+(cycles[edge].length-1)+"。";
+    }else{
+      const [i,j]=ends;
+      status.textContent=tips[i]+"、"+tips[j]+"　·　路长 "+(four[i].length-1)+" + "+(four[j].length-1)+" = "+(four[i].length+four[j].length-2);
+    }
+  }
+  function build(){
+    $("fanViews").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.fan===+circle)));
+    const paths=circle?six:four;
+    const pts=[circle?[200,200]:[34,157]];
+    paths.forEach((p,i)=>{
+      const a=Math.PI*(i/3-.5);
+      const [x,y]=circle?[200+151*Math.cos(a),200+151*Math.sin(a)]:[464,49+72*i];
+      p.slice(1).forEach((v,j)=>{
+        const t=(j+1)/(p.length-1);
+        pts[v]=[(1-t)*pts[0][0]+t*x,(1-t)*pts[0][1]+t*y];
+      });
+    });
+    const at=v=>'translate('+pts[v].join(",")+')';
+    const rim=circle?six.map((p,i)=>{
+      const line="M"+pts[p.at(-1)].join(",")+"A151,151 0 0 1 "+pts[six[(i+1)%6].at(-1)].join(",");
+      return '<g data-rim="'+i+'" role="button" tabindex="0" aria-label="'+names[i]+'"><path d="'+line+
+        '"/><path class="hit" d="'+line+'"/></g>';
+    }).join(""):'<ellipse cx="464" cy="157" rx="42" ry="143"/><text x="522" y="58">Y</text>';
+    const arms=paths.map((p,i)=>{
+      return '<g data-arm="'+i+'"><path d="M'+p.map(v=>pts[v].join(",")).join("L")+'"/>'+
+        p.slice(1,-1).map(v=>'<circle transform="'+at(v)+'" r="8"/>').join("")+'</g>';
+    }).join("");
+    const nodes=paths.map((p,i)=>{
+      const v=p.at(-1),label=(circle?labels:tips)[i];
+      return '<g data-arm="'+i+'" transform="'+at(v)+'"'+(circle?'':' role="button" tabindex="0" aria-label="'+label+'"')+
+        '><circle class="tip" r="'+(circle?17:22)+'"/><text y="1">'+label+'</text></g>';
+    }).join("");
+    panel.innerHTML='<svg role="group" aria-label="'+(circle?"图 4.14":"图 4.13")+'" viewBox="'+
+      (circle?"0 0 400 400":"0 0 550 315")+'">'+rim+arms+nodes+'<g class="hub" transform="'+at(0)+
+      '"><circle r="18"/><text y="1">x</text></g></svg>';
+    panel.classList.toggle("round",circle);
+    const nav=circle?["原圈",...names]:pairs.map(([i,j])=>tips[i]+tips[j]);
+    actions.setAttribute("role","group");
+    actions.setAttribute("aria-label",circle?"选择要替换的边":"选择两个端点");
+    actions.innerHTML=nav.map((t,i)=>'<button data-choice="'+(circle?i-1:i)+'">'+t+'</button>').join("");
+    for(const b of actions.querySelectorAll("button"))b.onclick=()=>{
+      const c=+b.dataset.choice;
+      if(circle)edge=c;else chosen=[...pairs[c]];
+      update();
+    };
+    for(const g of panel.querySelectorAll('[role="button"]')){
+      g.onclick=()=>{
+        if(circle)edge=+g.dataset.rim;
+        else{
+          const a=+g.dataset.arm;
+          chosen=[chosen[1]===a?chosen[0]:chosen[1],a];
+        }
+        update();
+      };
+      g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();g.onclick();}};
+    }
+    $("fanCaption").textContent=circle?"点选圈上的边，可查看替换结果。虚线表示被替换的边。":"点选两个端点，可查看经过 x 的路。";
+    update();
+  }
+  $("fanViews").querySelectorAll("button").forEach(b=>b.onclick=()=>{circle=!!+b.dataset.fan;build();});
+  build();
+}
 function cubePanel(){
   return '<figure class="viz" id="cubePanel"><div class="vizBar" id="cubeInputs">'+
     '<label>维数 <select id="cubeDim">'+db.flows.cube.map((_,i)=>'<option>'+(i+1)+'</option>').join("")+'</select></label>'+
@@ -2727,6 +2822,7 @@ function renderDetail() {
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
+    (fanViews.has(r.id)?fanPanel():"")+
     (["ex-4.3.3","problem-4.3.8"].includes(r.id)?cubePanel():"")+
     (parameterViews.has(r.id)?parameterPanel():"")+
     (shortcutViews.has(r.id)?shortcutPanel():"")+
@@ -2757,6 +2853,7 @@ function renderDetail() {
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
+  if($("fanPanel"))initFan(r.id);
   if($("cubePanel"))initCube();
   if($("parameterPanel"))initParameters(r.id);
   if($("shortcutPanel"))initShortcut();

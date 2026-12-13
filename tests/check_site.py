@@ -83,6 +83,22 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(len(opt), 10)
         self.assertIn([0, 1, 2, 3], opt)
 
+    def test_fans(self):
+        data = self.db["flows"]["fans"]
+        for key, sizes in [("four", [4, 2, 3, 4]), ("six", [2, 1, 2, 2, 1, 3])]:
+            arms = data[key]
+            self.assertEqual([len(arm) - 1 for arm in arms], sizes)
+            self.assertEqual([arm[-1] for arm in arms], list(range(1, len(arms)+1)))
+            self.assertTrue(all(arm[0] == 0 for arm in arms))
+            self.assertEqual(set(itertools.chain.from_iterable(arms)), set(range(1+sum(sizes))))
+            for left, right in itertools.combinations(arms, 2):
+                self.assertEqual(set(left) & set(right), {0})
+        self.assertEqual([len(c)-1 for c in data["cycles"]], [8, 8, 9, 8, 9, 10])
+        for i, cycle in enumerate(data["cycles"]):
+            start, end = data["six"][i], data["six"][(i+1) % 6]
+            self.assertEqual(cycle, start[::-1] + end[1:] + [(i+j) % 6 + 1 for j in range(2, 7)])
+            self.assertEqual(len(set(cycle)), len(cycle)-1)
+
     def test_cube_paths(self):
         tables = self.db["flows"]["cube"]
         self.assertEqual(len(tables), 5)

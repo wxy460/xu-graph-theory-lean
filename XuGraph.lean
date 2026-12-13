@@ -637,6 +637,7 @@ import XuGraph.Chapter03.WheelDual
 import XuGraph.Chapter03.Wheels
 import XuGraph.Chapter04.AdjacentPaths
 import XuGraph.Chapter04.Augment
+import XuGraph.Chapter04.BetweenTips
 import XuGraph.Chapter04.BipartiteCuts
 import XuGraph.Chapter04.BookFlows
 import XuGraph.Chapter04.CapacityCopies
@@ -655,6 +656,13 @@ import XuGraph.Chapter04.EdgeConnectivity
 import XuGraph.Chapter04.EdgeMenger
 import XuGraph.Chapter04.EulerMenger
 import XuGraph.Chapter04.Extrema
+import XuGraph.Chapter04.FanArc
+import XuGraph.Chapter04.FanEndpoints
+import XuGraph.Chapter04.FanFigures
+import XuGraph.Chapter04.FanInsert
+import XuGraph.Chapter04.FanLemma
+import XuGraph.Chapter04.FanTree
+import XuGraph.Chapter04.Fans
 import XuGraph.Chapter04.Figure412
 import XuGraph.Chapter04.Figure43
 import XuGraph.Chapter04.FlippedArcs
@@ -684,6 +692,7 @@ import XuGraph.Chapter04.PathPacking
 import XuGraph.Chapter04.PathRemoval
 import XuGraph.Chapter04.PendantExamples
 import XuGraph.Chapter04.Peyrat
+import XuGraph.Chapter04.PrescribedVertices
 import XuGraph.Chapter04.RealizationBounds
 import XuGraph.Chapter04.RealizeParameters
 import XuGraph.Chapter04.RegularPartner

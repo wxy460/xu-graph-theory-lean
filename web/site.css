@@ -710,3 +710,24 @@
 @container(min-width:705px){.cubeRow{display:flex;align-items:center;gap:14px}.cubeLabel{margin:0;display:grid;gap:1px;min-width:92px}}
 @container(max-width:490px){#cubeEnds{gap:8px 12px}#cubeEnds div{flex-direction:column;gap:3px}#cubeEnds span button{width:24px;padding:4px 0}#cubeInfo{font-size:13px}.cubeWord{font-size:14px;padding:1px 4px}}
 @container(max-width:353px){#cubeEnds{display:grid;grid-template-columns:auto auto}#cubeEnds div{flex-direction:row;grid-column:1}#cubeSwap{grid-row:1/3;grid-column:2}#cubeInfo{line-height:1.6;padding:5px 2px}#cubeEnds span button{width:22px}#cubeSwap{padding:5px 6px}}
+
+#fanPlot{max-width:510px;margin:8px auto 14px}
+#fanPlot.round{max-width:374px}
+#fanPlot svg{width:100%;display:block}
+#fanPlot path{fill:none;stroke:var(--minor);stroke-width:2.1;stroke-linejoin:round}
+#fanPlot circle{fill:var(--surface);stroke:var(--minor);stroke-width:2}
+#fanPlot text{dominant-baseline:central;text-anchor:middle;fill:var(--ink);font:italic 25px Georgia,serif}
+#fanPlot.round text{font-size:23px}
+#fanPlot ellipse{fill:var(--tint);stroke:var(--accent);stroke-dasharray:6 6;stroke-width:1.6}
+#fanPlot [role=button]{cursor:pointer}
+#fanPlot g.selected path,#fanPlot g[data-rim] path{stroke-width:5;stroke:var(--accent)}
+#fanPlot .selected circle,#fanPlot.centerOn .hub circle,#fanPlot.round .tip{stroke:var(--accent);fill:var(--accent)}
+#fanPlot .selected text,#fanPlot.centerOn .hub text,#fanPlot.round g[data-arm] text{fill:var(--surface)}
+#fanPlot g.omitted path{stroke:var(--warn);stroke-dasharray:8 7;stroke-width:3}
+#fanPlot g[data-rim] .hit{stroke:transparent;stroke-width:34;stroke-dasharray:none}
+#fanPlot g[data-rim]:is(:hover,:focus) path:first-child{stroke-width:7}
+#fanPlot g[role=button]:is(:hover,:focus) .tip{stroke:var(--warn);stroke-width:4}
+#fanChoices button{min-width:48px;font-size:16px;padding:3px 7px}
+#fanStats{text-align:center;color:var(--accent);background:var(--tint);padding:7px 10px;border-radius:6px;margin-top:12px;font-size:14px}
+@container(max-width:407px){#fanChoices button{padding:3px 5px;min-width:39px;font-size:14px}#fanPlot:not(.round) text{font-size:29px}}
+@container(max-width:330px){#fanChoices{display:grid;grid-template-columns:repeat(3,1fr)}#fanChoices button[data-choice="-1"]{grid-column:1/-1}#fanStats{font-size:13px}}

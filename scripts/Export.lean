@@ -483,6 +483,8 @@ def flowExamples : Json := Json.mkObj [
   ("exercise",flowData Problem411.network Problem411.f),
   ("unit",flowData Figure43.network Figure43.f),
   ("packing",toJson Figure43.routes),("split",splitExamples),
+  ("fans",Json.mkObj [("four",toJson Figure413.arms),("six",toJson Figure414.arms),
+    ("cycles",toJson Figure414.cycles)]),
   ("cube",Json.arr (([1,2,3,4,5].map cubeData).toArray)),
   ("figure412",toJson Figure412.arcs),
   ("parameters",Json.arr (((Parameters.records 12).map fun (n,d,k,l) =>
