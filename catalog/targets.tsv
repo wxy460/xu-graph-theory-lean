@@ -1179,47 +1179,61 @@ problem-4.7.4	4.7	209	习题	4.7.4	完美方化矩形的最低阶	完美方化�
 problem-4.7.5	4.7	209	习题	4.7.5	构造另一个 9 阶简单完美矩形	取图 4.31(a) 的剖分即可。它与图 4.29 都是 9 阶简单完美矩形，但长宽比分别为 69/61 和 33/32，两者不相似。	Xu.Tiling.Squared.two_nines Xu.Figure431.pieces Xu.Figure431.dimensions Xu.Figure431.simple Xu.Figure431.perfect Xu.Figure429.dimensions	proved
 problem-4.7.6	4.7	209	习题	4.7.6	不存在完美等边三角形	任意有限剖分中，只要至少有两个小等边三角形，就有两块的面积相等。若各块面积互不相等，就能反复找到严格更短的边，与小三角形只有有限个矛盾。	Xu.Dissection.Equilateral.impossible Xu.Dissection.Equilateral.no_perfect Xu.Dissection.Equilateral.equal_sides Xu.Dissection.Equilateral.Tiled.smaller Xu.Dissection.Tris.no_grid Xu.Dissection.Tris.Start.impossible	proved
 problem-4.7.7	4.7	209	习题	4.7.7	不存在完美立方体	将一个立方体剖分为有限个立方体，至少两个，则必有两个小立方体体积相等。否则，从底面开始，每次取该面上棱长最小的立方体，再考察它的顶面，就会得到无穷多个棱长严格递减的立方体。	Xu.Dissection.Cube.impossible Xu.Dissection.Cube.no_perfect Xu.Dissection.Cube.equal_sides Xu.Dissection.Cube.Tiled.smaller Xu.Dissection.Stack.impossible	proved
-def-5.1-p213-1	5.1	213	术语		匹配	在无环图中取非空边集，要求其中任意两条不同边都没有公共端点。保留教材对非空性的要求。	Xu.UGraph.Loopless Xu.UGraph.Matching	defined
+def-5.1-p213-1	5.1	213	术语		匹配	无环图中，若非空边集 M 中任意两条不同的边都没有公共端点，则称 M 为匹配。证明中另用 FreeEdges 表示允许为空集的情形。	Xu.UGraph.Loopless Xu.UGraph.Matching Xu.UGraph.FreeEdges Xu.UGraph.Matching.free Xu.UGraph.FreeEdges.matching	defined
 def-5.1-p213-2	5.1	213	术语		饱和点	与匹配中的某条边关联的顶点。	Xu.UGraph.Saturated	defined
-def-5.1-p213-3	5.1	213	术语		非饱和点			indexed
-def-5.1-p213-4	5.1	213	术语		饱和点集	S 的每个点都与匹配中的某条边关联。	Xu.UGraph.Saturates	defined
-def-5.1-p213-5	5.1	213	术语		完备匹配	饱和全部顶点的匹配。	Xu.UGraph.PerfectMatching	defined
-def-5.1-p213-6	5.1	213	术语		最大匹配	边数不少于任何其他匹配的匹配。	Xu.UGraph.MaximumMatching	defined
-thm-5.1.1	5.1	213	定理	5.1.1	Hall 定理	以 X 为左部，N(x) 为右部邻点集。存在给 X 中每个点分配互不相同的邻点的方案，当且仅当任意 S ⊆ X 的邻集大小至少为 |S|。此处以单射表示饱和 X 的匹配。	Xu.hall	proved
-cor-5.1.1.1	5.1	215	推论	5.1.1.1	婚姻定理	两部大小相同时，Hall 条件等价于存在按邻接关系配对的双射。	Xu.marriage	proved
-cor-5.1.1.2	5.1	215	推论	5.1.1.2	正则 2 部图的完备匹配			indexed
-cor-5.1.1.3	5.1	215	推论	5.1.1.3	最小度与完备匹配			indexed
-cor-5.1.1.4	5.1	216	推论	5.1.1.4	简单 2 部图的匹配判据			indexed
-thm-5.1.2	5.1	216	定理	5.1.2	Tutte 定理	对有限简单无向图，存在完备匹配当且仅当删去任意顶点集 S 后的奇分支数不超过 |S|。一般无环图与简单图之间的转换待补。	Xu.tutte_simple	partial
-cor-5.1.2.1	5.1	218	推论	5.1.2.1	偶阶正则图的完备匹配			indexed
-cor-5.1.2.2	5.1	218	推论	5.1.2.2	Petersen 完备匹配定理			indexed
-cor-5.1.2.3	5.1	219	推论	5.1.2.3	偶阶完全图的完备匹配分解			indexed
+def-5.1-p213-3	5.1	213	术语		非饱和点	与匹配 M 中任何一条边都不关联的顶点。	Xu.UGraph.Unsaturated	defined
+def-5.1-p213-4	5.1	213	术语		饱和点集	若 S 中每个顶点都是 M 饱和点，则称 M 饱和 S。	Xu.UGraph.Saturates Xu.UGraph.matchedPoints	defined
+def-5.1-p213-5	5.1	213	术语		完备匹配	饱和全部顶点的匹配。图中每个顶点都恰与匹配中的一条边关联。	Xu.UGraph.PerfectMatching Xu.UGraph.perfect_at Xu.UGraph.Matching.perfect_iff	defined
+def-5.1-p213-6	5.1	213	术语		最大匹配	边数最多的匹配。有限无环图只要有边，就有最大匹配。	Xu.UGraph.MaximumMatching Xu.UGraph.maximum_exists Xu.UGraph.MaximumMatching.number	defined
+thm-5.1.1	5.1	213	定理	5.1.1	Hall 定理	设有限 2 部图的两部为 X、Y。存在饱和 X 的匹配，当且仅当对任意 S⊆X 都有 |N_G(S)|≥|S|。用点形式 Menger 定理证明，允许重边。	Xu.UGraph.Sides.hall Xu.UGraph.Sides.from_menger Xu.UGraph.Sides.saturation Xu.UGraph.Sides.iff_bipartite Xu.hall	proved
+text-5.1-figure51	5.1	213	正文		图 5.1 中的最大匹配与完备匹配	图 (a) 的粗边构成一个有 4 条边的最大匹配，图中没有完备匹配。图 (b) 的 5 条粗边构成一个完备匹配。	Xu.Figure51.a Xu.Figure51.left Xu.Figure51.b Xu.Figure51.right Xu.MatchTable.optimal Xu.MatchTable.perfect	proved
+text-5.1-underlying	5.1	213	正文		有向图与其基础图中的匹配	有向图中的两条弧是否有公共端点与弧的方向无关。因此，弧集是有向图的匹配当且仅当它在基础图中是匹配。	Xu.DGraph.matching_iff	proved
+text-5.1-max	5.1	213	正文		完备匹配一定是最大匹配	匹配 M 恰好饱和 2|M| 个顶点，故完备匹配一定是最大匹配。图 5.1(a) 说明逆命题不成立。	Xu.UGraph.PerfectMatching.maximum Xu.UGraph.Matching.bound Xu.UGraph.FreeEdges.count Xu.UGraph.PerfectMatching.even Xu.Figure51.left	proved
+eq-5.1.1	5.1	213	公式	5.1.1	Hall 条件	设 2 部划分为 {X,Y}。对每个 S⊆X，都有 |S|≤|N_G(S)|。若有匹配饱和 X，则该条件成立。反之，若该条件成立，则每个点覆盖至少有 |X| 个顶点。	Xu.UGraph.Sides.Hall Xu.UGraph.Sides.hall_necessary Xu.UGraph.Sides.hall_bound Xu.MatchTable.neighbor_set	proved
+text-5.1-network	5.1	214	正文		图 5.2 中的辅助有向图与最小分离集	从新增的发点向 X 中各点连弧，各条原边由 X 指向 Y，再由 Y 中各点向新增的收点连弧。图中有 5 条内点不交的路。图示的 T₁ 有 3 个点，T₂ 有 2 个点，二者的并是最小分离集。	Xu.UGraph.Sides.network Xu.UGraph.Sides.edges_of_paths Xu.UGraph.Sides.separator_hits Xu.UGraph.Sides.separator_count Xu.Figure52.D Xu.Figure52.result	proved
+cor-5.1.1.1	5.1	215	推论	5.1.1.1	婚姻定理	2 部图有完备匹配，当且仅当两部顶点数相等且其中一部满足 Hall 条件。	Xu.UGraph.Sides.marriage Xu.UGraph.Sides.perfect Xu.marriage	proved
+cor-5.1.1.2	5.1	215	推论	5.1.1.2	正则 2 部图的完备匹配	若 k>0，则每个有限 k 正则 2 部图都有完备匹配。由每个点覆盖中各顶点的度之和不小于图的边数，再用 König 定理即可得证。	Xu.UGraph.Sides.regular_perfect Xu.UGraph.Hits.estimate	proved
+cor-5.1.1.3	5.1	215	推论	5.1.1.3	最小度与完备匹配	若简单 2 部图的两部各有 n 个顶点，且最小度至少为 n/2，则图中有完备匹配。	Xu.UGraph.Sides.dense_perfect Xu.UGraph.Sides.degrees_into Xu.UGraph.Sides.degrees_outside	proved
+cor-5.1.1.4	5.1	216	推论	5.1.1.4	简单 2 部图的匹配判据	若简单 2 部图的两部各有 n 个顶点，最小度至少为 1，且边数至少为 n²−n，则图中有完备匹配。	Xu.UGraph.Sides.edge_perfect Xu.UGraph.Sides.divided_edges Xu.UGraph.Sides.deficit	proved
+thm-5.1.2	5.1	216	定理	5.1.2	Tutte 定理	有限无环无向图 G 有完备匹配，当且仅当对任意顶点子集 S 都有 o(G−S)≤|S|。先化为简单图，再应用 mathlib 中的 Tutte 定理。	Xu.UGraph.tutte Xu.UGraph.reduced_perfect Xu.tutte_simple	proved
+text-5.1-figure53	5.1	216	正文		图 5.3 中最小度为 ⌊n/2⌋ 的反例	取 K₂,₃ 与 K₃,₂ 的不交并。两部各有 5 个顶点，最小度为 2。第二个分支中 X 部的 3 个顶点只有 2 个邻点，所以没有完备匹配。最大匹配有 4 条边。	Xu.Figure53.D Xu.Figure53.result Xu.MatchTable.no_perfect	proved
+def-5.1-p216-1	5.1	216	术语		奇分支数	删去顶点子集 S 后，阶为奇数的连通分支数记作 o(G−S)。它与剩余顶点数的奇偶性相同。	Xu.UGraph.oddCount Xu.UGraph.PartAfter Xu.UGraph.oddParts Xu.UGraph.odd_count_eq Xu.UGraph.odd_parity	defined
+eq-5.1.2	5.1	216	公式	5.1.2	Tutte 条件	对顶点集的任意子集 S，都有 o(G−S)≤|S|。取 S 为空集可知，图的每个连通分支的阶均为偶数。	Xu.UGraph.TutteCondition Xu.UGraph.tutte Xu.UGraph.odd_count_eq	proved
+text-5.1-reduce	5.1	216	正文		重边与完备匹配的存在性	每组重边只保留一条不影响完备匹配的存在性。对所得简单图完备匹配中的每条边，从原图中选取一条具有相同端点的边，即得原图的完备匹配。	Xu.UGraph.reduced Xu.UGraph.selected Xu.UGraph.PerfectMatching.reduced Xu.UGraph.lift_perfect Xu.UGraph.reduced_perfect	proved
+cor-5.1.2.1	5.1	218	推论	5.1.2.1	偶阶正则图的完备匹配	设 k≥1。若偶阶 k 正则无环图的边连通度至少为 k−1，则该图有完备匹配。删去 S 后，每个奇分支与 S 之间至少有 k 条边，而 S 内各点的度之和为 k|S|。	Xu.UGraph.regular_matching Xu.UGraph.regular_tutte Xu.UGraph.odd_cut_bound Xu.UGraph.regular_cut Xu.UGraph.PartAfter.cut_disjoint	proved
+cor-5.1.2.2	5.1	218	推论	5.1.2.2	Petersen 完备匹配定理	2 边连通的 3 正则无环图有完备匹配。因各点的度为奇数，图的阶必为偶数。	Xu.UGraph.petersen_matching Xu.UGraph.odd_regular_even_order	proved
+text-5.1-figure55	5.1	218	正文		图 5.5 中没有完备匹配的 3 正则图	图 5.5 是 16 阶 3 正则简单图。删去中心点后，余下三个分支的阶都是 5，因而不满足 Tutte 条件。这里用 0 表示中心点。	Xu.Figure55.example_graph Xu.Figure55.drawing Xu.OddObstruction.component Xu.OddObstruction.odd Xu.OddObstruction.no_matching	proved
+cor-5.1.2.3	5.1	219	推论	5.1.2.3	偶阶完全图的完备匹配分解	对每个 n≥1，完全图 K₂ₙ 的边集都能划分成 2n−1 个完备匹配。固定一个顶点为中心，将其余顶点按模 2n−1 的剩余类编号。第 i 个匹配由中心到 i 的边以及两个端点编号之和同余于 2i 的边组成。	Xu.RoundRobin.complete Xu.RoundRobin.resolution Xu.RoundRobin.partner Xu.RoundRobin.label Xu.UGraph.Resolution	proved
+text-5.1-figure56	5.1	219	正文		图 5.6 中 K₆ 的五个完备匹配	沿正五边形依次标出 x₁ 至 x₅，以 x₆ 为中心。第 i 个匹配包含 xᵢx₆ 和两条与它垂直的边。每条边恰在一个匹配中出现。	Xu.Figure56.indices Xu.Figure56.rounds Xu.Figure56.edges Xu.Figure56.colors Xu.RoundRobin.resolution	proved
+eq-5.1.3	5.1	219	公式	5.1.3	添加边后 Tutte 条件仍成立	在同一顶点集上给 G 添加边，得到 G*。对任意 S，o(G*−S)≤o(G−S)。特别地，若 G 满足 Tutte 条件，则 G* 也满足该条件。	Xu.UGraph.TutteCondition.mono Xu.UGraph.odd_mono	proved
 def-5.1-p220-1	5.1	220	术语		点覆盖	在无环且有边的图中，取一个非空顶点集，使每条边至少有一个端点属于它。	Xu.UGraph.VertexCover	defined
-def-5.1-p220-2	5.1	220	术语		极小点覆盖	按包含关系极小的点覆盖。	Xu.UGraph.MinimalCover	defined
-def-5.1-p220-3	5.1	220	术语		最小点覆盖	顶点数最少的点覆盖。	Xu.UGraph.MinimumCover	defined
-def-5.1-p220-4	5.1	220	术语		点覆盖数			indexed
-def-5.1-p220-5	5.1	220	术语		匹配数			indexed
-thm-5.1.3	5.1	221	定理	5.1.3	König 定理			indexed
-cor-5.1.3	5.1	222	推论	5.1.3	边数与匹配数			indexed
+def-5.1-p220-2	5.1	220	术语		极小点覆盖	从点覆盖中删去任意一个顶点，余下的集合都不再是点覆盖。	Xu.UGraph.MinimalCover Xu.UGraph.minimal_cover_iff	defined
+def-5.1-p220-3	5.1	220	术语		最小点覆盖	顶点数最少的点覆盖。	Xu.UGraph.MinimumCover Xu.UGraph.minimum_cover_exists Xu.UGraph.MinimumCover.number	defined
+def-5.1-p220-4	5.1	220	术语		点覆盖数	最小点覆盖的顶点数，记为 β(G)。	Xu.UGraph.coverNumber Xu.UGraph.MinimumCover.number	defined
+def-5.1-p220-5	5.1	220	术语		匹配数	最大匹配的边数，记为 α′(G)。	Xu.UGraph.matchNumber Xu.UGraph.MaximumMatching.number	defined
+text-5.1-minimal	5.1	220	正文		最小点覆盖一定是极小点覆盖	每个最小点覆盖都是极小点覆盖，否则删去一个顶点便得到更小的点覆盖。	Xu.UGraph.MinimumCover.minimal Xu.UGraph.VertexCover.mono	proved
+thm-5.1.3	5.1	221	定理	5.1.3	König 定理	任一有限 2 部图的匹配数等于点覆盖数。用图 5.2 的辅助有向图和点形式 Menger 定理构造大小相等的匹配与点覆盖。无边图的两个数均按 0 计。	Xu.UGraph.Bipartite.konig Xu.UGraph.Sides.konig Xu.UGraph.Sides.from_menger Xu.UGraph.empty_numbers	proved
+eq-5.1.4	5.1	221	公式	5.1.4	匹配数不超过点覆盖数	在有边的有限无环图中，α′(G)≤β(G)。匹配中的每条边至少有一个端点在任一给定的点覆盖中，不同边所取的端点互不相同。	Xu.UGraph.matching_le_cover Xu.UGraph.Matching.le_cover Xu.UGraph.optimal_pair	proved
+cor-5.1.3	5.1	222	推论	5.1.3	边数与匹配数	设简单 2 部图的两部各有 n 个顶点，k≥1。若边数大于 (k−1)n，则图中有至少含 k 条边的匹配。	Xu.UGraph.Sides.edge_bound Xu.UGraph.Sides.degree_bound Xu.UGraph.Hits.estimate	proved
 ex-5.1.1	5.1	222	例	5.1.1	方格覆盖问题			indexed
 def-5.1-p223-1	5.1	223	术语		双随机矩阵			indexed
 ex-5.1.2	5.1	223	例	5.1.2	左右陪集的公共代表系			indexed
 ex-5.1.3	5.1	223	例	5.1.3	双随机矩阵的分解			indexed
 def-5.1-p225-1	5.1	225	术语		矩阵的积和式			indexed
-def-5.1-p225-2	5.1	225	术语		k因子图			indexed
-def-5.1-p225-3	5.1	225	术语		k因子可分解			indexed
-problem-5.1.1	5.1	225	习题	5.1.1				indexed
-problem-5.1.2	5.1	225	习题	5.1.2				indexed
-problem-5.1.3	5.1	225	习题	5.1.3				indexed
-problem-5.1.4	5.1	225	习题	5.1.4				indexed
-problem-5.1.5	5.1	225	习题	5.1.5				indexed
-problem-5.1.6	5.1	225	习题	5.1.6				indexed
-problem-5.1.7	5.1	225	习题	5.1.7				indexed
-problem-5.1.8	5.1	225	习题	5.1.8				indexed
-problem-5.1.9	5.1	225	习题	5.1.9				indexed
-problem-5.1.10	5.1	225	习题	5.1.10				indexed
-problem-5.1.11	5.1	225	习题	5.1.11				indexed
-problem-5.1.12	5.1	226	习题	5.1.12				indexed
+def-5.1-p225-2	5.1	225	术语		k因子图	一个 k 正则支撑子图。以原图边集的子集指定所选的边，保留原图的所有顶点。	Xu.UGraph.Factor Xu.UGraph.factor_iff	defined
+def-5.1-p225-3	5.1	225	术语		k因子可分解	能把边集划分为若干个 k 因子图的边集。若共分成 r 个 k 因子图，则原图是 rk 正则图。	Xu.UGraph.Factorable Xu.UGraph.Factorable.regular	defined
+problem-5.1.1	5.1	225	习题	5.1.1	无孤立点图的匹配数			indexed
+problem-5.1.2	5.1	225	习题	5.1.2	超立方体、偶阶完全图与正则图的完备匹配	已证 (c)。对任意 k≥2，都有一个 k 正则简单图没有完备匹配。k 为偶数时取 Kₖ₊₁。k 为奇数时，将 k 个奇阶图各用一条边连到同一个新顶点。图 5.5 是 k=3 的情形。	Xu.OddObstruction.obstruction Xu.OddObstruction.regular Xu.OddObstruction.no_matching	partial
+problem-5.1.3	5.1	225	习题	5.1.3	去掉两个对角方格的棋盘			indexed
+problem-5.1.4	5.1	225	习题	5.1.4	矩阵中覆盖所有 1 的最少行列数			indexed
+problem-5.1.5	5.1	225	习题	5.1.5	相异代表系的存在条件			indexed
+problem-5.1.6	5.1	225	习题	5.1.6	树中完备匹配的判定			indexed
+problem-5.1.7	5.1	225	习题	5.1.7	极大平面图的 2 部子图			indexed
+problem-5.1.8	5.1	225	习题	5.1.8	2 部图的最大匹配与邻集大小	设 M 是两部为 X、Y 的有限 2 部图的最大匹配，则 |X|−|M| 等于 |S|−|N_G(S)| 在所有 S⊆X 上的最大值。空集给出差值 0。	Xu.UGraph.Sides.ore_deficit Xu.UGraph.Sides.mixed Xu.UGraph.Sides.missing	proved
+problem-5.1.9	5.1	225	习题	5.1.9	最大匹配与删点后的奇分支数			indexed
+problem-5.1.10	5.1	225	习题	5.1.10	用积和式计算饱和一部的匹配数			indexed
+problem-5.1.11	5.1	225	习题	5.1.11	1 因子分解与 2 因子分解	已证 (a)、(b)。无环图的 1 因子图恰好对应完备匹配。对每个 n≥1，K₂ₙ 和 Kₙ,ₙ 均可分解为 1 因子图。	Xu.UGraph.one_factor Xu.UGraph.Resolution.factorable Xu.RoundRobin.complete_factorable Xu.RoundRobin.biclique_factorable	partial
+problem-5.1.12	5.1	226	习题	5.1.12	匹配、连通性与网络流定理之间的推导			indexed
 def-5.2-p226-1	5.2	226	术语		独立集	无环图中任意两点均不相邻的非空顶点集。	Xu.UGraph.Independent	defined
 def-5.2-p226-2	5.2	226	术语		极大独立集	按包含关系极大的独立集。	Xu.UGraph.MaximalIndependent	defined
 def-5.2-p226-3	5.2	226	术语		最大独立集	顶点数最多的独立集。	Xu.UGraph.MaximumIndependent	defined

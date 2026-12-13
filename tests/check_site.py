@@ -26,6 +26,50 @@ class SiteTests(unittest.TestCase):
         by_id = {r["id"]: r for r in self.db["targets"]}
         self.assertEqual(int(by_id["ex-1.1.3"]["page"]) + self.db["pdfOffset"], 19)
 
+    def test_hall_matching_and_cover(self):
+        diagrams = self.db["matching"]["hall"]
+        self.assertEqual(len(diagrams), 4)
+        for d, k in zip(diagrams, (4, 5, 5, 4)):
+            n, m, edges = d["n"], d["m"], d["edges"]
+            self.assertEqual(len(edges), len(set(map(tuple, edges))))
+            self.assertTrue(all(0 <= x < n and 0 <= y < m for x, y in edges))
+            selected = [edges[i] for i in d["matching"]]
+            self.assertEqual(len(selected), k)
+            self.assertTrue(all(len(set(col)) == k for col in zip(*selected)))
+            counts = []
+            for mask in range(1 << n):
+                left = {x for x in range(n) if mask & (1 << x)}
+                nbr = {y for x, y in edges if x in left}
+                counts.append(n - len(left) + len(nbr))
+                if left == set(d["S"]):
+                    self.assertEqual(nbr, set(d["neighbors"]))
+                    self.assertEqual(counts[-1], k)
+            self.assertEqual(min(counts), k)
+
+    def test_tutte_counterexample_and_factorization(self):
+        edges = self.db["matching"]["cubic"]
+        self.assertEqual(len(edges), 24)
+        graph = {v: {w for e in edges if v in e for w in e if v != w} for v in range(16)}
+        self.assertTrue(all(len(ns) == 3 for ns in graph.values()))
+        unseen, orders = set(range(1, 16)), []
+        while unseen:
+            part = {unseen.pop()}
+            todo = list(part)
+            while todo:
+                new = unseen.intersection(graph[todo.pop()])
+                unseen -= new
+                part.update(new)
+                todo.extend(new)
+            orders.append(len(part))
+        self.assertEqual(orders, [5, 5, 5])
+        rounds = self.db["matching"]["rounds"]
+        self.assertEqual([(a, b) for a, b, _ in rounds], list(itertools.combinations(range(6), 2)))
+        for i in range(5):
+            pairs = [(a, b) for a, b, r in rounds if i == r]
+            self.assertEqual(sorted(v for pair in pairs for v in pair), list(range(6)))
+            self.assertIn((i, 5), pairs)
+            self.assertTrue(all((a + b - 2*i) % 5 == 0 for a, b in pairs if b != 5))
+
     def test_squared_rectangles(self):
         data = self.db["flows"]["tiling"]
         spec = [(33, 32, 9), (112, 112, 21), (69, 61, 9), (4205, 4205, 55),

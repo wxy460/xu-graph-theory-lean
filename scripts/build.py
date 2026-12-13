@@ -85,6 +85,7 @@ def export(names):
         networks = json.loads((Path(d) / "networks.json").read_text())
         paths = json.loads((Path(d) / "paths.json").read_text())
         flows = json.loads((Path(d) / "flows.json").read_text())
+        matching = json.loads((Path(d) / "matching.json").read_text())
         puzzles = json.loads((Path(d) / "puzzles.json").read_text())
         mst = json.loads((Path(d) / "mst.json").read_text())
         counts = json.loads((Path(d) / "counts.json").read_text())
@@ -113,7 +114,7 @@ def export(names):
     return result, dict(drawings=drawings, views=views, branches=branches, subdivision=subdivision, ramsey=ramsey, figure126=figure126,
                         networks=networks, tours=tours, matrices=matrices, powers=powers,
                         figure25=figure25, alkanes=alkanes, vectors=vectors, counts=counts, mst=mst,
-                        paths=paths, flows=flows, puzzles=puzzles, circuit=circuit, faces=faces, grids=grids, duals=duals, dmp=dmp)
+                        paths=paths, flows=flows, matching=matching, puzzles=puzzles, circuit=circuit, faces=faces, grids=grids, duals=duals, dmp=dmp)
 
 
 def validate_evidence(targets, decls):

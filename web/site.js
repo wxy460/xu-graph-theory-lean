@@ -1364,6 +1364,172 @@ const packingViews=new Set(["thm-4.2.1","eq-4.2.1","eq-4.2.2","eq-4.2.3","text-4
 const labelViews=new Set(["ex-4.4.1","ex-4.4.2","text-4.4-early","text-4.4-queue","text-4.4-stamp",
   "text-4.4-table","text-4.4-backtrack","text-4.4-capacity","text-4.4-increase","def-4.4-p187-1",
   "thm-4.4.1","thm-4.4.2","eq-4.4.1","problem-4.4.1","problem-4.4.2","problem-4.4.3"]);
+const matchViews={
+  "text-5.1-figure51":0,"text-5.1-max":0,"def-5.1-p213-1":0,"def-5.1-p213-2":0,
+  "def-5.1-p213-3":0,"def-5.1-p213-4":0,"def-5.1-p213-5":1,"def-5.1-p213-6":0,
+  "text-5.1-network":2,"thm-5.1.1":2,"thm-5.1.3":2,"eq-5.1.1":3,"text-5.1-figure53":3,
+  "cor-5.1.1.1":1,"cor-5.1.1.3":3,"problem-5.1.8":3,"eq-5.1.4":0,
+  "def-5.1-p216-1":4,"eq-5.1.2":4,"thm-5.1.2":4,"cor-5.1.2.1":4,"cor-5.1.2.2":4,
+  "text-5.1-figure55":4,"text-5.1-figure56":5,"cor-5.1.2.3":5,"def-5.1-p225-2":5,
+  "def-5.1-p225-3":5,"problem-5.1.11":5
+};
+function matchPanel(){
+  return '<figure class="viz" id="matchPanel"><div class="vizBar">'+
+    '<select id="matchFig" aria-label="图">'+["5.1(a)","5.1(b)","5.2","5.3","5.5","5.6"].map((n,i)=>
+      '<option value="'+i+'">图 '+n+'</option>').join("")+
+    '</select><span class="vizBar" id="matchModes"></span></div>'+
+    '<div id="matchPlot"></div><div class="vizBar" id="matchTools"></div>'+
+    '<div id="matchInfo" aria-live="polite"></div><figcaption id="matchCaption"></figcaption></figure>';
+}
+function initMatch(id){
+  const select=$("matchFig"),plot=$("matchPlot"),info=$("matchInfo"),caption=$("matchCaption"),
+    modes=$("matchModes"),tools=$("matchTools"),data=db.matching;
+  const sub=n=>String(n).replace(/\d/g,i=>"₀₁₂₃₄₅₆₇₈₉"[i]),X=i=>"x"+sub(i+1),Y=i=>"y"+sub(i+1);
+  const seq=n=>Array.from({length:n},(_,i)=>i),set=a=>a.length?"{"+a.join(", ")+"}":"∅";
+  const button=(key,val,label,on)=>'<button data-'+key+'="'+val+'"'+
+    (on===undefined?"":' aria-pressed="'+String(on)+'"')+'>'+label+'</button>';
+  const action=(key,val,label,on)=>' data-'+key+'="'+val+'" role="button" tabindex="0" aria-label="'+label+
+    '" aria-pressed="'+String(on)+'"';
+  function svg(w,h,body){
+    plot.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-label="'+select.selectedOptions[0].text+'">'+body+'</svg>';
+  }
+  function vertex([x,y],label,cls="",attrs="",r=19){
+    return '<g class="mnode '+cls+'" transform="translate('+x+' '+y+')"'+attrs+'>'+
+      '<circle r="'+r+'"/><text>'+label+'</text></g>';
+  }
+  function segment([a,b],[x,y],cls,arrow=false){
+    const d=Math.hypot(a-x,b-y),t=arrow?22/d:0;
+    return '<path class="medge '+cls+'" d="M'+a+','+b+' L'+(x+(a-x)*t)+','+(y+(b-y)*t)+'"'+
+      (arrow?' marker-end="url(#matchTip)"':"")+'/>';
+  }
+  let fig=matchViews[id],mode=0,round=0,chosen=new Set();
+  function hall(){
+    const d=data.hall[fig],network=fig===2,matching=mode===1,cover=mode===2;
+    const left=seq(d.n),right=seq(d.m),S=left.filter(i=>chosen.has(i)),
+      N=right.filter(j=>d.edges.some(([x,y])=>chosen.has(x)&&j===y)),A=left.filter(i=>!chosen.has(i));
+    const xx=network?116:66,yy=network?344:394,h=network?340:298,
+      xy=(x,i,n)=>[x,h/2+(i-(n-1)/2)*55],px=i=>xy(xx,i,d.n),py=i=>xy(yy,i,d.m);
+    const matched=e=>d.matching.includes(e),sat=(i,t)=>d.matching.some(e=>d.edges[e][t]===i);
+    let paths="",nodes="";
+    if(network){
+      const a=[28,h/2],z=[432,h/2];
+      paths='<defs><marker id="matchTip" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" '+
+        'refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker></defs>'+
+        left.map(i=>segment(a,px(i),matching&&sat(i,0)?"picked":"",true)).join("")+
+        right.map(i=>segment(py(i),z,matching&&sat(i,1)?"picked":"",true)).join("");
+      nodes=vertex(a,"x")+vertex(z,"y");
+    }
+    d.edges.map(([x,y],e)=>({x,y,on:matching?matched(e):cover?!chosen.has(x)||N.includes(y):chosen.has(x)}))
+      .sort((a,b)=>a.on-b.on).forEach(({x,y,on})=>{
+        paths+=segment(px(x),py(y),on?(matching?"picked":cover?"hit":"near"):"",network);
+      });
+    nodes+=left.map(i=>{
+      const on=matching?sat(i,0):chosen.has(i)!==cover;
+      return vertex(px(i),X(i),on?"selected":"",matching?"":action("x",i,X(i),chosen.has(i)));
+    }).join("")+right.map(j=>vertex(py(j),Y(j),matching?(sat(j,1)?"selected":""):N.includes(j)?
+      (cover?"selected":"neighbor"):"")).join("");
+    svg(460,h,paths+nodes);
+    modes.innerHTML=["邻集","最大匹配","点覆盖"].map((l,i)=>button("mode",i,l,i===mode)).join("");
+    tools.innerHTML=matching?"":button("op","all","全部选中")+button("op","none","清空")+button("op","start","恢复");
+    const count=d.matching.length;
+    info.classList.toggle("fail",!matching&&!cover&&S.length>N.length);
+    if(matching){
+      const es=d.matching.map(e=>{const [i,j]=d.edges[e];return X(i)+(network?"→":"")+Y(j);});
+      info.innerHTML='<b>α′(G) = '+count+(network?"　ζ(x,y) = "+count:"")+'</b><div>M = '+set(es)+'</div>';
+      caption.textContent=count*2===d.n+d.m?"完备匹配":"";
+    }else{
+      const T=A.map(X).concat(N.map(Y));
+      info.innerHTML=cover?'<b>|T| = '+T.length+'　β(G) = '+count+'</b><div>T = (X ∖ S) ∪ N(S) = '+set(T)+'</div>':
+        '<b>|S| = '+S.length+'　|N(S)| = '+N.length+'　|S| − |N(S)| = '+(S.length-N.length)+
+        '</b><div>S = '+set(S.map(X))+'　N(S) = '+set(N.map(Y))+'</div>';
+      caption.textContent=(cover?"":"选择 X 中的顶点，查看它们在 Y 中的邻点。")+
+        (cover?(network?"T₁ = "+set(A.map(X))+"　T₂ = "+set(N.map(Y))+"　":"")+
+          (T.length===count?"最小点覆盖":"点覆盖"):S.length>N.length?"此处违反 Hall 条件。":
+            count===d.n?"所有子集均满足 Hall 条件。":"该子集满足 Hall 条件，但另有子集不满足。");
+    }
+  }
+  function cubic(){
+    const edges=data.cubic,vs=seq(16),order=[],component=Array(16).fill(-1);
+    for(const v of vs){
+      if(chosen.has(v)||component[v]>=0)continue;
+      const q=[v];
+      component[v]=order.length;
+      for(const x of q)for(const [a,b] of edges){
+        const y=a===x?b:b===x?a:-1;
+        if(y>=0&&!chosen.has(y)&&component[y]<0){component[y]=order.length;q.push(y);}
+      }
+      order.push(q.length);
+    }
+    const p=[[220,226]];
+    for(const i of seq(3)){
+      const angle=-Math.PI/2+i*2*Math.PI/3,c=Math.cos(angle),s=Math.sin(angle);
+      for(const [d,t] of [[72,0],[186,-42],[186,42],[124,-42],[124,42]])
+        p.push([220+c*d-s*t,226+s*d+c*t]);
+    }
+    const odd=order.filter(n=>n%2).length,removed=vs.filter(i=>chosen.has(i));
+    const paths=edges.map(([a,b])=>segment(p[a],p[b],chosen.has(a)||chosen.has(b)?"gone":"hit")).join("");
+    const nodes=vs.map(i=>vertex(p[i],i,chosen.has(i)?"erased":order[component[i]]%2?"neighbor":"selected",
+      action("remove",i,i,chosen.has(i)),20)).join("");
+    svg(440,392,paths+nodes);
+    modes.innerHTML=button("op","none","恢复全部顶点")+button("op","start","S = {0}");
+    tools.innerHTML='<span class="oddkey">奇分支</span><span class="evenkey">偶分支</span>';
+    info.classList.toggle("fail",odd>removed.length);
+    info.innerHTML='<b>o(G−S) = '+odd+(odd>removed.length?" &gt; ":" ≤ ")+'|S| = '+removed.length+
+      '</b><div>S = '+set(removed)+'</div><div>分支的阶　'+(order.join("，")||"∅")+'</div>';
+    caption.textContent="选择一个顶点，可将它删去或恢复。";
+  }
+  function factors(){
+    const p=seq(5).map(i=>[200+157*Math.sin(2*Math.PI*i/5),183-157*Math.cos(2*Math.PI*i/5)]);
+    p.push([200,183]);
+    const line=([a,b,i])=>segment(p[a],p[b],i===round?"picked":round===5?"hit":"");
+    const touch=([a,b,i])=>'<g'+action("round",i,X(a)+X(b),round===i)+'><title>'+
+      X(a)+X(b)+' ∈ M'+sub(i+1)+'</title>'+segment(p[a],p[b],"wide")+'</g>';
+    const edges=data.rounds;
+    svg(400,350,edges.filter(e=>e[2]!==round).map(line).join("")+
+      edges.filter(e=>e[2]===round).map(line).join("")+edges.map(touch).join("")+
+      p.map((xy,i)=>vertex(xy,X(i),i===round||i===5?"selected":"",
+        i===5?"":action("round",i,X(i),round===i))).join(""));
+    modes.innerHTML=button("round",5,"全部匹配",round===5);
+    tools.innerHTML=seq(5).map(i=>button("round",i,"M"+sub(i+1),round===i)).join("");
+    info.classList.remove("fail");
+    info.innerHTML=seq(5).filter(i=>i===round||round===5).map(i=>'<div>M'+sub(i+1)+' = '+
+      set(edges.filter(e=>e[2]===i).map(([a,b])=>X(a)+X(b)))+'</div>').join("");
+    caption.textContent="点选一条边，查看它所在的完备匹配。";
+  }
+  function draw(){
+    if(fig<4)hall();else if(fig===4)cubic();else factors();
+  }
+  function reset(){
+    chosen=new Set(fig<4?data.hall[fig].S:[0]);round=0;
+  }
+  function start(){
+    mode=fig===3?0:fig===2&&!["thm-5.1.1"].includes(id)?2:1;
+    if(id==="eq-5.1.4"&&fig===0)mode=2;
+    reset();draw();
+  }
+  select.value=fig;select.onchange=()=>{fig=+select.value;start();};
+  const panel=$("matchPanel");
+  panel.onkeydown=e=>{
+    if(e.target.matches('g[role="button"]')&&(e.key===" "||e.key==="Enter")){
+      e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+    }
+  };
+  panel.onclick=e=>{
+    const el=e.target.closest('button,g[role="button"]');
+    if(!el)return;
+    const d=el.dataset,key=Object.keys(d)[0],val=d[key];
+    if(key==="mode")mode=+val;
+    else if(key==="round")round=+val;
+    else if(key==="op"){
+      if(val==="start")reset();else chosen=new Set(val==="all"?seq(data.hall[fig].n):[]);
+    }else if(chosen.has(+val))chosen.delete(+val);else chosen.add(+val);
+    const restore=document.activeElement===el;
+    draw();
+    if(restore)panel.querySelector(el.tagName+'[data-'+key+'="'+val+'"]')?.focus({preventScroll:true});
+  };
+  start();
+}
+
 const descentViews={"problem-4.7.6":0,"text-4.7-tri":0,"def-4.7-p209-1":0,
   "problem-4.7.7":1,"text-4.7-stair":1,"text-4.7-floor":1,"def-4.7-p209-2":1};
 function descentPanel(box){
@@ -3704,6 +3870,7 @@ function renderDetail() {
     (splitViews.has(r.id)?splitPanel():"")+
     (bridgeViews.has(r.id)||minorViews.has(r.id)?branchPanel(minorViews.has(r.id)):"")+
     (r.section==="4.1"||packingViews.has(r.id)?flowPanel():"")+
+    (Object.hasOwn(matchViews,r.id)?matchPanel():"")+
     (Object.hasOwn(descentViews,r.id)?descentPanel(descentViews[r.id]):"")+
     (levelViews.has(r.id)?levelPanel():"")+
     (Object.hasOwn(tileViews,r.id)?tilePanel():"")+
@@ -3743,6 +3910,7 @@ function renderDetail() {
   if($("splitPanel"))initSplit();
   if($("branchPanel"))initBranch(minorViews.has(r.id));
   if($("flowPanel"))initFlow(r.id);
+  if($("matchPanel"))initMatch(r.id);
   if($("descentPanel"))initDescent(descentViews[r.id]);
   if($("levelPanel"))initLevels();
   if($("tilePanel"))initTiles(r.id);

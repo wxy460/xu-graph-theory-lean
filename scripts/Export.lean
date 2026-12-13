@@ -605,6 +605,20 @@ def tilingExamples : Json := Json.mkObj [
       ("K",matrixRows Figure432.K),("C",matrixRows Figure214.C)]]),
   ("counts",toJson [Tiling.table42, Tiling.table43])]
 
+def matchTable {n m l : ℕ} (D : Xu.MatchTable n m l) : Json :=
+  let ids {k : ℕ} (S : Finset (Fin k)) :=
+    toJson (((List.finRange k).filter (· ∈ S)).map Fin.val)
+  Json.mkObj [("n",toJson n),("m",toJson m),
+    ("edges",toJson (List.ofFn fun e => ((D.edges e).1.val,(D.edges e).2.val))),
+    ("matching",ids D.chosen),("S",ids D.S),("neighbors",ids (D.N D.S))]
+
+open Xu in
+def matchingExamples : Json := Json.mkObj [
+  ("hall",Json.arr #[matchTable Figure51.a,matchTable Figure51.b,
+    matchTable Figure52.D,matchTable Figure53.D]),
+  ("cubic",toJson Figure55.edges),
+  ("rounds",toJson (Figure56.edges.zipWith (fun p i => [p.1.val,p.2.val,i]) Figure56.colors))]
+
 open Xu in
 def flowExamples : Json := Json.mkObj [
   ("tiling",tilingExamples),
@@ -685,5 +699,6 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/counts.json") countData.compress
   IO.FS.writeFile (dir ++ "/mst.json") mstData.compress
   IO.FS.writeFile (dir ++ "/paths.json") pathData.compress
+  IO.FS.writeFile (dir ++ "/matching.json") matchingExamples.compress
   IO.FS.writeFile (dir ++ "/flows.json") flowExamples.compress
   IO.FS.writeFile (dir ++ "/puzzles.json") puzzleData.compress
