@@ -938,6 +938,14 @@ def vt6Data : Json :=
     let stats := fun b => [out t b, into t b, closed t b]
     [stats false, stats true, (choices t false).map Fin.val, (choices t true).map Fin.val])
 
+open Xu.Boxes in
+def boxDemoData : Json :=
+  Json.mkObj [("grids", toJson ((List.range 6).map fun i =>
+      (List.range 6).map fun j => grid (i+3) (j+1))),
+    ("belts", toJson ((List.range 4).map fun i =>
+      (List.range (2^(i+1)-1)).map fun j => belt (i+2) (j+2))),
+    ("tori",toJson ((List.range 64).map sixSteps))]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1145,6 +1153,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/fr.json") frData.compress
   IO.FS.writeFile (dir ++ "/invol.json") involData.compress
   IO.FS.writeFile (dir ++ "/vt6.json") vt6Data.compress
+  IO.FS.writeFile (dir ++ "/boxDemo.json") boxDemoData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

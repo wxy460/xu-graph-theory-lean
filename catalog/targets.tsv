@@ -1920,7 +1920,20 @@ problem-7.3.7	7.3	310	习题	7.3.7	画出四元对称群的 Cayley 图	四元对
 problem-7.3.8	7.3	310	习题	7.3.8	Petersen 图不是 Cayley 图	Petersen 图点可迁，但不是 Cayley 图。它有 10 个顶点，每个点自同构都由五个元素上的一个置换 σ 给出。若 σ 是对合，取一个被移动的元素 i，则无序对 {i,σ(i)} 不动。这与偶阶 Cayley 图必有一个没有不动点的对合矛盾。	Xu.Petersen.transitive_non_cayley Xu.Petersen.non_cayley Xu.Petersen.involution_fixed Xu.Petersen.transitive Xu.Petersen.pointIso Xu.Cayley.even_free	proved
 problem-7.3.9	7.3	310	习题	7.3.9	含单位元的原子与子群	原题印为 A 不含单位元，此时 A 不可能是子群。改为含单位元时，A 是子群，且由 S∩A 生成。S∩A 非空当且仅当 |A|≥2。按通常的生成子群定义，空集也生成平凡子群。	Xu.Cayley.Triangle.excludes_counterexample Xu.Cayley.stabilizes Xu.Cayley.subgroup Xu.Cayley.atom_closure Xu.Cayley.generators_nonempty Xu.Cayley.Triangle.empty_generators	corrected
 problem-7.3.10	7.3	310	习题	7.3.10	极小生成集与 Cayley 图的点连通度	设 S 是有限群 Γ 的极小生成集且不含单位元，则 κ(C_Γ(S))=|S|。若图不是完全有向图，选取含单位元的原子 A。令 X=S∖A，证明 κ≥|A|·|X|≥|S|。反向不等式由最小度等于 |S| 得到。	Xu.Cayley.MinimalGenerating Xu.Cayley.MinimalGenerating.independent Xu.Cayley.fringe_bound Xu.Cayley.atom_bound Xu.Cayley.degree_card Xu.Cayley.minimal_connectivity	proved
-thm-7.4.1	7.4	313	定理	7.4.1	笛卡尔乘积与 Hamilton 性			indexed
+text-7.4-ports	7.4	311	正文		处理器端口数与网络的最大度	用顶点表示处理器，用无向边表示物理连线。若每个处理器只有 d 个可用端口，则各顶点的度至多为 d，等价于最大度 Δ≤d。此时连线总数 ε 满足 2ε≤νd。	Xu.Boxes.ports Xu.Boxes.cost	proved
+text-7.4-delay	7.4	311	正文		传输经过的边数与直径	以经过一条边为一个传输单位。网络的直径至多为 k，当且仅当任意两点之间都有一条长不超过 k 的最短路。	Xu.Boxes.delay	proved
+text-7.4-route	7.4	312	正文		按到达目的地的距离选择下一跳	在有限连通图中，可以为每对起点和目的地指定下一跳。若尚未到达，则下一跳与当前顶点相邻，且到目的地的距离恰好减少 1。对两个连通图的笛卡尔乘积，可以先改变第一坐标，再改变第二坐标。	Xu.Boxes.next Xu.Boxes.route Xu.Boxes.project_route	proved
+text-7.4-symmetry	7.4	312	正文		网络的对称性与点可迁性	点可迁图中，任意两点可由自同构互相对应。若为简单无向图，则各顶点的度相等。若为有限简单有向图，则各顶点的出度与入度均相等。	Xu.UGraph.vertex_regular Xu.DGraph.vertex_regular Xu.UGraph.similar_degrees Xu.DGraph.similar_degrees	proved
+text-7.4-fault	7.4	312	正文		顶点与连线同时失效时的连通性	设点连通度为 κ。若失效的顶点数与边数之和小于 κ，则任意两个未失效的不同顶点之间仍有路。取 κ 条内点不交且边不交的路，每个失效顶点或每条失效边至多阻断其中一条。该结论对有向图和简单无向图都成立。	Xu.Boxes.mixed Xu.Boxes.directed_mixed Xu.Boxes.Survives Xu.Boxes.avoids Xu.Boxes.disjoint Xu.Boxes.single	proved
+text-7.4-loss	7.4	312	补充		删去最小度点的全部关联边	在至少有两个顶点的简单无向图中，选取一个度为 δ 的顶点，删去它的全部 δ 条关联边后，该点与其他各点都不连通。因而即使只考虑连线失效，也无法保证失效 δ 条后仍然连通。	Xu.Boxes.loss	proved
+text-7.4-expand	7.4	312	正文		按笛卡尔乘积扩充网络与排列顶点	两个因子图分别有 m、n 个顶点，最大度分别不超过 d、e。它们的笛卡尔乘积有 mn 个顶点，最大度不超过 d+e。分别给两个因子图的顶点编号，可将乘积图的顶点排成 m 行 n 列，每条边的两个端点同行或同列。此处只讨论顶点的排列，允许连线相交。	Xu.Boxes.grid_size Xu.Boxes.placement Xu.Boxes.row_col Xu.Boxes.connected Xu.Boxes.strong Xu.Boxes.simple	proved
+thm-7.4.1	7.4	313	定理	7.4.1	笛卡尔乘积与 Hamilton 性	若两个有限简单无向图中一个有 Hamilton 圈，另一个有 Hamilton 路，则它们的笛卡尔乘积有 Hamilton 圈。沿路的次序逐层拼接各层的圈。下图以 Cₙ 与 m 阶路 Pₘ 为例。	Xu.Boxes.hamilton Xu.Boxes.Trace Xu.Boxes.tour Xu.Boxes.swap Xu.Boxes.at_least_three Xu.Boxes.trace	proved
+text-7.4-moore	7.4	313	正文		端口数与直径给出的网络规模上界	最大度至多为 Δ、直径至多为 k 的无向图，其阶至多为 1+Δ∑_{i=0}^{k−1}(Δ−1)ⁱ。给定可用端口数和允许的最大传输步数，网络规模便有上界。	Xu.Boxes.bound Xu.UGraph.moore_bound	proved
+text-7.4-regular	7.4	313	正文		正则图的笛卡尔乘积	两个正则图的笛卡尔乘积仍为正则图，正则度为两个因子图的正则度之和。有向图的出度和入度分别相加。	Xu.Boxes.regular Xu.Boxes.directed_regular Xu.UGraph.cartesian_degree Xu.DGraph.cartesian_degrees	proved
+text-7.4-diam	7.4	313	正文		笛卡尔乘积的距离与直径	两顶点在笛卡尔乘积中的距离等于其对应坐标在相应因子图中距离之和。有限个非空有限图的笛卡尔乘积的直径也等于各因子图的直径之和。	Xu.UGraph.cartesian_distance Xu.DGraph.cartesian_distance Xu.UGraph.cartesian_diameter Xu.DGraph.cartesian_diameter Xu.GraphFactor.undirected_diameter Xu.GraphFactor.directed_diameter	proved
+text-7.4-figure718	7.4	313	正文		图 7.18 中将两个圈拼接成一个圈	在前 m−1 层的 Hamilton 圈中选取第 m−1 层的一条边 xy，在第 m 层的圈中取对应的边 uv。删去 xy、uv，补入 xu、yv，即得到前 m 层的 Hamilton 圈。下图列出了 3≤n≤8、1≤m≤6 时的顶点次序。	Xu.Boxes.join_layers Xu.Boxes.layer Xu.Boxes.other_side Xu.Boxes.spanning_path Xu.Boxes.stitch Xu.Boxes.grid Xu.Boxes.goodGrid Xu.Boxes.grid_ok Xu.Boxes.roundTrip	proved
+text-7.4-torus	7.4	313	正文		两个有向圈的笛卡尔乘积未必是 Hamilton 图	第 313 页定理前的一句写作有向图，定理本身限定为无向图。两个长度互素且均不小于 2 的有向圈各自都是 Hamilton 图，但它们的笛卡尔乘积没有 Hamilton 有向圈。	Xu.Boxes.directed_counter Xu.Boxes.cycle_hamilton Xu.Boxes.smallest_torus	corrected
+text-7.4-successors	7.4	313	补充		两个有向圈的笛卡尔乘积中各顶点的后继	在两个有向圈的笛卡尔乘积中，每个顶点的后继只能改变一个坐标。若后继构成置换，且两个圈的长度互素，则所有顶点都改变同一坐标。对长为 2 与 3 的有向圈，共有 64 种选法，只有两种给出置换，且都含有多个有向圈。	Xu.Boxes.constant Xu.Boxes.keeps Xu.Boxes.Torus Xu.Boxes.torus_step Xu.Boxes.along Xu.Boxes.up Xu.Boxes.sixSteps Xu.Boxes.six_ok	proved
 prop-7.4.1	7.4	314	命题	7.4.1	有向图笛卡尔乘积的分离集			indexed
 thm-7.4.2	7.4	315	定理	7.4.2	笛卡尔乘积的点连通度			indexed
 cor-7.4.2	7.4	316	推论	7.4.2	无向图笛卡尔乘积的点连通度			indexed
@@ -1928,6 +1941,7 @@ thm-7.4.3	7.4	316	定理	7.4.3	笛卡尔乘积的边连通度			indexed
 cor-7.4.3	7.4	316	推论	7.4.3	无向图笛卡尔乘积的边连通度			indexed
 thm-7.4.4	7.4	316	定理	7.4.4	多因子笛卡尔乘积的连通度			indexed
 cor-7.4.4	7.4	316	推论	7.4.4	超立方体的连通度			indexed
+text-7.4-transitive	7.4	316	正文		笛卡尔乘积与超立方体的点可迁性	两个点可迁图的笛卡尔乘积仍点可迁。要把一个顶点映到另一个顶点，只需对两个坐标分别施以相应的自同构。特别地，任意维的超立方体都是点可迁图。	Xu.UGraph.VertexTransitive.cartesian Xu.Boxes.transitive Xu.Cayley.Difference.cube_transitive	proved
 thm-7.4.5	7.4	317	定理	7.4.5	Cayley 图的笛卡尔乘积			indexed
 ex-7.4.1	7.4	318	例	7.4.1	超立方体的群直积表示			indexed
 ex-7.4.2	7.4	318	例	7.4.2	循环群直积上的 Cayley 图			indexed
@@ -1959,13 +1973,15 @@ def-7.4-p327-2	7.4	327	术语		立方连通圈			indexed
 ex-7.4.8	7.4	327	例	7.4.8	替代乘积网络			indexed
 ex-7.4.9	7.4	327	例	7.4.9	分层超立方体			indexed
 def-7.4-p328-1	7.4	328	术语		字典乘积图			indexed
-problem-7.4.1	7.4	328	习题	7.4.1				indexed
-problem-7.4.2	7.4	328	习题	7.4.2				indexed
-problem-7.4.3	7.4	328	习题	7.4.3				indexed
-problem-7.4.4	7.4	328	习题	7.4.4				indexed
-problem-7.4.5	7.4	328	习题	7.4.5				indexed
-problem-7.4.6	7.4	328	习题	7.4.6				indexed
-problem-7.4.7	7.4	328	习题	7.4.7				indexed
-problem-7.4.8	7.4	328	习题	7.4.8				indexed
+text-7.4-flip	7.4	328	补充		用坐标置换和翻转将一条边映到另一条边	超立方体中相邻两点的二进制串恰有一位不同。给定两条边，先用坐标置换使两边的差异都在同一位，再对各顶点翻转相同的若干位，就能将一条边映到另一条边。还可以指定两个端点各自的像。	Xu.Boxes.send_pair Xu.Boxes.edge_transitive Xu.Boxes.carry_edge	proved
+text-7.4-even	7.4	328	补充		经过超立方体中指定边的偶圈	在两个相邻的 (n−1) 维子立方体中，按相同的 Gray 码次序分别取前 ℓ/2 个顶点。在第一层正向走，在第二层反向走，连接两端便得到一个长为 ℓ 的圈。下图可选取经过的边和圈长。	Xu.Boxes.belt Xu.Boxes.goodBelt Xu.Boxes.belt_ok Xu.Cube.cycle_length	proved
+problem-7.4.1	7.4	328	习题	7.4.1	笛卡尔乘积保持的四种图性质	两个因子图若都是 2 部图、都是 Euler 图或都是点可迁图，则它们的笛卡尔乘积分别具有相同的性质。(c) 按定理 7.4.1 取简单无向图，两个 Hamilton 图的笛卡尔乘积仍为 Hamilton 图。若改为有向图则有反例。	Xu.Boxes.bipartite Xu.Boxes.directed_bipartite Xu.Boxes.euler Xu.Boxes.directed_euler Xu.Boxes.hamilton_both Xu.Boxes.transitive Xu.UGraph.VertexTransitive.cartesian Xu.Boxes.directed_counter	proved
+problem-7.4.2	7.4	328	习题	7.4.2	超立方体中经过指定边的偶圈	设 n≥2，ℓ 是满足 4≤ℓ≤2ⁿ 的偶数。对超立方体 Qₙ 的任意一条边，都有一个长为 ℓ 的圈经过它。先由第 1.6 节的结论取一个长为 ℓ 的圈，再用自同构将圈中的一条边映到指定边。	Xu.Boxes.edge_even Xu.Boxes.carry_edge Xu.Boxes.edge_transitive Xu.Boxes.send_pair Xu.Cube.vertex_even_pancyclic	proved
+problem-7.4.3	7.4	328	习题	7.4.3	两个子图的笛卡尔乘积	若 G₁ 和 G₂ 分别是 G₁′ 和 G₂′ 的子图，则 G₁ □ G₂ 是 G₁′ □ G₂′ 的子图。将顶点和边分别嵌入较大的图，验证端点不变。该证明也适用于有向图。	Xu.Boxes.subgraph Xu.Boxes.directed_subgraph Xu.Boxes.image Xu.Boxes.directed_image Xu.Boxes.pairMap Xu.Boxes.edgeMap	proved
+problem-7.4.4	7.4	328	习题	7.4.4	笛卡尔乘积的点连通度与边连通度			indexed
+problem-7.4.5	7.4	328	习题	7.4.5	半直积的群运算与式 (7.4.10)、(7.4.11)			indexed
+problem-7.4.6	7.4	328	习题	7.4.6	替代乘积的边连通度			indexed
+problem-7.4.7	7.4	328	习题	7.4.7	四类替代乘积网络的 Cayley 图表示			indexed
+problem-7.4.8	7.4	328	习题	7.4.8	字典乘积的子图与 Cayley 图表示			indexed
 def-7.4-p329-1	7.4	329	术语		距离可迁图			indexed
 def-7.4-p329-2	7.4	329	术语		距离正则图			indexed

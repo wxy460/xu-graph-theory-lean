@@ -3168,6 +3168,145 @@ function initVt6(id){
   draw();
 }
 
+const boxDemoViews=new Map([
+  ...["thm-7.4.1","text-7.4-figure718","problem-7.4.1"].map(k=>[k,0]),
+  ...["text-7.4-torus","text-7.4-successors"].map(k=>[k,1]),
+  ...["problem-7.4.2","text-7.4-even","text-7.4-flip"].map(k=>[k,2])]);
+function boxDemoPanel(){
+  return '<figure class="viz" id="boxDemoPanel"><div class="vizBar" id="bdTabs"></div>'+
+    '<div class="vizBar" id="bdChoices"></div><div class="vizBar" id="bdStep"></div>'+
+    '<div id="bdResult" aria-live="polite"></div><div id="bdGraph"></div>'+
+    '<div id="bdOrder"></div><figcaption id="bdHelp"></figcaption></figure>';
+}
+function initBoxDemo(id){
+  const root=$("boxDemoPanel"),data=db.boxDemo,range=n=>Array.from({length:n},(_,i)=>i),
+    sub=n=>String(n).replace(/\d/g,j=>"₀₁₂₃₄₅₆₇₈₉"[j]),
+    button=(k,v,t,active,off=false)=>'<button data-bd="'+k+'" data-v="'+v+'"'+
+      (active===null?"":' aria-pressed="'+active+'"')+(off?" disabled":"")+'>'+t+'</button>',
+    menu=(k,label,a,b,v,step=1)=>'<label>'+label+' <select id="bd'+k+'">'+
+      range(1+(b-a)/step).map(i=>'<option'+(a+i*step===v?" selected":"")+'>'+(a+i*step)+'</option>').join("")+'</select></label>',
+    pair=([x,y])=>"(x"+sub(x+1)+",y"+sub(y+1)+")",
+    line=(p,q,c)=>'<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" class="'+c+'"/>',
+    svg=(w,h,title)=>'<svg viewBox="0 0 '+w+' '+h+'" role="group" aria-label="'+title+'" style="max-width:'+w+'px">',
+    label=(p,t,c="")=>'<text x="'+p[0]+'" y="'+(p[1]+.5)+'" class="'+c+'">'+t+'</text>';
+  let mode=boxDemoViews.get(id),n=5,m=3,before=false,bits=19,d=4,l=10,start=0,pos=0;
+  function rings(){
+    $("bdChoices").innerHTML=menu("N","圈长 n",3,8,n)+menu("M","层数 m",1,6,m);
+    $("bdStep").innerHTML=button("layer",-1,"上一层",null,m===1)+button("phase",1,"拼接前",before,m===1)+
+      button("phase",0,"拼接后",!before,m===1)+button("layer",1,"下一层",null,m===6);
+    const walk=r=>data.grids[n-3][r-1].map(([x,y])=>[r%2?x:(n-x)%n,y]),
+      tour=walk(m),base=m>1?walk(m-1):[],ring=range(n).map(i=>[i,m-1]),
+      links=p=>p.map((x,i)=>[x,p[(i+1)%p.length]]),
+      code=([x,y])=>x+y*n,order=([x,y])=>idx.get(code([x,y])),
+      idx=new Map(tour.map((a,i)=>[code(a),i+1])),
+      key=([a,b])=>Math.min(code(a),code(b))*100+Math.max(code(a),code(b)),
+      old=[...links(base),...links(ring)],all=links(tour),
+      prior=new Set(old.map(key)),now=new Set(all.map(key)),added=all.filter(e=>!prior.has(key(e))),
+      removed=old.filter(e=>!now.has(key(e))),tags=new Map(),
+      radius=54+(m-1)*31,mid=radius+21,
+      pt=([i,j])=>{const a=2*Math.PI*(i-.5)/n;return [mid+(54+31*j)*Math.sin(a),mid-(54+31*j)*Math.cos(a)]};
+    if(m>1){
+      const x=removed[0][0],y=removed[0][1];
+      [x,y,[x[0],m-1],[y[0],m-1]].forEach((a,i)=>tags.set(code(a),["x","y","u","v"][i]));
+    }
+    let s=svg(2*mid,2*mid,"图 7.18　C"+sub(n)+" □ P"+sub(m));
+    for(const [a,b] of old)s+=line(pt(a),pt(b),now.has(key([a,b]))?"bdKept":before?"bdCut":"bdGhost");
+    for(const [a,b] of added)s+=line(pt(a),pt(b),before?"bdPreview":"bdJoin");
+    for(const a of tour){
+      const p=pt(a),tag=tags.get(code(a));
+      s+='<g class="'+(tag?"bdTag":"bdNode")+'"><title>'+pair(a)+'</title><circle cx="'+p[0]+'" cy="'+p[1]+'" r="11.6"/>'+
+        label(p,tag||order(a))+'</g>';
+    }
+    $("bdGraph").innerHTML=s+"</svg>";
+    $("bdResult").textContent="C"+sub(n)+" □ P"+sub(m)+"　"+(before?"两个圈，长分别为 "+n*(m-1)+" 和 "+n:"Hamilton 圈，长为 "+n*m);
+    const names=p=>[...p,p[0]].map(a=>'<span'+(tags.has(code(a))?' class="bdSpot"':'')+'>'+ (tags.get(code(a))||order(a))+'</span>').join(" → ");
+    $("bdOrder").innerHTML=(m>1?'<div class="bdKeys">'+Array.from(tags,([i,t])=>'<span>'+t+" = "+pair([i%n,Math.floor(i/n)])+'</span>').join("　")+'</div>':"")+
+      (before?names(base)+"<br>"+names(ring):names(tour));
+    $("bdHelp").textContent=m===1?"只有一层，沿原圈走一周。":before?"先选出两条边 xy 和 uv。虚线表示准备补入的边。":"删去两条虚线边 xy 和 uv，补入两条加粗的边 xu 和 yv。";
+  }
+  function tori(){
+    const p=data.tori[bits],count=range(6).map(i=>p.filter(a=>a===i).length),coord=i=>"("+Math.floor(i/3)+","+i%3+")";
+    $("bdChoices").innerHTML=button("mask",63,"全改第一坐标",bits===63)+button("mask",0,"全改第二坐标",bits===0);
+    $("bdStep").innerHTML=button("move",-1,"上一种",null)+"第 "+(bits+1)+" 种，共 64 种"+button("move",1,"下一种",null);
+    const pt=i=>[46+i%3*136,82+Math.floor(i/3)*123],collision=count.indexOf(2);
+    let s=svg(364,287,"两个有向圈的乘积")+'<defs><marker id="bdTip" refX="8" refY="4" markerWidth="9" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4L0 8Z"/></marker></defs>';
+    for(let i=0;i<6;i++){
+      const [x,y]=pt(i),a=i<3?1:-1;
+      for(const j of [(i+3)%6,i-i%3+(i+1)%3]){
+        const v=i%3===j%3,
+          path=v?"M"+(x+7*a)+" "+(y+23*a)+"v"+77*a:i%3!==2?"M"+(x+24)+" "+y+"h88":
+            "M"+(x-12)+" "+(y-21*a)+"C"+(x-63)+" "+(y-89*a)+" 109 "+(y-89*a)+" 58 "+(y-21*a);
+        s+='<path class="'+(p[i]===j?"bdSuccessor":"bdIdle")+'" d="'+path+'"'+(p[i]===j?' marker-end="url(#bdTip)"':"")+'/>';
+      }
+    }
+    for(let i=0;i<6;i++){
+      const a=pt(i);
+      s+='<g class="'+(count[i]===2?"bdCollision":count[i]===0?"bdEmpty":"bdNode")+'" data-bd="pick" data-v="'+i+'" tabindex="0" role="button" aria-label="'+coord(i)+" → "+coord(p[i])+'"><circle cx="'+a[0]+'" cy="'+a[1]+'" r="23"/>'+label(a,coord(i))+'</g>';
+    }
+    $("bdGraph").innerHTML=s+"</svg>";
+    $("bdResult").textContent=collision>=0?p.map((j,i)=>j===collision?coord(i):"").filter(Boolean).join(" 和 ")+" 都指向 "+coord(collision)+"。":
+      "每个顶点都恰有一个前驱，得到"+(bits===0?"两个有向三角形。":"三个有向 2 圈。");
+    $("bdOrder").innerHTML=p.map((j,i)=>'<span class="bdArrow">'+coord(i)+" → "+coord(j)+'</span>').join("　");
+    $("bdHelp").textContent="点选一个顶点可换一条出弧。虚线圆表示没有前驱的顶点。";
+  }
+  function cubes(){
+    const k=l/2,last=d-1,bit=last-pos,mask=(1<<bit)|(1<<last),binary=v=>v.toString(2).padStart(d,"0"),
+      tour=data.belts[d-2][k-2].map(a=>start^a^((((a>>last)^(a>>bit))&1)?mask:0)),
+      dest=tour[l-1],w=306,pt=(j,b)=>[b?240:66,21+j*34];
+    $("bdChoices").innerHTML=menu("D","维数",2,5,d)+menu("L","圈长",4,1<<d,l,2)+menu("I","翻转第几位",1,d,pos+1);
+    $("bdStep").innerHTML="起点　"+range(d).map(i=>button("digit",i,binary(start)[i],i===pos)).join("")+
+      button("swap",0,"互换端点",null);
+    $("bdResult").textContent="Q"+sub(d)+"　指定边 "+binary(start)+" — "+binary(dest);
+    let s=svg(w,k*34+8,"经过指定边的长为 "+l+" 的圈");
+    for(let i=0;i<k;i++){
+      s+=line(pt(i,0),pt(i,1),!i?"bdJoin":i===k-1?"bdKept":"bdIdle");
+      for(const b of [0,1]){
+        const a=pt(i,b),index=b?l-1-i:i;
+        if(i+1<k)s+=line(a,pt(i+1,b),"bdKept");
+        s+='<g class="'+(!i?"bdTag":"bdNode")+'"><rect x="'+(a[0]-34)+'" y="'+(a[1]-12)+'" width="68" height="24" rx="6"/>'+
+          label(a,binary(tour[index]))+label([b?w-14:14,a[1]],index+1,"bdRank")+'</g>';
+      }
+      if(!i||i===k-1)s+=label([w/2,pt(i,0)[1]],i?"→":"←","bdCross");
+    }
+    $("bdGraph").innerHTML=s+"</svg>";
+    $("bdOrder").textContent="↓　"+k+" 个顶点　　"+k+" 个顶点　↑";
+    $("bdHelp").textContent="点选起点中的一位可以翻转它。按两侧的序号走，最后沿指定边回到起点。";
+  }
+  function draw(){
+    $("bdTabs").innerHTML=["图 7.18","两个有向圈","超立方体"].map((a,i)=>button("mode",i,a,mode===i)).join("");
+    root.dataset.mode=mode;
+    [rings,tori,cubes][mode]();
+  }
+  function act(el){
+    const key=el.dataset.bd,v=+el.dataset.v;
+    if(key==="mode")mode=v;
+    if(key==="phase")before=!!v;
+    if(key==="layer"){m+=v;before=false}
+    if(key==="pick")bits^=1<<v;
+    if(key==="mask")bits=v;
+    if(key==="move")bits=(bits+64+v)%64;
+    if(key==="digit")start^=1<<(d-1-v);
+    if(key==="swap")start^=1<<(d-1-pos);
+    draw();
+    root.querySelector('[data-bd="'+key+'"][data-v="'+v+'"]')?.focus({preventScroll:true});
+  }
+  root.addEventListener("change",e=>{
+    const z=+e.target.value,key=e.target.id;
+    if(key==="bdM"){m=z;before=false}
+    if(key==="bdN")n=z;
+    if(key==="bdI")pos=z-1;
+    if(key==="bdL")l=z;
+    if(key==="bdD"){d=z;pos=Math.min(pos,d-1);l=Math.min(l,1<<d);start&=(1<<d)-1}
+    draw();
+    $(key)?.focus({preventScroll:true});
+  });
+  root.addEventListener("click",e=>{const el=e.target.closest("[data-bd]");if(el)act(el)});
+  root.addEventListener("keydown",e=>{
+    if(e.target.matches("g[data-bd]")&&["Enter"," "].includes(e.key)){e.preventDefault();act(e.target)}
+  });
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -7039,6 +7178,7 @@ function renderDetail() {
     (frViews.has(r.id)?frPanel():"")+
     (involViews.has(r.id)?involPanel():"")+
     (vt6Views.has(r.id)?vt6Panel():"")+
+    (boxDemoViews.has(r.id)?boxDemoPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -7106,6 +7246,7 @@ function renderDetail() {
   if($("frPanel"))initFr(r.id);
   if($("involPanel"))initInvol(r.id);
   if($("vt6Panel"))initVt6(r.id);
+  if($("boxDemoPanel"))initBoxDemo(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

@@ -515,6 +515,49 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(histogram, {(False, False): 928, (True, False): 64,
                                      (False, True): 16, (True, True): 16})
 
+    def test_cartesian_tours_and_cube_edges(self):
+        demo = self.db["boxDemo"]
+        self.assertEqual([len(demo[k]) for k in ("grids", "belts", "tori")], [6, 4, 64])
+        for n, grids in enumerate(demo["grids"], 3):
+            self.assertEqual(len(grids), 6)
+            prev = set()
+            for m, raw in enumerate(grids, 1):
+                p = [(i if m%2 else -i%n, j) for i, j in raw]
+                self.assertEqual(len(p), n*m)
+                self.assertEqual(set(p), set(itertools.product(range(n), range(m))))
+                edges = {frozenset(e) for e in zip(p, p[1:]+p[:1])}
+                ring = {frozenset(((i, m-1), ((i+1)%n, m-1))) for i in range(n)}
+                if m == 1:
+                    self.assertEqual(edges, ring)
+                else:
+                    self.assertEqual(len((prev | ring)-edges), 2)
+                    added = edges-(prev | ring)
+                    self.assertEqual(len(added), 2)
+                    for (x, y), (u, v) in added:
+                        self.assertTrue(x == u and {y, v} == {m-1, m-2})
+                prev = edges
+        for n, rows in enumerate(demo["belts"], 2):
+            self.assertEqual(len(rows), 2**(n-1)-1)
+            for k, row in enumerate(rows, 2):
+                for x, i in itertools.product(range(2**n), range(n)):
+                    mask = (1 << (n-1)) | (1 << i)
+                    p = [a ^ x ^ (mask if ((a >> i) ^ (a >> (n-1))) & 1 else 0) for a in row]
+                    self.assertEqual((p[0], p[-1]), (x, x ^ (1 << i)))
+                    self.assertEqual(len(p), 2*k)
+                    self.assertEqual(len(set(p)), 2*k)
+                    self.assertTrue(all(0 <= v < 2**n for v in p))
+                    self.assertTrue(all((a^b).bit_count() == 1 for a, b in zip(p, p[1:]+p[:1])))
+        for mask, steps in enumerate(demo["tori"]):
+            self.assertEqual(steps, [((i+3)%6 if (mask >> i) & 1 else i//3*3+(i+1)%3)
+                                     for i in range(6)])
+            self.assertEqual(len(set(steps)) == 6, mask in (0, 63))
+            i = 0
+            visited = set()
+            while i not in visited:
+                visited.add(i)
+                i = steps[i]
+            self.assertFalse(i == 0 and len(visited) == 6)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

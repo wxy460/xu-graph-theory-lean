@@ -1221,6 +1221,12 @@ import XuGraph.Chapter07.AtomNeighbors
 import XuGraph.Chapter07.AtomOrbits
 import XuGraph.Chapter07.AtomTable
 import XuGraph.Chapter07.BipartiteAction
+import XuGraph.Chapter07.BoxDirectedCycles
+import XuGraph.Chapter07.BoxHamilton
+import XuGraph.Chapter07.BoxProperties
+import XuGraph.Chapter07.BoxSplice
+import XuGraph.Chapter07.BoxSubgraph
+import XuGraph.Chapter07.BoxTours
 import XuGraph.Chapter07.Cayley
 import XuGraph.Chapter07.CayleyAbelian
 import XuGraph.Chapter07.CayleyArcs
@@ -1259,6 +1265,7 @@ import XuGraph.Chapter07.CirculantConnectivity
 import XuGraph.Chapter07.CirculantExamples
 import XuGraph.Chapter07.CirculantGCD
 import XuGraph.Chapter07.CubeAction
+import XuGraph.Chapter07.CubeEdgeCycles
 import XuGraph.Chapter07.CubeGroup
 import XuGraph.Chapter07.CycleGroup
 import XuGraph.Chapter07.DeletionDeck
@@ -1291,6 +1298,9 @@ import XuGraph.Chapter07.LambdaDegree
 import XuGraph.Chapter07.LambdaFragments
 import XuGraph.Chapter07.LambdaOrbits
 import XuGraph.Chapter07.LineExceptions
+import XuGraph.Chapter07.NetworkFaults
+import XuGraph.Chapter07.NetworkGrid
+import XuGraph.Chapter07.NetworkParameters
 import XuGraph.Chapter07.Noninduced
 import XuGraph.Chapter07.OneSidedAtoms
 import XuGraph.Chapter07.OrbitBoundary
