@@ -114,6 +114,7 @@ def export(names):
         portSwap = json.loads((Path(d) / "portSwap.json").read_text())
         cubeNet = json.loads((Path(d) / "cubeNet.json").read_text())
         cliqueNet = json.loads((Path(d) / "cliqueNet.json").read_text())
+        lexNet = json.loads((Path(d) / "lexNet.json").read_text())
         total_tables = json.loads((Path(d) / "totalTables.json").read_text())
         fan = json.loads((Path(d) / "fan.json").read_text())
         edge_colors = json.loads((Path(d) / "edgeColors.json").read_text())
@@ -150,7 +151,7 @@ def export(names):
     return result, dict(drawings=drawings, views=views, branches=branches, subdivision=subdivision, ramsey=ramsey, figure126=figure126,
                         networks=networks, tours=tours, matrices=matrices, powers=powers,
                         figure25=figure25, alkanes=alkanes, vectors=vectors, counts=counts, mst=mst,
-                        paths=paths, flows=flows, colors=colors, edgeColors=edge_colors, listPens=listPens, atlas=atlas, race=race, tait=tait, audit=audit, rimInk=rimInk, inkFlow=inkFlow, petAct=petAct, cirSteps=cirSteps, semi=semi, atom=atom, pairCut=pairCut, cay=cay, fr=fr, invol=invol, vt6=vt6, boxDemo=boxDemo, boxCut=boxCut, boxRing=boxRing, swapShow=swapShow, altNet=altNet, swapFamily=swapFamily, portNet=portNet, portCut=portCut, rotateBits=rotateBits, portSwap=portSwap, cubeNet=cubeNet, cliqueNet=cliqueNet, totalTables=total_tables, fan=fan, diagonals=diagonals, pathColors=path_colors, kempe=kempe, hajos=hajos, matching=matching, puzzles=puzzles, circuit=circuit, faces=faces, grids=grids, duals=duals, dmp=dmp)
+                        paths=paths, flows=flows, colors=colors, edgeColors=edge_colors, listPens=listPens, atlas=atlas, race=race, tait=tait, audit=audit, rimInk=rimInk, inkFlow=inkFlow, petAct=petAct, cirSteps=cirSteps, semi=semi, atom=atom, pairCut=pairCut, cay=cay, fr=fr, invol=invol, vt6=vt6, boxDemo=boxDemo, boxCut=boxCut, boxRing=boxRing, swapShow=swapShow, altNet=altNet, swapFamily=swapFamily, portNet=portNet, portCut=portCut, rotateBits=rotateBits, portSwap=portSwap, cubeNet=cubeNet, cliqueNet=cliqueNet, lexNet=lexNet, totalTables=total_tables, fan=fan, diagonals=diagonals, pathColors=path_colors, kempe=kempe, hajos=hajos, matching=matching, puzzles=puzzles, circuit=circuit, faces=faces, grids=grids, duals=duals, dmp=dmp)
 
 
 def validate_evidence(targets, decls):

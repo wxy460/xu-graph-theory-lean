@@ -837,6 +837,26 @@ class SiteTests(unittest.TestCase):
                 for g in perms:
                     self.assertIn(tuple(f[i] for i in g), group)
 
+    def test_lexicographic_spanning_copy(self):
+        t = self.db["lexNet"]
+        self.assertEqual(len(t), 12)
+        across = self.db["portNet"]["other"]
+        for i in range(12):
+            self.assertEqual(len(t[i]), 12)
+            for j in range(12):
+                a, b = divmod(i, 3)
+                if i == j:
+                    expected = 0
+                elif i//3 == j//3:
+                    expected = 1
+                elif tuple(across[a][b]) == divmod(j, 3):
+                    expected = 2
+                else:
+                    expected = 3
+                self.assertEqual(t[i][j], expected)
+                self.assertEqual(t[i][j], t[j][i])
+            self.assertEqual([t[i].count(k) for k in range(4)], [1, 2, 1, 8])
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

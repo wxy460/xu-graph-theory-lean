@@ -4208,6 +4208,69 @@ function initCliqueNet(id){
   reset();
 }
 
+const lexNetViews=new Map([
+  ["def-7.4-p328-1",0],["problem-7.4.8",1],["text-7.4-lexincidence",0],
+  ["text-7.4-lexinclude",1],["text-7.4-lexcount",0],
+  ["text-7.4-lexcomplete",0],["text-7.4-lexentries",1]
+]);
+function lexNetPanel(){
+  return '<figure id="lexNetPanel" class="viz"><strong>习题 7.4.8　K₄ 与 C₃</strong>'+
+    '<div class="vizBar" id="lxModes"><button>字典乘积</button><button>替代乘积</button>'+
+    '<button id="lxTurn">交换两点的次序</button><button id="lxReset">恢复</button></div>'+
+    '<div id="lxStats"></div><div id="lxPair"><div id="lxPlot"></div><div id="lxTable"></div></div>'+
+    '<div id="lxLegend"><span>同一副本内的边</span>　<b>保留的连接边</b>　<i>删去的连接边</i></div>'+
+    '<div id="lxResult" aria-live="polite"></div><figcaption>图中只画出与当前顶点关联的边。点选图中的一个顶点，查看它的邻点。'+
+    '点选表格中的一格，查看相应的一对顶点。行和列依次按 x、y、z、u 分组，每组内编号为 0、1、2。</figcaption></figure>';
+}
+function initLexNet(id){
+  const names=["x","y","z","u"],ids=Array.from({length:12},(_,i)=>i),
+    label=i=>names[Math.floor(i/3)]+(i%3), pair=i=>"("+names[Math.floor(i/3)]+","+i%3+")",
+    rows=db.lexNet,modes=$("lxModes").children,xy=i=>{
+      const a=Math.PI*((Math.floor(i/3)-1)/2+(i%3-1)*.14);
+      return [180+148*Math.cos(a),180+148*Math.sin(a)];
+    },symbols=["","●","◆","○"];
+  let mode,p,t;
+  function reset(){mode=lexNetViews.get(id);p=0;t=3;draw();}
+  function draw(){
+    const keep=k=>k>0&&(k!==3||!mode),near=ids.filter(i=>keep(rows[p][i])),[x,y]=xy(p);
+    for(let i=0;i<2;i++)modes[i].setAttribute("aria-pressed",String(i===mode));
+    $("lxStats").textContent="边数 "+rows.flat().filter(keep).length/2+"　当前顶点 "+pair(p)+"　度 "+near.length;
+    $("lxPlot").innerHTML='<svg viewBox="0 0 360 360">'+near.map(i=>{
+      const [u,v]=xy(i);
+      return '<line class="lx'+rows[p][i]+(t===i?' lxThick':'')+'" x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'"/>';
+    }).join("")+ids.map(i=>{
+      const [u,v]=xy(i);
+      return '<g role="button" tabindex="0" data-lx="'+i+'" aria-label="'+pair(i)+'" aria-pressed="'+(i===p)+
+        '" class="'+(i===p?'lxHere':near.includes(i)?'lx'+rows[p][i]:'')+'" transform="translate('+u+' '+v+')">'+
+        (i===t?'<circle class="lxTarget" r="27"/>':'')+'<circle r="21"/><text y="1">'+label(i)+'</text></g>';
+    }).join("")+'</svg>';
+    $("lxTable").innerHTML='<div class="lxGrid"><span></span>'+ids.map(i=>'<span>'+label(i)+'</span>').join("")+
+      rows.map((r,i)=>'<span>'+label(i)+'</span>'+r.map((k,j)=>'<button data-lxt="'+i+'-'+j+
+        '" class="lx'+k+(mode&&k===3?' lxGone':'')+'" aria-pressed="'+(i===p&&j===t)+'" title="'+pair(i)+' '+pair(j)+
+        '" aria-label="'+pair(i)+' '+pair(j)+'">'+symbols[k]+'</button>').join("")).join("")+'</div>';
+    const k=rows[p][t];
+    $("lxResult").textContent=pair(p)+"　"+pair(t)+"　"+(k===0?"两点相同":k===3?"仅在字典乘积中相邻":"在两种乘积中都相邻");
+  }
+  for(let i=0;i<2;i++)modes[i].onclick=()=>{mode=i;draw();};
+  $("lxReset").onclick=reset;
+  $("lxTurn").onclick=()=>{[p,t]=[t,p];draw();};
+  $("lxTable").onclick=e=>{
+    const key=e.target.closest("button")?.dataset.lxt;
+    if(!key)return;
+    [p,t]=key.split("-").map(Number);draw();
+    $("lxTable").querySelector('[data-lxt="'+key+'"]').focus({preventScroll:true});
+  };
+  const choose=e=>{
+    const k=e.target.closest("[data-lx]")?.dataset.lx;
+    if(k==null)return;
+    p=+k;t=rows[p].indexOf(2);draw();
+    $("lxPlot").querySelector('[data-lx="'+k+'"]').focus({preventScroll:true});
+  };
+  $("lxPlot").onclick=choose;
+  $("lxPlot").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(e);}};
+  reset();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -8091,6 +8154,7 @@ function renderDetail() {
     (portSwapViews.has(r.id)?portSwapPanel():"")+
     (cubeNetViews.has(r.id)?cubeNetPanel():"")+
     (cliqueNetViews.has(r.id)?cliqueNetPanel():"")+
+    (lexNetViews.has(r.id)?lexNetPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -8170,6 +8234,7 @@ function renderDetail() {
   if($("portSwapPanel"))initPortSwap(r.id);
   if($("cubeNetPanel"))initCubeNet(r.id);
   if($("cliqueNetPanel"))initCliqueNet(r.id);
+  if($("lexNetPanel"))initLexNet(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

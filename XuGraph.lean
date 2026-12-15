@@ -1357,6 +1357,10 @@ import XuGraph.Chapter07.IncidenceSeed
 import XuGraph.Chapter07.LambdaDegree
 import XuGraph.Chapter07.LambdaFragments
 import XuGraph.Chapter07.LambdaOrbits
+import XuGraph.Chapter07.LexCayley
+import XuGraph.Chapter07.LexExample
+import XuGraph.Chapter07.LexSimple
+import XuGraph.Chapter07.Lexicographic
 import XuGraph.Chapter07.LineExceptions
 import XuGraph.Chapter07.LocalDistance
 import XuGraph.Chapter07.LocalReach

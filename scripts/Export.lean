@@ -1002,6 +1002,8 @@ open Xu.Replacement.Double in
 def cliqueNetData : Json := Json.mkObj [("orders",toJson (orders.map fun q => (q,supported q))),
   ("actions",toJson actions)]
 
+def lexNetData : Json := toJson Xu.LexProduct.Example.matrix
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1221,6 +1223,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/portSwap.json") portSwapData.compress
   IO.FS.writeFile (dir ++ "/cubeNet.json") cubeNetData.compress
   IO.FS.writeFile (dir ++ "/cliqueNet.json") cliqueNetData.compress
+  IO.FS.writeFile (dir ++ "/lexNet.json") lexNetData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

@@ -1920,3 +1920,29 @@
 #cqImages td:last-child{color:var(--warn)}
 @container(max-width:420px){#cliqueNetPanel :is(td,th){padding:3px 5px}}
 @container(max-width:420px){.cqGrid{min-width:0;gap:1px;font-size:11px}.cqGrid button{font-size:13px}#cqFacts{font-size:13px}}
+#lexNetPanel{font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+#lxModes,#lxResult{margin:9px auto}
+#lxPair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,334px),1fr));align-items:center;justify-items:center;gap:14px;max-width:840px;margin:12px auto}
+#lxPlot,#lxTable{width:100%;max-width:386px}
+#lxPlot svg{display:block;width:100%}
+#lxPlot line{stroke:currentColor;stroke-width:2.2}
+#lxPlot line.lxThick{stroke-width:5}
+#lxPlot g{outline:none;cursor:pointer;color:var(--minor)}
+#lxPlot circle{fill:var(--surface);stroke:currentColor;stroke-width:2}
+#lxPlot .lxHere circle{fill:var(--accent);stroke:var(--accent)}
+#lxPlot .lxTarget{fill:none;stroke-width:1.7;stroke:var(--ink);stroke-dasharray:4 3}
+#lxPlot text{font:600 19px var(--mono);text-anchor:middle;dominant-baseline:middle;fill:var(--ink)}
+#lxPlot .lxHere text{fill:var(--surface)}
+#lxPlot g:is(:hover,:focus-visible) circle{stroke:var(--warn);stroke-width:5}
+.lxGrid{display:grid;grid-template-columns:repeat(13,1fr);align-items:center;gap:1px;font:12px var(--mono)}
+.lxGrid button{padding:0;display:block;border:1px solid var(--border);border-radius:3px;background:var(--surface);line-height:1;aspect-ratio:1;min-width:0;font-size:14px}
+.lxGrid button:is(:hover,:focus-visible){outline:2px solid var(--warn);outline-offset:-2px}
+.lxGrid button:nth-child(13n+4),.lxGrid button:nth-child(13n+7),.lxGrid button:nth-child(13n+10){border-right-color:var(--minor)}
+.lxGrid button:nth-child(n+41):nth-child(-n+52),.lxGrid button:nth-child(n+80):nth-child(-n+91),.lxGrid button:nth-child(n+119):nth-child(-n+130){border-bottom-color:var(--minor)}
+#lxPair .lx1,#lxLegend span{color:var(--accent)}
+#lxPair .lx2,#lxLegend b{color:var(--warn)}
+#lxPair .lx3,#lxLegend i{color:var(--minor);font-style:normal}
+#lxPair .lx0{background:var(--border)}
+#lxPair .lxGone{color:var(--border)}
+#lxPair button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+@container(max-width:360px){.lxGrid{font-size:10px}.lxGrid button{font-size:12px}}
