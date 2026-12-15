@@ -1192,6 +1192,30 @@ class SiteTests(unittest.TestCase):
                        "corner", "fiveforms", "frames"):
             self.assertEqual(by_id["text-7.2-least" + suffix]["state"], "proved")
 
+    def test_six_changes_of_edge(self):
+        sample = self.db["edgeWalk"]
+        edges = sample["edges"]
+        self.assertEqual(len(edges), 36)
+        self.assertEqual(len({tuple(e[:2]) for e in edges}), 36)
+        self.assertEqual(sample["returns"], [2, 4, 4, 2])
+        for start, e in enumerate(edges):
+            i, g = divmod(start, 9)
+            self.assertEqual(e[:2], [9 + g % 3 if i == 2 else g,
+                                      9 + g % 3 if i == 1 else (g + (i == 0)) % 9])
+            for side in range(2):
+                others = {k for k, r in enumerate(edges) if k != start and e[side] == r[side]}
+                self.assertEqual(set(e[2+2*side:4+2*side]), others)
+                choices = [start]
+                for j in range(6):
+                    s = (side+j) % 2
+                    choices = [v for k in choices for v in edges[k][2+2*s:4+2*s]]
+                self.assertEqual(len(choices), 64)
+                self.assertEqual(choices.count(start), sample["returns"][i])
+        by_id = {r["id"]: r for r in self.db["targets"]}
+        for suffix in ("flag", "tally", "exchange", "pick", "name", "step", "gain", "cover",
+                       "tree", "code", "ninewires", "fivewires", "reduce", "walk"):
+            self.assertEqual(by_id["text-7.2-least" + suffix]["state"], "proved")
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

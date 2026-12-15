@@ -5099,6 +5099,92 @@ function initOrbitBox(id){
   select();
 }
 
+const edgeWalkViews=new Map(["walk","tally","flag","gain","cover","step","name"].map(k=>["text-7.2-least"+k,0]));
+function edgeWalkPanel(){
+  return '<figure class="viz" id="edgeWalkPanel">'+
+    '<div class="vizBar"><label>起始边　群元素 <select id="ewG">'+
+    Array.from({length:9},(_,i)=>'<option>'+i+'</option>').join("")+'</select></label>'+
+    '<button id="ewReset">从头开始</button></div>'+
+    '<div id="ewWork"><div id="ewGraph"></div><div id="ewTools">'+
+    '<div id="ewCounts"></div><div id="ewInfo"></div>'+
+    '<div class="vizBar"><label>走法 <select id="ewMode"><option value="all">全部</option>'+
+    '<option value="back">回到起始边</option></select></label><span id="ewPos"></span></div>'+
+    '<div class="vizBar"><button id="ewPrev">前一种</button><button id="ewNext">后一种</button></div>'+
+    '<div id="ewBits"></div><div id="ewRoute"></div>'+
+    '<div class="vizBar"><button id="ewBack">上一步</button><button id="ewStep">下一步</button>'+
+    '<button id="ewFinish">走完</button></div><div aria-live="polite" id="ewNow"></div></div></div>'+
+    '<figcaption>每条边用边轨道编号与群元素组成的有序对表示。X、X′ 为左部，Y、Y′ 为右部。每组六次换边均从左端点开始，随后左右交替。粗线表示当前边，虚线表示下一步可选的两条边。点选 0 或 1 可改变该步的选择。</figcaption></figure>';
+}
+function initEdgeWalk(){
+  const {edges,returns}=db.edgeWalk,mode=$("ewMode"),g=$("ewG"),list=(n,f)=>Array.from({length:n},(_,i)=>f(i)),
+    name=z=>"("+Math.floor(z/9)+","+z%9+")",bit=(k,t)=>(k>>(5-t))&1,adj=(z,s,t)=>edges[z][2+2*s+t];
+  let orbit=0,now=0,pos=0,paths=[],start=0;
+  function draw(path){
+    const current=path[now],hot=now<6?[adj(current,now%2,0),adj(current,now%2,1)]:[],
+      x=(s,i)=>i<9?(s?239:121):(s?29:331),y=i=>i<9?23+37*(3*(i%3)+Math.floor(i/3)):60+111*(i-9),
+      line=[],active=[],shape=[];
+    edges.forEach(([a,b],z)=>{
+      const on=z===current,c=hot.includes(z),first=z===start,
+        color=on?"var(--warn)":c?"var(--accent)":first?"var(--gold)":"var(--minor)",
+        l=x(0,a),r=x(1,b),u=y(a),v=y(b),curve=a<9&&b<9&&a!==b,
+        d=curve?"C"+(l+52)+" "+u+" "+(r-52)+" "+v+" "+r+" "+v:"L"+r+" "+v;
+      (on||c||first?active:line).push('<path d="M'+l+' '+u+' '+d+'" stroke="'+color+
+        '" fill="none" opacity="'+(on||c||first?1:.33)+'" stroke-width="'+(on?4:c||first?2.2:1.2)+
+        '" '+(c?'stroke-dasharray="5 4"':'')+'><title>'+name(z)+'</title></path>');
+    });
+    for(const s of [0,1])for(let i=0;i<12;i++){
+      const a=x(s,i),b=y(i),on=edges[current][s]===i,fixed=on&&now<6&&s===now%2,
+        label=(s?"Y":"X")+(i>=9?"′":"")+(i%9),color=on?"var(--warn)":"var(--minor)";
+      shape.push('<circle cx="'+a+'" cy="'+b+'" r="15" stroke="'+color+'" stroke-width="'+(on?2.3:1.1)+
+        '" fill="'+(fixed?"var(--warn)":"var(--surface)")+'"/><text x="'+a+'" y="'+(b+.7)+
+        '" fill="'+(fixed?"var(--surface)":on?color:"var(--ink)")+'">'+label+'</text>');
+    }
+    $("ewGraph").innerHTML='<svg viewBox="0 0 360 344" role="img" aria-label="当前边 '+name(current)+'">'+
+      line.concat(active,shape).join("")+'</svg>';
+  }
+  function paint(){
+    const {k,path}=paths[pos],z=path[now];
+    $("ewCounts").innerHTML='<table><tr><th>边轨道</th>'+list(4,i=>'<td><button aria-pressed="'+(i===orbit)+
+      '" data-ew="'+i+'">'+i+'</button></td>').join("")+'</tr><tr><th>返回走法数</th>'+
+      returns.map((v,i)=>'<td class="'+(i===orbit?"ewOn":"")+'">'+v+'</td>').join("")+'</tr></table>';
+    $("ewCounts").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{orbit=i;reset();
+      $("ewCounts").querySelector('[aria-pressed=true]').focus({preventScroll:true});});
+    $("ewInfo").textContent="起始边 "+name(start)+"　"+returns[orbit]+" / 64";
+    $("ewPos").textContent="第 "+(pos+1)+" 种，共 "+paths.length+" 种";
+    $("ewBits").innerHTML=list(6,i=>'<button aria-label="第 '+(i+1)+' 步 '+bit(k,i)+'" class="'+
+      (i===now?"ewOn":i<now?"ewDone":"")+'">'+bit(k,i)+'</button>').join("");
+    $("ewBits").querySelectorAll("button").forEach((btn,i)=>btn.onclick=()=>{
+      const dest=k^(1<<(5-i));
+      if(mode.value!=="all"){mode.value="all";fill();}
+      pos=dest;now=i+1;paint();$("ewBits").querySelectorAll("button")[i].focus({preventScroll:true});
+    });
+    $("ewRoute").innerHTML=path.map((v,i)=>'<span class="'+(i===now?"ewOn":"")+'">'+name(v)+'</span>').join(" → ");
+    $("ewBack").disabled=now===0;
+    $("ewStep").disabled=$("ewFinish").disabled=now===6;
+    $("ewNow").innerHTML='换边次数 '+now+'　当前边 <b>'+name(z)+'</b><br>'+
+      (now===6?(z===start?"回到起始边。":"未回到起始边。"):
+      (now%2?"在右端点换边":"在左端点换边")+'　0 → '+name(adj(z,now%2,0))+'　1 → '+name(adj(z,now%2,1)));
+    draw(path);
+  }
+  function fill(){
+    start=9*orbit+Number(g.value);
+    paths=list(64,k=>{
+      const path=[start];for(let i=0;i<6;i++)path.push(adj(path[i],i%2,bit(k,i)));
+      return {k,path};
+    }).filter(({path})=>mode.value==="all"||path[6]===start);
+  }
+  function reset(){pos=now=0;fill();paint();}
+  function cycle(step){pos=(pos+paths.length+step)%paths.length;paint();}
+  $("ewReset").onclick=()=>{now=0;paint();};
+  $("ewBack").onclick=()=>{now--;paint();};
+  $("ewStep").onclick=()=>{now++;paint();};
+  $("ewFinish").onclick=()=>{now=6;paint();};
+  $("ewPrev").onclick=()=>cycle(-1);
+  $("ewNext").onclick=()=>cycle(1);
+  mode.onchange=g.onchange=reset;
+  mode.value="back";reset();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -8993,6 +9079,7 @@ function renderDetail() {
     (nineGridViews.has(r.id)?nineGridPanel():"")+
     (quatNetViews.has(r.id)?quatNetPanel():"")+
     (orbitBoxViews.has(r.id)?orbitBoxPanel():"")+
+    (edgeWalkViews.has(r.id)?edgeWalkPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -9083,6 +9170,7 @@ function renderDetail() {
   if($("nineGridPanel"))initNineGrid(r.id);
   if($("quatNetPanel"))initQuatNet(r.id);
   if($("orbitBoxPanel"))initOrbitBox(r.id);
+  if($("edgeWalkPanel"))initEdgeWalk(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

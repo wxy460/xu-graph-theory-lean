@@ -2153,3 +2153,26 @@
 #obToggle:hover{background:var(--tint)}
 @container(min-width:580px){#obWork{grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)}}
 @container(max-width:345px){#obTable th,#obTable tbody td:last-child,#obTable tfoot td{min-width:28px;padding:3px}#obTable button{min-width:32px}#orbitBoxPanel .vizBar label{width:100%}}
+
+#edgeWalkPanel{text-align:center;font-size:14px}
+#ewWork{display:grid;gap:12px;margin:10px auto 8px;max-width:780px;align-items:center}
+#ewWork>div{min-width:0}
+#ewGraph svg{display:block;margin:auto;width:100%;max-width:380px;text-anchor:middle;dominant-baseline:middle;font:13px var(--mono)}
+#ewCounts table{border-collapse:collapse;margin:auto}
+#ewCounts th{font-weight:500;font-size:13px;padding:4px 7px}
+#ewCounts td,#ewCounts th{border:1px solid var(--border)}
+#ewCounts td{text-align:center;padding:0;font:15px/1.85 var(--mono)}
+#ewCounts button,#ewBits button{min-width:34px;min-height:34px;display:inline-block;font:15px/1 var(--mono);color:var(--accent)}
+#ewCounts [aria-pressed=true],#ewBits button.ewOn{background:var(--accent);color:var(--surface)}
+#ewCounts button:hover,#ewBits button:hover{box-shadow:inset 0 0 0 2px var(--accent)}
+#ewBits button{border:1px solid var(--border);border-radius:5px;margin:0 2px}
+#edgeWalkPanel .vizBar{margin:7px auto}
+#ewBits .ewDone{background:var(--tint)}
+#ewInfo,#ewPos{font-size:13px;color:var(--minor);font-variant-numeric:tabular-nums}
+#ewInfo{margin:6px auto}
+#ewRoute{font:13px/1.9 var(--mono);max-width:28ch;margin:8px auto;color:var(--minor)}
+#ewRoute span{display:inline-block;white-space:nowrap}
+#ewNow{font-size:13px;font-variant-numeric:tabular-nums;min-height:3.25em;margin:5px auto}
+#ewNow b,#ewRoute .ewOn,#ewCounts .ewOn{color:var(--warn);font-weight:700}
+@container(min-width:630px){#ewWork{grid-template-columns:1.12fr 1fr}}
+@container(max-width:310px){#ewCounts button,#ewBits button{min-width:28px}#ewBits button{margin:0 1px}#ewCounts th{padding:4px}}
