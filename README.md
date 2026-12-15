@@ -35,6 +35,8 @@
 
 第 204 页写的是“较小的方化正方形”。若只排除这一情形，10 阶完美矩形仍有 [14 个相似类](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-levelfourteen)。在其中 8 个代表中，各可选出 9 个小正方形拼成一个较小的方化矩形。按简单完美矩形的定义排除这 8 个，恰好余下表 4.2 中所列的 6 个。
 
+对[表 4.2 的后六项](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-framelower)，项目已分批核对 154 389 个简单完美矩形。边长表来自 Stuart E. Anderson 维护的 [Squaring.net 目录](https://www.squaring.net/sq/sr/spsr/spsr.html)。13 至 17 阶原书所列数目均已证为下界。18 阶原书列出 110 384，目录注明剔除了 3 个复合剖分，项目已证下界为 110 381。要确定这六阶的精确数目，还须证明没有遗漏。解压上述目录中的六个 tablecode 文件后，可用 `python3 scripts/square_tables.py --rectangles --source 目录` 重新生成各批数据，逐个文件与仓库中的版本比较。
+
 [表 4.3](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-table43) 中 21 至 31 阶的数目均已证为下界。边长数据取自 Stuart E. Anderson 维护的 [Squaring.net](https://squaring.net/downloads/downloads.html)。项目由边长还原各个小正方形的坐标，并用 Lean 核验 87 809 个剖分的覆盖、边长互异和简单性。以边长为权，计算各小正方形中心到外框中心的距离平方的加权和，乘以 4 后再除以外框边长的三次方，所得比值在相似变换下不变。各阶内所列剖分的比值两两不同。可对照[边长相同但位置不同的两个剖分](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-squarepair)。
 
 用 `python3 scripts/square_tables.py --catalog _site/catalog.json` 可从 Lean 源文件逐项核对网页中的边长及据此还原的坐标。若已从 Squaring.net 下载并解压 21 至 31 阶的边长表，将 `spsso21.txt` 至 `spsso31.txt` 放在同一目录，运行 `python3 scripts/square_tables.py --source 目录` 可核对原文件的 SHA-256 校验值，重新生成全部 122 批数据并与库中的 Lean 文件逐字节比较。

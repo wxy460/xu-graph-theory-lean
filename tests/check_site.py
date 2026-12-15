@@ -1638,6 +1638,34 @@ class SiteTests(unittest.TestCase):
                     for pieces in boxes.values():
                         self.assertEqual(pieces,[(32,40,12)])
 
+    def test_nonsquare_catalogue(self):
+        data = self.db["frameCases"]
+        self.assertEqual([r["n"] for r in data], list(range(13,19)))
+        counts = [213,744,2609,9016,31426,110381]
+        codes = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+        self.assertEqual(sum(counts),154389)
+        for row,total in zip(data,counts,strict=True):
+            n = row["n"]
+            extra = {17:1,18:4}.get(n,0)
+            stride = 2*(n+2)+extra
+            self.assertEqual(len(row["data"]),stride*total)
+            for j in sorted({0,1,total//2,total-1, *{17:[22657],18:[75169]}.get(n,[])}):
+                chunk = row["data"][j*stride:(j+1)*stride]
+                high = sum(codes.index(v)<<(6*i) for i,v in enumerate(chunk[2*(n+2):]))
+                numbers = []
+                for i in range(n+2):
+                    top = (high>>(2*i))&3 if i<2 else (high>>(i+2))&1
+                    a,b = chunk[i*2:i*2+2]
+                    numbers.append(4096*top+64*codes.index(a)+codes.index(b))
+                w,h,*sizes = numbers
+                self.assertTrue(0<h<w<16384)
+                self.assertEqual(len(set(sizes)),n)
+                self.assertGreater(min(sizes),0)
+                self.assertEqual(sum(s*s for s in sizes),w*h)
+                if n==18 and j==75169:
+                    self.assertEqual((w,h,min(sizes)),(10925,6181,69))
+        self.assertEqual(self.db["flows"]["tiling"]["counts"][0][-1],[18,110384])
+
     def test_square_catalogue(self):
         rows = self.db["squareCases"]
         self.assertEqual([r["n"] for r in rows], list(range(21, 32)))

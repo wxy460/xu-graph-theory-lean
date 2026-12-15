@@ -1156,6 +1156,30 @@ def shortPlaneData : Json := toJson (diagrams.map fun p =>
     ("counts",toJson (counts 7 p.2)),("start",shortPlaneEntry p.1 7 p.2)])
 
 open Xu.Tiling Xu.Tiling.Packed in
+def frameSheet (n : ℕ) (rows : List (ℕ × ℕ × ℕ × List Piece)) : Json := Id.run do
+  let alphabet := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".toList.toArray
+  let write (s : String) (u : ℕ) := (s.push alphabet[u/64%64]!).push alphabet[u%64]!
+  let mut data := ""
+  for (m,w,h,ts) in rows do
+    for i in [:m] do
+      let a := fastSlot w i
+      let b := fastSlot h i
+      let mut extra := a/4096 + 4*(b/4096)
+      let mut factor := 16
+      data := write (write data a) b
+      for t in ts do
+        let side := fastSlot t.s i
+        data := write data side
+        extra := extra + factor*(side/4096)
+        factor := 2*factor
+      for _ in [:(if n == 18 then 4 else if n == 17 then 1 else 0)] do
+        data := data.push alphabet[extra%64]!
+        extra := extra/64
+  return Json.mkObj [("n",toJson n),("data",toJson data)]
+
+def frameCases : Json := toJson (Xu.Tiling.Frame.orders.map (fun row => frameSheet row.1 row.2))
+
+open Xu.Tiling Xu.Tiling.Packed in
 def squareSheet (n : ℕ) (rows : List (ℕ × ℕ × List Piece)) : Json := Id.run do
   let alphabet := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".toList.toArray
   let write (s : String) (u : ℕ) := (s.push alphabet[u/64]!).push alphabet[u%64]!
@@ -1439,6 +1463,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/splitSeven.json") splitSevenData.compress
   IO.FS.writeFile (dir ++ "/sixMap.json") sixMapData.compress
   IO.FS.writeFile (dir ++ "/shortPlane.json") shortPlaneData.compress
+  IO.FS.writeFile (dir ++ "/frameCases.json") frameCases.compress
   IO.FS.writeFile (dir ++ "/squareCases.json") squareCases.compress
   IO.FS.writeFile (dir ++ "/tenCases.json") tenCases.compress
   IO.FS.writeFile (dir ++ "/bands.json") bandsData.compress

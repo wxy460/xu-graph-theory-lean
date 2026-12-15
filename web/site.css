@@ -2514,3 +2514,8 @@
 #atPages .atOutline{fill:none;pointer-events:none;stroke:var(--warn);stroke-dasharray:6 3;stroke-width:2.3}
 #atResult:not(:empty){margin:16px auto 0;line-height:1.65}
 @media(max-width:720px){#atPages.atDouble{grid-template-columns:minmax(0,1fr)}#atPages{font-size:13px}}
+#squarePanel #sqIndex{width:91px}
+#squarePanel:has([data-sqmotion]) #sqTabs{gap:5px}
+#squarePanel:has([data-sqmotion]) #sqPlots svg{max-height:332px}
+#squarePanel:has([data-sqmotion]) .sqRead{gap:0 9px}
+@container(max-width:370px){#squarePanel #sqIndex{width:79px}}

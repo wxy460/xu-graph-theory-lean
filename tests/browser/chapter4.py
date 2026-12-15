@@ -578,3 +578,49 @@ def check_all_ten(p):
     panel.locator("[data-atpair]").click()
     panel.locator("[data-atside='69']").click()
     assert "单独接上" in panel.locator("#atResult").inner_text()
+
+
+def check_frames(p):
+    visit(p, "text-4.7-framefirst")
+    panel=p.locator("#squarePanel")
+    panel.wait_for()
+    assert panel.locator("#sqCount").inner_text()=="已列 213 个"
+    assert panel.locator("[data-sqtile]").count()==26
+    assert "209012412 / 1115³" in panel.locator(".sqRatio").first.inner_text()
+    panel.locator("[data-sqsize='3']").click()
+    assert "(304, 301)" in panel.locator(".sqRead").first.inner_text()
+    assert "(301, 304)" in panel.locator(".sqRead").last.inner_text()
+    panel.locator("[data-sqmotion='1']").click()
+    panel.locator("[data-sqmotion='2']").click()
+    panel.locator("[data-sqmotion='3']").click()
+    assert "(438, 570)" in panel.locator(".sqRead").last.inner_text()
+    assert "1672099296 / 2230³" in panel.locator(".sqRatio").last.inner_text()
+    panel.locator("#sqZoom").click()
+    assert panel.locator("[data-sqpage='1'] [data-sqtile='3'] text").text_content()=="6"
+    panel.locator("#sqZoom").click()
+    panel.locator("[data-sqmotion='4']").click()
+    assert len(set(panel.locator(".sqRead").all_inner_texts()))==1
+    panel.locator("#sqOrder").select_option("17")
+    panel.locator("#sqIndex").fill("22658")
+    panel.locator("#sqIndex").press("Enter")
+    assert "6256 × 3539" in panel.locator("[data-sqpage='0']").inner_text()
+    panel.locator("#sqOrder").select_option("18")
+    panel.locator("#sqIndex").fill("75170")
+    panel.locator("#sqIndex").press("Enter")
+    assert panel.locator("#sqCount").inner_text()=="已列 110381 个"
+    assert "10925 × 6181" in panel.locator("[data-sqpage='0']").inner_text()
+    panel.locator("[data-sqmotion='0']").click()
+    panel.locator("[data-sqmotion='2']").click()
+    panel.locator("[data-sqpage='1'] [data-sqtile='69']").focus()
+    p.keyboard.press("Enter")
+    assert "(7800, 2987)" in panel.locator(".sqRead").first.inner_text()
+    assert "(2987, 3056)" in panel.locator(".sqRead").last.inner_text()
+    panel.locator("[data-sqgo='3']").click()
+    assert panel.locator("#sqIndex").input_value()=="110381"
+    assert "485860825270 / 11351³" in panel.locator(".sqRatio").first.inner_text()
+    assert panel.locator("[data-sqtile]").count()==36
+    visit(p, "text-4.7-table42")
+    assert "110384" in p.locator(".tileCounts").inner_text()
+    assert "110381" in p.locator(".tileCounts").inner_text()
+    p.locator(".tileCounts a").click()
+    assert p.locator("#sqOrder").input_value()=="18"
