@@ -801,6 +801,7 @@ import XuGraph.Chapter04.Figure412
 import XuGraph.Chapter04.Figure43
 import XuGraph.Chapter04.Figure432
 import XuGraph.Chapter04.FinitePhases
+import XuGraph.Chapter04.FirstFour
 import XuGraph.Chapter04.FirstThree
 import XuGraph.Chapter04.FleuryCuts
 import XuGraph.Chapter04.FleuryExample
@@ -848,6 +849,7 @@ import XuGraph.Chapter04.LevelSearch
 import XuGraph.Chapter04.LevelSections
 import XuGraph.Chapter04.LevelSolutions
 import XuGraph.Chapter04.LevelTen
+import XuGraph.Chapter04.LevelTwelve
 import XuGraph.Chapter04.LevelWiring
 import XuGraph.Chapter04.LightestShipments
 import XuGraph.Chapter04.LineConnectivity
@@ -949,6 +951,7 @@ import XuGraph.Chapter04.TileDiagram
 import XuGraph.Chapter04.TileExceptions
 import XuGraph.Chapter04.TileFigures
 import XuGraph.Chapter04.TileGrid
+import XuGraph.Chapter04.TileInside
 import XuGraph.Chapter04.TileIntervals
 import XuGraph.Chapter04.TileLines
 import XuGraph.Chapter04.TilePanels
@@ -968,6 +971,11 @@ import XuGraph.Chapter04.TriangleDescent
 import XuGraph.Chapter04.TriangleRotation
 import XuGraph.Chapter04.TrimReturns
 import XuGraph.Chapter04.TutteContraction
+import XuGraph.Chapter04.TwelveEight
+import XuGraph.Chapter04.TwelveProfiles
+import XuGraph.Chapter04.TwelveRectangles
+import XuGraph.Chapter04.TwelveSeven
+import XuGraph.Chapter04.TwelveSmall
 import XuGraph.Chapter04.TwoCliques
 import XuGraph.Chapter04.TwoPasses
 import XuGraph.Chapter04.UncutRectangle

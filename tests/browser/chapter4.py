@@ -443,7 +443,7 @@ def check_bands(p):
     visit(p, "text-4.7-leveljoin")
     panel=p.locator("#bandsPanel")
     panel.wait_for()
-    for n,k,a,z in [(9,2,8,16),(10,6,34,48),(11,22,154,176)]:
+    for n,k,a,z in [(9,2,8,16),(10,6,34,48),(11,22,154,176),(12,67,586,536)]:
         panel.locator(f"[data-bdn='{n}']").click()
         assert panel.locator("#bdForm option").count()==k
         assert panel.locator("#bdY option").count()==a
@@ -470,8 +470,37 @@ def check_bands(p):
         assert before!=panel.locator("#bdStep").inner_text()
         panel.locator("[data-bdstep='-1']").click()
         assert before==panel.locator("#bdStep").inner_text()
-    panel.locator("#bdY").select_option("12")
+    panel.locator("#bdY").select_option("0")
     assert "没有相配的横坐标表" in panel.locator("#bdFits").inner_text()
-    assert panel.locator("rect.bdPad").count()==11
+    assert panel.locator("rect.bdPad").count()==12
     panel.locator("[data-bdreset]").click()
     assert panel.locator("rect.bdPad").count()==0
+
+
+def check_twin(p):
+    visit(p, "text-4.7-levelsame")
+    panel=p.locator("#twinPanel")
+    panel.wait_for()
+    assert panel.locator("[data-twtile]").count()==24
+    assert panel.locator("[data-twboth]").all_inner_texts()==["4","10","12","40"]
+    assert panel.locator("[data-twtile][aria-pressed=true]").count()==1
+    for s in (1,3,4,12,40):
+        panel.locator(f"[data-twsize='{s}']").first.click()
+        assert panel.locator(f"[data-twtile='{s}'][aria-pressed=true]").count()==(2 if s in (4,12,40) else 1)
+        assert f"边长为 {s}" in panel.locator("#twRead").inner_text()
+    panel.locator("[data-twpage='1'] [data-twtile='83']").focus()
+    p.keyboard.press("Enter")
+    assert "第二种" in panel.locator("#twRead").inner_text()
+    panel.locator("[data-twboth='40']").click()
+    assert panel.locator("[data-twsize][aria-pressed=true]").count()==2
+    panel.locator("[data-twtab='1']").click()
+    assert panel.locator("[data-twbox]").count()==4
+    assert panel.locator(".twMain circle").count()==4
+    for i in (3,2,1,0):
+        panel.locator(f"[data-twbox='{i}']").click()
+        assert panel.locator(".twMain .twCut").count()==int(i!=3)
+        assert ("穿过" if i!=3 else "没有") in panel.locator("#twRead").inner_text()
+        assert panel.locator(".twCross").count()==int(i!=3)
+    assert panel.locator(".twMain .twBox").get_attribute("width")=="27"
+    visit(p, "text-4.7-levelcut")
+    assert panel.locator("[data-twtab='1']").get_attribute("aria-pressed")=="true"

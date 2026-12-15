@@ -12,8 +12,9 @@ def examples : Fin 2 → Template 9 :=
 set_option maxRecDepth 8000
 set_option maxHeartbeats 6000000
 
+set_option synthInstance.maxSize 2048 in
 theorem correct : ∀ i, (examples i).Good := by
-  unfold Good Certificate DistinctSizes CornerTest CheckAt
+  unfold Good Certificate DistinctSizes GridBoxes CheckAt
   decide +kernel
 
 theorem apart : distinguish examples := by decide +kernel

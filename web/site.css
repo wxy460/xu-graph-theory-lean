@@ -2447,3 +2447,26 @@
 #bdList button[aria-pressed=true]{color:var(--surface);background:var(--accent)}
 #bdList span{flex:1}
 @container(max-width:610px){#bdLayout{grid-template-columns:1fr;gap:12px}#bdPlot svg{max-height:300px}#bdSize label,#bdChoice label{font-size:13px}#bdList button{min-height:30px}}
+#twinPanel{font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+#twChoices{margin:10px auto 12px}
+#twPages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:790px;margin:auto}
+#twPages svg{display:block;margin:6px auto;width:100%;max-height:332px}
+#twPages text{font-weight:540;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#twPages rect{vector-effect:non-scaling-stroke;fill:var(--tint);stroke:var(--accent);stroke-width:1.2}
+#twPages g{cursor:pointer}
+#twPages g:nth-child(even) rect{fill:var(--side)}
+#twPages g:hover rect,#twPages g:focus rect{fill:var(--gold)}
+#twPages g[aria-pressed=true] rect{fill:var(--accent)}
+#twPages g[aria-pressed=true] text{fill:var(--surface)}
+#twPages .twRing{fill:none;stroke:var(--warn);stroke-width:1.2;pointer-events:none}
+#twPages .twOut{fill:var(--side)}
+#twPages .twCut{fill:var(--gold)}
+#twPages .twBox{fill:none;stroke:var(--warn);stroke-dasharray:5 3;stroke-width:2}
+#twPages .twMain circle{fill:var(--warn);stroke:var(--surface);stroke-width:.24}
+#twPages .twCross{stroke:var(--warn);stroke-width:.3}
+#twPages .twDim{stroke:var(--minor);stroke-width:.1}
+.twNote{color:var(--minor);margin:6px auto}
+.twSizes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:9px auto;max-width:330px}
+.twSizes button{border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--ink);padding:4px 1px;min-height:30px}
+#twRead{background:var(--code);padding:6px 9px;margin:6px auto 0;font-weight:550;border-radius:5px}
+@container(max-width:610px){#twPages{grid-template-columns:1fr;gap:12px}#twPages svg{max-height:265px}#twChoices button{padding:4px 7px}.twNote{font-size:13px}}

@@ -1560,8 +1560,8 @@ class SiteTests(unittest.TestCase):
 
     def test_squared_rectangle_projections(self):
         orders = self.db["bands"]
-        self.assertEqual([q["n"] for q in orders], [9,10,11])
-        for row, counts in zip(orders, [(2,8,16,8),(6,34,48,24),(22,154,176,88)]):
+        self.assertEqual([q["n"] for q in orders], [9,10,11,12])
+        for row, counts in zip(orders, [(2,8,16,8),(6,34,48,24),(22,154,176,88),(67,586,536,268)]):
             n, forms, profiles, pairs = [row[k] for k in ("n","forms","profiles","pairs")]
             self.assertEqual((len(forms),len(profiles),len(pairs),len({p["rows"] for p in pairs})), counts)
             for p in profiles:
@@ -1604,6 +1604,38 @@ class SiteTests(unittest.TestCase):
                 group = [v for v in pairs if v["form"]==i]
                 self.assertEqual(len(group),8)
                 self.assertEqual(len({(p["swap"],p["lr"],p["ud"]) for p in group}),8)
+
+    def test_equal_frames_and_cut_tiles(self):
+        row = next(row for row in self.db["bands"] if row["n"]==12)
+        first, second = row["forms"][10:12]
+        a, b = [{s for _,_,s in f["tiles"]} for f in (first,second)]
+        self.assertEqual([(f["w"],f["h"]) for f in (first,second)],[(162,142)]*2)
+        self.assertEqual((min(a),min(b),a&b),(3,1,{4,10,12,40}))
+        self.assertNotIn((57,471),{(p["rows"],p["cols"]) for p in row["pairs"]})
+        for i,w,h in [(57,162,142),(471,142,162)]:
+            profile = row["profiles"][i]
+            self.assertEqual((profile["w"],profile["h"]),(w,h))
+        for n in self.db["bands"]:
+            for index,form in enumerate(n["forms"]):
+                data = form["tiles"]
+                boxes = {}
+                for (l,t,s),(x,y,d) in itertools.permutations(data,2):
+                    r, b = x+d, y+d
+                    if x<l or y<t or r<l+s or b<t+s:
+                        continue
+                    if not any(a==l and c+k==b for a,c,k in data):
+                        continue
+                    if not any(a+k==r and c==t for a,c,k in data):
+                        continue
+                    boxes[l,t,r,b] = [(a,c,k) for a,c,k in data if
+                                      max(l,a)<min(r,a+k) and max(t,c)<min(b,c+k)
+                                      and not (l<=a and a+k<=r and t<=c and c+k<=b)]
+                self.assertEqual(boxes.pop((0,0,form["w"],form["h"])),[])
+                self.assertTrue(all(boxes.values()))
+                if n["n"]==12 and index==1:
+                    self.assertEqual(set(boxes),{(31,0,58,41),(31,0,99,41),(31,27,58,41)})
+                    for pieces in boxes.values():
+                        self.assertEqual(pieces,[(32,40,12)])
 
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),

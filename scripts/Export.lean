@@ -1180,7 +1180,8 @@ open Xu.Tiling in
 def bandsData : Json := toJson [
   bandsOrder Nine.candidates Nine.examples,
   bandsOrder Ten.candidates Ten.examples,
-  bandsOrder Eleven.candidates Eleven.examples]
+  bandsOrder Eleven.candidates Eleven.examples,
+  bandsOrder Twelve.candidates Twelve.examples]
 
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=

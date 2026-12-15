@@ -35,8 +35,9 @@ set_option Elab.async false
 set_option maxRecDepth 12000
 set_option maxHeartbeats 90000000
 
+set_option synthInstance.maxSize 2048 in
 theorem correct : ∀ i, (examples i).Good := by
-  unfold Good Certificate DistinctSizes CornerTest CheckAt
+  unfold Good Certificate DistinctSizes GridBoxes CheckAt
   decide +kernel
 
 theorem apart : distinguish examples := by decide +kernel

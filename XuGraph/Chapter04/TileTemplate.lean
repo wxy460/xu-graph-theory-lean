@@ -1,4 +1,5 @@
 import XuGraph.Chapter04.LevelMatch
+import XuGraph.Chapter04.TileInside
 
 namespace Xu.Tiling
 open Finset LevelSearch
@@ -19,14 +20,14 @@ variable {n m : ℕ} {a b : Bands} {d e : ℝ} {I : Type} [Fintype I] {R : Squar
 
 def Good (P : Template n) :=
   Certificate P.piece P.width P.height ∧ DistinctSizes P.piece ∧
-    CornerTest P.piece P.width P.height
+    GridBoxes P.piece P.width P.height
 
 def rectangle (P : Template n) (h : P.Good) (k : 2 ≤ n) : Squared (Fin n) :=
   fromGrid P.piece P.width P.height (by simpa using k) h.1
 
 theorem certified (h : P.Good) (k : 2 ≤ n) :
     (P.rectangle h k).Perfect ∧ (P.rectangle h k).Simple :=
-  ⟨grid_perfect _ _ _ _ _ h.2.1,grid_simple _ _ _ _ _ h.2.2⟩
+  ⟨grid_perfect _ _ _ _ _ h.2.1,(grid_iff_boxes _ _ _ _ _).mpr h.2.2⟩
 
 def places (P : Template n) (f : Motion) (u v : ℤ × ℤ) (i : Fin n) :=
   let x := if f.swap then u.1 else v.1

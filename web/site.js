@@ -5976,7 +5976,8 @@ const bandsViews=new Map([
   ["text-4.7-leveltwonine",9],["text-4.7-levelten",10],["text-4.7-levelsix",10],
   ["text-4.7-leveljoin",9],["text-4.7-levelsquare",10],
   ["text-4.7-levelsteps",11],["text-4.7-levelparts",11],["text-4.7-levelpairs",11],
-  ["text-4.7-leveleleven",11],["text-4.7-leveltwentytwo",11],["text-4.7-leveltwelve",11]
+  ["text-4.7-leveleleven",11],["text-4.7-leveltwentytwo",11],["text-4.7-leveltwelve",11],
+  ["text-4.7-leveldozen",12],["text-4.7-levelsixty",12],["text-4.7-levelthirteen",12]
 ]);
 function bandsPanel(){
   return '<figure class="viz" id="bandsPanel"><div id="bdSize" class="vizBar"></div>'+
@@ -6087,6 +6088,94 @@ function initBands(id){
   });
   setOrder(bandsViews.get(id));
   if(id.endsWith("levelproject"))solo=true;
+  draw();
+}
+
+const twinViews=new Map([
+  ["text-4.7-levelsame",0],["text-4.7-levelboxes",1],["text-4.7-levelcut",1]
+]);
+function twinPanel(){
+  return '<figure class="viz" id="twinPanel"><div id="twTabs" class="vizBar"></div>'+
+    '<div id="twChoices" class="vizBar"></div><div id="twPages"></div>'+
+    '<div id="twRead" aria-live="polite"></div><figcaption id="twHelp"></figcaption></figure>';
+}
+function initTwin(id){
+  const panel=$("twinPanel"),forms=db.bands.find(r=>r.n===12).forms;
+  const pair=[forms[10],forms[11]],example=forms[1];
+  const sides=pair.map(f=>f.tiles.map(t=>t[2]).sort((a,b)=>a-b));
+  const common=sides[0].filter(s=>sides[1].includes(s));
+  const boxes=[];
+  for(const [l,t,s] of example.tiles)for(const [x,y,d] of example.tiles){
+    const r=x+d,b=y+d;
+    if(s===d||x<l||y<t||l+s>r||t+s>b)continue;
+    if(example.tiles.some(([i,j,k])=>i===l&&j+k===b)&&example.tiles.some(([i,j,k])=>j===t&&i+k===r))
+      boxes.push([l,t,r,b]);
+  }
+  boxes.sort(([l,t,r,b],[i,j,u,v])=>b-v||t-j||r-u||l-i);
+  let mode=twinViews.get(id),size=3,box=0;
+  function label(x,y,s,f){
+    return '<text x="'+x+'" y="'+y+'" font-size="'+f+'">'+s+'</text>';
+  }
+  function page(f,i){
+    const tags=f.tiles.map(([x,y,s])=>{
+      const a=x+s/2,b=y+s/2,hit=s===size;
+      return '<g data-twtile="'+s+'" tabindex="0" role="button" aria-label="边长 '+s+'" aria-pressed="'+hit+'">'+
+        '<rect x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'"/>'+
+        (s>6?label(a,b,s,Math.min(8.3,s*.48)):'')+'</g>';
+    });
+    const t=f.tiles.find(e=>e[2]===size);
+    const ring=t&&size<10?'<circle class="twRing" cx="'+(t[0]+size/2)+'" cy="'+(t[1]+size/2)+'" r="6"/>':'';
+    return '<div data-twpage="'+i+'"><b>第'+(i?'二':'一')+'种剖分</b>　'+f.w+' × '+f.h+
+      '<svg viewBox="-2 -2 166 146" class="twGrid">'+tags.join("")+ring+'</svg>'+
+      '<div class="twSizes">'+sides[i].map(s=>pairButton("twsize",s,s,size===s)).join("")+'</div>'+
+      '<div class="twNote">最小边长 '+sides[i][0]+(t?'　左上角 ('+t[0]+', '+t[1]+')':'')+'</div></div>';
+  }
+  function bounds(){
+    const [l,t,r,b]=boxes[box],f=example,all=l===0&&t===0&&r===f.w&&b===f.h;
+    const cuts=([x,y,s])=>x<r&&l<x+s&&y<b&&t<y+s&&!(l<=x&&x+s<=r&&t<=y&&y+s<=b);
+    const crossed=f.tiles.find(cuts);
+    const tiles=f.tiles.map(([x,y,s])=>'<rect x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+
+      '" class="'+(cuts([x,y,s])?"twCut":l<=x&&x+s<=r&&t<=y&&y+s<=b?"twIn":"twOut")+'"/>').join("");
+    const marks=f.tiles.map(([x,y,s])=>s>2?label(x+s/2,y+s/2,s,4.7):"").join("");
+    const line='<rect class="twBox" x="'+l+'" y="'+t+'" width="'+(r-l)+'" height="'+(b-t)+'"/>';
+    const dots=[[l,t],[r,t],[r,b],[l,b]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.24"/>').join("");
+    const sub=all?'整个外框':'左上角 ('+l+', '+t+')　右下角 ('+r+', '+b+')';
+    const detail='<svg class="twZoom" viewBox="25 34 26 23">'+tiles+line+
+      label(38,46,12,1.55)+label(31.5,40.5,1,.7)+
+      '<path class="twDim" d="M32 53.4H44M32 53v.8M44 53v.8"/>'+label(38,54.7,12,1.4)+
+      (crossed?'<path class="twCross" d="M32 '+b+'H44"/>'+label(38,b-2.8,"y = "+b,1.5):"")+'</svg>';
+    $("twChoices").innerHTML=boxes.map(([x,y,a,c],i)=>pairButton("twbox",i,(a-x)+" × "+(c-y),i===box)).join("");
+    $("twPages").innerHTML='<div><b>'+f.w+' × '+f.h+'</b><svg class="twMain" viewBox="-3 -3 105 102">'+
+      tiles+marks+line+dots+'</svg><div class="twNote">'+sub+'</div></div><div><b>局部放大</b>'+detail+
+      '<div class="twNote">左上角 (32, 40)　边长 12</div></div>';
+    $("twRead").textContent=crossed?'四个角都重合。矩形的下边穿过边长为 '+crossed[2]+' 的小正方形。':
+      '没有小正方形被截断。';
+    $("twHelp").textContent='虚线标出所选矩形。外框左上角为原点，向右、向下为正方向。';
+  }
+  function draw(){
+    $("twTabs").innerHTML=pairButton("twtab",0,"相同外框",!mode)+pairButton("twtab",1,"四角与边界",!!mode);
+    if(mode){bounds();return;}
+    $("twChoices").innerHTML='两种剖分共有的边长　'+common.map(s=>pairButton("twboth",s,s,size===s)).join("");
+    $("twPages").innerHTML=pair.map(page).join("");
+    $("twRead").textContent=(common.includes(size)?'两种剖分都有':'只有第'+(sides[0].includes(size)?'一':'二')+
+      '种剖分有')+'边长为 '+size+' 的小正方形。';
+    $("twHelp").textContent='点选一个小正方形或它的边长，查看另一种剖分中是否也有这个边长。';
+  }
+  panel.addEventListener("keydown",e=>{
+    const g=e.target.closest("[data-twtile]");
+    if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();g.dispatchEvent(new MouseEvent("click",{bubbles:true}));}
+  });
+  panel.addEventListener("click",e=>{
+    const g=e.target.closest("button,[data-twtile]");
+    if(!g)return;
+    const key=Object.keys(g.dataset)[0],i=Number(g.dataset[key]),p=g.closest("[data-twpage]");
+    if(key==="twtab")mode=i;
+    else if(key==="twbox")box=i;
+    else size=i;
+    const from=p?'[data-twpage="'+p.dataset.twpage+'"] ':'';
+    draw();
+    panel.querySelector(from+'[data-'+key+'="'+i+'"]')?.focus({preventScroll:true});
+  });
   draw();
 }
 
@@ -7733,7 +7822,7 @@ function tileTable(id){
   const rows=db.flows.tiling.counts[id.endsWith("42")?0:1];
   return '<figure class="viz tileCounts"><div><table>'+["阶数","数目"].map((s,i)=>
     '<tr><th scope="row">'+s+'</th>'+rows.map(v=>'<td>'+v[i]+'</td>').join("")+'</tr>').join("")+
-    '</table></div><figcaption>'+(id.endsWith('42')?'按相似关系计数。9 至 11 阶已核验，12 至 18 阶按教材列出，仍待核验。':'按教材表格列出，未核验计数。')+'</figcaption></figure>';
+    '</table></div><figcaption>'+(id.endsWith('42')?'按相似关系计数。9 至 12 阶已核验，13 至 18 阶按教材列出，仍待核验。':'按教材表格列出，未核验计数。')+'</figcaption></figure>';
 }
 function tilePanel(){
   const labels=["图 4.29 · 33 × 32","图 4.30 · 112 × 112","图 4.31(a) · 69 × 61","Sprague · 55 阶",
@@ -9995,6 +10084,7 @@ function renderDetail() {
     (sixMapViews.has(r.id)?sixMapPanel():"")+
     (shortPlaneViews.has(r.id)?shortPlanePanel():"")+
     (bandsViews.has(r.id)?bandsPanel():"")+
+    (twinViews.has(r.id)?twinPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -10096,6 +10186,7 @@ function renderDetail() {
   if($("sixMapPanel"))initSixMap(r.id);
   if($("shortPlanePanel"))initShortPlane(r.id);
   if($("bandsPanel"))initBands(r.id);
+  if($("twinPanel"))initTwin(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
