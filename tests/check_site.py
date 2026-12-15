@@ -1013,6 +1013,55 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(graphs["a"][5], [0, 11, 18])
         self.assertEqual(graphs["b"][0], [1, 4, 8, 10])
 
+    def test_moore_uniqueness(self):
+        statements = {r["id"]: r for r in self.db["targets"]}
+        for d, order, num in ((2, 5, 1), (3, 10, 12), (7, 50, 1260)):
+            row = statements[f"text-1.9-unique{d}"]
+            self.assertEqual(row["state"], "proved")
+            self.assertIn(f"Xu.MooreUnique.unique{d}", row["declarations"].split())
+            adj = [set() for _ in range(order)]
+            if d == 7:
+                adj = list(map(set, self.db["dsNet"]["seven"]))
+            else:
+                for x, y in self.db["colors"][d - 2]["edges"]:
+                    adj[x].add(y)
+                    adj[y].add(x)
+            rings = set()
+            for x in range(order):
+                for y in adj[x]:
+                    for z in adj[y] - {x}:
+                        for w in adj[z] - {y}:
+                            last, = adj[x] & adj[w]
+                            rings.add(frozenset((x, y, z, w, last)))
+            self.assertEqual(len(rings), num)
+            self.assertEqual(10 * num, order * d * (d - 1) ** 2)
+            for ring in rings:
+                self.assertEqual(len(ring), 5)
+                if d == 2:
+                    continue
+                side = set.union(*(adj[x] for x in ring)) - ring
+                self.assertEqual(len(side), order // 2)
+                pieces = []
+                seen = set()
+                for v in range(order):
+                    if v in seen:
+                        continue
+                    group = [v]
+                    seen.add(v)
+                    for x in group:
+                        nbrs = {y for y in adj[x] if (y in side) == (x in side)}
+                        if len(nbrs) != 2:
+                            self.fail((x, ring))
+                        group.extend(nbrs - seen)
+                        seen.update(nbrs)
+                    self.assertEqual(len(group), 5)
+                    pieces.append(set(group))
+                for group in pieces:
+                    for x in range(order):
+                        if (x in side) != (group <= side) and len(group & adj[x]) != 1:
+                            self.fail((ring, group, x))
+        self.assertIn("Xu.MooreUnique.counts", statements["text-1.9-cyclecount"]["declarations"].split())
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

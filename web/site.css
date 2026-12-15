@@ -2031,3 +2031,38 @@
 #dsStats{display:flex;flex-wrap:wrap;gap:2px 15px;justify-content:center}
 #dsStats>span{white-space:nowrap}
 #dsFigure svg[viewBox$="662"] .dsEdge0{stroke-width:1.6;opacity:.36}
+#mooreChartPanel{text-align:center;font-size:14px;font-variant-numeric:tabular-nums;--moblue:#395ca4;--mobg:#e9f1ff}
+@media(prefers-color-scheme:dark){#mooreChartPanel{--moblue:#b5caff;--mobg:#203353}}
+#mooreChartPanel[data-degree="2"] :is(#moPrev,#moNext,#moRing),#mooreChartPanel:not([data-degree="7"]) :is(#moTable,#moModes){display:none}
+#moBase,#moEdge,#moLists{margin:11px auto}
+#moWork{display:grid;align-items:center;gap:10px;margin-top:10px}
+#moDraw svg{display:block;width:100%;max-width:356px;margin:auto}
+#moDraw path{stroke-width:3.5;fill:none}
+#moDraw .moA{stroke:var(--accent)}
+#moDraw .moB{stroke:var(--moblue)}
+#moDraw .moCross{stroke:var(--minor);stroke-dasharray:7 4}
+#moDraw .moChosen{stroke:var(--warn);stroke-width:6}
+#mooreChartPanel .mo0{--tone:var(--accent);--shade:var(--tint)}
+#mooreChartPanel .mo1{--tone:var(--moblue);--shade:var(--mobg)}
+.moDot{cursor:pointer}
+.moDot circle{stroke:var(--tone);stroke-width:2.6;fill:var(--surface)}
+.moDot text{font:600 22px/1 var(--mono);text-anchor:middle;dominant-baseline:central;fill:var(--tone)}
+.moDot.moFocus circle{fill:var(--warn);stroke:var(--warn)}
+.moDot.moFocus text{fill:var(--surface)}
+.moDot:is(:hover,:focus-visible) circle{stroke:var(--ink);stroke-width:4}
+#moEdge b{color:var(--warn)}
+#moTable{min-width:0}
+#moTable small{font-size:13px;color:var(--minor);display:block;max-width:247px;margin:auto}
+#moGrid,.moBlock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:3px;margin:5px auto;max-width:256px;width:100%}
+#moGrid span{font-weight:600}
+#moGrid button,.moBlock button{font:500 14px/1.1 var(--mono);padding:7px 0;border-radius:4px;min-width:0;border:1px solid var(--border);background:var(--surface);color:var(--ink)}
+.moBlock b{color:var(--tone)}
+.moBlock .moHot{background:var(--shade);border-color:var(--shade);color:var(--tone)}
+#moGrid [aria-pressed=true]{color:var(--surface);background:var(--accent)}
+.moBlock [aria-pressed=true]{background:var(--warn);color:var(--surface);border-color:var(--warn)}
+#moGrid button:hover,.moBlock button:hover{border-color:var(--ink)}
+#moAll{display:grid;gap:6px;justify-content:center;grid-template-columns:minmax(0,256px)}
+@container (min-width:465px){
+  #mooreChartPanel[data-degree="7"] #moWork{grid-template-columns:minmax(0,43fr) minmax(0,57fr)}
+  #mooreChartPanel:not([data-degree="2"]) #moAll{grid-template-columns:repeat(2,minmax(0,256px));gap:15px}
+}

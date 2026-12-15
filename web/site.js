@@ -4597,6 +4597,157 @@ function initDsNet(id){
   sel.value=dsNetViews.get(id);sel.onchange=reset;reset();
 }
 
+const mooreChartViews=new Map([
+  ["text-1.9-unique2",2],["text-1.9-unique3",3],["text-1.9-unique7",7],
+  ["text-1.9-fourpoints",3],["text-1.9-cyclecount",7],["text-1.9-splitfive",7],
+  ["text-1.9-stayfive",7],["text-1.9-pairfive",7],["text-1.9-matchfive",7],
+  ["text-1.9-shiftfive",7],["text-1.9-tablefive",7]
+]);
+function mooreRows(d){
+  if(d===7)return db.dsNet.seven;
+  const rows=Array.from({length:d*d+1},()=>[]);
+  for(const [x,y] of db.colors[d-2].edges){rows[x].push(y);rows[y].push(x)}
+  return rows.map(r=>r.sort((x,y)=>x-y));
+}
+function mooreRings(rows){
+  const rings=[];
+  function walk(path){
+    const x=path[0],last=path.at(-1);
+    if(path.length===5){
+      if(path[1]<last&&rows[last].includes(x))rings.push(path);
+      return;
+    }
+    for(const y of rows[last])if(y>x&&!path.includes(y))walk([...path,y]);
+  }
+  rows.forEach((_,x)=>walk([x]));
+  return rings;
+}
+function mooreParts(rows,ring,normalize){
+  const fringe=new Set(ring.flatMap(x=>rows[x]).filter(x=>!ring.includes(x)));
+  const pieces=(side,skip)=>{
+    const seen=new Set(skip),blocks=[];
+    for(let x=0;x<rows.length;x++){
+      if(seen.has(x)||fringe.has(x)!==side)continue;
+      const group=[x];seen.add(x);
+      for(const u of group)for(const v of rows[u])if(fringe.has(v)===side&&!seen.has(v)){
+        seen.add(v);group.push(v);
+      }
+      blocks.push(group);
+    }
+    return blocks;
+  };
+  const match=(x,p)=>rows[x].find(y=>p.includes(y));
+  let B=pieces(true,[]).map(p=>ring.map(x=>match(x,p)));
+  let A=[ring,...pieces(false,ring).map(p=>B[0].map(z=>match(z,p)))];
+  const shifts=()=>A.map(p=>B.map(q=>q.indexOf(match(p[0],q))));
+  const c=shifts();
+  if(normalize&&A.length===5){
+    B=B.map((_,j)=>B[c[1].indexOf(j)]);
+    const col=shifts().map(row=>row[1]);
+    A=A.map((_,i)=>A[col.indexOf(i)]);
+  }
+  return {A,B,c:shifts()};
+}
+function mooreChartPanel(){
+  return '<figure class="viz" id="mooreChartPanel"><div class="vizBar">'+
+    '<select aria-label="Moore 图" id="moGraph"><option value="2">5 圈</option>'+
+    '<option value="3">Petersen 图</option><option value="7">Hoffman–Singleton 图</option></select>'+
+    '<button id="moPrev">前一个</button><select aria-label="所选的 5 圈" id="moRing"></select>'+
+    '<button id="moNext">后一个</button></div><div id="moBase"></div>'+
+    '<div id="moModes" class="vizBar"><button>按原编号</button><button>给各圈重新编号</button></div>'+
+    '<div id="moWork"><div id="moTable"></div><div id="moDraw"></div></div>'+
+    '<div id="moEdge" aria-live="polite"></div><div id="moLists"></div><figcaption id="moHint"></figcaption></figure>';
+}
+function initMooreChart(id){
+  const sel=$("moGraph"),ring=$("moRing"),modes=$("moModes"),panel=$("mooreChartPanel"),
+    table=$("moTable"),drawing=$("moDraw"),lists=$("moLists");
+  let d=mooreChartViews.get(id),rows,rings,at=0,normal=!["text-1.9-matchfive","text-1.9-shiftfive"].includes(id),
+    i=0,j=0,x=0,part;
+  const idx=k=>"₀₁₂₃₄"[k],five=[0,1,2,3,4];
+  function show(){
+    const {A,B,c}=part,r=A[i],s=B[j],delta=s?c[i][j]:0,y=(x+delta)%5;
+    const label=(a,k)=>a+idx(k);
+    $("moBase").textContent=d===2?"该图只有一个 5 圈。":"所选的 5 圈　"+rings[at].join(" → ")+" → "+rings[at][0];
+    if(d===7){
+      for(let t=0;t<2;t++)modes.children[t].setAttribute("aria-pressed",String(t===+normal));
+      table.innerHTML='<b>移位表　'+(normal?'cᵢⱼ = ij':'cᵢⱼ')+'</b><div id="moGrid"><span></span>'+
+        five.map(v=>'<span>B'+idx(v)+'</span>').join('')+c.map((row,u)=>'<span>A'+idx(u)+'</span>'+
+        row.map((t,v)=>'<button data-mo-pair="'+(5*u+v)+'" aria-label="A'+idx(u)+' B'+idx(v)+
+          '　编号之差 '+t+'" aria-pressed="'+(u===i&&j===v)+'">'+t+'</button>').join('')).join('')+
+        '</div><small>点选表中一格，查看两个 5 圈之间的完备匹配。</small>';
+    }else table.replaceChildren();
+    const loc=(a,k)=>{
+      const z=(k-(a?delta:0))*2*Math.PI/5,radius=a?86:169;
+      return [199+radius*Math.sin(z),193-radius*Math.cos(z)];
+    };
+    let lines="",nodes="";
+    function path(p,q,cl){lines+='<path class="'+cl+'" d="M'+p+' L'+q+'"/>'}
+    function dot(a,k,n){
+      const tag=a?'B'+idx(j):'A'+idx(i),chosen=k===(a?y:x);
+      nodes+='<g transform="translate('+loc(a,k)+')" class="moDot mo'+a+(chosen?' moFocus':'')+'" '+
+        'role="button" tabindex="0" data-mo-v="'+((a?5:0)+k)+'" aria-label="'+tag+'('+k+')　原顶点 '+n+
+        '" aria-pressed="'+chosen+'"><circle r="21"/><text>'+n+'</text></g>';
+    }
+    for(const t of five){
+      const z=(t+delta)%5;
+      path(loc(0,t),loc(0,(t+1)%5),'moA');dot(0,t,r[t]);
+      if(s){
+        path(loc(1,z),loc(1,(z+2)%5),'moB');dot(1,z,s[z]);
+        path(loc(0,t),loc(1,z),'moCross'+(t===x?' moChosen':''));
+      }
+    }
+    drawing.innerHTML='<svg viewBox="0 0 398 359" aria-label="5 圈">'+lines+nodes+'</svg>';
+    $("moEdge").innerHTML=s?'<b>匹配边　'+r[x]+' — '+s[y]+'</b>　'+label("A",i)+'('+x+') ↔ '+
+      label("B",j)+'('+y+')<div>'+x+' + '+delta+' ≡ '+y+' (mod 5)</div>':'原顶点　'+r[x];
+    const block=(a,vals,h)=>'<div class="moBlock mo'+a+'"><span> </span>'+
+      five.map(t=>'<small>'+t+'</small>').join('')+vals.map((row,u)=>'<b>'+label(a?'B':'A',u)+'</b>'+
+        row.map((n,t)=>'<button data-mo-val="'+[a,u,t].join(',')+'" title="'+label(a?'B':'A',u)+
+          '('+t+')" class="'+(u===h?'moHot':'')+'" aria-pressed="'+(u===h&&t===(a?y:x))+'">'+n+'</button>').join('')).join('')+'</div>';
+    lists.innerHTML='<div>圈内编号　0–4</div><div id="moAll">'+block(0,A,i)+(s?block(1,B,j):'')+'</div>';
+    $("moHint").textContent=s?'实线表示 5 圈的边，虚线表示匹配边。圆内是原图的顶点编号。选择一个顶点，查看与它匹配的顶点。下标和圈内编号均从 0 开始，按模 5 计算。':'圆内是原图的顶点编号。';
+  }
+  function reset(){
+    ring.selectedIndex=at;
+    part=d===2?{A:[rings[at]],B:[],c:[]}:mooreParts(rows,rings[at],normal);
+    i=j=d===7?1:0;x=0;show();
+  }
+  function load(){
+    rows=mooreRows(d);rings=mooreRings(rows);at=0;
+    sel.value=String(d);panel.dataset.degree=d;
+    ring.innerHTML=rings.map((_,k)=>'<option>第 '+(k+1)+' 个，共 '+rings.length+' 个</option>').join('');
+    reset();
+  }
+  function take(el){
+    let attr;
+    if(el.dataset.moPair!==undefined){
+      const q=+el.dataset.moPair;i=Math.floor(q/5);j=q%5;attr="data-mo-pair";
+    }else if(el.dataset.moV!==undefined){
+      const t=+el.dataset.moV;x=t<5?t:(t-part.c[i][j])%5;attr="data-mo-v";
+    }else{
+      const [a,u,t]=el.dataset.moVal.split(",").map(Number);
+      if(a){j=u;x=(5+t-part.c[i][j])%5}else{i=u;x=t}
+      attr="data-mo-val";
+    }
+    const value=el.getAttribute(attr);
+    show();panel.querySelector("["+attr+"='"+value+"']").focus({preventScroll:true});
+  }
+  sel.onchange=()=>{d=+sel.value;load()};
+  ring.onchange=()=>{at=ring.selectedIndex;reset()};
+  $("moPrev").onclick=()=>{at=(at+rings.length-1)%rings.length;reset()};
+  $("moNext").onclick=()=>{at=(at+1)%rings.length;reset()};
+  modes.children[0].onclick=()=>{normal=false;reset()};
+  modes.children[1].onclick=()=>{normal=true;reset()};
+  panel.addEventListener("click",e=>{
+    const el=e.target.closest("[data-mo-v],[data-mo-val],[data-mo-pair]");
+    if(el)take(el);
+  });
+  drawing.onkeydown=e=>{
+    const el=e.target.closest("[data-mo-v]");
+    if(el&&["Enter"," "].includes(e.key)){e.preventDefault();take(el)}
+  };
+  load();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -8485,6 +8636,7 @@ function renderDetail() {
     (polyaViews.has(r.id)?polyaPanel():"")+
     (hsNetViews.has(r.id)?hsNetPanel():"")+
     (dsNetViews.has(r.id)?dsNetPanel():"")+
+    (mooreChartViews.has(r.id)?mooreChartPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -8569,6 +8721,7 @@ function renderDetail() {
   if($("polyaPanel"))initPolya(r.id);
   if($("hsNetPanel"))initHsNet(r.id);
   if($("dsNetPanel"))initDsNet(r.id);
+  if($("mooreChartPanel"))initMooreChart(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
