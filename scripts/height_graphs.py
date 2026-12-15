@@ -165,17 +165,20 @@ def jobs(m, n, k):
     return js
 
 
-def read_batches():
+def read_batches(paths=None, name="u", check="unequal"):
     batches = defaultdict(list)
-    decl = re.compile(
-        r"private def (u(\d+)_(\d+)_(\d+)) : ℕ := (0x[0-9a-f]+)\s+"
-        r"theorem good_\1 : Wide.batch unequal \3 \(part \2 \3 (\d+) (\d+) (\d+)\) \1 (\d+) :="
+    pattern = (
+        rf"private def ({name}(\d+)_(\d+)_(\d+)) : ℕ := (0x[0-9a-f]+)\s+"
+        rf"theorem good_\1 : Wide\.batch {check} \3 \(part \2 \3 (\d+) (\d+) (\d+)\) \1 (\d+) :="
     )
-    for path in sorted(CHAPTER.glob("CheckHeight*.lean")):
+    decl = re.compile(pattern)
+    for path in sorted(CHAPTER.glob("CheckHeight*.lean") if paths is None else paths):
         src = path.read_text()
         records = decl.findall(src)
         assert (
-            len(records) == src.count("private def u") == src.count("theorem good_")
+            len(records)
+            == src.count("private def " + name)
+            == src.count("theorem good_")
         ), path
         for _, m, n, q, z, k, j, w, d in records:
             batches[int(m), int(n)].append(
@@ -184,7 +187,7 @@ def read_batches():
     return batches
 
 
-def check_rows(m, n, parts):
+def check_rows(m, n, parts, seen=None):
     cursor = total = 0
     depth = parts[0][1]
     work = jobs(m, n, depth)
@@ -201,6 +204,8 @@ def check_rows(m, n, parts):
                 assert expected == bits & ((1 << (22 * (n + 1))) - 1), (m, n, part, pos)
                 if hint == (0, 0):
                     assert sum(z[y] for x, y in t if x == 0) != z[1]
+                    if seen is not None:
+                        seen.add(standard(z, t))
                 bits >>= 22 * (n + 1)
                 pos += 1
         assert pos == d and bits == 0

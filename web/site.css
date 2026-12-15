@@ -2561,3 +2561,29 @@
 #ltPick{margin:8px 0;min-height:3.4em}
 #ltPick strong{color:var(--accent)}
 @container(max-width:550px){#ltRows{grid-template-columns:1fr;gap:10px}#ltPlot svg{max-height:262px}}
+#axmatchPanel{font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+#axPair{display:grid;grid-template-columns:1fr 1fr;max-width:790px;gap:15px;align-items:center;margin:15px auto}
+#axPair>div{min-width:0}
+#axNav,#axCount,#axOptions,#axGrid,#axBox,#axExplain{margin:10px auto}
+#axIndex{border-radius:6px;border:1px solid var(--border);padding:6px;width:7em;color:var(--ink);background:var(--surface);font:inherit}
+#axPlot svg{display:block;width:100%;max-height:344px;margin-bottom:6px}
+#axPlot g[role=button]{cursor:pointer;outline:none}
+#axPlot rect{vector-effect:non-scaling-stroke;stroke-width:1;stroke:var(--minor);fill:var(--side)}
+#axPlot g:nth-child(even) rect{fill:var(--tint)}
+#axPlot g rect.axInner{fill:var(--gold)}
+#axPlot g:is(:focus,:hover) rect{stroke-width:3;stroke:var(--warn)}
+#axPlot g[aria-pressed=true] rect{fill:var(--accent)}
+#axPlot text{pointer-events:none;fill:var(--ink);dominant-baseline:central;text-anchor:middle;font-weight:550}
+#axPlot g[aria-pressed=true] text{fill:var(--surface)}
+#axPlot .axBorder{stroke:var(--warn);stroke-width:2.7;stroke-dasharray:6 4;fill:none;pointer-events:none}
+#axBox,#axCurrent b{color:var(--accent)}
+#axGrid table{border-collapse:collapse;margin:auto;width:100%;max-width:355px}
+#axGrid :is(th,td){border:1px solid var(--border);padding:3px;font-size:13px;text-align:center}
+#axGrid th{font-weight:500;background:var(--side)}
+#axGrid caption{margin:4px auto 8px;font-weight:600}
+#axGrid button{width:100%;padding:6px 2px;min-height:32px;border:1px solid var(--border);border-radius:5px;color:var(--accent);background:var(--surface);font:inherit}
+#axGrid button[aria-pressed=true]{color:var(--surface);background:var(--accent)}
+#axSizes button{min-width:33px;padding:6px}
+#axExplain{max-width:325px;text-align:left;color:var(--minor);line-height:1.6}
+#axExplain.axSingle{text-align:center}
+@container(max-width:600px){#axPair{grid-template-columns:1fr;gap:4px}#axGrid :is(th,td){padding:2px;font-size:12px}}

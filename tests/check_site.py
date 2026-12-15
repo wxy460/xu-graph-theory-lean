@@ -1755,6 +1755,33 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(left&top,{s for x,y,s in p if x==y==0})
             self.assertEqual({s for x,y,s in p}-(left|top),{11} if a==8 else set())
 
+    def test_rectangle_coordinate_pairs(self):
+        models = self.db["axisCases"]
+        self.assertEqual([v["forms"]["n"] for v in models], [14, 15])
+        codes = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+        for v,(simple,total) in zip(models, [(744,792),(2609,2873)], strict=True):
+            self.assertEqual(v["simple"],simple)
+            n = v["forms"]["n"]
+            data = v["forms"]["data"]
+            stride = (n+2)*2
+            self.assertEqual(len(data),stride*total)
+            groups = set()
+            for i,r,c in v["groups"]:
+                self.assertGreater(r*c,1)
+                self.assertLessEqual(i+r*c,total)
+                self.assertGreaterEqual(i,simple)
+                self.assertFalse(groups.intersection(range(i,i+r*c)))
+                groups.update(range(i,i+r*c))
+                sides = set()
+                for j in range(i,i+r*c):
+                    t = data[j*stride:(j+1)*stride]
+                    w,h,*row = [64*codes.index(a)+codes.index(b) for a,b in zip(t[::2],t[1::2],strict=True)]
+                    self.assertEqual(len(set(row)),n)
+                    self.assertEqual(sum(x*x for x in row),w*h)
+                    sides.add((w,h,tuple(sorted(row))))
+                self.assertEqual(len(sides),1)
+            self.assertEqual(groups,set(range(simple,total)))
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

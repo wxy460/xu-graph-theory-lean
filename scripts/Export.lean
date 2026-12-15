@@ -1235,6 +1235,29 @@ def bandsData : Json := toJson [
   bandsOrder Twelve.candidates Twelve.examples,
   bandsOrder Thirteen.candidates Thirteen.examples (some Thirteen.bucket)]
 
+open Xu.Tiling Xu.Tiling.LevelSearch in
+def axisSheet (n simple total : ℕ) (book : AxisIndex.Index) : Json := Id.run do
+  let mut sheets := #[]
+  let mut groups := #[]
+  for i in [:total] do
+    let t := AxisIndex.row n (book.codes i)
+    let parts := (List.ofFn t.piece).mergeSort fun a b =>
+      decide (a.y < b.y ∨ (a.y = b.y ∧ a.x ≤ b.x))
+    let bands : Bands := ⟨t.width, t.height, parts.map fun p => (p.y,p.s)⟩
+    let tag := book.schedule (AxisIndex.stamp bands)
+    let r := AxisIndex.rows tag
+    let c := AxisIndex.cols tag
+    if AxisIndex.base tag == i && r*c > 1 then
+      groups := groups.push [i,r,c]
+    sheets := sheets.push (1,t.width,t.height,parts)
+  return Json.mkObj [("simple",toJson simple),("groups",toJson groups),
+    ("forms",frameSheet n sheets.toList)]
+
+open Xu.Tiling in
+def axisCasesData : Json := toJson [
+  axisSheet 14 744 792 Fourteen.file,
+  axisSheet 15 2609 2873 Fifteen.file]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1478,6 +1501,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/squareCases.json") squareCases.compress
   IO.FS.writeFile (dir ++ "/tenCases.json") tenCases.compress
   IO.FS.writeFile (dir ++ "/bands.json") bandsData.compress
+  IO.FS.writeFile (dir ++ "/axisCases.json") axisCasesData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

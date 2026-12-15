@@ -31,7 +31,7 @@
 
 ## 第 4.7 节的方化矩形
 
-[表 4.2](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-table42) 的前五项均已用 Lean 证明。9 至 13 阶简单完美矩形依次有 2、6、22、67、213 个相似类。把各个高度看作图的顶点，按小正方形的上边和下边连弧。流量守恒方程给出纵坐标和边长，交换坐标后再求横坐标。对 [13 阶的情形](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-level213)，先在 176 382 组整数解中筛出 2350 张候选纵坐标表，再逐一核对 1736 种相容配对。得到的 217 个代表中，有 4 个包含与图 4.29 所示剖分相似的部分。运行 `python3 scripts/order13.py` 可重新生成候选图的整数解和各个代表，并与 Lean 文件及对照页数据比对。
+[表 4.2](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-table42) 的前七项均已用 Lean 证明。9 至 15 阶简单完美矩形依次有 2、6、22、67、213、744、2609 个相似类。把各个高度看作图的顶点，按小正方形的上边和下边连弧。流量守恒方程给出纵坐标和边长，交换坐标后再求横坐标。对 [13 阶的情形](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-level213)，先在 176 382 组整数解中筛出 2350 张候选纵坐标表，再逐一核对 1736 种相容配对。得到的 217 个代表中，有 4 个包含与图 4.29 所示剖分相似的部分。运行 `python3 scripts/order13.py` 可重新生成候选图的整数解和各个代表，并与 Lean 文件及对照页数据比对。
 
 对 11 阶和 12 阶剖分，按前几行的出弧分组，分批核验各组整数解。对照页可以[逐一查看](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-leveljoin)各组坐标和相应的剖分。12 阶有两个[外框同为 162×142 的剖分](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-levelsame)，最小边长分别为 3 和 1。还可查看[只核对四个角为何不足以判定剖分是否简单](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-levelcut)。
 
@@ -39,7 +39,9 @@
 
 [图 4.30](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-figure430) 给出了 21 阶完美正方形。现已用 Lean 证明[完美正方形的阶至少为 17](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-levelseventeen)。对含 m 个小正方形的剖分，先证明横边与竖边所在的不同坐标数之和至多为 m+3，再选择不同坐标较少的方向，按顶点的度和邻接关系逐次分组。对 14、15、16 阶的 225 139 张候选图，运行 `python3 scripts/height_graphs.py` 可重新计算每张图的高度，并逐批与 Lean 核验的数据比对。最低阶为 21 以及该阶剖分在相似意义下的唯一性仍待证明。
 
-[表 4.2 的后六项](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-framelower)还可与 Stuart E. Anderson 维护的 [Squaring.net 目录](https://www.squaring.net/sq/sr/spsr/spsr.html)对照。项目用 Lean 独立核验了目录中 13 至 18 阶的 154 389 个简单完美矩形。其中 13 阶已另证为精确数目，14 至 17 阶原书所列数目均已证为下界。18 阶原书列出 110 384，目录注明剔除了 3 个复合剖分，已证下界为 110 381。要确定后五阶的精确数目，还须证明没有遗漏。解压上述目录中的六个 tablecode 文件后，可用 `python3 scripts/square_tables.py --rectangles --source 目录` 重新生成各批数据，逐个文件与仓库中的版本比较。
+对 [14、15 阶的情形](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-axisseven)，分别核对 16 463 张和 69 700 张候选图。按外框的宽高与各小正方形边长的比例给坐标表分组，逐组核对横纵坐标表的配对。排除复合剖分后，余下的数目分别与已证下界相等。运行 `python3 scripts/rectangle_slots.py` 可独立重算坐标表，检查每个候选剖分，并与给出下界的剖分逐一比对。
+
+[表 4.2 的后六项](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-framelower)还可与 Stuart E. Anderson 维护的 [Squaring.net 目录](https://www.squaring.net/sq/sr/spsr/spsr.html)对照。项目用 Lean 独立核验了目录中 13 至 18 阶的 154 389 个简单完美矩形。其中 13 至 15 阶已另证为精确数目，16、17 阶原书所列数目均已证为下界。18 阶原书列出 110 384，目录注明剔除了 3 个复合剖分，已证下界为 110 381。要确定最后三阶的精确数目，还须证明没有遗漏。解压上述目录中的六个 tablecode 文件后，可用 `python3 scripts/square_tables.py --rectangles --source 目录` 重新生成各批数据，逐个文件与仓库中的版本比较。
 
 [表 4.3](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-table43) 中 21 至 31 阶的数目均已证为下界。边长数据取自 Stuart E. Anderson 维护的 [Squaring.net](https://squaring.net/downloads/downloads.html)。项目由边长还原各个小正方形的坐标，并用 Lean 核验 87 809 个剖分的覆盖、边长互异和简单性。以边长为权，计算各小正方形中心到外框中心的距离平方的加权和，乘以 4 后再除以外框边长的三次方，所得比值在相似变换下不变。各阶内所列剖分的比值两两不同。可对照[边长相同但位置不同的两个剖分](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-squarepair)。
 

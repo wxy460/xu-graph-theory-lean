@@ -693,3 +693,37 @@ def check_lattice(p):
     visit(p, "text-4.7-levelcorners")
     p.locator("[data-ltmodel='0'][aria-pressed=true]").wait_for()
     assert "m = 9" in p.locator("#ltPlot").inner_text()
+
+
+def check_axmatch(p):
+    visit(p, "text-4.7-axisseven")
+    panel=p.locator("#axmatchPanel")
+    panel.wait_for()
+    for j,(n,simple,total) in enumerate([(14,744,792),(15,2609,2873)]):
+        panel.locator(f"[data-axn='{j}']").click()
+        assert panel.locator("#axIndex").input_value()==str(simple+1)
+        assert f"余下 {simple} 个" in panel.locator("#axCount").inner_text()
+        assert panel.locator("[data-axcell]").count()==n
+        assert panel.locator(".axBorder").count()==1
+        assert panel.locator(".axInner").count()>=9
+        assert panel.locator("[data-axpick]").count()>=4
+        panel.locator(f"[data-axpick='{simple+1}']").click()
+        assert panel.locator("#axIndex").input_value()==str(simple+2)
+        assert panel.locator("#axGrid").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+        panel.locator("[data-axkind='1']").click()
+        assert panel.locator(".axBorder").count()==0
+        panel.locator("[data-axstep='-1']").click()
+        assert panel.locator("#axIndex").input_value()==str(simple)
+        panel.locator("[data-axcell]").first.focus()
+        p.keyboard.press("Enter")
+        panel.locator("[data-axzoom]").click()
+        assert panel.locator("[data-axcell][aria-pressed=true]").count()==1
+        panel.locator("#axOrder [data-axkind='2']").click()
+        panel.locator("#axIndex").fill(str(total+1))
+        panel.locator("#axIndex").press("Enter")
+        assert panel.locator("#axIndex").input_value()==str(total)
+        assert panel.locator(".axBorder").count()==1
+        panel.locator("[data-axkind='0']").click()
+    visit(p, "text-4.7-axisfifteen")
+    p.locator("[data-axn='1'][aria-pressed=true]").wait_for()
+    assert "2609" in panel.locator("#axCount").inner_text()
