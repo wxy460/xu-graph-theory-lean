@@ -1094,6 +1094,10 @@ def grayLiftData : Json := Json.mkObj [
   ("ring", toJson ((List.finRange 8).map fun i => (Xu.Flags.Cubic.Lift.ring i).val)),
   ("sizes", toJson (examples.map fun p => (p,toString (54 * p ^ 28))))]
 
+open Xu.Complexity.Stack.ThreeBits in
+def satNetData : Json := toJson ([false,true].map fun b =>
+  Json.mkObj [("rows",toJson (exampleRows b)),("answers",toJson (table b))])
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1326,6 +1330,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/edgeWalk.json") edgeWalkData.compress
   IO.FS.writeFile (dir ++ "/orbitAudit.json") orbitAuditData.compress
   IO.FS.writeFile (dir ++ "/grayLift.json") grayLiftData.compress
+  IO.FS.writeFile (dir ++ "/satNet.json") satNetData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

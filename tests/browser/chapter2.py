@@ -209,3 +209,33 @@ def check_electric_networks(p):
     p.click('[data-channel="1"]')
     p.locator("#circuitSliders input").last.fill("5")
     assert p.locator("#circuitResults strong").all_text_contents() == ["0", "0"]
+
+
+def check_steiner_sat(p):
+    visit(p, "text-2.6-truth")
+    p.locator("#satNetPanel").wait_for()
+    assert p.locator("#snGraph circle").count() == 13
+    assert p.locator("#snGraph .included path").count() == 9
+    assert p.locator("#snGraph path").count() == 18
+    assert "011、100" in p.locator("#snResult").inner_text()
+    assert p.locator("#snRows .current").inner_text().startswith("100")
+    p.locator('[data-offer="1"]').first.click()
+    assert p.locator("#snRows .current").inner_text().startswith("110")
+    assert p.locator("#snGraph .included path").count() == 8
+    assert "C₂" in p.locator("#snState").inner_text()
+    p.locator("#snPrev").click()
+    assert p.locator("#snRows .current").inner_text().startswith("101")
+    p.locator("#snNext").click()
+    p.locator("#snSecond").click()
+    assert p.locator("#snGraph circle").count() == 14
+    assert "无" in p.locator("#snResult").inner_text()
+    p.locator("#snToggle").click()
+    for i in range(8):
+        p.locator(f'[data-sat="{i}"] button').click()
+        assert p.locator("#snGraph path").count() < 10
+        assert p.locator("#snGraph path").count() == p.locator("#snGraph .included path").count()
+        assert p.locator("#snRows .current").inner_text().startswith(f"{i:03b}")
+    p.locator("#snFirst").click()
+    p.locator('[data-offer="0"]').first.press("Space")
+    assert p.locator("#snGraph .included path").count() == 9
+    assert p.locator("#snRows .current").inner_text().startswith("011")

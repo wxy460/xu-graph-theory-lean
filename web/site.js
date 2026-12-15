@@ -5351,6 +5351,88 @@ function initGrayLift(){
   paint();
 }
 
+const satNetViews=new Map(["text-2.6-steiner","text-2.6-truth","text-2.6-choices","text-2.6-limit",
+  "text-2.6-meets","text-2.6-convert","text-2.4-sat"].map(id=>[id,0]));
+function satNetPanel(){
+  return '<figure class="viz" id="satNetPanel"><div class="vizBar">'+
+    '<button id="snFirst">公式一</button><button id="snSecond">公式二</button>'+
+    '<button id="snPrev">上一个</button><button id="snNext">下一个</button></div>'+
+    '<div id="snFormula"></div><div id="snGrid"><div><div id="snGraph"></div>'+
+    '<div class="vizBar"><button id="snToggle"></button></div></div>'+
+    '<div><div id="snRows"></div><div id="snResult"></div></div></div>'+
+    '<div id="snState" aria-live="polite"></div><figcaption>按顺序给出三个变元的值，1 表示真，0 表示假。'+
+    '点选一个备选顶点，可以改变相应变元的真值。实心点表示选中的备选顶点。选取一行，查看相应的图。</figcaption></figure>';
+}
+function initSatNet(){
+  const digits="₁₂₃₄",code=w=>w.map(Number).join(""),lit=(i,b)=>(b?"":"¬")+"x"+digits[i],cl=i=>"C"+digits[i];
+  let which=0,pos=4,all=true;
+  function paint(){
+    const {rows,answers}=db.satNet[which],[w,hits]=answers[pos],n=rows.length,ok=r=>r.every(t=>t.length),
+      skipped=hits.map((t,i)=>!t.length?cl(i):"").filter(Boolean),
+      winners=answers.filter(([,h])=>ok(h)).map(([v])=>code(v)),links=[],strong=[],nodes=[];
+    $("snFirst").setAttribute("aria-pressed",!which);
+    $("snSecond").setAttribute("aria-pressed",!!which);
+    $("snToggle").textContent=all?"只看所选的边":"全部边";
+    $("snFormula").innerHTML=rows.map((a,i)=>'<span class="'+(hits[i].length?'':'miss')+'"><small>'+cl(i)+
+      '</small>('+a.map(([j,b])=>lit(j,b)).join(' ∨ ')+')</span>').join(" ∧ ");
+    const point=(x,y,s,cls="",attr="")=>nodes.push('<g class="'+cls+'" transform="translate('+x+' '+y+')" '+attr+
+        '><circle r="20"/><text y="1">'+s+'</text></g>'),
+      edge=(p,b)=>{if(all||b)(b?strong:links).push('<path d="'+p+'"/>')},
+      offer=(j,b)=>30+j*118+(b?0:58);
+    point(177,25,"根");
+    for(let j=0;j<3;j++){
+      const u=59+118*j;
+      point(u,171,"x"+digits[j]);
+      for(const b of [true,false]){
+        const x=offer(j,b),active=w[j]===b;
+        edge("M177 25 L"+x+" 107",active);
+        edge("M"+x+" 107 L"+u+" 171",active);
+        point(x,107,lit(j,b),active?"selected":"unused",'role="button" tabindex="0" aria-label="'+
+          lit(j,b)+'" aria-pressed="'+active+'" data-offer="'+j+'"');
+      }
+    }
+    rows.forEach((row,i)=>{
+      const x=354*(i+.5)/n;
+      point(x,282,cl(i),hits[i].length?"":"miss");
+      row.forEach(([j,b])=>{
+        const u=offer(j,b);
+        edge("M"+u+" 107 V196 L"+x+" 282",w[j]===b&&hits[i][0]===j);
+      });
+    });
+    $("snGraph").innerHTML='<svg viewBox="0 0 354 310" aria-label="指定顶点与备选顶点"><g class="unselected">'+
+      links.join('')+'</g><g class="included">'+strong.join('')+'</g>'+nodes.join('')+'</svg>';
+    $("snRows").innerHTML='<table><thead><tr><th>赋值</th>'+rows.map((_,i)=>'<th>'+cl(i)+'</th>').join('')+
+      '</tr></thead><tbody>'+answers.map(([v,h],i)=>'<tr data-sat="'+i+'" class="'+(i===pos?'current':'')+
+        '"><th><button aria-pressed="'+(i===pos)+'">'+code(v)+'</button></th>'+
+        h.map(t=>t.length?'<td aria-label="已满足">✓</td>':'<td class="miss" aria-label="未满足">×</td>').join('')+'</tr>').join('')+
+      '</tbody></table>';
+    $("snResult").textContent="满足公式的赋值　"+(winners.join("、")||"无");
+    $("snState").innerHTML='所选边数 <b>'+strong.length+'</b>　边数上界 <b>'+(n+6)+'</b><br>'+
+      (ok(hits)?'每个已满足的子句只取一条边。加粗的边构成一棵包含全部指定顶点的子树。':
+        '<span class="miss">与根不连通的子句顶点　'+skipped.join("、")+'</span>');
+  }
+  $("snFirst").onclick=()=>{which=0;paint()};
+  $("snSecond").onclick=()=>{which=1;paint()};
+  $("snNext").onclick=()=>{pos=(pos+1)%8;paint()};
+  $("snPrev").onclick=()=>{pos=(pos+7)%8;paint()};
+  $("snToggle").onclick=()=>{all=!all;paint()};
+  $("snRows").onclick=e=>{
+    const tr=e.target.closest("[data-sat]");
+    if(tr){pos=+tr.dataset.sat;paint();$("snRows").querySelector(".current button").focus({preventScroll:true})}
+  };
+  function toggle(e){
+    const g=e.target.closest("[data-offer]");
+    if(!g)return;
+    const label=g.getAttribute("aria-label");
+    pos^=4>>Number(g.dataset.offer);
+    paint();
+    $("snGraph").querySelector('g[aria-label="'+label+'"]').focus({preventScroll:true});
+  }
+  $("snGraph").onclick=toggle;
+  $("snGraph").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(e)}};
+  paint();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -9248,6 +9330,7 @@ function renderDetail() {
     (edgeWalkViews.has(r.id)?edgeWalkPanel():"")+
     (orbitAuditViews.has(r.id)?orbitAuditPanel():"")+
     (grayLiftViews.has(r.id)?grayLiftPanel():"")+
+    (satNetViews.has(r.id)?satNetPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -9341,6 +9424,7 @@ function renderDetail() {
   if($("edgeWalkPanel"))initEdgeWalk(r.id);
   if($("orbitAuditPanel"))initOrbitAudit(r.id);
   if($("grayLiftPanel"))initGrayLift(r.id);
+  if($("satNetPanel"))initSatNet(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

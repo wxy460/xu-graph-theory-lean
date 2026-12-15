@@ -2224,3 +2224,37 @@
 #glOrder strong{font:14px var(--mono);overflow-wrap:anywhere}
 @container(min-width:655px){#glWork{grid-template-columns:1fr 1fr}}
 @container(max-width:360px){#grayLiftPanel .vizBar{gap:5px}#grayLiftPanel .vizBar button{font-size:13px;padding:5px 7px}#glOrder strong{font-size:12px}#glDetails,#glStatus{font-size:13px}}
+
+#satNetPanel{text-align:center;font-size:14px}
+#snFormula{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:16px auto 12px;font:18px/1.5 Georgia,serif;color:var(--minor)}
+#snFormula span{padding:3px 9px;background:var(--tint);color:var(--accent);border-radius:6px;white-space:nowrap}
+#snFormula small{display:block;font:12px/1.4 var(--mono)}
+#snGrid{display:grid;gap:15px;margin:6px auto;align-items:center;max-width:745px}
+#snGrid>div{min-width:0}
+#snGraph svg{display:block;width:100%;max-width:400px;margin:auto;text-anchor:middle;dominant-baseline:middle;font-size:18px}
+#snGraph path{stroke:var(--minor);stroke-width:1.5;fill:none}
+#snGraph .unselected{opacity:.45;stroke-dasharray:4 4}
+#snGraph .included path{stroke-width:3;stroke:var(--accent)}
+#snGraph circle{fill:var(--tint);stroke:var(--accent);stroke-width:1.5}
+#snGraph text{fill:var(--ink);pointer-events:none}
+#snGraph .selected circle{fill:var(--accent)}
+#snGraph .selected text{fill:var(--surface)}
+#snGraph .unused circle{fill:var(--surface);stroke:var(--minor)}
+#snGraph [data-offer]{cursor:pointer}
+#snGraph [data-offer]:hover circle,#snGraph [data-offer]:focus circle{stroke:var(--warn);stroke-width:3}
+#snGraph .miss circle{fill:var(--gold);stroke:var(--warn)}
+#snGraph .miss text{fill:var(--warn)}
+#snRows table{margin:auto;border-collapse:collapse;font:15px/1.3 var(--mono)}
+#snRows td,#snRows th{min-width:35px;border:1px solid var(--border);padding:0;text-align:center;font-weight:400}
+#snRows button{display:block;width:100%;padding:6px 12px;font:14px/1.3 var(--mono)}
+#snRows tbody tr{cursor:pointer;color:var(--accent)}
+#snRows tbody tr:hover,#snRows .current{background:var(--tint)}
+#snRows .current{outline:2px solid var(--accent);outline-offset:-1px}
+#snRows thead{background:var(--code);color:var(--minor)}
+#snRows thead th{height:28px;font-size:13px}
+#snState,#snResult{margin:10px auto 0}
+#snState b{color:var(--accent);font:600 16px/1.4 var(--mono)}
+#snResult{font-size:13px;color:var(--minor)}
+#satNetPanel .miss{background:var(--gold);color:var(--warn)}
+@container(min-width:560px){#snGrid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+@container(max-width:315px){#snRows td,#snRows th{min-width:28px}#snRows button{padding:7px 9px}#snFormula{gap:3px;font-size:16px}#satNetPanel .vizBar button{padding:6px 8px}}

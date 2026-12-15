@@ -1338,6 +1338,22 @@ class SiteTests(unittest.TestCase):
                        "return", "total", "count", "laps"):
             self.assertEqual(by_id["text-7.2-many" + suffix]["state"], "proved")
 
+    def test_steiner_sat(self):
+        self.assertEqual(len(self.db["satNet"]), 2)
+        for index, example in enumerate(self.db["satNet"]):
+            rows, answers = example["rows"], example["answers"]
+            self.assertEqual(len(rows), 3 + index)
+            self.assertEqual(len(answers), 8)
+            sat = []
+            for num, (w, hits) in enumerate(answers):
+                self.assertEqual(w, [bool(num & bit) for bit in (4, 2, 1)])
+                self.assertEqual(hits, [[j for j in range(3) if [j, w[j]] in row]
+                                        for row in rows])
+                if all(hits):
+                    sat.append(num)
+            self.assertEqual(sat, [] if index else [3, 4])
+        self.assertEqual(next(t["state"] for t in self.db["targets"] if t["id"] == "text-2.6-steiner"), "proved")
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

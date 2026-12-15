@@ -248,6 +248,7 @@ import XuGraph.Chapter02.Computation.Arithmetic
 import XuGraph.Chapter02.Computation.Assembler
 import XuGraph.Chapter02.Computation.Board
 import XuGraph.Chapter02.Computation.BooleanMatrix
+import XuGraph.Chapter02.Computation.ByClauses
 import XuGraph.Chapter02.Computation.Certificates
 import XuGraph.Chapter02.Computation.ClauseBlocks
 import XuGraph.Chapter02.Computation.Clauses
@@ -262,6 +263,8 @@ import XuGraph.Chapter02.Computation.Fields
 import XuGraph.Chapter02.Computation.Frames
 import XuGraph.Chapter02.Computation.GraphBits
 import XuGraph.Chapter02.Computation.HamiltonCheck
+import XuGraph.Chapter02.Computation.Incidence
+import XuGraph.Chapter02.Computation.IncidenceBounds
 import XuGraph.Chapter02.Computation.Indexing
 import XuGraph.Chapter02.Computation.Language
 import XuGraph.Chapter02.Computation.Local
@@ -272,8 +275,10 @@ import XuGraph.Chapter02.Computation.Routines
 import XuGraph.Chapter02.Computation.Satisfiability
 import XuGraph.Chapter02.Computation.SteinerCheck
 import XuGraph.Chapter02.Computation.SteinerFormat
+import XuGraph.Chapter02.Computation.SteinerHardness
 import XuGraph.Chapter02.Computation.SteinerOrder
 import XuGraph.Chapter02.Computation.Tests
+import XuGraph.Chapter02.Computation.ThreeBits
 import XuGraph.Chapter02.Computation.TourCheck
 import XuGraph.Chapter02.Computation.TourReduction
 import XuGraph.Chapter02.Computation.Trace
