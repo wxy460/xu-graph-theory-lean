@@ -987,6 +987,10 @@ def portCutData : Json := Json.mkObj
   [("edges",toJson (row.map fun (a,b) => [a,b])),("minima",toJson minima),
     ("single",toJson singletonCodes),("tri",toJson triangleCodes)]
 
+open Xu.Cayley.Twist in
+def rotateBitsData : Json := toJson ((List.finRange 8).map fun k =>
+  [table (k.val+1) true, table (k.val+1) false])
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1202,6 +1206,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/swapFamily.json") swapFamilyData.compress
   IO.FS.writeFile (dir ++ "/portNet.json") portNetData.compress
   IO.FS.writeFile (dir ++ "/portCut.json") portCutData.compress
+  IO.FS.writeFile (dir ++ "/rotateBits.json") rotateBitsData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

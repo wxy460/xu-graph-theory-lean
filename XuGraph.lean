@@ -1322,6 +1322,11 @@ import XuGraph.Chapter07.FruchtTheorem
 import XuGraph.Chapter07.GrayAction
 import XuGraph.Chapter07.GrayCopies
 import XuGraph.Chapter07.GrayGraph
+import XuGraph.Chapter07.GroupAction
+import XuGraph.Chapter07.GroupCycle
+import XuGraph.Chapter07.GroupCycleTable
+import XuGraph.Chapter07.GroupProduct
+import XuGraph.Chapter07.GroupShift
 import XuGraph.Chapter07.IncidenceSeed
 import XuGraph.Chapter07.LambdaDegree
 import XuGraph.Chapter07.LambdaFragments

@@ -718,6 +718,24 @@ class SiteTests(unittest.TestCase):
         for k in data["minima"]:
             self.assertEqual(sum(a//3 == b//3 for a,b in cuts[k]), 2 if k in data["single"] else 0)
 
+    def test_cyclic_actions_and_semidirect_inverse(self):
+        self.assertEqual(len(self.db["rotateBits"]),8)
+        for n,(old,new) in enumerate(self.db["rotateBits"],1):
+            self.assertEqual(old, [[(k-i-1)%n for k in range(n)] for i in range(n)])
+            self.assertEqual(new, [[(k+i)%n for k in range(n)] for i in range(n)])
+            for table in (old,new):
+                self.assertEqual(sorted(row[0] for row in table),list(range(n)))
+            for i,j,k in itertools.product(range(n),repeat=3):
+                self.assertEqual(old[i][old[j][k]],old[(i+j+1)%n][k])
+                self.assertEqual(old[i][old[j][k]]==old[(i+j)%n][k],n==1)
+                self.assertEqual(new[i][new[j][k]],new[(i+j)%n][k])
+            def act(i,x):
+                return sum(((x>>k)&1)<<t for k,t in enumerate(new[i%n]))
+            for x,i in itertools.product(range(2**n),range(n)):
+                y = act(-i,x)
+                self.assertEqual(x ^ act(i,y),0)
+                self.assertEqual(y ^ act(-i,x),0)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

@@ -3897,6 +3897,71 @@ function initPortCut(id){
   draw();
 }
 
+const rotateBitsViews=new Map([
+  ["ex-7.4.6",0],["eq-7.4.9",0],["def-7.4-p323-2",0],["def-7.4-p323-3",0],
+  ["text-7.4-shiftbasis",0],["text-7.4-shiftindex",0],["text-7.4-shiftlaw",0],
+  ["def-7.4-p324-1",1],["eq-7.4.11",1],["text-7.4-bitproduct",1],["problem-7.4.5",1]
+]);
+function rotateBitsPanel(){
+  return '<figure class="viz" id="rotateBitsPanel"><div class="vizBar" id="rbModes"></div>'+
+    '<div class="vizBar" id="rbControls"></div><div id="rbInputs"></div>'+
+    '<div class="vizBar" id="rbTools"></div><div id="rbResults" aria-live="polite"></div>'+
+    '<figcaption>点选数字可将 0 与 1 互换。下标按模 n 计算。</figcaption></figure>';
+}
+function initRotateBits(id){
+  const root=$("rotateBitsPanel"),options=(len,sel,start=0)=>Array.from({length:len},(_,k)=>
+    "<option"+(k+start===sel?" selected":"")+">"+(k+start)+"</option>").join(""),
+    btn=(k,t,a=null)=>'<button data-rb="'+k+'"'+(a===null?"":' aria-pressed="'+a+'"')+'>'+t+'</button>',
+    select=(k,s,len,sel,start=0)=>'<label>'+s+' <select id="'+k+'">'+options(len,sel,start)+'</select></label>',
+    unit=()=>Array.from({length:n},(_,k)=>+(k===0)),
+    act=(p,k,x)=>{const y=[];db.rotateBits[n-1][p][k].forEach((j,t)=>y[j]=x[t]);return y},
+    vec=(x,k)=>'<span class="rbVec">'+x.map((v,l)=>'<button aria-label="'+k+' '+(l+1)+'" aria-pressed="'+!!v+'" data-rb="'+k+l+'">'+v+'</button>').join("")+'</span>',
+    val=x=>'<span class="rbValue" data-bits="'+x.join("")+'">'+x.map(v=>'<i class="rbB'+v+'">'+v+'</i>').join("")+'</span>',
+    arg=(x,k,pos)=>'<div class="rbRow"><span>'+(k==="a"?"左因子":"右因子")+'</span><span>('+vec(x,k)+', '+pos+')</span></div>';
+  let mode=rotateBitsViews.get(id),n=4,i=1,j=2,a=unit(),b=unit();
+  b[1]=1;
+  function draw(){
+    const s=(i+j)%n;
+    $("rbModes").innerHTML=btn("0","比较两次作用",!mode)+btn("1","半直积乘法",!!mode);
+    $("rbControls").innerHTML=select("rbN","维数 n",db.rotateBits.length,n,1)+
+      (mode?select("rbI","i",n,i)+select("rbJ","j",n,j):select("rbJ","先用 j",n,j)+select("rbI","再用 i",n,i));
+    $("rbInputs").innerHTML=mode?arg(a,"a",i)+arg(b,"b",j):'<div class="rbRow"><span>初始向量</span>'+vec(a,"a")+'</div>';
+    $("rbTools").innerHTML=(mode?btn("inverse","将右因子改为左因子的逆元"):btn("unit","换成 e₁"))+btn("reset","恢复");
+    const line=(t,x)=>'<div class="rbRow"><span>'+t+'</span>'+val(x)+'</div>';
+    if(mode){
+      const y=act(1,i,b),z=a.map((v,t)=>v^y[t]);
+      $("rbResults").innerHTML='<div class="rbSet">'+line("右移后的向量 R<sub>"+i+"</sub>(b)",y)+
+        '<div class="rbRow"><strong>乘积</strong><span id="rbPair">('+val(z)+', '+s+')</span></div>'+
+        (z.every(v=>!v)&&!s?'<strong>得到单位元</strong>':"")+'</div>';
+    }else{
+      $("rbResults").innerHTML=["按原下标","按修正下标"].map((title,p)=>{
+        const y=act(p,j,a),z=act(p,i,y),w=act(p,s,a),same=z.join("")===w.join(""),letter=p?"R":"P";
+        return '<div class="rbSet"><div class="rbRow"><strong>'+title+'</strong><strong class="rbSame'+(+same)+'">'+
+          (same?"结果相同":"结果不同")+'</strong></div>'+line(letter+"<sub>"+j+"</sub>(a)",y)+
+          line("分两次 "+letter+"<sub>"+i+"</sub>("+letter+"<sub>"+j+"</sub>(a))",z)+
+          line("直接用 "+letter+"<sub>"+s+"</sub>(a)",w)+'</div>';
+      }).join("");
+    }
+  }
+  root.addEventListener("change",e=>{
+    const k=e.target.id,v=+e.target.value;
+    if(k==="rbN"){n=v;i%=n;j%=n;a=unit();b=unit();if(n>1)b[1]=1}
+    if(k==="rbI")i=v;if(k==="rbJ")j=v;
+    draw();$(k)?.focus({preventScroll:true});
+  });
+  root.addEventListener("click",e=>{
+    const k=e.target.closest("[data-rb]")?.dataset.rb;if(!k)return;
+    if(k==="0"||k==="1")mode=+k;
+    if(k==="inverse"){j=(n-i)%n;b=act(1,j,a)}
+    if(k==="unit")a=unit();
+    if(k==="reset"){n=4;i=1;j=2;a=unit();b=unit();b[1]=1}
+    if(k[0]==="a")a[+k[1]]^=1;
+    if(k[0]==="b")b[+k[1]]^=1;
+    draw();root.querySelector('[data-rb="'+k+'"]')?.focus({preventScroll:true});
+  });
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -7776,6 +7841,7 @@ function renderDetail() {
     (swapFamilyViews.has(r.id)?swapFamilyPanel():"")+
     (portNetViews.has(r.id)?portNetPanel():"")+
     (portCutViews.has(r.id)?portCutPanel():"")+
+    (rotateBitsViews.has(r.id)?rotateBitsPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -7851,6 +7917,7 @@ function renderDetail() {
   if($("swapFamilyPanel"))initSwapFamily(r.id);
   if($("portNetPanel"))initPortNet(r.id);
   if($("portCutPanel"))initPortCut(r.id);
+  if($("rotateBitsPanel"))initRotateBits(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
