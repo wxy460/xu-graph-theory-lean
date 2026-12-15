@@ -5021,6 +5021,84 @@ function initQuatNet(){
   draw(start);
 }
 
+const orbitBoxViews=new Map([["text-7.2-leastframes",0],["text-7.2-leastnineforms",24],
+  ["text-7.2-leastfiveforms",40],["text-7.2-leastcorner",40],["text-7.2-leasttotal",48],
+  ["text-7.2-leastjoin",42],["text-7.2-leasttips",30],["text-7.2-leastlinks",24]]);
+function orbitBoxPanel(){
+  return '<figure class="viz" id="orbitBoxPanel">'+
+    '<div class="vizBar"><label>连通分支的阶 <select id="obFilter"><option value="0">全部</option>'+
+      [24,30,40,42,48].map(n=>'<option>'+n+'</option>').join("")+'</select></label>'+
+      '<button id="obPrev">上一种</button><span id="obPos"></span><button id="obNext">下一种</button></div>'+
+    '<div id="obSize"></div><div id="obWork"><div><div id="obTable"></div>'+
+      '<div id="obCell" aria-live="polite"></div></div><div><div id="obGraph"></div>'+
+      '<button id="obToggle"></button></div></div>'+
+    '<figcaption>一个顶点代表一个轨道，点内的数字表示该轨道的顶点数。行列编号从 1 开始。点选一格，查看两个轨道之间的边。</figcaption></figure>';
+}
+function initOrbitBox(id){
+  const tables=db.orbitBox.slice().sort((a,b)=>a.size-b.size),filter=$("obFilter"),sum=r=>r.reduce((a,b)=>a+b,0);
+  let pos=0,data,x=0,y=0,leaves=true;
+  function paint(){
+    const {matrix:A,order:u,size}=data[pos],m=A.length,n=A[0].length,
+      rows=A.map(sum),cols=A[0].map((_,j)=>sum(A.map(r=>r[j]))),b=sum(rows),
+      tips=3*(m+n)-2*b,extra=leaves?tips:0,
+      height=m===4?288:Math.max(m,n)===2?218:152,
+      px=[tips?103:65,tips?237:275],py=(s,i)=>height*((i+.5)/(s?n:m)),
+      shape=[],lines=[],light=[];
+    $("obPos").textContent="第 "+(pos+1)+" 种，共 "+data.length+" 种";
+    $("obSize").textContent="连通分支的阶 "+size+"　子群的阶 "+u+"　顶点轨道 "+(m+n+extra)+"　边轨道 "+(b+extra);
+    $("obToggle").hidden=!tips;
+    $("obToggle").textContent=leaves?"只看矩阵中的边":"补上度为 1 的顶点";
+    $("obTable").innerHTML='<table><thead><tr><th></th>'+cols.map((_,i)=>'<th scope="col">'+(i+1)+'</th>').join("")+
+      '<th scope="col">行和</th></tr></thead><tbody>'+A.map((r,i)=>'<tr><th scope="row">'+(i+1)+'</th>'+
+        r.map((t,j)=>'<td><button data-ob="'+(i*n+j)+'" aria-pressed="'+(x===i&&y===j)+
+          '" aria-label="A '+(i+1)+' '+(j+1)+' = '+t+'">'+t+'</button></td>').join("")+
+        '<td>'+rows[i]+'</td></tr>').join("")+'</tbody><tfoot><tr><th scope="row">列和</th>'+
+      cols.map(c=>'<td>'+c+'</td>').join("")+'<td><b>'+b+'</b></td></tr></tfoot></table>';
+    const cells=Array.from($("obTable").querySelectorAll("button"));
+    cells.forEach((btn,k)=>{
+      btn.onclick=()=>{x=Math.floor(k/n);y=k%n;paint();
+        $("obTable").querySelector('[aria-pressed=true]').focus({preventScroll:true});};
+    });
+    $("obCell").innerHTML='<b>A<sub>'+(x+1)+','+(y+1)+'</sub> = '+A[x][y]+'</b><div>'+
+      (A[x][y]?"对应的边数　"+A[x][y]+" × "+u+" = "+(A[x][y]*u):"两个轨道之间没有边。")+
+      '</div><div>矩阵中各项之和　'+b+'</div>';
+    const node=(a,b,t,k,on)=>{
+      const c=on?"var(--accent)":"var(--minor)";
+      shape.push('<circle cx="'+a+'" cy="'+b+'" r="'+(k?18:15)+'" stroke="'+c+'" stroke-width="'+(on?2.6:1.3)+
+        '" fill="'+(on?"var(--tint)":"var(--surface)")+'"/><text x="'+a+'" y="'+(b+1)+'" fill="'+c+'">'+t+'</text>');
+    };
+    [rows,cols].forEach((counts,s)=>counts.forEach((v,i)=>{
+      const a=px[s],c=py(s,i),d=s?1:-1,on=(s?y:x)===i;
+      node(a,c,u,true,on);
+      shape.push('<text x="'+a+'" y="'+(c-27)+'" fill="'+(on?"var(--accent)":"var(--minor)")+'">'+(i+1)+'</text>');
+      if(leaves)for(let k=0;k<3-v;k++){
+        const z=a+d*73,h=c+(k-(2-v)/2)*48;
+        node(z,h,u/3,false,false);
+        lines.push('<path d="M'+a+' '+c+' L'+z+' '+h+'" stroke="var(--minor)" stroke-width="1.3" stroke-dasharray="4 3"/>');
+      }
+    }));
+    A.forEach((r,i)=>r.forEach((t,j)=>{
+      const u=py(0,i),v=py(1,j),on=i===x&&j===y;
+      for(let k=0;k<t;k++){
+        const off=(k-(t-1)/2)*45;
+        (on?light:lines).push('<path d="M'+px[0]+' '+u+' Q170 '+((u+v)/2+off)+' '+px[1]+' '+v+
+          '" fill="none" stroke="'+(on?"var(--warn)":"var(--minor)")+'" stroke-width="'+(on?3.5:1.55)+'" opacity="'+(on?1:.68)+'"/>');
+      }
+    }));
+    $("obGraph").innerHTML='<svg viewBox="0 0 340 '+height+'" role="img" aria-label="顶点轨道 '+(m+n+extra)+
+      ' · 边轨道 '+(b+extra)+'">'+lines.concat(light,shape).join("")+'</svg>';
+  }
+  function show(k){pos=(k+data.length)%data.length;x=y=0;leaves=true;paint();}
+  function select(){
+    data=tables.filter(z=>!Number(filter.value)||z.size===Number(filter.value));show(0);
+  }
+  filter.value=String(orbitBoxViews.get(id));filter.onchange=select;
+  $("obToggle").onclick=()=>{leaves=!leaves;paint();};
+  $("obPrev").onclick=()=>show(pos-1);
+  $("obNext").onclick=()=>show(pos+1);
+  select();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -8914,6 +8992,7 @@ function renderDetail() {
     (kwFlowViews.has(r.id)?kwFlowPanel():"")+
     (nineGridViews.has(r.id)?nineGridPanel():"")+
     (quatNetViews.has(r.id)?quatNetPanel():"")+
+    (orbitBoxViews.has(r.id)?orbitBoxPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -9003,6 +9082,7 @@ function renderDetail() {
   if($("kwFlowPanel"))initKwFlow(r.id);
   if($("nineGridPanel"))initNineGrid(r.id);
   if($("quatNetPanel"))initQuatNet(r.id);
+  if($("orbitBoxPanel"))initOrbitBox(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

@@ -1067,6 +1067,10 @@ def quatNetData : Json :=
     ("near",toJson (steps.map fun s => code (g*s))),
     ("image",toJson (code (Xu.Flags.Cubic.Eight.reverse g)))])
 
+def orbitBoxData : Json :=
+  toJson (Xu.Flags.Cubic.grids.map fun x => Json.mkObj [
+    ("size",toJson (2*x.half)), ("order",toJson x.group), ("matrix",toJson x.weights)])
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1295,6 +1299,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/kwFlow.json") kwFlowData.compress
   IO.FS.writeFile (dir ++ "/nineGrid.json") nineGridData.compress
   IO.FS.writeFile (dir ++ "/quatNet.json") quatNetData.compress
+  IO.FS.writeFile (dir ++ "/orbitBox.json") orbitBoxData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

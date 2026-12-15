@@ -1156,6 +1156,42 @@ class SiteTests(unittest.TestCase):
                        "power", "quaternion"):
             self.assertEqual(by_id["text-7.2-least" + suffix]["state"], "proved")
 
+    def test_orbit_matrices(self):
+        tables = self.db["orbitBox"]
+        self.assertEqual(len(tables), 14)
+        codes = set()
+        sizes = {}
+        for table in tables:
+            size, u, a = (table[t] for t in ("size", "order", "matrix"))
+            sizes[size] = sizes.get(size, 0) + 1
+            self.assertEqual(u, 5 if size == 40 else 9)
+            m, n = len(a), len(a[0])
+            self.assertTrue(all(len(r) == n for r in a))
+            self.assertTrue(all(0 <= v <= 2 for r in a for v in r))
+            self.assertTrue(all(1 <= sum(r) <= 3 for r in a + list(zip(*a))))
+            b = sum(map(sum, a))
+            self.assertEqual(u * (3 * (m + n) - b), 3 * size // 2)
+            self.assertEqual(m * u + (3*n - b) * u // 3, size // 2)
+            self.assertEqual(n * u + (3*m - b) * u // 3, size // 2)
+            seen = {0}
+            for _ in range(m+n):
+                for i in range(m):
+                    for j in range(n):
+                        if a[i][j] and (i in seen or m+j in seen):
+                            seen.update((i, m+j))
+            self.assertEqual(len(seen), m + n)
+            variants = [tuple(tuple(r[j] for j in perm) for r in rows)
+                        for matrix in (a, list(zip(*a)))
+                        for perm in itertools.permutations(range(len(matrix[0])))
+                        for rows in itertools.permutations(matrix)]
+            self.assertNotIn(min(variants), codes)
+            codes.add(min(variants))
+        self.assertEqual(sizes, {24: 1, 30: 1, 40: 6, 42: 3, 48: 3})
+        by_id = {r["id"]: r for r in self.db["targets"]}
+        for suffix in ("loose", "trunk", "links", "tips", "total", "join", "nineforms", "sort",
+                       "corner", "fiveforms", "frames"):
+            self.assertEqual(by_id["text-7.2-least" + suffix]["state"], "proved")
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

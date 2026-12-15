@@ -22,11 +22,9 @@ structure Spin (R : V → W → Prop) (p : K →* Equiv.Perm V) (q : K →* Equi
   cube : g ^ 3 = 1
   row : ∀ b, R x b ↔ ∃ t : Fin 3, q (g ^ t.val) a = b
 
-theorem Paired.spin [Finite V] [Finite W] (d : Paired R p q) (h : Board R)
-    (o : Odd (Nat.card K)) (l : Nat.card V < Nat.card K) (j : R x a) :
-    ∃ g, Spin R p q x a g := by
-  have s : ¬Function.Injective (fun g => p g x) :=
-    fun w => l.not_ge (Nat.card_le_card_of_injective _ w)
+theorem Paired.spin_orbit [Finite V] [Finite W] (d : Paired R p q) (h : Board R)
+    (o : Odd (Nat.card K)) (s : ¬Function.Injective (fun g => p g x)) (j : R x a) :
+    ∃ g, g ≠ 1 ∧ Spin R p q x a g := by
   unfold Function.Injective at s
   push Not at s
   obtain ⟨g,t,m,n⟩ := s
@@ -36,7 +34,7 @@ theorem Paired.spin [Finite V] [Finite W] (d : Paired R p q) (h : Board R)
   have w (y : W) (u : R x y) : R x (q v y) := by simpa [i] using (d.act v x y).mp u
   have r (y : W) (u : R x y) : q v y ≠ y :=
     fun z => e (d.fixed h (every_pow _) o u i z)
-  refine ⟨v,i,d.cube h o i,fun b => ⟨fun k => ?_,?_⟩⟩
+  refine ⟨v,e,i,d.cube h o i,fun b => ⟨fun k => ?_,?_⟩⟩
   · rcases free_three (h.left x) w r o (by rw [← map_pow,every_pow,map_one]) j k with rfl|rfl|rfl
     · exact ⟨0,by simp⟩
     · exact ⟨1,by simp⟩
@@ -46,6 +44,14 @@ theorem Paired.spin [Finite V] [Finite W] (d : Paired R p q) (h : Board R)
     rw [map_pow]
     exact Equiv.Perm.pow_apply_eq_self_of_apply_eq_self i _
   simpa only [z] using (d.act (v^u.val) x a).mp j
+
+theorem Paired.spin [Finite V] [Finite W] (d : Paired R p q) (h : Board R)
+    (o : Odd (Nat.card K)) (l : Nat.card V < Nat.card K) (j : R x a) :
+    ∃ g, Spin R p q x a g := by
+  have s : ¬Function.Injective (fun g => p g x) :=
+    fun w => l.not_ge (Nat.card_le_card_of_injective _ w)
+  obtain ⟨g,_,r⟩ := d.spin_orbit h o s j
+  exact ⟨g,r⟩
 
 variable [Finite V] [Finite W]
 

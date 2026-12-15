@@ -2134,3 +2134,22 @@
 #qnPair .qnEdge{font:17px/1.5 var(--mono)}
 @container(min-width:490px){#qnPair{grid-template-columns:1fr 1fr}#qnPick{grid-template-columns:5fr 3fr}}
 @container(max-width:330px){#qnPick button{min-width:25px;padding:2px}#qnPick section>div{gap:3px}#quatNetPanel .vizBar{gap:6px}#quatNetPanel .vizBar b{width:100%}}
+
+#orbitBoxPanel{text-align:center;font-size:14px}
+#obWork{display:grid;align-items:center;gap:15px;margin:16px auto 10px;max-width:740px}
+#obWork>div{min-width:0}
+#obSize{color:var(--minor);margin-top:12px;font-size:13px;font-variant-numeric:tabular-nums}
+#obTable table{margin:auto;border-collapse:collapse}
+#obTable th,#obTable td{border:1px solid var(--border);padding:0;text-align:center}
+#obTable th,#obTable tbody td:last-child,#obTable tfoot td{font-weight:450;font-size:13px;background:var(--code);min-width:33px;padding:4px}
+#obTable b{color:var(--accent)}
+#obTable button{min-width:36px;min-height:36px;display:block;width:100%;padding:0;font:16px/1 var(--mono)}
+#obTable button:hover{background:var(--tint)}
+#obTable button[aria-pressed=true]{color:var(--surface);background:var(--accent)}
+#obCell{margin:9px auto 0;font-size:13px}
+#obCell b{font:600 15px/1.5 var(--mono);color:var(--accent)}
+#obGraph svg{display:block;margin:auto;max-width:350px;width:100%;font:16px/1 var(--mono);text-anchor:middle;dominant-baseline:middle}
+#obToggle{border:1px solid var(--border);padding:4px 10px;border-radius:5px;color:var(--accent);margin-top:6px}
+#obToggle:hover{background:var(--tint)}
+@container(min-width:580px){#obWork{grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)}}
+@container(max-width:345px){#obTable th,#obTable tbody td:last-child,#obTable tfoot td{min-width:28px;padding:3px}#obTable button{min-width:32px}#orbitBoxPanel .vizBar label{width:100%}}
