@@ -2066,3 +2066,18 @@
   #mooreChartPanel[data-degree="7"] #moWork{grid-template-columns:minmax(0,43fr) minmax(0,57fr)}
   #mooreChartPanel:not([data-degree="2"]) #moAll{grid-template-columns:repeat(2,minmax(0,256px));gap:15px}
 }
+#triFlowPanel{text-align:center;font-size:14px;--tfblue:#3656a1;font-variant-numeric:tabular-nums}
+@media(prefers-color-scheme:dark){#triFlowPanel{--tfblue:#acc7ff}}
+#tfWork{display:grid;align-items:center;margin:10px auto;gap:6px}
+#tfDrawing svg{display:block;margin:auto;width:100%;max-width:380px}
+#tfDrawing text{font:600 21px/1 var(--mono);text-anchor:middle;dominant-baseline:central}
+#tfTable table{border-collapse:collapse;width:100%;max-width:300px;margin:10px auto;font-size:14px}
+#tfTable :is(td,th){border-bottom:1px solid var(--border);padding:5px 4px;text-align:center}
+#tfTable td{font-family:var(--mono);width:20%}
+#tfTable tr:nth-child(4){background:var(--tint)}
+#tfDetails,#tfDrawing{min-width:0}
+#tfResidues small{font-size:13px;color:var(--minor)}
+#tfExplain{margin:8px auto 16px}
+#tfPos{margin-top:4px}
+#tfPos label,#tfResidues label{white-space:nowrap}
+@container (min-width:626px){#tfWork{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)}}

@@ -43,7 +43,9 @@
 
 [四色定理](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-6.3-four)采用 [FourColorTheorem-Lean4](https://github.com/RBarish-UTokyo/FourColorTheorem-Lean4/tree/20fa34599f5189dd569d96dd22f306c94ab1c446) 的证明。项目将教材中的面和公共边分别对应到该证明使用的平面区域和相邻关系。上游版本、署名、许可证和适配说明见[证明来源](vendor/README.md)。首次构建需要核验 633 个构形，可能用时较长。若已有上游指定版本的源码，可将环境变量 `XUGRAPH_FOURCOLOR_SOURCE` 指向该源码目录，再运行 `python3 tests/test_four_color.py`，逐一核对 814 个 Lean 文件的校验值。
 
-## 第 6.4 节的 6 流定理
+## 第 6.4 节的 3 流与 6 流
+
+第 284 页的[6 边连通图有全非零 3 流](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-6.4-sixedge)采用 L. M. Lovász、Carsten Thomassen、Yezhou Wu 和 Cun-Quan Zhang 的论文 [Nowhere-zero 3-flows and modulo k-orientations](https://doi.org/10.1016/j.jctb.2013.06.003) 中定理 3.1 在 k=3 时的证明。项目用模 6 的剩余类记录边割的奇偶性和各点的模 3 净流出量。另给出两个三顶点重图，逐组核对模 3 流及其整数流提升。猜想 6.4.3 中一般的 4 边连通情形仍只列陈述。
 
 [习题 6.4.7](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-6.4.7) 在第 284 页印为 6.3.7。证明参考 Matt DeVos、Jessica McDonald 和 Kathryn Nurse 的论文 [Another proof of Seymour’s 6-flow theorem](https://arxiv.org/pdf/2302.08625) 中的定理 2。项目按边数归纳，允许图不连通。在每个连通分支中，若仅有一个指定顶点，则要求该点模 3 的净流出量为 0。证明用到第 4.2 节的边形式 Menger 定理和第 6.4 节的模 k 流提升定理。
 

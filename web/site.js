@@ -4748,6 +4748,94 @@ function initMooreChart(id){
   load();
 }
 
+const triFlowViews=new Map([
+  ["text-6.4-sixedge",0],["text-6.4-nofive",1],["text-6.4-boundary",0],
+  ["text-6.4-labels",0],["text-6.4-multithree",0],["text-6.4-fluxthree",0]
+]);
+function triFlowPanel(){
+  const choice=(id,title)=>'<label>'+title+' <select id="tf'+id+'"></select></label>';
+  return '<figure id="triFlowPanel" class="viz">'+
+    '<div class="vizBar"><select id="tfGraph" aria-label="边连通度">'+
+    '<option value="0">6 边连通</option><option value="1">4 边连通</option></select>'+
+    '<select id="tfFilter" aria-label="选法"><option value="0">全部选法</option>'+
+    '<option value="1">模 3 流</option><option value="2">指定余数</option></select>'+
+    '<button id="tfPrev">上一组</button><span id="tfCount"></span><button id="tfNext">下一组</button></div>'+
+    '<div id="tfResidues" hidden><div class="vizBar">'+choice("A","A")+choice("B","B")+
+    '<span id="tfC"></span></div><small>三个余数之和模 3 为 0，第三个余数由前两个确定。</small></div>'+
+    '<div id="tfWork"><div id="tfDrawing"></div><div id="tfDetails">'+
+    '<div class="vizBar"><button id="tfStart">初始值</button><button id="tfLift">整数 3 流</button></div>'+
+    '<div id="tfTable"></div><p id="tfExplain" aria-live="polite"></p>'+
+    '<div>初始正向边数</div><div id="tfPos" class="vizBar">'+choice("AB","AB")+choice("BC","BC")+choice("CA","CA")+
+    '</div></div></div><figcaption id="tfGuide"></figcaption></figure>';
+}
+function initTriFlow(id){
+  const names=["A","B","C"], pairs=["AB","BC","CA"], modes=$("tfFilter"), graph=$("tfGraph"),
+    pos=pairs.map(x=>$("tf"+x)), residues=[$("tfA"),$("tfB")],
+    fmt=n=>String(n).replace("-","−"), opts=n=>Array.from({length:n},(_,i)=>'<option>'+i+'</option>').join("");
+  graph.value=triFlowViews.get(id);
+  modes.value=id.endsWith("boundary")?2:id.endsWith("multithree")?0:1;
+  residues.forEach((e,i)=>{e.innerHTML=opts(3);e.value=i?2:1});
+  let row,group,lift=false;
+  function setup(){
+    const g=db.triFlow[+graph.value],f=+modes.value;
+    group=g.rows.filter(r=>f===0||(f===1?r.lift.length:residues.every((u,i)=>r.beta[i]===+u.value)));
+    row=group[0];lift=false;
+    pos.forEach((u,i)=>u.innerHTML=opts(g.sizes[i]+1));
+    $("tfResidues").hidden=f!==2;
+    draw();
+  }
+  function draw(){
+    const g=db.triFlow[+graph.value],vals=lift?row.lift:row.start;
+    const net=[0,0,0],out=[0,0,0],inc=[0,0,0],points=[[210,48],[363,314],[57,314]];
+    let n=0,paths="",tags="";
+    for(const [i,[x,y]] of points.entries()){
+      const z=(i+1)%3,[u,v]=points[z],len=Math.hypot(u-x,v-y),dx=(u-x)/len,dy=(v-y)/len;
+      for(let a=0;a<g.sizes[i];a++,n++){
+        const w=vals[n],hot=w!==row.start[n],c=hot?"var(--warn)":w>0?"var(--accent)":"var(--tfblue)",
+          t=32*(a-(g.sizes[i]-1)/2),mx=(x+u)/2,my=(y+v)/2,cx=mx+2*t*dy,cy=my-2*t*dx,
+          tx=mx+t*dy,ty=my-t*dx;
+        out[i]+=w;inc[z]+=w;
+        const angle=Math.atan2(dy,dx)*180/Math.PI;
+        paths+='<path d="M'+x+' '+y+' Q'+cx+' '+cy+' '+u+' '+v+'" stroke="'+c+'" stroke-width="'+
+          (hot?4.8:2.2)+'" fill="none"/>'+
+          '<path transform="translate('+tx+' '+ty+') rotate('+angle+')" fill="'+c+'" d="M32 0 L19 6 L19 -6 Z"/>';
+        tags+='<g transform="translate('+tx+' '+ty+')"><rect x="-16" width="32" y="-12" height="24" rx="5" fill="var(--surface)"/>'+
+          '<text fill="'+c+'" font-weight="'+(hot?800:550)+'">'+fmt(w)+'</text></g>';
+      }
+    }
+    const dots=points.map(([x,y],i)=>{
+      net[i]=out[i]-inc[i];
+      return '<g transform="translate('+x+' '+y+')"><circle r="23" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>'+
+        '<text fill="var(--ink)">'+names[i]+'</text></g>';
+    }).join("");
+    $("tfDrawing").innerHTML='<svg viewBox="0 0 420 375" role="img" aria-label="AB、BC、CA 上的流量">'+paths+tags+dots+'</svg>';
+    $("tfC").textContent="C　"+row.beta[2];
+    $("tfCount").textContent="第 "+(group.indexOf(row)+1)+" 组，共 "+group.length+" 组";
+    $("tfStart").setAttribute("aria-pressed",String(!lift));
+    $("tfLift").setAttribute("aria-pressed",String(lift));
+    $("tfLift").disabled=!row.lift.length;
+    pos.forEach((e,i)=>e.value=row.pos[i]);
+    const fields=[["顶点",names],["流出量",out],["流入量",inc],["净流出量",net],["模 3",row.beta]];
+    $("tfTable").innerHTML='<table>'+fields.map(([s,arr],i)=>'<tr><th scope="row">'+s+'</th>'+
+      arr.map(a=>i?'<td>'+fmt(a)+'</td>':'<th scope="col">'+a+'</th>').join("")+'</tr>').join("")+'</table>';
+    $("tfExplain").textContent=lift?"净流出量均为 0。":row.lift.length?"净流出量都是 3 的倍数。":"所选赋值不构成模 3 流。";
+    $("tfGuide").textContent="沿箭头方向取正值。"+(lift?"加粗的边是调整时流量改变的边。":
+      "每组重边中先列正向的边。选择各组重边中取正值的边数，可以改变初始赋值。");
+  }
+  [graph,modes,...residues].forEach(e=>e.onchange=setup);
+  pos.forEach(e=>e.onchange=()=>{
+    modes.value="0";$("tfResidues").hidden=true;
+    group=db.triFlow[+graph.value].rows;
+    row=group.find(r=>pos.every((u,i)=>r.pos[i]===+u.value));lift=false;draw();
+  });
+  const move=d=>{row=group[(group.indexOf(row)+d+group.length)%group.length];lift=lift&&!!row.lift.length;draw()};
+  $("tfPrev").onclick=()=>move(-1);
+  $("tfNext").onclick=()=>move(1);
+  $("tfLift").onclick=()=>{lift=true;draw()};
+  $("tfStart").onclick=()=>{lift=false;draw()};
+  setup();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -8637,6 +8725,7 @@ function renderDetail() {
     (hsNetViews.has(r.id)?hsNetPanel():"")+
     (dsNetViews.has(r.id)?dsNetPanel():"")+
     (mooreChartViews.has(r.id)?mooreChartPanel():"")+
+    (triFlowViews.has(r.id)?triFlowPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -8722,6 +8811,7 @@ function renderDetail() {
   if($("hsNetPanel"))initHsNet(r.id);
   if($("dsNetPanel"))initDsNet(r.id);
   if($("mooreChartPanel"))initMooreChart(r.id);
+  if($("triFlowPanel"))initTriFlow(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

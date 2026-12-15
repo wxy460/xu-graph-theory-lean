@@ -1062,6 +1062,39 @@ class SiteTests(unittest.TestCase):
                             self.fail((ring, group, x))
         self.assertIn("Xu.MooreUnique.counts", statements["text-1.9-cyclecount"]["declarations"].split())
 
+    def test_triFlow_three(self):
+        by_id = {r["id"]: r for r in self.db["targets"]}
+        self.assertEqual(by_id["conj-6.4.3"]["state"], "stated")
+        for key in ("sixedge", "eightedge", "boundary", "nofive", "fluxthree"):
+            self.assertEqual(by_id["text-6.4-" + key]["state"], "proved")
+        for data, sizes, count in zip(self.db["triFlow"], [[3, 3, 4], [2, 2, 5]], [8, 6], strict=True):
+            self.assertEqual(data["sizes"], sizes)
+            edges = [(i, (i + 1) % 3) for i, n in enumerate(sizes) for _ in range(n)]
+            cuts = [sum((a == v) != (b == v) for a, b in edges) for v in range(3)]
+            self.assertEqual(cuts, [7, data["lambda"], 7])
+            self.assertEqual(data["lambda"], min(cuts))
+            rows = data["rows"]
+            self.assertEqual([tuple(r["pos"]) for r in rows], list(itertools.product(*(range(n + 1) for n in sizes))))
+            self.assertEqual({tuple(r["beta"]) for r in rows}, {(i, j, (-i-j) % 3) for i in range(3) for j in range(3)})
+            self.assertEqual(sum(bool(r["lift"]) for r in rows), count)
+            def net(values):
+                delta = [0] * 3
+                for (a, b), w in zip(edges, values, strict=True):
+                    delta[a] += w
+                    delta[b] -= w
+                return delta
+            for r in rows:
+                units = [w for m, n in zip(r["pos"], sizes) for w in [1]*m + [-1]*(n-m)]
+                self.assertEqual(r["start"], units)
+                self.assertEqual(r["excess"], net(units))
+                self.assertEqual(r["beta"], [v % 3 for v in net(units)])
+                self.assertEqual(bool(r["lift"]), not any(r["beta"]))
+                if r["lift"]:
+                    self.assertEqual(net(r["lift"]), [0]*3)
+                    for a, b in zip(units, r["lift"]):
+                        self.assertIn(abs(b), (1, 2))
+                        self.assertEqual(a % 3, b % 3)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]
