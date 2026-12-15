@@ -47,6 +47,8 @@
 
 ## 第 6.3 节的四色定理
 
+第 267 页所述最大度为 7 的情形用到比 Vizing 邻接引理更强的限制。关于[长为 3 的路末端顶点的度](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-6.2-tightpath)和三角形的结论参考 Yan Cao、Rong Luo、Zhengke Miao 和 Yue Zhao 的论文 [The average degree of edge chromatic critical graphs with maximum degree seven](https://arxiv.org/abs/2301.02140) 中的引理 2.4 和 2.6。项目直接从换色出发证明所用的结论，另用三个九阶图逐边演示删边后的边染色。
+
 对[习题 6.2.10(d)](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-6.2.10)，已证明点色数或最大度至多为 4 的有限无环图满足 χₜ≤χ′+2。对于任意有限简单图，另有[χₜ≤χ′+3 的证明](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-6.2-threetotal)。后一结论采用 [Ali Uyar 的预印本](https://doi.org/10.5281/zenodo.25112355)所附的部分 Lean 代码，见[来源与改动](XuGraph/Chapter06/Uyar/README.md)。习题要求的上界在一般情形下仍待证明。
 
 [四色定理](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-6.3-four)采用 [FourColorTheorem-Lean4](https://github.com/RBarish-UTokyo/FourColorTheorem-Lean4/tree/20fa34599f5189dd569d96dd22f306c94ab1c446) 的证明。项目将教材中的面和公共边分别对应到该证明使用的平面区域和相邻关系。上游版本、署名、许可证和适配说明见[证明来源](vendor/README.md)。首次构建需要核验 633 个构形，可能用时较长。若已有上游指定版本的源码，可将环境变量 `XUGRAPH_FOURCOLOR_SOURCE` 指向该源码目录，再运行 `python3 tests/test_four_color.py`，逐一核对 814 个 Lean 文件的校验值。

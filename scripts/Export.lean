@@ -1114,6 +1114,13 @@ def twoMatchData : Json :=
   Json.mkObj [("edges",rows initial),("cases",toJson (List.ofFn fun i =>
     Json.mkObj [("pair",toJson (pair i)),("table",rows (finish i))]))]
 
+open Xu.UGraph.SplitSeven in
+def splitSevenData : Json :=
+  toJson (List.ofFn fun i : Side =>
+    let edges := List.ofFn fun j => ((edge i j).1.val,(edge i j).2.val)
+    let rows := List.ofFn fun d => List.ofFn (showColor i d)
+    Json.mkObj [("edges",toJson edges),("degree",toJson (List.ofFn (rank i))),("rows",toJson rows)])
+
 open Xu.UGraph.Delayed in
 def delayedData : Json :=
   let links := List.ofFn fun i => ((edge i).1.val,(edge i).2.val)
@@ -1358,6 +1365,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/tourLines.json") tourLinesData.compress
   IO.FS.writeFile (dir ++ "/twoMatch.json") twoMatchData.compress
   IO.FS.writeFile (dir ++ "/delayed.json") delayedData.compress
+  IO.FS.writeFile (dir ++ "/splitSeven.json") splitSevenData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

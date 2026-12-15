@@ -2352,3 +2352,25 @@
 #dlCases:not(:empty){margin-top:10px;font-size:14px}
 #dlSteps button:disabled{opacity:.45;cursor:not-allowed}
 @container(max-width:575px){#dlBody{grid-template-columns:1fr}#dlBody table{max-width:335px;margin:auto}#dlBody :is(td,th){padding:2px}#dlLegend{margin-top:3px}#dlCases:not(:empty){font-size:13px}}
+
+#splitSevenPanel{text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+#splitSevenTurns{margin-top:9px}
+#splitSevenBody{display:grid;grid-template-columns:1.13fr 1fr;align-items:center;gap:18px;max-width:800px;margin:12px auto}
+#splitSevenPlot svg{display:block;width:100%;margin:auto auto 8px;max-height:272px}
+#splitSevenInfo{margin-top:10px;background:var(--tint);border-radius:6px;padding:7px 2px}
+#splitSevenInfo span{display:inline-block;margin:3px 4px}
+#splitSevenPanel b{display:inline-grid;place-items:center;color:white;font:600 14px system-ui;background:var(--pen);width:1.55em;aspect-ratio:1;vertical-align:middle;border-radius:4px}
+#splitSevenInfo b{margin:0 1px;font-size:12px}
+#splitSevenMatrix table{border-collapse:separate;border-spacing:1px;table-layout:fixed;width:100%;max-width:354px;margin:0 auto 8px}
+#splitSevenMatrix :is(td,th){text-align:center;padding:0;border:0}
+#splitSevenMatrix td{background:var(--tint);border-radius:5px}
+#splitSevenMatrix button{width:100%;aspect-ratio:1;display:grid;place-items:center;padding:0;border:0;border-radius:5px;background:transparent}
+#splitSevenMatrix button.ssFade b{opacity:.3}
+#splitSevenMatrix button:hover b{opacity:1}
+#splitSevenMatrix button:is(:hover,[aria-pressed=true]){outline:2px solid var(--ink);outline-offset:-1px}
+#splitSevenMatrix button[aria-pressed=true] b{color:var(--ink);background:transparent;font-size:16px;width:auto}
+#splitSevenKeys button[data-ssink]:not(:first-child){padding:4px}
+@container(max-width:680px){#splitSevenBody{grid-template-columns:minmax(0,1fr);gap:9px}#splitSevenPlot svg{max-height:220px}}
+@container(max-width:350px){#splitSevenMatrix b{font-size:12px}#splitSevenKeys{gap:3px}#splitSevenKeys button[data-ssink]:not(:first-child){padding:2px}#splitSevenKeys b{font-size:12px}#splitSevenPanel{font-size:13px}}
+@media(prefers-color-scheme:dark){#splitSevenPlot line:not([stroke-dasharray]){filter:brightness(1.85) saturate(.72)}}
+@container(max-width:350px){#splitSevenPair strong{flex-basis:100%}#splitSevenTurns span{order:-1;flex-basis:100%}#splitSevenKeys{display:grid;grid-template-columns:repeat(7,minmax(0,32px))}#splitSevenKeys button:first-child{grid-column:1/-1}}

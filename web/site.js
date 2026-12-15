@@ -5719,6 +5719,85 @@ function initDelayed(id){
   draw();
 }
 
+const splitSevenViews=new Map([
+  ["text-6.2-splitseven",0],["text-6.2-splitcolors",2],["text-6.2-tightpath",1]
+]);
+function splitSevenPanel(){
+  return '<figure class="viz" id="splitSevenPanel"><div class="vizBar" id="splitSevenPair"></div>'+
+    '<div class="vizBar" id="splitSevenTurns"></div><div id="splitSevenBody">'+
+    '<div><div id="splitSevenPlot"></div><div id="splitSevenInfo" aria-live="polite"></div></div>'+
+    '<div id="splitSevenMatrix"></div></div><div class="vizBar" id="splitSevenKeys"></div>'+
+    '<figcaption>点选矩阵中有边的位置，可改选删去的边。虚线标出删去的边，表中用 × 表示。'+
+    '数字表示边的颜色，空格表示两点不相邻。点选颜色编号，查看对应的匹配。</figcaption></figure>';
+}
+function initSplitSeven(id){
+  const nodes=[7,8,0,1,2,3,4,5,6],colors=[1,2,3,4,5,6,7];
+  const ink=["var(--minor)","#05665f","#b33f21","#3349ac","#853897","#8b5d05","#106b90","#a82b64"];
+  const name=i=>i<7?String(i):i===7?"x":"y",link=e=>e.map(name).join("");
+  const chip=i=>'<b style="--pen:'+ink[i]+'">'+(i||"×")+'</b>';
+  let side=splitSevenViews.get(id),deleted=0,selected=0;
+  function draw(){
+    const {degree,edges,rows}=db.splitSeven[side],row=rows[deleted],pair=edges[deleted];
+    const missing=x=>colors.filter(c=>!edges.some((e,i)=>row[i]===c&&e.includes(x)));
+    $("splitSevenPair").innerHTML='<strong>顶点 x 与 y 的度</strong>'+db.splitSeven.map(({degree:d},i)=>
+      pairButton("sspair",i,"("+d[7]+", "+d[8]+")",side===i)).join("");
+    $("splitSevenTurns").innerHTML=pairButton("ssturn",-1,"前一条")+
+      '<span>删去的边 <strong>'+link(pair)+'</strong>　'+(deleted+1)+' / 29</span>'+
+      pairButton("ssturn",1,"后一条")+pairButton("ssreset",1,"恢复");
+    const pos=[[23,122],[45,187],[104,232],[190,248],[276,232],[335,187],[357,122],
+      [48+side*29,34],[251+side*18,34]];
+    const edge=(e,i)=>{
+      const c=row[i];
+      if(c&&(selected?c!==selected:i>=8))return "";
+      const [[x,y],[u,v]]=e.map(z=>pos[z]);
+      return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+ink[c]+'" '+
+        (c?'stroke-width="4"':'stroke-width="2.5" stroke-dasharray="6 6"')+'/>';
+    };
+    const dots=pos.map(([x,y],i)=>'<g transform="translate('+x+','+y+')"><circle r="18" '+
+      'stroke="'+(pair.includes(i)?"var(--ink)":"var(--minor)")+'" fill="var(--surface)" '+
+      'stroke-width="'+(pair.includes(i)?3:1)+'"/><text y="7" fill="currentColor">'+name(i)+'</text></g>');
+    $("splitSevenPlot").innerHTML='<svg viewBox="0 0 380 274" role="img" aria-label="删去 '+link(pair)+
+      '" text-anchor="middle" font-size="21" font-weight="600">'+edges.map(edge).join("")+dots.join("")+'</svg>'+
+      (selected?'<strong>颜色类 '+chip(selected)+'　'+edges.filter((e,i)=>row[i]===selected).map(link).join("、")+
+        '</strong>':'编号为 0 至 6 的七个顶点两两相邻。<br>图中只画出与 x 或 y 关联的边和删去的边。');
+    $("splitSevenInfo").innerHTML='两端的度数之和　'+pair.map(x=>degree[x]).join(" + ")+' = '+
+      (degree[pair[0]]+degree[pair[1]])+'<br>缺少的颜色'+pair.map(x=>'<span>'+name(x)+'　'+
+        missing(x).map(chip).join("")+'</span>').join("");
+    function cell(x,y){
+      const i=x===y?-1:edges.findIndex(e=>e.includes(x)&&e.includes(y));
+      if(i===-1)return "<td></td>";
+      const c=row[i];
+      return '<td><button data-ssedge="'+i+'" aria-pressed="'+(i===deleted)+'" aria-label="'+
+        link(edges[i])+' '+(c?"边色 "+c:"已删去")+'"'+(selected&&c&&c!==selected?' class="ssFade"':'')+'>'+
+        chip(c)+'</button></td>';
+    }
+    $("splitSevenMatrix").innerHTML='<table><thead><tr><th></th>'+nodes.map(x=>'<th>'+name(x)+'</th>').join("")+
+      '</tr></thead><tbody>'+nodes.map(x=>'<tr><th>'+name(x)+'</th>'+nodes.map(y=>cell(x,y)).join("")+
+        '</tr>').join("")+'</tbody></table>每种颜色恰好染 4 条边。';
+    $("splitSevenKeys").innerHTML=pairButton("ssink",0,"全部颜色",!selected)+
+      colors.map(i=>pairButton("ssink",i,chip(i),i===selected)).join("");
+  }
+  $("splitSevenPanel").addEventListener("click",ev=>{
+    const button=ev.target.closest("button");
+    if(!button)return;
+    const {sspair,ssturn,ssedge,ssink,ssreset}=button.dataset;
+    if(sspair!==undefined)side=Number(sspair);
+    if(ssturn!==undefined)deleted=(deleted+Number(ssturn)+29)%29;
+    if(ssedge!==undefined)deleted=Number(ssedge);
+    if(ssink!==undefined)selected=Number(ssink);
+    if(ssreset){side=splitSevenViews.get(id);deleted=0;selected=0;}
+    const keyboard=ev.detail===0,x=button.parentElement.cellIndex;
+    draw();
+    if(keyboard){
+      const [attr,val]=Object.entries(button.dataset)[0];
+      const choices=Array.from($("splitSevenPanel").querySelectorAll('[data-'+attr+'="'+val+'"]'));
+      const next=choices.find(el=>el.parentElement.cellIndex===x);
+      if(next)next.focus({preventScroll:true});
+    }
+  });
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -9620,6 +9699,7 @@ function renderDetail() {
     (tourLinesViews.has(r.id)?tourLinesPanel():"")+
     (twoMatchViews.has(r.id)?twoMatchPanel():"")+
     (delayedViews.has(r.id)?delayedPanel():"")+
+    (splitSevenViews.has(r.id)?splitSevenPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -9717,6 +9797,7 @@ function renderDetail() {
   if($("tourLinesPanel"))initTourLines(r.id);
   if($("twoMatchPanel"))initTwoMatch(r.id);
   if($("delayedPanel"))initDelayed(r.id);
+  if($("splitSevenPanel"))initSplitSeven(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

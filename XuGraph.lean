@@ -1162,7 +1162,10 @@ import XuGraph.Chapter06.FaceFlow
 import XuGraph.Chapter06.FacePeriods
 import XuGraph.Chapter06.FanCounts
 import XuGraph.Chapter06.FanDisjoint
+import XuGraph.Chapter06.FanEndpoint
 import XuGraph.Chapter06.FanExample
+import XuGraph.Chapter06.FanPalette
+import XuGraph.Chapter06.FanPath
 import XuGraph.Chapter06.FanSequence
 import XuGraph.Chapter06.Figure610
 import XuGraph.Chapter06.Figure612
@@ -1237,6 +1240,7 @@ import XuGraph.Chapter06.ListPaint
 import XuGraph.Chapter06.ListReserve
 import XuGraph.Chapter06.ListSeparator
 import XuGraph.Chapter06.ListTotal
+import XuGraph.Chapter06.LowTriangles
 import XuGraph.Chapter06.MinimalLink
 import XuGraph.Chapter06.MinimumFour
 import XuGraph.Chapter06.MinimumTriangulation
@@ -1249,6 +1253,8 @@ import XuGraph.Chapter06.OddIntersection
 import XuGraph.Chapter06.OrbitEstimates
 import XuGraph.Chapter06.OrbitRatio
 import XuGraph.Chapter06.PaintBridge
+import XuGraph.Chapter06.PaletteBounds
+import XuGraph.Chapter06.PaletteRoom
 import XuGraph.Chapter06.PathDemand
 import XuGraph.Chapter06.PentagonClones
 import XuGraph.Chapter06.PentagonFrame
@@ -1277,6 +1283,7 @@ import XuGraph.Chapter06.SmallSupport
 import XuGraph.Chapter06.SmallTriangleFree
 import XuGraph.Chapter06.Soifer
 import XuGraph.Chapter06.SplitFlow
+import XuGraph.Chapter06.SplitSeven
 import XuGraph.Chapter06.SquareTable
 import XuGraph.Chapter06.StarOrder
 import XuGraph.Chapter06.SubdivisionCost
@@ -1307,6 +1314,7 @@ import XuGraph.Chapter06.ThreeSampleFlow
 import XuGraph.Chapter06.ThreeSigns
 import XuGraph.Chapter06.ThreeStep
 import XuGraph.Chapter06.ThreeZero
+import XuGraph.Chapter06.TightPaths
 import XuGraph.Chapter06.Timetable
 import XuGraph.Chapter06.TopDegrees
 import XuGraph.Chapter06.TotalBipartite

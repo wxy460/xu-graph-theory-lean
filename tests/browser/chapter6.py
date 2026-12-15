@@ -703,3 +703,35 @@ def check_delayed(p):
     visit(p, "text-6.2-totalcapacity")
     panel.locator("[data-dlrule='1'][aria-pressed='true']").wait_for()
     assert "选法 0" in panel.locator("#dlStatus").inner_text()
+
+
+def check_split_seven(p):
+    visit(p, "text-6.2-splitseven")
+    panel=p.locator("#splitSevenPanel")
+    panel.wait_for()
+    assert panel.locator("#splitSevenMatrix tbody td").count()==81
+    assert panel.locator("[data-ssedge]").count()==58
+    assert panel.locator("#splitSevenPlot line").count()==8
+    panel.locator("[data-ssedge='28']").first.click()
+    assert panel.locator("#splitSevenPlot line").count()==9
+    panel.locator("[data-ssturn='1']").click()
+    assert panel.locator("[data-ssedge='0'][aria-pressed=true]").count()==2
+    panel.locator("[data-ssturn='-1']").click()
+    assert panel.locator("[data-ssedge='28'][aria-pressed=true]").count()==2
+    panel.locator("[data-ssink='3']").click()
+    assert panel.locator("#splitSevenPlot line").count()==5
+    for i in range(3):
+        panel.locator(f"[data-sspair='{i}']").click()
+        assert panel.evaluate("""el=>{
+          for(let j=0;j<29;j++){
+            el.querySelector('[data-ssedge="'+j+'"]').click();
+            const cells=el.querySelectorAll('[data-ssedge="'+j+'"][aria-pressed=true]');
+            if(cells.length!==2||cells[0].innerText!=='×')return false;
+            if(el.querySelectorAll('#splitSevenPlot line').length!==5)return false;
+            if(el.querySelectorAll('.ssFade').length!==48)return false;
+          }
+          return true;
+        }""")
+    panel.locator("[data-ssreset]").click()
+    assert panel.locator("[data-sspair='0'][aria-pressed=true]").count()==1
+    assert panel.locator("#splitSevenInfo b").count()==7

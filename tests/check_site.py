@@ -1457,6 +1457,26 @@ class SiteTests(unittest.TestCase):
             for x, row in enumerate(inc):
                 self.assertEqual(len({vertices[x], *(painted[i] for i in row)}), len(row) + 1)
 
+    def test_split_seven_critical_graphs(self):
+        cases = self.db["splitSeven"]
+        self.assertEqual(len(cases), 3)
+        for i, case in enumerate(cases):
+            edges = [[7, 8]] + [[x, 7 if x <= i else 8] for x in range(7)]
+            edges.extend([x, y] for y in range(7) for x in range(y))
+            self.assertEqual(case["edges"], edges)
+            incident = [[j for j, e in enumerate(edges) if x in e] for x in range(9)]
+            self.assertEqual(case["degree"], list(map(len, incident)))
+            self.assertEqual(case["degree"], [7] * 7 + [2+i, 7-i])
+            self.assertEqual(len(case["rows"]), 29)
+            for j, row in enumerate(case["rows"]):
+                self.assertEqual(row[j], 0)
+                self.assertEqual(sorted(row), [0] + sorted(list(range(1, 8)) * 4))
+                for star in incident:
+                    self.assertEqual(len(set(row[t] for t in star)), len(star))
+                if j == 0:
+                    for (x, y), color in zip(edges[1:], row[1:]):
+                        self.assertEqual(color, 1 + (x + (x if y >= 7 else y)) % 7)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]
