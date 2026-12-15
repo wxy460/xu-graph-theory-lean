@@ -5272,6 +5272,85 @@ function initOrbitAudit(id){
   kind.value=first===-1?3:first===-2?2:0;filter(first);
 }
 
+const grayLiftViews=new Map(["cover","step","return","total","count","laps"].map(k=>["text-7.2-many"+k,0]));
+function grayLiftPanel(){
+  return '<figure class="viz" id="grayLiftPanel"><div class="vizBar">'+
+    '<label>模数 p <select id="glPrime">'+db.grayLift.sizes.map(([n])=>'<option>'+n+'</option>').join("")+
+    '</select></label><button id="glReset">从头开始</button><button id="glBack">退一步</button>'+
+    '<button id="glGo">走一步</button><button id="glLap">走一周</button>'+
+    '<button id="glFinish">走完 p 周</button></div>'+
+    '<div id="glWork"><div id="glRing"></div><div id="glHelp">'+
+    '<div id="glCount"></div><input type="range" id="glRange" min="0" step="1" aria-label="已走步数">'+
+    '<div id="glStatus" aria-live="polite"></div><div id="glNumbers"></div>'+
+    '<div id="glDetails"></div><div id="glOrder"></div></div></div>'+
+    '<figcaption>图中只画出 Gray 图的一个 8 圈。星号表示该直线上可以改变的坐标。由点到直线取正向，'+
+    '每条边上的净经过次数都按模 p 计算。点选一条边，查看两个方向各经过多少次。</figcaption></figure>';
+}
+function initGrayLift(){
+  const {ring,sizes}=db.grayLift,triples=db.semi.triples,prime=$("glPrime"),bar=$("glRange"),
+    pos=(i,r)=>[180+r*Math.sin(i*Math.PI/4),180-r*Math.cos(i*Math.PI/4)],
+    labels=ring.map(v=>{
+      if(v<27)return triples[v].join("");
+      const [i,a,b]=triples[v-27],l=["∗","∗","∗"];
+      l[(i+1)%3]=a;l[(i+2)%3]=b;return l.join("");
+    });
+  let step=0,chosen=0;
+  function paint(){
+    const [p,order]=sizes[prime.selectedIndex],k=step%8,laps=Math.floor(step/8),done=laps===p,
+      uses=ring.map((_,i)=>laps+Number(i<k)),counts=uses.map((n,i)=>((i%2?-n:n)%p+p)%p),
+      paths=[],nodes=[],value=[];
+    bar.max=p*8;bar.value=step;
+    $("glBack").disabled=$("glReset").disabled=!step;
+    $("glLap").disabled=$("glGo").disabled=$("glFinish").disabled=done;
+    ring.forEach((_,i)=>{
+      const a=(i+1)%8,[x,y]=pos(i,150),[u,v]=pos(a,150),[tx,ty]=pos(i+.5,110),
+        selected=i===chosen,active=i===k,edge=selected?"var(--warn)":counts[i]?"var(--accent)":"var(--minor)",
+        point=active?"var(--warn)":i%2?"var(--accent)":"var(--ink)";
+      paths.push('<g data-gl="'+i+'" role="button" tabindex="0" aria-label="'+labels[i]+' → '+labels[a]+
+        '"><path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="transparent" stroke-width="28"/>'+
+        '<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="'+edge+'" stroke-width="'+(selected?4:2)+'"/>'+
+        '<path transform="translate('+((x+u)/2)+' '+((y+v)/2)+') rotate('+(22.5+45*i)+
+        ')" d="M-5 -6L7 0L-5 6Z" fill="'+edge+'"/></g>');
+      value.push('<text x="'+tx+'" y="'+ty+'" fill="'+edge+'" font-weight="'+(selected?700:500)+'">'+counts[i]+'</text>');
+      const fill=active?"var(--warn)":"var(--surface)",attrs=' stroke="'+point+'" fill="'+fill+'" stroke-width="2"/>';
+      nodes.push((i%2?'<rect x="'+(x-25)+'" y="'+(y-18)+'" width="50" height="36" rx="5"':
+        '<circle cx="'+x+'" cy="'+y+'" r="24"')+attrs+'<text x="'+x+'" y="'+y+
+        '" fill="'+(active?"var(--surface)":point)+'">'+labels[i]+'</text>');
+    });
+    $("glRing").innerHTML='<svg viewBox="0 0 360 360" aria-label="Gray 图中的一个 8 圈">'+
+      paths.concat(value,nodes).join("")+'<text x="180" y="161" fill="var(--minor)">已走周数</text>'+
+      '<text x="180" y="198" font-size="28" fill="var(--ink)">'+laps+' / '+p+'</text></svg>';
+    $("glCount").innerHTML='已走步数 <b>'+step+'</b> / '+8*p+'　'+(k%2?'直线 ':'点 ')+'<b>'+labels[k]+'</b>';
+    $("glStatus").textContent=done?"已回到新图的起点。":step===0?"起点为 000，所有分量均为零。":
+      k===0?"已回到原图的出发点，但新图中还有非零分量。":"下一条边　"+labels[k]+" → "+labels[(k+1)%8];
+    $("glNumbers").innerHTML=counts.map((n,i)=>'<button data-gl="'+i+'" aria-label="'+labels[i]+' → '+
+      labels[(i+1)%8]+'　'+n+'" aria-pressed="'+(chosen===i)+'">'+n+'</button>').join("");
+    const a=chosen%2?(chosen+1)%8:chosen,b=chosen%2?chosen:chosen+1,
+      f=chosen%2?0:uses[chosen],r=uses[chosen]-f;
+    $("glDetails").innerHTML='点 '+labels[a]+' → 直线 '+labels[b]+'<br>正向 '+f+' 次　反向 '+r+
+      ' 次<br>净经过次数　'+f+' − '+r+' ≡ <b>'+counts[chosen]+'</b> (mod '+p+')';
+    $("glOrder").innerHTML='新图的阶　54 × '+p+'<sup>28</sup><br><strong>'+order+'</strong>';
+    $("grayLiftPanel").querySelectorAll("[data-gl]").forEach(btn=>{
+      const pick=()=>{
+        chosen=Number(btn.dataset.gl);
+        const tag=btn.tagName;
+        paint();
+        $("grayLiftPanel").querySelector(tag+'[data-gl="'+chosen+'"]').focus({preventScroll:true});
+      };
+      btn.onclick=pick;
+      if(btn.tagName==="g")btn.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}};
+    });
+  }
+  const go=n=>{step=Math.min(Number(prime.value)*8,Math.max(0,n));paint();};
+  bar.oninput=()=>go(Number(bar.value));
+  prime.onchange=$("glReset").onclick=()=>{chosen=0;go(0);};
+  $("glBack").onclick=()=>go(step-1);
+  $("glGo").onclick=()=>go(step+1);
+  $("glLap").onclick=()=>go(step+8);
+  $("glFinish").onclick=()=>go(Number(prime.value)*8);
+  paint();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -9168,6 +9247,7 @@ function renderDetail() {
     (orbitBoxViews.has(r.id)?orbitBoxPanel():"")+
     (edgeWalkViews.has(r.id)?edgeWalkPanel():"")+
     (orbitAuditViews.has(r.id)?orbitAuditPanel():"")+
+    (grayLiftViews.has(r.id)?grayLiftPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -9260,6 +9340,7 @@ function renderDetail() {
   if($("orbitBoxPanel"))initOrbitBox(r.id);
   if($("edgeWalkPanel"))initEdgeWalk(r.id);
   if($("orbitAuditPanel"))initOrbitAudit(r.id);
+  if($("grayLiftPanel"))initGrayLift(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

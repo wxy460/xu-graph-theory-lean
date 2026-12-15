@@ -1303,6 +1303,41 @@ class SiteTests(unittest.TestCase):
                        "cyclic", "plane", "cycfive", "witness", "rest", "census", "all"):
             self.assertEqual(by_id["text-7.2-least" + suffix]["state"], "proved")
 
+    def test_connected_gray_covers(self):
+        data = self.db["grayLift"]
+        loop = data["ring"]
+        self.assertEqual(loop, [0, 27, 9, 37, 12, 30, 3, 36])
+        self.assertEqual(len(set(loop)), 8)
+        gray = self.db["semi"]["gray"]
+        arcs = [(i, j+27) for i, row in enumerate(gray) for j, live in enumerate(row) if live]
+        self.assertEqual(len(arcs), 81)
+        self.assertEqual([p for p, size in data["sizes"]], [5, 7, 11, 13])
+        for p, size in data["sizes"]:
+            self.assertEqual(size, str(54*p**(len(arcs)-54+1)))
+            self.assertTrue(all(p % i for i in range(2, p)))
+            balance = dict.fromkeys(arcs, 0)
+            seen = set()
+            for n in range(8*p):
+                x, y = loop[n % 8], loop[(n+1) % 8]
+                key = (x, tuple(balance.values()))
+                self.assertNotIn(key, seen)
+                seen.add(key)
+                self.assertEqual(balance[(0, 27)], ((n+7)//8) % p)
+                change = [0]*54
+                for (a, b), f in balance.items():
+                    change[a] -= f
+                    change[b] += f
+                self.assertEqual([i % p for i in change], [((v == x) - (v == 0)) % p for v in range(54)])
+                e = min(x, y), max(x, y)
+                self.assertIn(e, balance)
+                balance[e] = (balance[e] + (1 if x < y else -1)) % p
+            self.assertFalse(any(balance.values()))
+            self.assertEqual(len(seen), 8*p)
+        by_id = {r["id"]: r for r in self.db["targets"]}
+        for suffix in ("", "cover", "step", "transport", "above", "prime", "project", "frattini",
+                       "return", "total", "count", "laps"):
+            self.assertEqual(by_id["text-7.2-many" + suffix]["state"], "proved")
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

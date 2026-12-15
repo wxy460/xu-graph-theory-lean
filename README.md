@@ -55,6 +55,8 @@
 
 [第 298 页的最小阶结论](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-7.2-least)适用于有限 3 正则半对称简单图，无需假定图连通。取一个连通分支，在它的自同构群中选取奇数阶子群。若该分支的阶小于 54，则只需考虑[顶点轨道间的十四种关联矩阵](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-7.2-leastframes)。为每个边轨道选取代表边后，可用轨道编号和群元素给每条边编号。Lean 核验了 [5298 组取值](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-7.2-leastcensus)。其中 5250 组可用换边后回到起始边的走法数排除。余下 48 组中，10 组不连通，38 组有交换两部的自同构。图 7.12(b) 的 Gray 图达到下界。
 
+若要求图连通，仍然有[阶任意大的 3 正则半对称简单图](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-7.2-manycover)。对每个大于 3 的素数 p，从 Gray 图出发，沿链逐边记录净经过次数，模 p 取余，所得连通图的阶为 54p²⁸。证明用 Sylow 定理排除交换两部的自同构。[沿一个 8 圈走一周](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-7.2-manylaps)后，原图中的位置与起点相同，新图中对应的顶点却不同。
+
 ## 第 7.3 节的点可迁非 Cayley 图
 
 第 308 页指出 Petersen 图是阶最小的点可迁非 Cayley 图。按第 304 页要求 S 非空的定义，还须排除无边图。[最小阶证明](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-7.3-minimum) 适用于简单有向图和简单无向图。素数阶、素数平方阶和素数立方阶情形的证明参考 Ming-Yao Xu 的论文 [A Note on Permutation Groups and Their Regular Subgroups](https://doi.org/10.1017/S1446788708000967) 中的命题 1 和 5。项目先选取极小传递子群，再用 Frattini 子群和点稳定子给顶点编号。对 6 阶图，证明利用两个 3 点轨道，将问题化为检查 1024 张邻接表。
