@@ -665,3 +665,31 @@ def check_inside(p):
     visit(p, "text-4.7-levelinside")
     p.locator("#inStep:not([hidden])").wait_for()
     assert p.locator("[data-inpose='0']").get_attribute("aria-pressed")=="true"
+
+
+def check_lattice(p):
+    visit(p, "text-4.7-levelinvariant")
+    panel=p.locator("#latticePanel")
+    panel.wait_for()
+    for j,(m,a,levels) in enumerate([(9,6,6),(21,13,11),(13,9,7),(13,8,7)]):
+        panel.locator(f"[data-ltmodel='{j}']").click()
+        assert panel.locator("[data-ltcell]").count()==m
+        assert f"a + b = {a+levels} " in panel.locator("#ltTotals").inner_text()
+        for i,qty in enumerate([levels-1,a-1,a+levels-3]):
+            panel.locator(f"[data-ltmode='{i}']").click()
+            assert panel.locator("[data-ltmark]").count()==qty
+        assert panel.locator("[data-ltmark='3']").count()==1
+        if j>=2:
+            panel.locator("[data-ltcell='11']").focus()
+            p.keyboard.press("Enter")
+            assert ("两次都未选中" in panel.locator("#ltPick").inner_text())==(j==3)
+    panel.locator("[data-ltstep='1']").click()
+    assert "边长 14" in panel.locator("#ltArrow").inner_text()
+    panel.locator("[data-ltstep='-1']").click()
+    assert panel.locator("[data-ltcell='11'][aria-pressed=true]").count()==1
+    visit(p, "text-4.7-levelnarrow")
+    p.locator("[data-ltmodel='1'][aria-pressed=true]").wait_for()
+    assert "m = 21" in p.locator("#ltPlot").inner_text()
+    visit(p, "text-4.7-levelcorners")
+    p.locator("[data-ltmodel='0'][aria-pressed=true]").wait_for()
+    assert "m = 9" in p.locator("#ltPlot").inner_text()

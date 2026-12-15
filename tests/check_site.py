@@ -1739,6 +1739,22 @@ class SiteTests(unittest.TestCase):
                 others = tail
             self.assertEqual(tail,others)
 
+    def test_counts_of_tile_coordinates(self):
+        figures = self.db["flows"]["tiling"]["figures"]
+        forms = next(d["forms"] for d in self.db["bands"] if d["n"]==13)
+        for f,a,b,count in [(figures[0],6,6,9), (figures[1],13,11,21),
+                            (forms[4],9,7,13), (forms[5],8,7,13)]:
+            p = f.get("tiles") or f["pieces"]
+            xs = {x for x,y,s in p}
+            ys = {y for x,y,s in p}
+            self.assertEqual((a,b,count),(len(xs)+1,len(ys)+1,len(p)))
+            self.assertEqual(xs|{f["w"]},xs|{x+s for x,y,s in p})
+            self.assertEqual(ys|{f["h"]},ys|{y+s for x,y,s in p})
+            left = {min((x,s) for x,b0,s in p if b0==y)[1] for y in ys}
+            top = {min((y,s) for a0,y,s in p if a0==x)[1] for x in xs}
+            self.assertEqual(left&top,{s for x,y,s in p if x==y==0})
+            self.assertEqual({s for x,y,s in p}-(left|top),{11} if a==8 else set())
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

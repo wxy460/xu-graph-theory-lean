@@ -6482,6 +6482,91 @@ function initInside(id){
   draw();
 }
 
+const latticeViews=new Set(["text-4.7-levelcorners","text-4.7-levelinvariant","text-4.7-levelnarrow"]);
+function latticePanel(){
+  return '<figure class="viz" id="latticePanel"><div id="ltModels" class="vizBar"></div>'+
+    '<div id="ltModes" class="vizBar"></div><div id="ltRows"><div id="ltPlot"></div>'+
+    '<div><div id="ltTotals"></div><div id="ltNumbers"></div>'+
+    '<div id="ltArrow" class="vizBar"></div><div id="ltPick" aria-live="polite"></div></div></div>'+
+    '<figcaption id="ltHelp"></figcaption></figure>';
+}
+function initLattice(id){
+  const panel=$("latticePanel");
+  const forms=db.bands.find(q=>q.n===13).forms;
+  const figures=db.flows.tiling.figures;
+  const labels=["图 4.29","图 4.30","13 阶第一种","13 阶第二种"];
+  const names=["两次都未选中","只按纵坐标选中","只按横坐标选中","两次都选中"];
+  const modes=["按纵坐标选取","按横坐标选取","两种选法"];
+  const tips=["按上边的纵坐标分组，每组取最靠左的小正方形。","按左边的横坐标分组，每组取最靠上的小正方形。"];
+  const which=id.endsWith("invariant")?3:id.endsWith("narrow")?1:0;
+  let model=which,mode=2,size=[18,50,11,11][model];
+  function draw(){
+    const f=model<2?figures[model]:forms[model+2],tiles=f.pieces||f.tiles;
+    const sides=tiles.map(t=>t[2]).sort((a,b)=>a-b);
+    const [x,y]=tiles.find(t=>t[2]===size);
+    const first=([u,v])=>Number(!tiles.some(([a,b])=>b===v&&a<u))+
+      2*Number(!tiles.some(([a,b])=>a===u&&b<v));
+    const xs=[...new Set(tiles.map(t=>t[0]).concat(f.w))].sort((a,b)=>a-b);
+    const ys=[...new Set(tiles.map(t=>t[1]).concat(f.h))].sort((a,b)=>a-b);
+    const m=tiles.length,a=xs.length,b=ys.length,ratio=340/Math.max(f.w,f.h);
+    const w=f.w*ratio,h=f.h*ratio,X=x*ratio,Y=y*ratio;
+    $("ltModels").innerHTML=labels.map((t,j)=>pairButton("ltmodel",j,t,j===model)).join("");
+    $("ltModes").innerHTML=modes.map((t,j)=>pairButton("ltmode",j,t,j===mode)).join("");
+    const numbers=[];
+    const cells=tiles.map(([u,v,s])=>{
+      const k=first([u,v])&(mode+1),l=s*ratio,p=u*ratio,q=v*ratio;
+      if(l>=17){
+        const color=s===size?"accent":["surface","tint","gold","side"][k];
+        numbers.push('<text x="'+(p+l/2)+'" y="'+(q+l/2)+'" font-size="'+Math.min(17,l*.52)+
+          '" style="stroke:var(--'+color+');fill:var(--'+(s===size?"surface":"ink")+')">'+s+'</text>');
+      }
+      return '<g role="button" tabindex="0" data-ltcell="'+s+'" class="ltClass'+k+
+        '" aria-pressed="'+(s===size)+'" aria-label="边长 '+s+'，'+names[first([u,v])]+'">'+
+        '<rect x="'+p+'" y="'+q+'" width="'+l+'" height="'+l+'"/></g>';
+    }).join("");
+    const guides=(mode===0?"":'<path d="M'+X+' -5V'+(h+5)+'"/>')+
+      (mode===1?"":'<path d="M-5 '+Y+'H'+(w+5)+'"/>');
+    const corners=tiles.map(([u,v])=>{
+      const k=first([u,v])&(mode+1);
+      return k?'<circle data-ltmark="'+k+'" cx="'+u*ratio+'" cy="'+v*ratio+'" r="'+(k===3?5:3.8)+'"/>':"";
+    }).join("");
+    $("ltPlot").innerHTML='<svg viewBox="-8 -8 '+(w+16)+' '+(h+16)+'" aria-label="'+labels[model]+
+      '">'+cells+guides+numbers.join('')+corners+'</svg><div>'+f.w+' × '+f.h+'　m = '+m+'</div>';
+    $("ltTotals").innerHTML='横坐标数 a = '+a+'　纵坐标数 b = '+b+
+      '<strong>a + b = '+(a+b)+(a+b===m+3?' = ':' &lt; ')+(m+3)+' = m + 3</strong>';
+    const line=(s,arr,t)=>'<div><span>'+s+'</span>'+arr.map(i=>i===t?'<b>'+i+'</b>':i).join("　")+'</div>';
+    $("ltNumbers").innerHTML=line("横坐标",xs,x)+line("纵坐标",ys,y);
+    const i=sides.indexOf(size);
+    $("ltArrow").innerHTML=pairButton("ltstep",-1,"上一个",false)+'<b>边长 '+size+'</b>'+pairButton("ltstep",1,"下一个",false);
+    const k=first([x,y]);
+    $("ltPick").innerHTML='左上角 ('+x+', '+y+')<br><strong>'+names[k]+'</strong>';
+    $("ltHelp").textContent=(mode<2?tips[mode]:tips.join(""))+
+      "点选小正方形，查看它与同组小正方形的相对位置。虚线经过所选小正方形的左上角。外框的右边和下边也计入坐标数。";
+    return [sides,i];
+  }
+  let state=draw();
+  panel.addEventListener("keydown",ev=>{
+    if(ev.target.matches("g[data-ltcell]")&&(ev.key==="Enter"||ev.key===" ")){
+      ev.preventDefault();ev.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+    }
+  });
+  panel.addEventListener("click",ev=>{
+    const el=ev.target.closest("[data-ltcell],button");
+    if(!el)return;
+    const d=el.dataset,key=Object.keys(d)[0],focus=el===document.activeElement;
+    if(d.ltmodel!==undefined){
+      model=Number(d.ltmodel);
+      if(model<2||!forms[model+2].tiles.some(t=>t[2]===size))size=[18,50,11,11][model];
+    }else if(d.ltmode!==undefined)mode=Number(d.ltmode);
+    else if(d.ltstep!==undefined){
+      const [sides,i]=state;
+      size=sides[(i+Number(d.ltstep)+sides.length)%sides.length];
+    }else size=Number(d.ltcell);
+    state=draw();
+    if(focus)panel.querySelector('[data-'+key+'="'+d[key]+'"]')?.focus({preventScroll:true});
+  });
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -10394,6 +10479,7 @@ function renderDetail() {
     (squareViews.has(r.id)?squarePanel(r.id):"")+
     (allTenViews.has(r.id)?allTenPanel():"")+
     (insideViews.has(r.id)?insidePanel():"")+
+    (latticeViews.has(r.id)?latticePanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -10499,6 +10585,7 @@ function renderDetail() {
   if($("squarePanel"))initSquare(r.id);
   if($("allTenPanel"))initAllTen(r.id);
   if($("insidePanel"))initInside(r.id);
+  if($("latticePanel"))initLattice(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

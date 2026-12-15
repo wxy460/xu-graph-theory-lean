@@ -37,6 +37,8 @@
 
 第 204 页写的是“较小的方化正方形”。若只排除这一情形，10 阶完美矩形仍有 [14 个相似类](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-levelfourteen)。在其中 8 个代表中，各可选出 9 个小正方形拼成一个较小的方化矩形。按简单完美矩形的定义排除这 8 个，恰好余下表 4.2 中所列的 6 个。
 
+[图 4.30](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-figure430) 给出了 21 阶完美正方形。现已用 Lean 证明[完美正方形的阶至少为 17](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-levelseventeen)。对含 m 个小正方形的剖分，先证明横边与竖边所在的不同坐标数之和至多为 m+3，再选择不同坐标较少的方向，按顶点的度和邻接关系逐次分组。对 14、15、16 阶的 225 139 张候选图，运行 `python3 scripts/height_graphs.py` 可重新计算每张图的高度，并逐批与 Lean 核验的数据比对。最低阶为 21 以及该阶剖分在相似意义下的唯一性仍待证明。
+
 [表 4.2 的后六项](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-framelower)还可与 Stuart E. Anderson 维护的 [Squaring.net 目录](https://www.squaring.net/sq/sr/spsr/spsr.html)对照。项目用 Lean 独立核验了目录中 13 至 18 阶的 154 389 个简单完美矩形。其中 13 阶已另证为精确数目，14 至 17 阶原书所列数目均已证为下界。18 阶原书列出 110 384，目录注明剔除了 3 个复合剖分，已证下界为 110 381。要确定后五阶的精确数目，还须证明没有遗漏。解压上述目录中的六个 tablecode 文件后，可用 `python3 scripts/square_tables.py --rectangles --source 目录` 重新生成各批数据，逐个文件与仓库中的版本比较。
 
 [表 4.3](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-table43) 中 21 至 31 阶的数目均已证为下界。边长数据取自 Stuart E. Anderson 维护的 [Squaring.net](https://squaring.net/downloads/downloads.html)。项目由边长还原各个小正方形的坐标，并用 Lean 核验 87 809 个剖分的覆盖、边长互异和简单性。以边长为权，计算各小正方形中心到外框中心的距离平方的加权和，乘以 4 后再除以外框边长的三次方，所得比值在相似变换下不变。各阶内所列剖分的比值两两不同。可对照[边长相同但位置不同的两个剖分](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-squarepair)。

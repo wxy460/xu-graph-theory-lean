@@ -2536,3 +2536,28 @@
 #inPlots .inBox{stroke:var(--warn);stroke-width:2.6;stroke-dasharray:7 4;fill:none;pointer-events:none}
 #inResults{font-weight:600;color:var(--accent)}
 @container(max-width:545px){#inPlots{grid-template-columns:1fr}#inPlots svg{max-height:242px}}
+
+#latticePanel{font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+#ltRows{max-width:790px;margin:14px auto;display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+#ltModes,#ltArrow{margin-top:10px}
+#ltPlot svg{display:block;max-height:338px;width:100%;margin:0 auto 5px}
+#ltPlot g{cursor:pointer;outline:none}
+#ltPlot rect{stroke-width:1.1;stroke:var(--minor);fill:var(--surface);vector-effect:non-scaling-stroke}
+#ltPlot .ltClass1 rect{fill:var(--tint)}
+#ltPlot .ltClass2 rect{fill:var(--gold)}
+#ltPlot .ltClass3 rect{fill:var(--side)}
+#ltPlot text{stroke-width:3;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central}
+#ltPlot g[aria-pressed=true] rect{fill:var(--accent)}
+#ltPlot g:is(:focus,:hover) rect{stroke-width:3;stroke:var(--warn)}
+#ltPlot :is(text,path,circle){pointer-events:none}
+#ltPlot path{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-dasharray:5 4}
+#ltPlot circle{fill:var(--accent);stroke:var(--surface);stroke-width:1.2}
+#ltPlot circle[data-ltmark="2"]{fill:var(--warn)}
+#ltPlot circle[data-ltmark="3"]{fill:var(--ink)}
+#ltTotals strong{display:block;color:var(--accent);font-size:17px}
+#ltNumbers{text-align:left;margin:12px auto;font-size:13px;line-height:1.95}
+#ltNumbers span{display:block;color:var(--minor);border-bottom:1px solid var(--border)}
+#ltNumbers b{background:var(--accent);color:var(--surface);border-radius:3px;padding:1px 4px}
+#ltPick{margin:8px 0;min-height:3.4em}
+#ltPick strong{color:var(--accent)}
+@container(max-width:550px){#ltRows{grid-template-columns:1fr;gap:10px}#ltPlot svg{max-height:262px}}
