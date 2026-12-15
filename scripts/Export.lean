@@ -1108,6 +1108,12 @@ def tourLinesData : Json := toJson ([false,true].map fun b =>
     route b (decide (4 ≤ i)) (decide (2 ≤ i%4)) (decide (i%2 = 1))
   Json.mkObj [("arcs",toJson out),("paths",toJson paths)])
 
+open Xu.UGraph.Recolor in
+def twoMatchData : Json :=
+  let rows (f : Fin 8 → Fin 8 → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
+  Json.mkObj [("edges",rows initial),("cases",toJson (List.ofFn fun i =>
+    Json.mkObj [("pair",toJson (pair i)),("table",rows (finish i))]))]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1342,6 +1348,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/grayLift.json") grayLiftData.compress
   IO.FS.writeFile (dir ++ "/satNet.json") satNetData.compress
   IO.FS.writeFile (dir ++ "/tourLines.json") tourLinesData.compress
+  IO.FS.writeFile (dir ++ "/twoMatch.json") twoMatchData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

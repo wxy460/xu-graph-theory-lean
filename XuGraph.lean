@@ -1313,6 +1313,10 @@ import XuGraph.Chapter06.TotalBipartite
 import XuGraph.Chapter06.TotalBounds
 import XuGraph.Chapter06.TotalColor
 import XuGraph.Chapter06.TotalComplete
+import XuGraph.Chapter06.TotalComponents
+import XuGraph.Chapter06.TotalPairs
+import XuGraph.Chapter06.TotalPlanar
+import XuGraph.Chapter06.TotalRecolor
 import XuGraph.Chapter06.TotalStars
 import XuGraph.Chapter06.TreeColors
 import XuGraph.Chapter06.TriangleBundles

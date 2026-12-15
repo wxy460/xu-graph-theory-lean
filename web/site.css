@@ -2306,3 +2306,31 @@
 #tlPorts>span:nth-child(2){justify-self:end;margin-right:14px;transform:rotate(90deg);padding:4px 0}
 }
 @container(max-width:355px){.tlLine{display:grid;justify-items:start}.tlLine span,.tlLine button{min-width:58px;font-size:14px}.tlLine text{font-size:17px}.tlLine svg{width:100%}}
+#twoMatchPanel{text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+#twoMatchMode{margin-top:10px}
+#twoMatchPair span{color:var(--minor)}
+#twoMatchBody{display:grid;grid-template-columns:1.16fr 1fr;align-items:center;gap:18px;max-width:800px;margin:16px auto}
+#twoMatchCycles{display:grid;grid-template-columns:1fr 1fr;gap:12px;container-type:inline-size}
+.tmCycle{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center;position:relative;aspect-ratio:1;isolation:isolate}
+.tmCycle:before{content:"";position:absolute;inset:16.66%;border:2px solid var(--minor);z-index:-1}
+.tmNode{display:grid;place-items:center;background:var(--pen);color:white;border-radius:50%;font-weight:600;width:clamp(26px,10cqw,38px);aspect-ratio:1}
+#twoMatchPanel b{display:inline-grid;place-items:center;vertical-align:middle;color:white;background:var(--pen);border-radius:4px;width:1.55em;aspect-ratio:1;font:600 14px system-ui}
+#twoMatchPanel :is(.tmCycle,td) button{display:inline-flex;gap:1px;align-items:center;justify-content:center;border:0;border-radius:5px;line-height:1.2;color:var(--ink);background:var(--tint);padding:2px}
+#twoMatchPanel .tmCycle b{width:clamp(15px,6cqw,22px);font-size:clamp(12px,4cqw,14px)}
+#twoMatchPanel :is(.tmCycle,td) button:is([aria-pressed=true],:focus-visible,:hover){outline:2px solid var(--accent);outline-offset:1px}
+#twoMatchMatrix{container-type:inline-size}
+#twoMatchMatrix table{border-spacing:3px;table-layout:fixed;margin:auto;font-size:clamp(12px,5cqw,14px);color:var(--minor)}
+#twoMatchMatrix :is(th,td){padding:0;font-weight:500}
+#twoMatchMatrix td{border-radius:5px;background:var(--side)}
+#twoMatchMatrix td button{width:100%;padding:0;aspect-ratio:1;background:var(--tint)}
+#twoMatchMatrix td b{width:min(9cqw,30px);font-size:clamp(12px,5cqw,14px)}
+#twoMatchMatrix td.tmDiagonal b{border-radius:50%}
+#twoMatchSelected{margin-top:10px;line-height:2.1;background:var(--side);padding:7px;border-radius:7px;text-wrap:balance}
+#twoMatchSelected b{margin:0 1px}
+#twoMatchSelected strong{margin-right:.7em}
+@container (max-width:610px){
+  #twoMatchBody{grid-template-columns:100%;gap:12px;margin:10px 0}
+  #twoMatchCycles{max-width:360px;margin:auto}
+  #twoMatchPanel .vizBar :is(select,button){padding:4px 7px}
+  #twoMatchMatrix table{border-spacing:2px}
+}

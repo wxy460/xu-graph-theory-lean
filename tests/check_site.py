@@ -1400,6 +1400,29 @@ class SiteTests(unittest.TestCase):
                         if hit and hit[0] == j:
                             self.assertEqual(path[path.index(i)-1], lo+3*i+(2 if sign else 3))
 
+    def test_two_match_recoloring(self):
+        case = self.db["twoMatch"]
+        a = case["edges"]
+        self.assertEqual(a, [[max(0, (x ^ y)-1) for y in range(8)] for x in range(8)])
+        pairs = list(itertools.combinations(range(1, 7), 2))
+        self.assertEqual([tuple(c["pair"]) for c in case["cases"]], pairs)
+        for c in case["cases"]:
+            t = c["table"]
+            keep = [d for d in range(1, 7) if d not in c["pair"]]
+            for i in range(8):
+                self.assertEqual(t[i][i], i//2 + 1)
+                self.assertEqual(len(set(t[i])), 8)
+                for j in range(8):
+                    self.assertEqual(t[i][j], t[j][i])
+                    if i == j:
+                        continue
+                    if not a[i][j]:
+                        self.assertEqual(t[i][j], 0)
+                    elif a[i][j] in keep:
+                        self.assertEqual(t[i][j], 5 + keep.index(a[i][j]))
+                    else:
+                        self.assertIn(t[i][j], set(range(1, 5)) - {i//2+1, j//2+1})
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

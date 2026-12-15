@@ -632,3 +632,32 @@ def check_kochol(p):
         "document.getElementById('kwSet')?.value==='1' && document.getElementById('kwCount')?.textContent.startsWith('第 1 组')"
     )
     assert "共 30 组" in p.locator("#kwCount").text_content()
+
+
+def check_two_match(p):
+    visit(p, "text-6.2-rematch")
+    panel=p.locator("#twoMatchPanel")
+    panel.wait_for()
+    assert panel.locator("option").count()==15
+    assert panel.locator("tbody td").count()==64
+    assert panel.locator("[data-tmedge]").count()==8
+    panel.locator("[data-tmmode='1']").click()
+    assert panel.locator("#twoMatchMatrix button").all_text_contents()==["?"]*16
+    for i in range(15):
+        panel.locator("select").select_option(str(i))
+        j=i%8
+        panel.locator(f"[data-tmedge='{j}']").click()
+        assert panel.locator("#twoMatchSelected b").count()==5
+        assert panel.locator(f"[data-tmpick='{j}'][aria-pressed=true]").count()==2
+        assert panel.locator("#twoMatchCycles b").count()==16
+    panel.locator("[data-tmturn='1']").click()
+    assert panel.locator("select").input_value()=="0"
+    panel.locator("[data-tmturn='-1']").click()
+    assert panel.locator("select").input_value()=="14"
+    panel.locator("[data-tmmode='0']").click()
+    assert panel.locator("#twoMatchMatrix b").count()==48
+    panel.locator("[data-tmmode='2']").click()
+    assert panel.locator("#twoMatchMatrix b").count()==56
+    panel.locator("[data-tmpick='7']").first.click()
+    assert panel.locator("[data-tmedge='7'][aria-pressed=true]").count()==1
+    assert "新颜色" in panel.locator("#twoMatchSelected").inner_text()

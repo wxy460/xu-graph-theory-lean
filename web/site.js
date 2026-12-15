@@ -5537,6 +5537,84 @@ function initTourLines(){
   show();
 }
 
+const twoMatchViews=new Map([
+  ["text-6.2-pairlist",1],["text-6.2-fourtotal",0],["text-6.2-rematch",2]
+]);
+function twoMatchPanel(){
+  return '<figure class="viz" id="twoMatchPanel"><div class="vizBar" id="twoMatchPair"></div>'+
+    '<div class="vizBar" id="twoMatchMode"></div><div id="twoMatchBody">'+
+    '<div><div id="twoMatchCycles"></div><div id="twoMatchSelected" aria-live="polite"></div></div>'+
+    '<div id="twoMatchMatrix"></div></div><figcaption id="twoMatchNote"></figcaption></figure>';
+}
+function initTwoMatch(id){
+  const panel=$("twoMatchPanel"),data=db.twoMatch,a=data.edges;
+  const ink=["var(--minor)","#066e60","#b03e27","#3a4eb3","#853897","#916206","#11688e","#a02c62","#437324"];
+  let n=1,mode=twoMatchViews.get(id),which=0;
+  const vertex=x=>"x"+"₁₂₃₄₅₆₇₈"[x];
+  const chip=c=>'<b style="--pen:'+ink[c]+'">'+c+'</b>';
+  const step=(x,c)=>a[x].indexOf(c);
+  const list=(x,y,t)=>[1,2,3,4].filter(c=>c!==t[x][x]&&c!==t[y][y]);
+  const controls=$("twoMatchPair");
+  controls.innerHTML='<strong>K₂(4)</strong>'+pairButton("tmturn",-1,"上一个")+
+    '<select aria-label="选取两个颜色类">'+data.cases.map(({pair},i)=>
+      '<option value="'+i+'">'+pair.join(" 和 ")+'</option>').join("")+'</select>'+
+    pairButton("tmturn",1,"下一个")+'<span></span>';
+  const select=controls.querySelector("select");
+  function draw(){
+    const {pair,table:t}=data.cases[n];
+    select.value=n;
+    controls.querySelector("span").textContent="第 "+(n+1)+" 组，共 "+data.cases.length+" 组";
+    $("twoMatchMode").innerHTML=["原边染色","可选颜色","全染色"].map((s,i)=>pairButton("tmmode",i,s,mode===i)).join("");
+    const done=new Set(),cycles=[],edges=[];
+    for(let s=0;s<8;s++){
+      if(done.has(s))continue;
+      const l=step(s,pair[0]),r=step(s,pair[1]),v=[s,l,step(l,pair[1]),r];
+      const cells=v.map((x,i)=>{
+        done.add(x);
+        const y=v[(i+1)%4],id=edges.push([x,y])-1;
+        const label=mode===1?list(x,y,t):[mode?t[x][y]:a[x][y]];
+        return '<span class="tmNode" style="grid-area:'+["1/1","1/3","3/3","3/1"][i]+
+          ';--pen:'+(mode?ink[t[x][x]]:"var(--minor)")+'">'+vertex(x)+'</span>'+
+          '<button style="grid-area:'+["1/2","2/3","3/2","2/1"][i]+'" data-tmedge="'+id+
+          '" aria-label="'+vertex(x)+vertex(y)+' '+label.join("、")+'" aria-pressed="'+(id===which)+'">'+
+          label.map(chip).join("")+'</button>';
+      });
+      cycles.push('<div class="tmCycle">'+cells.join("")+'</div>');
+    }
+    $("twoMatchCycles").innerHTML=cycles.join("");
+    const [x,y]=edges[which];
+    $("twoMatchSelected").innerHTML='<strong>'+vertex(x)+vertex(y)+'</strong> 原来的颜色 '+chip(a[x][y])+
+      '<br>两端点的颜色 '+chip(t[x][x])+chip(t[y][y])+'　剩下的颜色 '+list(x,y,t).map(chip).join("")+
+      (mode===2?'　新颜色 '+chip(t[x][y]):"");
+    const row=(i,j)=>{
+      const h=edges.findIndex(e=>e.includes(i)&&e.includes(j)&&i!==j);
+      const k=mode===0?a[i][j]:mode===1&&h>=0?0:t[i][j];
+      const mark=k?chip(k):h>=0?"?":"";
+      if(h<0)return '<td class="'+(i===j?"tmDiagonal":"")+'">'+mark+'</td>';
+      return '<td><button data-tmpick="'+h+'" aria-label="'+vertex(i)+vertex(j)+'" aria-pressed="'+(which===h)+'">'+mark+'</button></td>';
+    };
+    $("twoMatchMatrix").innerHTML='<table><thead><tr><th></th>'+a.map((_,j)=>'<th>'+vertex(j)+'</th>').join("")+
+      '</tr></thead><tbody>'+a.map((r,i)=>'<tr><th>'+vertex(i)+'</th>'+r.map((_,j)=>row(i,j)).join("")+'</tr>').join("")+'</tbody></table>';
+    $("twoMatchNote").textContent="图中画出所选两个匹配的 8 条边。点选一条边，查看它的两种可选颜色。"+
+      ["所选两个匹配各有 4 条边。","其余四个匹配依次改用颜色 5 至 8。","表中对角线列出顶点的颜色，其余各格列出相应边的颜色。每行的 7 个颜色编号互不相同。"][mode];
+  }
+  select.onchange=()=>{n=Number(select.value);which=0;draw()};
+  panel.onclick=ev=>{
+    const b=ev.target.closest("button");
+    if(!b)return;
+    const d=b.dataset;
+    if(d.tmturn!==undefined){n=(n+data.cases.length+Number(d.tmturn))%data.cases.length;which=0}
+    else if(d.tmmode!==undefined)mode=Number(d.tmmode);
+    else which=Number(d.tmedge??d.tmpick);
+    draw();
+    if(ev.detail===0){
+      const [key,val]=Object.entries(d)[0];
+      panel.querySelector('[data-'+key+'="'+val+'"]').focus({preventScroll:true});
+    }
+  };
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -9436,6 +9514,7 @@ function renderDetail() {
     (grayLiftViews.has(r.id)?grayLiftPanel():"")+
     (satNetViews.has(r.id)?satNetPanel():"")+
     (tourLinesViews.has(r.id)?tourLinesPanel():"")+
+    (twoMatchViews.has(r.id)?twoMatchPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -9531,6 +9610,7 @@ function renderDetail() {
   if($("grayLiftPanel"))initGrayLift(r.id);
   if($("satNetPanel"))initSatNet(r.id);
   if($("tourLinesPanel"))initTourLines(r.id);
+  if($("twoMatchPanel"))initTwoMatch(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
