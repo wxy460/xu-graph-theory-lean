@@ -249,6 +249,9 @@ import XuGraph.Chapter02.Computation.Assembler
 import XuGraph.Chapter02.Computation.Certificates
 import XuGraph.Chapter02.Computation.Concatenation
 import XuGraph.Chapter02.Computation.Context
+import XuGraph.Chapter02.Computation.CostFormat
+import XuGraph.Chapter02.Computation.CostRoute
+import XuGraph.Chapter02.Computation.Fields
 import XuGraph.Chapter02.Computation.GraphBits
 import XuGraph.Chapter02.Computation.HamiltonCheck
 import XuGraph.Chapter02.Computation.Indexing
@@ -256,7 +259,14 @@ import XuGraph.Chapter02.Computation.Language
 import XuGraph.Chapter02.Computation.Machine
 import XuGraph.Chapter02.Computation.MatrixBits
 import XuGraph.Chapter02.Computation.Routines
+import XuGraph.Chapter02.Computation.SteinerCheck
+import XuGraph.Chapter02.Computation.SteinerFormat
+import XuGraph.Chapter02.Computation.SteinerOrder
 import XuGraph.Chapter02.Computation.Tests
+import XuGraph.Chapter02.Computation.TourCheck
+import XuGraph.Chapter02.Computation.TourReduction
+import XuGraph.Chapter02.Computation.TreeBounds
+import XuGraph.Chapter02.Computation.TreeSequence
 import XuGraph.Chapter02.Computation.VisitOrder
 import XuGraph.Chapter02.Computation.WordTests
 import XuGraph.Chapter02.Computation.Words
