@@ -4325,6 +4325,70 @@ function initDistNet(id){
   draw();
 }
 
+const polyaViews=new Map(["polya","weighted","fixedpaint","graphink","graphedges","fourpairs","fourclasses"]
+  .map(key=>["text-7.4-"+key,1]));
+function polyaPanel(){
+  return '<figure class="viz" id="polyaPanel"><div id="pyTop" class="vizBar">'+
+    '<b>四阶简单图</b><label>顶点置换　<select id="pyPick"></select></label>'+
+    '<button>上一个</button><button>下一个</button></div>'+
+    '<div id="pyKey"></div><div id="pyCycles" class="vizBar"></div>'+
+    '<div id="pyGraphs"></div><div class="vizBar" id="pyBottom">'+
+    '<button>上一张</button><span id="pyPos" aria-live="polite"></span><button>下一张</button></div>'+
+    '<div id="pySum"></div><figcaption>选取一个轮换，将其中的点对全部连边或全部去边。'+
+    '每个点对用两个顶点的编号表示。不动点也算一个轮换。</figcaption></figure>';
+}
+function initPolya(){
+  const {rows,ends}=db.polya, pick=$("pyPick"), bar=$("pyCycles"),
+    top=$("pyTop").querySelectorAll("button"), bottom=$("pyBottom").querySelectorAll("button"),
+    pts=[[30,28],[158,28],[158,156],[30,156]],
+    ink=["#26776c","#8b5caa","#b44728","#376db6","#996313","#bd407d"];
+  let i=1,mask=5,orbits,active;
+  pick.innerHTML=rows.map((r,j)=>'<option value="'+j+'">'+(j+1)+'　'+r.permutation.join(" ")+'</option>').join("");
+  function update(){
+    const r=rows[i], selected=ends.map((_,e)=>e).filter(e=>mask&(1<<active.indexOf(r.roots[e])));
+    [...bar.children].forEach((b,j)=>b.setAttribute("aria-pressed",String(!!(mask&(1<<j)))));
+    $("pyPos").textContent="第 "+(mask+1)+" 张，共 "+r.fixed+" 张";
+    $("pyGraphs").innerHTML=["顶点置换前","顶点置换后"].map((title,k)=>{
+      const f=v=>k?r.permutation[v]:v;
+      return '<section><div>'+title+'</div><svg viewBox="0 0 188 184" role="img" aria-label="'+
+        title+'　'+selected.map(e=>ends[e].map(f).join("")).join("、")+'">'+selected.map(e=>{
+          const [a,b]=ends[e].map(v=>pts[f(v)]);
+          return '<path d="M'+a+' L'+b+'" stroke="'+ink[e]+'"/>';
+        }).join("")+pts.map((p,v)=>'<g transform="translate('+p+')"><circle r="16"/><text y="5">'+v+
+          '</text></g>').join("")+'</svg></section>';
+    }).join("");
+    $("pySum").innerHTML='边数　'+selected.length+'　　不变的图　2<sup>'+active.length+'</sup> = '+r.fixed+
+      '<br>图的同构类数　(64 + 9 × 16 + 14 × 4) / 24 = <b>11</b>';
+  }
+  function draw(j){
+    i=(j+rows.length)%rows.length;
+    pick.value=String(i);
+    const r=rows[i];
+    active=[...new Set(r.roots)];
+    orbits=active.map(a=>{
+      const list=[a];
+      for(let e=r.action[a];e!==a;e=r.action[e])list.push(e);
+      return list;
+    });
+    mask%=r.fixed;
+    $("pyKey").textContent="0 1 2 3　→　"+r.permutation.join(" ")+"　　轮换数　"+active.length;
+    bar.innerHTML=orbits.map((es,j)=>'<button data-py="'+j+'">('+es.map(e=>ends[e].join("")).join(" ")+')</button>').join("");
+    update();
+  }
+  pick.onchange=()=>draw(+pick.value);
+  top[0].onclick=()=>draw(i-1);
+  top[1].onclick=()=>draw(i+1);
+  bar.onclick=event=>{
+    const b=event.target.closest("[data-py]");
+    if(b){mask^=1<<Number(b.dataset.py);update();}
+  };
+  bottom.forEach((b,j)=>b.onclick=()=>{
+    mask=(mask+(j?1:-1)+rows[i].fixed)%rows[i].fixed;
+    update();
+  });
+  draw(i);
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -8210,6 +8274,7 @@ function renderDetail() {
     (cliqueNetViews.has(r.id)?cliqueNetPanel():"")+
     (lexNetViews.has(r.id)?lexNetPanel():"")+
     (distNetViews.has(r.id)?distNetPanel():"")+
+    (polyaViews.has(r.id)?polyaPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -8291,6 +8356,7 @@ function renderDetail() {
   if($("cliqueNetPanel"))initCliqueNet(r.id);
   if($("lexNetPanel"))initLexNet(r.id);
   if($("distNetPanel"))initDistNet(r.id);
+  if($("polyaPanel"))initPolya(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

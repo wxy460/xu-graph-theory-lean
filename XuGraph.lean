@@ -1387,6 +1387,11 @@ import XuGraph.Chapter07.PetersenGroup
 import XuGraph.Chapter07.PetersenTable
 import XuGraph.Chapter07.PointGroup
 import XuGraph.Chapter07.PointOrbits
+import XuGraph.Chapter07.PolyaColor
+import XuGraph.Chapter07.PolyaCount
+import XuGraph.Chapter07.PolyaEdges
+import XuGraph.Chapter07.PolyaFour
+import XuGraph.Chapter07.PolyaOrbits
 import XuGraph.Chapter07.PrintedFragments
 import XuGraph.Chapter07.PrismHamilton
 import XuGraph.Chapter07.PrismTables

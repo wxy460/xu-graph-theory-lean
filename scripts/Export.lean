@@ -1007,6 +1007,16 @@ def lexNetData : Json := toJson Xu.LexProduct.Example.matrix
 open Xu.UGraph in
 def distNetData : Json := toJson [DistanceTable.table Shrikhande.linked, DistanceTable.table Rook.linked]
 
+open Xu.Polya.Four in
+def polyaData : Json :=
+  let s := List.finRange 6
+  Json.mkObj [("ends",toJson (s.map fun e => ((ends e).1.val,(ends e).2.val))),
+    ("rows",toJson ((List.finRange 24).map fun i =>
+      Json.mkObj [("permutation",toJson ((List.finRange 4).map fun x => (perm i x).val)),
+        ("action",toJson (s.map fun e => (move i e).val)),
+        ("roots",toJson (s.map fun e => (root i e).val)),
+        ("fixed",toJson (2 ^ cycles i))]))]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1228,6 +1238,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/cliqueNet.json") cliqueNetData.compress
   IO.FS.writeFile (dir ++ "/lexNet.json") lexNetData.compress
   IO.FS.writeFile (dir ++ "/distNet.json") distNetData.compress
+  IO.FS.writeFile (dir ++ "/polya.json") polyaData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

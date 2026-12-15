@@ -878,6 +878,37 @@ class SiteTests(unittest.TestCase):
                 a, b = [t for t in range(16) if d[0][t] == d[t][y] == 1]
                 self.assertEqual(d[a][b], 1 if not g and y == 6 else 2)
 
+    def test_polya_on_four_vertices(self):
+        from itertools import combinations, permutations
+        data = self.db["polya"]
+        pairs = list(combinations(range(4), 2))
+        self.assertEqual(data["ends"], [list(e) for e in pairs])
+        self.assertEqual(len(data["rows"]), 24)
+        self.assertEqual({tuple(r["permutation"]) for r in data["rows"]}, set(permutations(range(4))))
+        images = [[] for _ in range(64)]
+        total = 0
+        for row in data["rows"]:
+            p = row["permutation"]
+            move = [pairs.index(tuple(sorted((p[a], p[b])))) for a, b in pairs]
+            self.assertEqual(row["action"], move)
+            for e in range(6):
+                orbit = [e]
+                while move[orbit[-1]] not in orbit:
+                    orbit.append(move[orbit[-1]])
+                self.assertEqual(row["roots"][e], min(orbit))
+            fixed = 0
+            for x in range(64):
+                y = sum(1 << move[e] for e in range(6) if x & (1 << e))
+                images[x].append(y)
+                fixed += x == y
+            self.assertEqual(fixed, row["fixed"])
+            total += fixed
+        self.assertEqual(total, 264)
+        reps = {min(orbit) for orbit in images}
+        self.assertEqual(len(reps), 11)
+        self.assertEqual([sum(x.bit_count() == i for x in reps) for i in range(7)],
+                         [1, 1, 2, 3, 2, 1, 1])
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]
