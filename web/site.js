@@ -5974,7 +5974,9 @@ const bandsViews=new Map([
   ["text-4.7-table42",9],["text-4.7-levelproject",9],["text-4.7-levelmatch",9],
   ["text-4.7-levelposes",9],["text-4.7-levelcompare",10],["text-4.7-levelnine",9],
   ["text-4.7-leveltwonine",9],["text-4.7-levelten",10],["text-4.7-levelsix",10],
-  ["text-4.7-leveljoin",9],["text-4.7-levelsquare",10]
+  ["text-4.7-leveljoin",9],["text-4.7-levelsquare",10],
+  ["text-4.7-levelsteps",11],["text-4.7-levelparts",11],["text-4.7-levelpairs",11],
+  ["text-4.7-leveleleven",11],["text-4.7-leveltwentytwo",11],["text-4.7-leveltwelve",11]
 ]);
 function bandsPanel(){
   return '<figure class="viz" id="bandsPanel"><div id="bdSize" class="vizBar"></div>'+
@@ -7731,7 +7733,7 @@ function tileTable(id){
   const rows=db.flows.tiling.counts[id.endsWith("42")?0:1];
   return '<figure class="viz tileCounts"><div><table>'+["阶数","数目"].map((s,i)=>
     '<tr><th scope="row">'+s+'</th>'+rows.map(v=>'<td>'+v[i]+'</td>').join("")+'</tr>').join("")+
-    '</table></div><figcaption>'+(id.endsWith('42')?'按相似关系计数。9、10 阶已核验，11 至 18 阶按教材列出，仍待核验。':'按教材表格列出，未核验计数。')+'</figcaption></figure>';
+    '</table></div><figcaption>'+(id.endsWith('42')?'按相似关系计数。9 至 11 阶已核验，12 至 18 阶按教材列出，仍待核验。':'按教材表格列出，未核验计数。')+'</figcaption></figure>';
 }
 function tilePanel(){
   const labels=["图 4.29 · 33 × 32","图 4.30 · 112 × 112","图 4.31(a) · 69 × 61","Sprague · 55 阶",

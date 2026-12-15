@@ -783,6 +783,7 @@ import XuGraph.Chapter04.DistanceLayers
 import XuGraph.Chapter04.EdgeConnectivity
 import XuGraph.Chapter04.EdgeDisjointTrees
 import XuGraph.Chapter04.EdgeMenger
+import XuGraph.Chapter04.ElevenRectangles
 import XuGraph.Chapter04.EndlessAugments
 import XuGraph.Chapter04.EntranceExamples
 import XuGraph.Chapter04.EulerMenger
@@ -800,6 +801,7 @@ import XuGraph.Chapter04.Figure412
 import XuGraph.Chapter04.Figure43
 import XuGraph.Chapter04.Figure432
 import XuGraph.Chapter04.FinitePhases
+import XuGraph.Chapter04.FirstThree
 import XuGraph.Chapter04.FleuryCuts
 import XuGraph.Chapter04.FleuryExample
 import XuGraph.Chapter04.FleurySearch
@@ -835,6 +837,7 @@ import XuGraph.Chapter04.LevelBound
 import XuGraph.Chapter04.LevelBoundary
 import XuGraph.Chapter04.LevelBudget
 import XuGraph.Chapter04.LevelChecks
+import XuGraph.Chapter04.LevelEleven
 import XuGraph.Chapter04.LevelEnergy
 import XuGraph.Chapter04.LevelMatch
 import XuGraph.Chapter04.LevelNine
@@ -842,6 +845,7 @@ import XuGraph.Chapter04.LevelProfiles
 import XuGraph.Chapter04.LevelProjection
 import XuGraph.Chapter04.LevelScaling
 import XuGraph.Chapter04.LevelSearch
+import XuGraph.Chapter04.LevelSections
 import XuGraph.Chapter04.LevelSolutions
 import XuGraph.Chapter04.LevelTen
 import XuGraph.Chapter04.LevelWiring
@@ -949,6 +953,7 @@ import XuGraph.Chapter04.TileIntervals
 import XuGraph.Chapter04.TileLines
 import XuGraph.Chapter04.TilePanels
 import XuGraph.Chapter04.TileScales
+import XuGraph.Chapter04.TileSections
 import XuGraph.Chapter04.TileSeparation
 import XuGraph.Chapter04.TileSeparators
 import XuGraph.Chapter04.TileSimilarity

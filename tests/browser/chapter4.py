@@ -443,7 +443,7 @@ def check_bands(p):
     visit(p, "text-4.7-leveljoin")
     panel=p.locator("#bandsPanel")
     panel.wait_for()
-    for n,k,a,z in [(9,2,8,16),(10,6,34,48)]:
+    for n,k,a,z in [(9,2,8,16),(10,6,34,48),(11,22,154,176)]:
         panel.locator(f"[data-bdn='{n}']").click()
         assert panel.locator("#bdForm option").count()==k
         assert panel.locator("#bdY option").count()==a
@@ -472,6 +472,6 @@ def check_bands(p):
         assert before==panel.locator("#bdStep").inner_text()
     panel.locator("#bdY").select_option("12")
     assert "没有相配的横坐标表" in panel.locator("#bdFits").inner_text()
-    assert panel.locator("rect.bdPad").count()==10
+    assert panel.locator("rect.bdPad").count()==11
     panel.locator("[data-bdreset]").click()
     assert panel.locator("rect.bdPad").count()==0

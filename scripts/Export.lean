@@ -1179,7 +1179,8 @@ def bandsOrder {n m : Nat} (c : List Bands) (ts : Fin m → Template n) : Json :
 open Xu.Tiling in
 def bandsData : Json := toJson [
   bandsOrder Nine.candidates Nine.examples,
-  bandsOrder Ten.candidates Ten.examples]
+  bandsOrder Ten.candidates Ten.examples,
+  bandsOrder Eleven.candidates Eleven.examples]
 
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=

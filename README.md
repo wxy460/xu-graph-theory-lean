@@ -31,7 +31,7 @@
 
 ## 第 4.7 节的方化矩形
 
-[表 4.2](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-table42) 中的前两项已用 Lean 证明。把同一高度的水平剖分线归为一个顶点，逐点列出所有可能的出弧。流量守恒方程给出小正方形的纵坐标和边长，交换横纵坐标后再求横坐标。由于边长互不相同，可按边长将两张表逐行配对。对照页可以[逐一查看](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-leveljoin)各组坐标和相应的剖分。
+[表 4.2](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-table42) 中的前三项已用 Lean 证明。把同一高度的水平剖分线归为一个顶点，逐点列出所有可能的出弧。流量守恒方程给出小正方形的纵坐标和边长，交换横纵坐标后再求横坐标。由于边长互不相同，可按边长将两张表逐行配对。对 11 阶剖分，按前几行的出弧分组，分批核验各组整数解。对照页可以[逐一查看](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-leveljoin)各组坐标和相应的剖分。
 
 [习题 4.7.3](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-4.7.3) 给出了 Dehn 定理的证明。习题后的括注还提到 Sprague 定理。点击[完美方化的充要条件](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-sprague)，可以逐步查看证明中用到的拼接。图中每个小正方形都可点选，也可以按边长从小到大依次查看。
 

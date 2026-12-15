@@ -1560,8 +1560,8 @@ class SiteTests(unittest.TestCase):
 
     def test_squared_rectangle_projections(self):
         orders = self.db["bands"]
-        self.assertEqual([q["n"] for q in orders], [9,10])
-        for row, counts in zip(orders, [(2,8,16,8),(6,34,48,24)]):
+        self.assertEqual([q["n"] for q in orders], [9,10,11])
+        for row, counts in zip(orders, [(2,8,16,8),(6,34,48,24),(22,154,176,88)]):
             n, forms, profiles, pairs = [row[k] for k in ("n","forms","profiles","pairs")]
             self.assertEqual((len(forms),len(profiles),len(pairs),len({p["rows"] for p in pairs})), counts)
             for p in profiles:
