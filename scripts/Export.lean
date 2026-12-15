@@ -1046,6 +1046,15 @@ def triFlowData : Json :=
         ("beta",toJson (vs.map (level k r))),("start",toJson (edges.map (before r))),
         ("lift",toJson (if ∀ i : Fin 3, level k r i = 0 then edges.map (after r) else []))]))])
 
+open Xu.Kochol.Display in
+def kwFlowData : Json :=
+  let vs := List.finRange 5
+  toJson (Xu.Kochol.Display.rows.map fun r => Json.mkObj [
+    ("pair",toJson (vs.map fun i => [(r i).1.val,(r i).2.val])),
+    ("sum",toJson (vs.map fun i => (step r i).val)),
+    ("spoke",toJson (vs.map fun i => (spoke r i).val)),
+    ("ok",toJson (vs.map (suited r)))])
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1271,6 +1280,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/hsNet.json") hsNetData.compress
   IO.FS.writeFile (dir ++ "/dsNet.json") dsNetData.compress
   IO.FS.writeFile (dir ++ "/triFlow.json") triFlowData.compress
+  IO.FS.writeFile (dir ++ "/kwFlow.json") kwFlowData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

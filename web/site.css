@@ -2081,3 +2081,20 @@
 #tfPos{margin-top:4px}
 #tfPos label,#tfResidues label{white-space:nowrap}
 @container (min-width:626px){#tfWork{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)}}
+
+#kwFlowPanel{text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+#kwWork{display:grid;align-items:center;gap:10px;margin:5px auto}
+#kwDrawing,#kwInfo{min-width:0}
+#kwDrawing svg{display:block;margin:auto;width:100%;max-width:395px}
+#kwDrawing text{font:600 22px/1 var(--mono);text-anchor:middle;dominant-baseline:central}
+#kwTable table{width:100%;margin:10px auto;border-collapse:collapse;max-width:320px}
+#kwTable :is(th,td){text-align:center;padding:5px 2px;border-bottom:1px solid var(--border)}
+#kwTable td{font-family:var(--mono)}
+#kwTable tr[data-kw]{cursor:pointer}
+#kwTable .kwOn,#kwTable tr[data-kw]:hover{background:var(--tint)}
+#kwGood button{min-width:33px}
+#kwWhy{max-width:310px;margin:6px auto;min-height:3.5em}
+@container(min-width:650px){#kwWork{grid-template-columns:1.1fr 1fr}}
+#kwTable tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@container(max-width:465px){#kwSet{flex-basis:95%;max-width:260px}}
+@container(max-width:335px){#kwTable th{font-size:12px}}

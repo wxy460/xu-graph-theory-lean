@@ -47,6 +47,8 @@
 
 第 284 页的[6 边连通图有全非零 3 流](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-6.4-sixedge)采用 L. M. Lovász、Carsten Thomassen、Yezhou Wu 和 Cun-Quan Zhang 的论文 [Nowhere-zero 3-flows and modulo k-orientations](https://doi.org/10.1016/j.jctb.2013.06.003) 中定理 3.1 在 k=3 时的证明。项目用模 6 的剩余类记录边割的奇偶性和各点的模 3 净流出量。另给出两个三顶点重图，逐组核对模 3 流及其整数流提升。猜想 6.4.3 中一般的 4 边连通情形仍只列陈述。
 
+第 284 页引述的 [Kochol 定理](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-6.4-kochol)说明，3 流猜想与只考虑 5 边连通图的命题等价。原论文为 Martin Kochol 的 [An Equivalent Version of the 3-Flow Conjecture](https://doi.org/10.1006/jctb.2001.2054)。这里用五个副本和中心组成的图证明五条边的定向延拓结论，再用三个边割确定四度点处可以采用的配对。对照页可查看[一个 6 阶重图的全部 100 个全非零模 3 流](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-6.4-ktable)。
+
 [习题 6.4.7](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-6.4.7) 在第 284 页印为 6.3.7。证明参考 Matt DeVos、Jessica McDonald 和 Kathryn Nurse 的论文 [Another proof of Seymour’s 6-flow theorem](https://arxiv.org/pdf/2302.08625) 中的定理 2。项目按边数归纳，允许图不连通。在每个连通分支中，若仅有一个指定顶点，则要求该点模 3 的净流出量为 0。证明用到第 4.2 节的边形式 Menger 定理和第 6.4 节的模 k 流提升定理。
 
 ## 第 7.3 节的点可迁非 Cayley 图

@@ -4836,6 +4836,75 @@ function initTriFlow(id){
   setup();
 }
 
+const kwFlowViews=new Map([
+  ["text-6.4-kochol",0],["text-6.4-kcopy",0],["text-6.4-kwidth",0],["text-6.4-kodd",1],
+  ["text-6.4-kextend",1],["text-6.4-ktable",0]
+]);
+function kwFlowPanel(){
+  return '<figure id="kwFlowPanel" class="viz">'+
+    '<div class="vizBar"><select id="kwSet" aria-label="模 3 流">'+
+    '<option value="0">所有全非零模 3 流</option><option value="1">只看五对重边的流量和</option></select>'+
+    '<button id="kwPrev">上一组</button><span id="kwCount"></span><button id="kwNext">下一组</button></div>'+
+    '<div id="kwWork"><div id="kwDrawing"></div><div id="kwInfo">'+
+    '<div id="kwTable"></div><div class="vizBar" id="kwGood"></div><p aria-live="polite" id="kwWhy"></p>'+
+    '</div></div><figcaption id="kwGuide"></figcaption></figure>';
+}
+function initKwFlow(id){
+  const all=db.kwFlow,unique=[...new Map(all.map(r=>[r.sum.join(),r])).values()],
+    points=Array.from({length:5},(_,i)=>{const a=2*Math.PI*i/5;
+      return [210+154*Math.sin(a),210-154*Math.cos(a)]}),mode=$("kwSet");
+  mode.value=kwFlowViews.get(id);
+  let list=+mode.value?unique:all,at=0,v=0;
+  function show(first=false){
+    const r=list[at];
+    if(first)v=r.ok.indexOf(true);
+    $("kwCount").textContent="第 "+(at+1)+" 组，共 "+list.length+" 组";
+    let edges="",marks="";
+    function edge(i,j,s,curve){
+      const [x,y]=points[i],[u,w]=j<0?[210,210]:points[j],dx=u-x,dy=w-y,l=Math.hypot(dx,dy),
+        tx=(x+u)/2+curve*dy/l,ty=(y+w)/2-curve*dx/l,angle=Math.atan2(dy,dx)*180/Math.PI+(s===1?0:180),
+        hot=i===v||j===v,col=hot?(r.ok[v]?"var(--accent)":"var(--warn)"):"var(--minor)";
+      edges+='<g stroke="'+col+'" opacity="'+(hot?1:.68)+'">'+
+        '<path d="M'+x+' '+y+' Q'+((x+u)/2+2*curve*dy/l)+' '+((y+w)/2-2*curve*dx/l)+' '+u+' '+w+
+        '" fill="none" stroke-width="'+(hot?4:2)+'"/><polygon points="10,0 -7,-7 -7,7" transform="translate('+
+        tx+' '+ty+') rotate('+angle+')" fill="'+col+'"/></g>';
+    }
+    points.forEach(([x,y],i)=>{
+      const j=(i+1)%5,angle=(i+.5)*2*Math.PI/5;
+      edge(i,j,r.pair[i][0],20);edge(i,j,r.pair[i][1],-20);edge(i,-1,r.spoke[i],0);
+      marks+='<g transform="translate('+(210+182*Math.sin(angle))+' '+(210-182*Math.cos(angle))+')">'+
+        '<rect x="-17" y="-15" width="34" height="30" rx="6" fill="var(--tint)"/>'+
+        '<text fill="var(--ink)">'+r.sum[i]+'</text></g>';
+      marks+='<g data-kw="'+i+'" transform="translate('+x+' '+y+')" style="cursor:pointer">'+
+        '<circle r="22" stroke="var(--ink)" stroke-width="2" fill="'+(i===v?"var(--ink)":"var(--surface)")+'"/>'+
+        '<text fill="'+(i===v?"var(--surface)":"var(--ink)")+'">'+i+'</text></g>';
+    });
+    $("kwDrawing").innerHTML='<svg viewBox="0 12 420 406" role="img" aria-label="五个副本与中心">'+edges+marks+
+      '<circle cx="210" cy="210" r="23" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>'+
+      '<text x="210" y="210" fill="var(--ink)">z</text></svg>';
+    $("kwTable").innerHTML='<table><thead><tr><th>顶点</th><th>前一对流量和</th><th>后一对流量和</th><th>mᵢ</th></tr></thead><tbody>'+
+      points.map((_,i)=>'<tr tabindex="0" data-kw="'+i+'" class="'+(i===v?"kwOn":"")+'"><td>'+i+'</td><td>'+r.sum[(i+4)%5]+
+        '</td><td>'+r.sum[i]+'</td><td>'+r.spoke[i]+'</td></tr>').join("")+'</tbody></table>';
+    $("kwGood").innerHTML='符合条件的副本 '+r.ok.map((ok,i)=>ok?
+      '<button data-kw="'+i+'" aria-pressed="'+(v===i)+'">'+i+'</button>':"").join("");
+    $("kwWhy").textContent="顶点 "+v+"　"+(r.ok[v]?(r.spoke[v]===1?
+      "四条边都指向这个副本，另一条边指向中心。":"四条边都从这个副本出发，另一条边来自中心。"):
+      "有一对重边的流量之和为 0。");
+    $("kwGuide").textContent="点选圈上的顶点，查看与它关联的五条边。箭头表示流向。外侧数字为两条重边的流量之和，顺时针为正。mᵢ 表示从顶点 i 到中心 z 的流量。各数均按模 3 计算。"+(+mode.value?"每组只画一种取值。":"");
+  }
+  $("kwWork").onclick=e=>{const t=e.target.closest("[data-kw]");if(!t)return;
+    v=+t.dataset.kw;show();if(t.tagName==="BUTTON")$("kwGood").querySelector('[aria-pressed="true"]')?.focus({preventScroll:true})};
+  $("kwTable").onkeydown=e=>{
+    if(!["Enter"," "].includes(e.key))return;
+    e.preventDefault();e.target.click();$("kwTable").querySelector("tr.kwOn")?.focus({preventScroll:true});
+  };
+  $("kwPrev").onclick=()=>{at=(at+list.length-1)%list.length;show(true)};
+  $("kwNext").onclick=()=>{at=(at+1)%list.length;show(true)};
+  mode.onchange=()=>{const cur=list[at];list=+mode.value?unique:all;
+    at=+mode.value?unique.findIndex(r=>r.sum.join()===cur.sum.join()):all.indexOf(cur);show()};
+  show(true);
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -8726,6 +8795,7 @@ function renderDetail() {
     (dsNetViews.has(r.id)?dsNetPanel():"")+
     (mooreChartViews.has(r.id)?mooreChartPanel():"")+
     (triFlowViews.has(r.id)?triFlowPanel():"")+
+    (kwFlowViews.has(r.id)?kwFlowPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -8812,6 +8882,7 @@ function renderDetail() {
   if($("dsNetPanel"))initDsNet(r.id);
   if($("mooreChartPanel"))initMooreChart(r.id);
   if($("triFlowPanel"))initTriFlow(r.id);
+  if($("kwFlowPanel"))initKwFlow(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

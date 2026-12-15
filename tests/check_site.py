@@ -1095,6 +1095,37 @@ class SiteTests(unittest.TestCase):
                         self.assertIn(abs(b), (1, 2))
                         self.assertEqual(a % 3, b % 3)
 
+    def test_kwFlow_extensions(self):
+        by_id = {r["id"]: r for r in self.db["targets"]}
+        self.assertEqual(by_id["conj-6.4.3"]["state"], "stated")
+        for suffix in ("kochol", "kwidth", "kodd", "kextend", "kbits", "kpair", "kroot", "ktable"):
+            self.assertEqual(by_id["text-6.4-" + suffix]["state"], "proved")
+        vertices = range(5)
+        choices = list(itertools.product((1, 2), repeat=2))
+        def legal(p):
+            return all((sum(p[i]) - sum(p[i - 1])) % 3 for i in vertices)
+        valid = {p for p in itertools.product(choices, repeat=5) if legal(p)}
+        rows = self.db["kwFlow"]
+        self.assertEqual(len(rows), 100)
+        self.assertEqual({tuple(map(tuple, r["pair"])) for r in rows}, valid)
+        self.assertEqual(len({tuple(r["sum"]) for r in rows}), 30)
+        for r in rows:
+            pairs = r["pair"]
+            sums = [sum(p) % 3 for p in pairs]
+            self.assertEqual(sums, r["sum"])
+            self.assertEqual(r["spoke"], [(sums[i - 1] - sums[i]) % 3 for i in vertices])
+            self.assertEqual(sum(r["spoke"]) % 3, 0)
+            self.assertEqual(r["ok"], [bool(sums[i - 1] and sums[i]) for i in vertices])
+            self.assertTrue(any(r["ok"]))
+            for i in vertices:
+                if r["ok"][i]:
+                    m = r["spoke"][i]
+                    self.assertEqual(pairs[i], [3 - m, 3 - m])
+                    self.assertEqual(pairs[i - 1], [m, m])
+        edges = [(i, 5) for i in vertices] + 2 * [(i, (i + 1) % 5) for i in vertices]
+        sizes = [sum((mask >> u ^ mask >> v) & 1 for u, v in edges) for mask in range(1, 32)]
+        self.assertEqual(min(sizes), 5)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]
