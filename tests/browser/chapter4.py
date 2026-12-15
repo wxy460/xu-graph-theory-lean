@@ -548,3 +548,33 @@ def check_square(p):
     visit(p, "text-4.7-squarepair")
     panel.locator("[data-sqpage='1']").wait_for()
     assert panel.locator(".sqMoved").count()==16
+
+
+def check_all_ten(p):
+    visit(p, "text-4.7-levelfourteen")
+    panel=p.locator("#allTenPanel")
+    panel.wait_for()
+    assert panel.locator("[data-atnumber]").count()==14
+    assert "247656/" in panel.locator("#atPages").inner_text()
+    panel.locator("[data-atfilter='1']").click()
+    assert panel.locator("[data-atnumber]").count()==6
+    assert panel.locator("[data-atpair]").count()==0
+    panel.locator("[data-atstep='-1']").click()
+    assert "130 × 79" in panel.locator("#atPages").inner_text()
+    panel.locator("[data-atfilter='2']").click()
+    assert panel.locator("[data-atnumber]").count()==8
+    assert "33 × 32" in panel.locator("#atPages").inner_text()
+    panel.locator("[data-atpair]").click()
+    assert panel.locator(".atOutline").count()==2
+    assert "189206/" in panel.locator("#atPages").inner_text()
+    assert "153110/" in panel.locator("#atPages").inner_text()
+    panel.locator("[data-atpage='1'] [data-attile='1']").focus()
+    p.keyboard.press("Enter")
+    assert panel.locator("[data-attile='1'][aria-pressed='true']").count()==2
+    assert "(8, 9)" in panel.locator("#atPages").inner_text()
+    assert "(24, 9)" in panel.locator("#atPages").inner_text()
+    panel.locator("[data-atnumber='11']").click()
+    assert "130 × 69" in panel.locator("#atPages").inner_text()
+    panel.locator("[data-atpair]").click()
+    panel.locator("[data-atside='69']").click()
+    assert "单独接上" in panel.locator("#atResult").inner_text()

@@ -6303,6 +6303,78 @@ function initSquare(id){
   draw();
 }
 
+const allTenViews=new Map([
+  ["text-4.7-levelfourteen",0],["text-4.7-levelallten",0],
+  ["text-4.7-levelwhich",2],["text-4.7-levelliteral",2],["text-4.7-levelsquarepart",2]
+]);
+function allTenPanel(){
+  return '<figure class="viz" id="allTenPanel"><div class="vizBar" id="atFilter"></div>'+
+    '<div id="atForm" class="vizBar"></div><div id="atNav" class="vizBar"></div>'+
+    '<div id="atPages"></div><div class="vizBar" id="atSizes"></div>'+
+    '<div id="atResult" aria-live="polite"></div><figcaption id="atHint"></figcaption></figure>';
+}
+function initAllTen(id){
+  const panel=$("allTenPanel"),forms=db.tenCases.forms;
+  const compound=f=>f.tiles.some(([x,y,s])=>x+s===f.w&&s===f.h&&y===0);
+  const groups=[forms.map((_,i)=>i),[],[]];
+  forms.forEach((f,i)=>groups[compound(f)?2:1].push(i));
+  const partner=i=>forms.findIndex((g,j)=>i!==j&&g.w===forms[i].w&&g.h===forms[i].h);
+  const sizes=i=>forms[i].tiles.map(t=>t[2]).sort((a,b)=>a-b);
+  let mode=allTenViews.get(id),n=groups[mode][0],compare=id==="text-4.7-levelliteral",s=sizes(n)[0];
+  function page(i){
+    const f=forms[i],w=f.w,h=f.h,part=compound(f);
+    const m=f.tiles.reduce((u,[x,y,d])=>u+d*((2*x+d-w)**2+(2*y+d-h)**2),0);
+    const [l,t]=f.tiles.find(a=>a[2]===s);
+    const tags=f.tiles.map(([x,y,d])=>{
+      const v=Math.min(w/24,d*.55);
+      return '<g data-attile="'+d+'" tabindex="0" role="button" aria-label="边长 '+d+'" aria-pressed="'+(d===s)+'">'+
+        '<rect x="'+x+'" y="'+y+'" width="'+d+'" height="'+d+'"/>'+
+        (d*26>=w?'<text x="'+(x+d/2)+'" y="'+(y+d/2)+'" font-size="'+v+'">'+d+'</text>':'')+'</g>';
+    }).join("");
+    const mark=s*20<w?'<circle class="atMark" cx="'+(l+s/2)+'" cy="'+(t+s/2)+'" r="'+(w/32)+'"/>':'';
+    const box=part?'<rect class="atOutline" x="0" y="0" width="'+(w-h)+'" height="'+h+'"/>':'';
+    return '<div data-atpage="'+i+'"><b>序号 '+(i+1)+'　'+(part?'复合':'简单')+'</b>　外框 '+w+' × '+h+
+      '<svg viewBox="-1 -1 '+(w+2)+' '+(h+2)+'" aria-label="10 阶完美矩形 '+(i+1)+'">'+tags+box+mark+
+      '</svg><div>边长 '+s+'　左上角 ('+l+', '+t+')</div>'+
+      '<div>'+(part?'较小的矩形 '+(w-h)+' × '+h:'不含较小的方化矩形')+'</div>'+
+      '<div>M/(W+H)³ = '+m+'/'+(w+h)**3+'</div></div>';
+  }
+  function draw(){
+    const list=groups[mode],other=partner(n),show=compare&&other!==-1;
+    $("atFilter").innerHTML=["全部","简单","复合"].map((l,i)=>
+      pairButton("atfilter",i,l+" "+groups[i].length+" 个",mode===i)).join("");
+    $("atForm").innerHTML=list.map(i=>pairButton("atnumber",i,i+1,n===i)).join("");
+    $("atNav").innerHTML=pairButton("atstep",-1,"上一个")+pairButton("atstep",1,"下一个")+
+      (other<0?'':pairButton("atpair",1,show?"只看一个":"比较同一外框的两个剖分",show));
+    $("atPages").classList.toggle("atDouble",show);
+    $("atPages").innerHTML=page(n)+(show?page(other):"");
+    $("atSizes").innerHTML='边长　'+sizes(n).map(v=>pairButton("atside",v,v,s===v)).join("");
+    $("atResult").textContent=show?'这两个剖分的外框和各小正方形的边长相同，但相似不变量不同。':
+      (other<0?'':(s===forms[n].h?'单独接上的正方形。':'虚线框内的 9 个小正方形恰好拼成一个矩形。'));
+    $("atHint").textContent="点选小正方形或下方的边长，查看它的位置。坐标原点为外框的左上角。";
+  }
+  panel.addEventListener("keydown",e=>{
+    const g=e.target.closest("[data-attile]");
+    if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();g.dispatchEvent(new MouseEvent("click",{bubbles:true}));}
+  });
+  panel.addEventListener("click",e=>{
+    const g=e.target.closest("button,[data-attile]");
+    if(!g)return;
+    const key=Object.keys(g.dataset)[0],v=Number(g.dataset[key]),list=groups[mode],p=g.closest("[data-atpage]");
+    if(key==="atfilter"){mode=v;n=groups[v][0];compare=false;}
+    else if(key==="atnumber")n=v;
+    else if(key==="atstep")n=list[(list.indexOf(n)+v+list.length)%list.length];
+    else if(key==="atpair")compare=!compare;
+    else s=v;
+    if(!sizes(n).includes(s))s=sizes(n)[0];
+    if(partner(n)<0)compare=false;
+    draw();
+    const src=p?'[data-atpage="'+p.dataset.atpage+'"] ':'';
+    panel.querySelector(src+'[data-'+key+'="'+v+'"]')?.focus({preventScroll:true});
+  });
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -10210,6 +10282,7 @@ function renderDetail() {
     (bandsViews.has(r.id)?bandsPanel():"")+
     (twinViews.has(r.id)?twinPanel():"")+
     (squareViews.has(r.id)?squarePanel():"")+
+    (allTenViews.has(r.id)?allTenPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -10313,6 +10386,7 @@ function renderDetail() {
   if($("bandsPanel"))initBands(r.id);
   if($("twinPanel"))initTwin(r.id);
   if($("squarePanel"))initSquare(r.id);
+  if($("allTenPanel"))initAllTen(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

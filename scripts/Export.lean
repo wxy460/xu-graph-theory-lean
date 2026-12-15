@@ -1191,6 +1191,9 @@ def bandsOrder {n m : Nat} (c : List Bands) (ts : Fin m → Template n) : Json :
     ("profiles",toJson profiles)]
 
 open Xu.Tiling in
+def tenCases : Json := bandsOrder AllTen.candidates AllTen.examples
+
+open Xu.Tiling in
 def bandsData : Json := toJson [
   bandsOrder Nine.candidates Nine.examples,
   bandsOrder Ten.candidates Ten.examples,
@@ -1437,6 +1440,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/sixMap.json") sixMapData.compress
   IO.FS.writeFile (dir ++ "/shortPlane.json") shortPlaneData.compress
   IO.FS.writeFile (dir ++ "/squareCases.json") squareCases.compress
+  IO.FS.writeFile (dir ++ "/tenCases.json") tenCases.compress
   IO.FS.writeFile (dir ++ "/bands.json") bandsData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress

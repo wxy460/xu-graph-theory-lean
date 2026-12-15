@@ -733,6 +733,8 @@ import XuGraph.Chapter03.WheelDual
 import XuGraph.Chapter03.Wheels
 import XuGraph.Chapter04.AdjacentPaths
 import XuGraph.Chapter04.AdmissibleCosts
+import XuGraph.Chapter04.AllTen
+import XuGraph.Chapter04.AllTenProfiles
 import XuGraph.Chapter04.Augment
 import XuGraph.Chapter04.AugmentationCount
 import XuGraph.Chapter04.Auxiliary
@@ -815,6 +817,7 @@ import XuGraph.Chapter04.FlowPaths
 import XuGraph.Chapter04.FlowRemainder
 import XuGraph.Chapter04.FlowTable
 import XuGraph.Chapter04.ForestPacks
+import XuGraph.Chapter04.FrameMoment
 import XuGraph.Chapter04.GlobalConnectivity
 import XuGraph.Chapter04.GlobalCuts
 import XuGraph.Chapter04.GreedyPairs
@@ -995,6 +998,7 @@ import XuGraph.Chapter04.TileInside
 import XuGraph.Chapter04.TileIntervals
 import XuGraph.Chapter04.TileLines
 import XuGraph.Chapter04.TilePanels
+import XuGraph.Chapter04.TilePart
 import XuGraph.Chapter04.TileScales
 import XuGraph.Chapter04.TileSections
 import XuGraph.Chapter04.TileSeparation

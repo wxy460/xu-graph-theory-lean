@@ -1561,7 +1561,8 @@ class SiteTests(unittest.TestCase):
     def test_squared_rectangle_projections(self):
         orders = self.db["bands"]
         self.assertEqual([q["n"] for q in orders], [9,10,11,12])
-        for row, counts in zip(orders, [(2,8,16,8),(6,34,48,24),(22,154,176,88),(67,586,536,268)]):
+        counts_by_order = [(2,8,16,8),(6,34,48,24),(22,154,176,88),(67,586,536,268),(14,50,112,48)]
+        for row, counts in zip([*orders,self.db["tenCases"]], counts_by_order, strict=True):
             n, forms, profiles, pairs = [row[k] for k in ("n","forms","profiles","pairs")]
             self.assertEqual((len(forms),len(profiles),len(pairs),len({p["rows"] for p in pairs})), counts)
             for p in profiles:
@@ -1661,6 +1662,34 @@ class SiteTests(unittest.TestCase):
         self.assertEqual((one[0], two[0]), (540, 540))
         self.assertCountEqual(one, two)
         self.assertNotEqual(one, two)
+
+    def test_all_perfect_rectangles_of_order_ten(self):
+        data = self.db["tenCases"]
+        self.assertEqual(data["n"], 10)
+        simple, codes, families = [], set(), {}
+        for i, f in enumerate(data["forms"]):
+            w, h, tiles = f["w"], f["h"], f["tiles"]
+            moment = sum(s*((2*x+s-w)**2+(2*y+s-h)**2) for x,y,s in tiles)
+            codes.add(10**24*moment//(w+h)**3)
+            families.setdefault((w,h,tuple(sorted(s for x,y,s in tiles))), []).append(i)
+            boxes = []
+            for mask in range(1, (1<<10)-1):
+                if not mask & (mask-1):
+                    continue
+                parts = [tile for j,tile in enumerate(tiles) if (mask>>j)&1]
+                width = max(x+s for x,_,s in parts)-min(x for x,_,_ in parts)
+                height = max(y+s for _,y,s in parts)-min(y for _,y,_ in parts)
+                if width*height == sum(s*s for _,_,s in parts):
+                    self.assertNotEqual(width, height)
+                    boxes.append((mask,width,height))
+            if boxes:
+                self.assertEqual(boxes, [(511,w-h,h)])
+                self.assertEqual(tiles[-1], [w-h,0,h])
+            else:
+                simple.append(i)
+        self.assertEqual(simple,[0,5,6,7,8,13])
+        self.assertEqual(len(codes),14)
+        self.assertEqual([f for f in families.values() if len(f)>1], [[1,2],[3,4],[9,10],[11,12]])
 
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
