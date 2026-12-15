@@ -4905,6 +4905,63 @@ function initKwFlow(id){
   show(true);
 }
 
+const nineGridViews=new Map([["text-7.2-leastnine",0],["text-7.2-leastmatrix",0],["text-7.2-leastcenter",0]]);
+function nineGridPanel(){
+  return '<figure class="viz" id="nineGridPanel">'+
+    '<div class="vizBar"><button id="ngPrev">上一格</button><button id="ngNext">下一格</button>'+
+    '<button id="ngSwap">交换两部</button><button id="ngReset">恢复</button></div>'+
+    '<div id="ngWork"><div id="ngTable"></div><div id="ngSide" aria-live="polite"></div></div>'+
+    '<figcaption>点选表格中的一格，查看对应的两个顶点是否相邻。圆圈标出余数为 0 的格子。交换两部后，所选格子移到关于主对角线对称的位置。</figcaption></figure>';
+}
+function initNineGrid(){
+  const box=$("ngTable"),rows=db.nineGrid,label=i=>rows[i].pair.join(""),
+    key=i=>"("+rows[i].pair.join(",")+")",near=i=>rows[i].values.flatMap((v,j)=>v?[]:[j]);
+  let pos=4*9+6;
+  box.innerHTML='<table aria-label="两部的邻接关系"><thead><tr><th></th>'+
+    rows.map((r,i)=>'<th scope="col">'+label(i)+'</th>').join("")+'</tr></thead><tbody>'+
+    rows.map((r,i)=>'<tr><th scope="row">'+label(i)+'</th>'+r.values.map((v,j)=>
+      '<td><button data-ng="'+(9*i+j)+'" aria-label="'+key(i)+' '+key(j)+' 余数 '+v+'">'+
+      '<span class="'+(v?"":"ngZero")+'">'+v+'</span></button></td>').join("")+'</tr>').join("")+'</tbody></table>';
+  const cells=Array.from(box.querySelectorAll("button"));
+  function draw(next){
+    pos=(next+81)%81;
+    const i=Math.floor(pos/9),j=pos%9,[r,s]=rows[i].pair,[t,u]=rows[j].pair,v=rows[i].values[j];
+    cells.forEach((el,k)=>{
+      el.setAttribute("aria-pressed",k===pos);
+      el.tabIndex=k===pos?0:-1;
+      el.classList.toggle("ngCross",Math.floor(k/9)===i||k%9===j);
+      el.classList.toggle("ngMirror",k===j*9+i&&k!==pos);
+    });
+    box.querySelectorAll("thead th").forEach((el,k)=>el.classList.toggle("ngHead",k===j+1));
+    box.querySelectorAll("tbody th").forEach((el,k)=>el.classList.toggle("ngHead",k===i));
+    function line(x,y,part){
+      const a=near(x),idx=k=>48+102*k;
+      return '<svg viewBox="0 0 300 124" role="img" aria-label="'+part+' '+key(x)+' · 邻点 '+a.map(key).join("、")+'">'+
+        a.map((b,k)=>'<path d="M150 29 L'+idx(k)+' 92" stroke="'+(b===y?"var(--warn)":"var(--minor)")+
+          '" stroke-width="'+(b===y?3:1.4)+'"/>').join("")+
+        '<text x="58" y="31">'+part+'</text><rect x="113" y="11" width="74" height="36" rx="18" fill="var(--accent)"/>'+
+        '<text x="150" y="31" fill="var(--surface)">'+key(x)+'</text>'+
+        a.map((b,k)=>'<g><rect x="'+(idx(k)-36)+'" y="75" width="72" height="34" rx="17" fill="'+
+          (b===y?"var(--gold)":"var(--surface)")+'" stroke="'+(b===y?"var(--warn)":"var(--border)")+
+          '"/><text x="'+idx(k)+'" y="94">'+key(b)+'</text></g>').join("")+'</svg>';
+    }
+    $("ngSide").innerHTML=line(i,j,"第一部")+'<div id="ngValue"><b>'+key(i)+' 与 '+key(j)+(v?" 不相邻":" 相邻")+
+      '</b><div>'+s+' + '+r+' × '+t+' + '+u+' ≡ '+v+' (mod 3)</div></div>'+line(j,i,"第二部");
+  }
+  cells.forEach((el,k)=>{
+    el.onclick=()=>draw(k);
+    el.onkeydown=e=>{
+      const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9}[e.key];
+      if(step){e.preventDefault();draw(k+step);cells[pos].focus();}
+    };
+  });
+  $("ngPrev").onclick=()=>draw(pos-1);
+  $("ngNext").onclick=()=>draw(pos+1);
+  $("ngSwap").onclick=()=>draw(pos%9*9+Math.floor(pos/9));
+  $("ngReset").onclick=()=>draw(4*9+6);
+  draw(pos);
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -8796,6 +8853,7 @@ function renderDetail() {
     (mooreChartViews.has(r.id)?mooreChartPanel():"")+
     (triFlowViews.has(r.id)?triFlowPanel():"")+
     (kwFlowViews.has(r.id)?kwFlowPanel():"")+
+    (nineGridViews.has(r.id)?nineGridPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -8883,6 +8941,7 @@ function renderDetail() {
   if($("mooreChartPanel"))initMooreChart(r.id);
   if($("triFlowPanel"))initTriFlow(r.id);
   if($("kwFlowPanel"))initKwFlow(r.id);
+  if($("nineGridPanel"))initNineGrid(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

@@ -1126,6 +1126,20 @@ class SiteTests(unittest.TestCase):
         sizes = [sum((mask >> u ^ mask >> v) & 1 for u, v in edges) for mask in range(1, 32)]
         self.assertEqual(min(sizes), 5)
 
+    def test_nine_by_nine(self):
+        rows = self.db["nineGrid"]
+        self.assertEqual([tuple(r["pair"]) for r in rows], list(itertools.product(range(3), repeat=2)))
+        for a, row in enumerate(rows):
+            r, s = row["pair"]
+            self.assertEqual(row["values"].count(0), 3)
+            for b, col in enumerate(rows):
+                i, j = col["pair"]
+                self.assertEqual(row["values"][b], (s + r * i + j) % 3)
+                self.assertEqual(row["values"][b], col["values"][a])
+        by_id = {r["id"]: r for r in self.db["targets"]}
+        for suffix in ("component", "board", "fixed", "prime", "two", "large", "nine", "matrix", "eight"):
+            self.assertEqual(by_id["text-7.2-least" + suffix]["state"], "proved")
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

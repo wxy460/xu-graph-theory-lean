@@ -2098,3 +2098,24 @@
 #kwTable tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 @container(max-width:465px){#kwSet{flex-basis:95%;max-width:260px}}
 @container(max-width:335px){#kwTable th{font-size:12px}}
+
+#nineGridPanel{text-align:center;font-size:14px}
+#ngWork{display:grid;gap:15px;margin:16px auto 8px;align-items:center}
+#ngTable,#ngSide{min-width:0}
+#ngTable table{table-layout:fixed;width:100%;max-width:410px;border-collapse:collapse;margin:auto;font:14px/1.1 var(--mono)}
+#ngTable button{display:grid;aspect-ratio:1;width:100%;padding:0;place-items:center;color:var(--minor);position:relative}
+#ngTable td,#ngTable th{padding:0;border:1px solid var(--border);text-align:center}
+#ngTable th{height:32px;font-size:13px;background:var(--code)}
+#ngTable button span{display:grid;width:74%;aspect-ratio:1;place-items:center}
+#ngTable button .ngZero{border:1.5px solid currentColor;border-radius:50%;color:var(--accent);font-weight:650}
+#ngTable .ngCross,#ngTable button:hover{background:var(--tint)}
+#ngTable .ngMirror{background:var(--gold);box-shadow:inset 0 0 0 1.5px var(--warn)}
+#ngTable .ngHead{color:var(--accent);background:var(--tint)}
+#ngTable button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+#ngTable button[aria-pressed=true] span{color:var(--surface)}
+#ngTable button:focus-visible{outline-color:var(--warn)}
+#ngSide svg{width:100%;max-width:300px;display:block;margin:auto;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;font:15px/1 var(--mono)}
+#ngValue{line-height:1.85;font-variant-numeric:tabular-nums;padding:6px;background:var(--code);border-radius:7px}
+#ngValue b{color:var(--accent)}
+@container(min-width:625px){#ngWork{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);max-width:750px}}
+@container(max-width:365px){#ngTable table,#ngTable th{font-size:12px}#nineGridPanel .vizBar button{padding:4px 6px}}

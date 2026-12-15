@@ -1055,6 +1055,12 @@ def kwFlowData : Json :=
     ("spoke",toJson (vs.map fun i => (spoke r i).val)),
     ("ok",toJson (vs.map (suited r)))])
 
+open Xu.Flags.Cubic.ArrayNine in
+def nineGridData : Json :=
+  toJson (keys.map fun i => Json.mkObj [
+    ("pair",toJson [i.1.val,i.2.val]),
+    ("values",toJson (keys.map (residue i)))])
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1281,6 +1287,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/dsNet.json") dsNetData.compress
   IO.FS.writeFile (dir ++ "/triFlow.json") triFlowData.compress
   IO.FS.writeFile (dir ++ "/kwFlow.json") kwFlowData.compress
+  IO.FS.writeFile (dir ++ "/nineGrid.json") nineGridData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress
