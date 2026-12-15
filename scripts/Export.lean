@@ -1129,6 +1129,17 @@ def delayedData : Json :=
   Json.mkObj [("links",toJson links),("vertices",toJson (List.ofFn label)),
     ("base",toJson (List.ofFn base)),("stages",toJson steps)]
 
+open Xu.UGraph.ThreeTriangles in
+def sixMapData : Json :=
+  let points := List.ofFn pos
+  let rows := [false,true].map fun d =>
+    let edges := List.ofFn fun i : Link d => ((edge d i).1.val,(edge d i).2.val)
+    let neighbors := List.ofFn fun i : Link d =>
+      (List.finRange 10).filterMap fun v => if v ∈ common d i then some v.val else none
+    Json.mkObj [("edges",toJson edges),("common",toJson neighbors),
+      ("ink",toJson (List.ofFn fun i : Link d => (ink d i).val+1)),("number",toJson (heavy d).card)]
+  Json.mkObj [("points",toJson points),("rows",toJson rows)]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1366,6 +1377,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/twoMatch.json") twoMatchData.compress
   IO.FS.writeFile (dir ++ "/delayed.json") delayedData.compress
   IO.FS.writeFile (dir ++ "/splitSeven.json") splitSevenData.compress
+  IO.FS.writeFile (dir ++ "/sixMap.json") sixMapData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

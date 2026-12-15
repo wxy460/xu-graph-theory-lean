@@ -1141,6 +1141,7 @@ import XuGraph.Chapter06.DegreeTail
 import XuGraph.Chapter06.DegreeTies
 import XuGraph.Chapter06.DescendingPaths
 import XuGraph.Chapter06.DiskPattern
+import XuGraph.Chapter06.DoubleTriangle
 import XuGraph.Chapter06.DualColoring
 import XuGraph.Chapter06.EdgeAtlas
 import XuGraph.Chapter06.EdgeConventions
@@ -1301,6 +1302,10 @@ import XuGraph.Chapter06.SevenSmall
 import XuGraph.Chapter06.SevenTop
 import XuGraph.Chapter06.Simultaneous
 import XuGraph.Chapter06.SixFlow
+import XuGraph.Chapter06.SixLow
+import XuGraph.Chapter06.SixPlanar
+import XuGraph.Chapter06.SixTop
+import XuGraph.Chapter06.SixTransfer
 import XuGraph.Chapter06.SmallSupport
 import XuGraph.Chapter06.SmallTriangleFree
 import XuGraph.Chapter06.Soifer
@@ -1335,6 +1340,7 @@ import XuGraph.Chapter06.ThreeSample
 import XuGraph.Chapter06.ThreeSampleFlow
 import XuGraph.Chapter06.ThreeSigns
 import XuGraph.Chapter06.ThreeStep
+import XuGraph.Chapter06.ThreeTriangles
 import XuGraph.Chapter06.ThreeZero
 import XuGraph.Chapter06.TightPaths
 import XuGraph.Chapter06.Timetable

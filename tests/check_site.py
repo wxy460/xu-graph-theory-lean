@@ -1477,6 +1477,30 @@ class SiteTests(unittest.TestCase):
                     for (x, y), color in zip(edges[1:], row[1:]):
                         self.assertEqual(color, 1 + (x + (x if y >= 7 else y)) % 7)
 
+    def test_triangles_at_each_edge(self):
+        data = self.db["sixMap"]
+        self.assertEqual(len(set(map(tuple, data["points"]))), 10)
+        rows = data["rows"]
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["edges"][0], [0, 1])
+        for k in ("edges", "ink"):
+            self.assertEqual(rows[0][k][1:], rows[1][k])
+        for d, case in enumerate(rows):
+            edges, ink = case["edges"], case["ink"]
+            self.assertEqual(len(edges), 24-d)
+            self.assertEqual(len(ink), len(edges))
+            self.assertEqual(set(ink), set(range(1, 7)))
+            neighbors = [{x+y-t for x,y in edges if t in (x,y)} for t in range(10)]
+            self.assertEqual(max(map(len, neighbors)), 6)
+            for t in range(10):
+                self.assertEqual(len({c for e,c in zip(edges,ink) if t in e}), len(neighbors[t]))
+            common = [sorted(neighbors[x] & neighbors[y]) for x,y in edges]
+            self.assertEqual(case["common"], common)
+            self.assertEqual(case["number"], sum(len(u) > 1 for u in common))
+            self.assertEqual(case["number"], 19 if d else 24)
+            self.assertEqual([e for e,u in zip(edges,common) if len(u) < 2],
+                             [[1,2], [2,0], [0,4], [1,4]] if d else [])
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

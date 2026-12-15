@@ -5798,6 +5798,81 @@ function initSplitSeven(id){
   draw();
 }
 
+const sixMapViews=new Map([
+  ["text-6.2-sixdrawing",0],["text-6.2-sixdeletion",1],["text-6.2-sixfew",1],
+  ["text-6.2-sixtwentyfour",0],["text-6.2-sixquestion",0]
+]);
+function sixMapPanel(){
+  return '<figure id="sixMapPanel" class="viz"><div class="vizBar" id="smGraphs"></div>'+
+    '<div id="smSummary"></div><div id="smContent"><div><div id="smPlot"></div>'+
+    '<div id="smStatus" aria-live="polite"></div></div><div><div class="vizBar" id="smMode"></div>'+
+    '<div id="smEdges"></div><div id="smKeys" class="vizBar"></div></div></div>'+
+    '<figcaption id="smCaption"></figcaption></figure>';
+}
+function initSixMap(id){
+  let deleted=sixMapViews.get(id),pick=deleted?1:0,mode=0,pen=0;
+  const points=db.sixMap.points,colors=["","#00706b","#ac3f21","#3a4ab3","#8e3887","#8b5a03","#056b9b"];
+  const array=[1,2,3,4,5,6],chip=c=>'<b style="--swatch:'+colors[c]+'">'+c+'</b>';
+  function draw(){
+    const {edges,common,ink,number}=db.sixMap.rows[deleted],i=pick-deleted;
+    const pair=edges[i],thirds=common[i],key=pair.join("");
+    $("smGraphs").innerHTML=pairButton("smgraph",0,"原图",!deleted)+pairButton("smgraph",1,"删去边 01",!!deleted);
+    $("smSummary").innerHTML='<span>边数 <strong>'+edges.length+'</strong></span>'+
+      '<span>属于至少两个三角形的边数 <strong>'+number+'</strong></span>';
+    $("smMode").innerHTML=pairButton("smmode",0,"查看三角形",!mode)+pairButton("smmode",1,"查看边染色",!!mode);
+    const line=([x,y],j)=>{
+      const [[a,b],[c,d]]=[points[x],points[y]];
+      const side=(pair.includes(x)&&thirds.includes(y))||(pair.includes(y)&&thirds.includes(x));
+      const active=mode?(!pen||ink[j]===pen):side||j===i;
+      const color=mode?colors[ink[j]]:j===i?"var(--warn)":side?"var(--accent)":"var(--minor)";
+      const seg='x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'"';
+      return '<g data-smline="'+(j+deleted)+'"><title>'+x+y+'</title><line '+seg+' stroke="'+color+
+        '" stroke-width="'+(i===j?6:active?3.5:1.6)+'" opacity="'+(active?1:(mode?0.13:0.33))+'"/>'+
+        '<line '+seg+' stroke="transparent" stroke-width="16"/></g>';
+    };
+    const dot=([a,b],v)=>{
+      const tip=pair.includes(v),extra=!mode&&thirds.includes(v);
+      return '<g transform="translate('+a+','+b+')"><circle r="12.5" stroke-width="'+(tip||extra?2.7:1.1)+
+        '" stroke="'+(extra?"var(--accent)":tip?"var(--warn)":"var(--minor)")+'" fill="'+
+        (tip?"var(--gold)":extra?"var(--tint)":"var(--surface)")+'"/><text y="6.1">'+v+'</text></g>';
+    };
+    $("smPlot").innerHTML='<svg viewBox="-6 -11 380 343" role="img" aria-label="选中的边 '+key+
+      '" text-anchor="middle" font-size="17" font-weight="650">'+edges.map(line).join("")+points.map(dot).join("")+'</svg>';
+    $("smStatus").innerHTML='<strong>边 '+key+'</strong>　'+(mode?'边色 '+chip(ink[i])+
+      '<br>最大度 6　边色数 6':'公共邻点 '+thirds.join("、")+
+      '<br>所在的三角形　'+thirds.map(t=>key+t).join("、"));
+    $("smEdges").innerHTML=edges.map((e,j)=>pairButton("smedge",j+deleted,e.join("")+
+      (mode?chip(ink[j]):'<span>'+common[j].length+'</span>'),j===i)).join("");
+    $("smKeys").innerHTML=mode?pairButton("smink",0,"全部颜色",pen===0)+
+      array.map(c=>pairButton("smink",c,chip(c),c===pen)).join(""):"边　所在的三角形数";
+    $("smCaption").textContent=(mode?"表中列出各条边的颜色编号。同一颜色的各条边构成一个匹配。":
+      "点选图中的一条边或表格中的一格。粗线标出所选的边和与它组成三角形的边。")+
+      (deleted?"删边后有四条边分别只属于一个三角形。":"每条边至少属于两个三角形，仍能用六种颜色给边染色。");
+  }
+  $("sixMapPanel").addEventListener("click",ev=>{
+    const target=ev.target.closest("button,[data-smline]");
+    if(!target)return;
+    const {smgraph,smmode,smedge,smline,smink}=target.dataset;
+    if(smgraph!==undefined){
+      deleted=Number(smgraph);
+      if(deleted&&!pick){pick=1;pen=0;}
+    }
+    if(smmode!==undefined){mode=Number(smmode);pen=0;}
+    const ink=db.sixMap.rows[deleted].ink;
+    if(smink!==undefined){pen=Number(smink);if(pen)pick=ink.indexOf(pen)+deleted;}
+    if(smedge!==undefined||smline!==undefined){
+      pick=Number(smedge??smline);
+      if(pen&&pen!==ink[pick-deleted])pen=0;
+    }
+    draw();
+    if(ev.detail===0){
+      const [k,v]=Object.entries(target.dataset)[0];
+      $("sixMapPanel").querySelector('button[data-'+k+'="'+v+'"]')?.focus({preventScroll:true});
+    }
+  });
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -9700,6 +9775,7 @@ function renderDetail() {
     (twoMatchViews.has(r.id)?twoMatchPanel():"")+
     (delayedViews.has(r.id)?delayedPanel():"")+
     (splitSevenViews.has(r.id)?splitSevenPanel():"")+
+    (sixMapViews.has(r.id)?sixMapPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -9798,6 +9874,7 @@ function renderDetail() {
   if($("twoMatchPanel"))initTwoMatch(r.id);
   if($("delayedPanel"))initDelayed(r.id);
   if($("splitSevenPanel"))initSplitSeven(r.id);
+  if($("sixMapPanel"))initSixMap(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

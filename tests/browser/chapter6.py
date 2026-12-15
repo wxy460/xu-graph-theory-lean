@@ -735,3 +735,49 @@ def check_split_seven(p):
     panel.locator("[data-ssreset]").click()
     assert panel.locator("[data-sspair='0'][aria-pressed=true]").count()==1
     assert panel.locator("#splitSevenInfo b").count()==7
+
+
+def check_six_map(p):
+    visit(p, "text-6.2-sixdrawing")
+    panel=p.locator("#sixMapPanel")
+    panel.wait_for()
+    assert panel.locator("[data-smline]").count()==24
+    assert panel.locator("#smSummary strong").all_text_contents()==["24","24"]
+    panel.locator("[data-smedge='3']").click()
+    assert "公共邻点 0、5、7" in panel.locator("#smStatus").inner_text()
+    panel.locator("[data-smgraph='1']").click()
+    assert panel.locator("[data-smline]").count()==23
+    assert panel.locator("#smSummary strong").all_text_contents()==["23","19"]
+    assert panel.locator("[data-smedge='3']").get_attribute("aria-pressed")=="true"
+    panel.locator("[data-smedge='1']").focus()
+    p.keyboard.press("Enter")
+    assert panel.locator("[data-smedge='1']:focus").count()==1
+    assert "公共邻点 5" in panel.locator("#smStatus").inner_text()
+    panel.locator("[data-smmode='1']").click()
+    panel.locator("[data-smink='3']").click()
+    assert panel.locator("#smPlot line[opacity='1']").count()==4
+    for d in [0,1]:
+        panel.locator(f"[data-smgraph='{d}']").click()
+        assert panel.evaluate("""(el,d)=>{
+          const press=(k,i)=>el.querySelector('[data-'+k+'="'+i+'"]').dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1}));
+          for(let mode=0;mode<=1;mode++){
+            press('smmode',mode);
+            for(let i=d;i<24;i++){
+              press(i%2?'smedge':'smline',i);
+              const button=el.querySelector('[data-smedge="'+i+'"]');
+              if(button.getAttribute('aria-pressed')!=='true')return false;
+              const status=el.querySelector('#smStatus').textContent;
+              if(!status.startsWith('边 '+button.firstChild.textContent))return false;
+              const count=el.querySelectorAll('#smPlot line[opacity="1"]').length;
+              if(count!==(mode?24-d:1+2*Number(button.lastChild.textContent)))return false;
+            }
+          }
+          for(let c=1;c<=6;c++){
+            press('smink',c);
+            const nodes=[...el.querySelectorAll('#smPlot line[opacity="1"]')].map(line=>line.parentElement.querySelector('title').textContent).join('');
+            if(nodes.length!==new Set(nodes).size||!nodes.length)return false;
+          }
+          return true;
+        }""",d)
+    panel.locator("[data-smink='0']").click()
+    assert panel.locator("#smPlot line[opacity='1']").count()==23

@@ -2374,3 +2374,21 @@
 @container(max-width:350px){#splitSevenMatrix b{font-size:12px}#splitSevenKeys{gap:3px}#splitSevenKeys button[data-ssink]:not(:first-child){padding:2px}#splitSevenKeys b{font-size:12px}#splitSevenPanel{font-size:13px}}
 @media(prefers-color-scheme:dark){#splitSevenPlot line:not([stroke-dasharray]){filter:brightness(1.85) saturate(.72)}}
 @container(max-width:350px){#splitSevenPair strong{flex-basis:100%}#splitSevenTurns span{order:-1;flex-basis:100%}#splitSevenKeys{display:grid;grid-template-columns:repeat(7,minmax(0,32px))}#splitSevenKeys button:first-child{grid-column:1/-1}}
+#sixMapPanel{text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+#smSummary{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 16px;margin:9px auto}
+#smSummary strong{color:var(--accent);font-size:16px}
+#smContent{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:18px;margin:10px auto 4px;max-width:820px}
+#smPlot svg{width:100%;max-height:350px;display:block;margin:auto;fill:var(--ink)}
+#smPlot [data-smline]{cursor:pointer}
+#smPlot [data-smline]:hover line:first-of-type{opacity:1;stroke-width:6}
+#smStatus{background:var(--tint);border-radius:6px;padding:8px 2px;margin-top:8px;line-height:1.9}
+#smEdges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px auto;max-width:340px}
+#smEdges button{display:flex;align-items:center;justify-content:space-between;gap:2px;padding:4px 7px;border:1px solid var(--border);background:var(--surface);border-radius:5px;min-height:34px;font-size:14px}
+#smEdges span,#sixMapPanel b{display:inline-grid;place-items:center;font-size:13px;line-height:1;width:1.55em;height:1.55em;border-radius:50%}
+#smEdges span{background:var(--code);color:var(--ink)}
+#sixMapPanel b{background:var(--swatch);color:white}
+#smKeys{gap:4px;font-size:13px;color:var(--minor)}
+#smKeys button:not(:first-child){padding:4px}
+@container(max-width:615px){#smContent{grid-template-columns:1fr;gap:11px}#smPlot svg{max-height:310px}}
+@container(max-width:355px){#sixMapPanel{font-size:13px}#smEdges{gap:3px}#smEdges button{padding:4px 3px;font-size:13px}#smKeys button:first-child{flex-basis:100%;max-width:185px}#smSummary span{flex-basis:100%}}
+@media(prefers-color-scheme:dark){#smPlot [stroke^="#"]{filter:brightness(1.8) saturate(.75)}}
