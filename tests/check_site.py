@@ -909,6 +909,74 @@ class SiteTests(unittest.TestCase):
         self.assertEqual([sum(x.bit_count() == i for x in reps) for i in range(7)],
                          [1, 1, 2, 3, 2, 1, 1])
 
+    def test_higman_sims(self):
+        from itertools import combinations
+        from math import lcm
+        data = self.db["hsNet"]
+        rows = [set(r) for r in data["adj"]]
+        self.assertEqual(len(rows), 100)
+        self.assertEqual(rows[0], set(range(1, 23)))
+        for x, row in enumerate(rows):
+            self.assertNotIn(x, row)
+            self.assertEqual(len(row), 22)
+            self.assertEqual(sorted(row), data["adj"][x])
+            for y in range(x):
+                self.assertEqual(x in rows[y], y in row)
+                self.assertEqual(len(row & rows[y]), 0 if x in rows[y] else 6)
+        poly = sum(1 << i for i in (0, 1, 5, 6, 7, 9, 11))
+        words = [0]
+        for shift in range(12):
+            words += [w ^ (poly << shift) for w in words]
+        blocks = sorted(tuple(i + 1 for i in range(22) if w >> i & 1) for w in words
+                        if w >> 22 and w.bit_count() == 7)
+        self.assertEqual(len(blocks), 77)
+        self.assertEqual([tuple(sorted(r & rows[0])) for r in rows[23:]], blocks)
+        self.assertEqual(sorted(t for b in blocks for t in combinations(b, 3)),
+                         list(combinations(range(1, 23), 3)))
+        for j, b in enumerate(blocks, 23):
+            self.assertEqual(rows[j], set(b) | {k for k, c in enumerate(blocks, 23)
+                                               if set(b).isdisjoint(c)})
+        perms = [a["images"] for a in data["actions"]]
+        self.assertEqual(len(perms), 10)
+        for i, perm in enumerate(perms):
+            self.assertEqual(sorted(perm), list(range(100)))
+            unseen, cycles, order = set(range(100)), 0, 1
+            for x in range(100):
+                self.assertEqual({perm[v] for v in rows[x]}, rows[perm[x]])
+                if x in unseen:
+                    y, size = x, 0
+                    while y in unseen:
+                        unseen.remove(y)
+                        y, size = perm[y], size + 1
+                    self.assertEqual(y, x)
+                    order = lcm(order, size)
+                    cycles += 1
+            self.assertEqual(order, data["actions"][i]["order"])
+            self.assertEqual(cycles % 2, int(i == 9))
+        fixed, size = [], 1
+        for v, n in zip((0, 1, 2, 3, 4, 9), (100, 22, 21, 20, 16, 3)):
+            orbit = [v]
+            for y in orbit:
+                for p in perms[:8]:
+                    if all(p[j] == j for j in fixed) and p[y] not in orbit:
+                        orbit.append(p[y])
+            self.assertEqual(len(orbit), n)
+            fixed.append(v)
+            size *= n
+        self.assertEqual(size, 44352000)
+        fixed, cap = [], 1
+        for v, n in zip((0, 1, 2, 3, 23, 4, 9, 12), (100, 22, 21, 20, 1, 16, 3, 2)):
+            choices = [x for x in range(100) if x not in fixed and
+                       rows[x].intersection(fixed) == rows[v].intersection(fixed)]
+            self.assertEqual(len(choices), n)
+            fixed.append(v)
+            cap *= n
+        for _ in range(3):
+            tags = [row.intersection(fixed) for row in rows]
+            fixed += [v for v, tag in enumerate(tags) if tags.count(tag) == 1 and v not in fixed]
+        self.assertEqual(len(fixed), 100)
+        self.assertEqual(cap, 2 * size)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

@@ -45,6 +45,10 @@
 
 第 308 页指出 Petersen 图是阶最小的点可迁非 Cayley 图。按第 304 页要求 S 非空的定义，还须排除无边图。[最小阶证明](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-7.3-minimum) 适用于简单有向图和简单无向图。素数阶、素数平方阶和素数立方阶情形的证明参考 Ming-Yao Xu 的论文 [A Note on Permutation Groups and Their Regular Subgroups](https://doi.org/10.1017/S1446788708000967) 中的命题 1 和 5。项目先选取极小传递子群，再用 Frattini 子群和点稳定子给顶点编号。对 6 阶图，证明利用两个 3 点轨道，将问题化为检查 1024 张邻接表。
 
+## 第 330 页的 Higman–Sims 图与单群
+
+[Higman–Sims 图](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-7.4-hsgraph)的构造可对照 [A. E. Brouwer 的说明](https://aeb.win.tue.nl/graphs/Higman-Sims.html)。项目给出完整邻接表，用 Lean 核验 22 个点和 77 个六元集组成的 Steiner 系统 S(3,6,22)。借助 pynauty 搜索自同构后，将十个顶点置换写入 Lean。Lean 逐对检查邻接关系，再用轨道和稳定子群[确定自同构群的阶并证明其偶置换子群为单群](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-7.4-hsgroup)。本地构建无需安装 pynauty。
+
 ## 怎样理解进度
 
 | 标记 | 含义 |

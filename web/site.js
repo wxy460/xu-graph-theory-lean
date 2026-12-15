@@ -4389,6 +4389,111 @@ function initPolya(){
   draw(i);
 }
 
+const hsNetViews=new Map([
+  ["graph",0],["design",1],["triple",1],["actions",2],["orbit",2],["upper",2],
+  ["limit",2],["even",2],["reach",2],["lower",2],["rank",0],["metric",0],
+  ["normal",0],["free",2],["order",2],["group",2]
+].map(([key,t])=>["text-7.4-hs"+key,t]));
+function hsNetPanel(){
+  return '<figure class="viz" id="hsNetPanel"><div class="vizBar" id="hsModes">'+
+    '<b>Higman–Sims 图</b><button>公共邻点</button><button>六元集</button><button>自同构</button></div>'+
+    '<div id="hsPairs"><div class="vizBar" id="hsPick"><button>选择 x</button><button>选择 y</button>'+
+    '<button>交换</button><button>相邻的例子</button><button>不相邻的例子</button></div>'+
+    '<div id="hsGen"><div class="vizBar"><label>自同构　<select id="hsIndex"></select></label>'+
+    '<button>退一步</button><button>重复作用</button><button>回到起点</button></div>'+
+    '<div id="hsParity"></div></div><div id="hsWork"><div id="hs100"></div><div id="hsStats">'+
+    '<strong id="hsXY" aria-live="polite"></strong><div id="hsCount"></div><div id="hsCommon"></div>'+
+    '<div id="hsLegend"><span class="hsX">x 的邻点</span><span class="hsY">y 的邻点</span>'+
+    '<span class="hsBoth">公共邻点</span></div><div id="hsImages"></div></div></div></div>'+
+    '<div id="hsDesign"><div class="vizBar"><button>清空</button><button>恢复</button></div>'+
+    '<div id="hs22"></div><div id="hsChosen" aria-live="polite"></div><div id="hsBlocks"></div></div>'+
+    '<figcaption id="hsCaption"></figcaption></figure>';
+}
+function initHsNet(id){
+  const {adj,actions}=db.hsNet, modes=$("hsModes").querySelectorAll("button"),
+    pick=$("hsPick").children, ctrl=$("hsGen").querySelectorAll("button"),
+    base=$("hsIndex"), verts=adj.map((_,i)=>i), labels=["₀","₁","₂","₃","₄","₅","₆","₇","₈","₉"],
+    blocks=adj.slice(23).map((r,i)=>({v:i+23,pts:r.filter(t=>t>0&&t<=22)}));
+  let mode=hsNetViews.get(id),which=1,x=0,y=23,pair=[0,23],selected=[1,2,3];
+  const mk=v=>'<button data-hsv="'+v+'">'+v+'</button>';
+  $("hs100").innerHTML=verts.map(mk).join("");
+  $("hs22").innerHTML=verts.slice(1,23).map(mk).join("");
+  base.innerHTML=labels.map((s,i)=>'<option value="'+i+'">g'+s+'</option>').join("");
+  const mark=(els,n)=>[...els].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===n)));
+  function draw(){
+    const design=mode===1,action=mode===2;
+    mark(modes,mode);
+    $("hsPairs").hidden=design;
+    $("hsDesign").hidden=!design;
+    $("hsGen").hidden=!action;
+    $("hsImages").hidden=!action;
+    if(design){
+      const out=blocks.filter(b=>selected.every(v=>b.pts.includes(v)));
+      [...$("hs22").children].forEach((b,j)=>{
+        b.setAttribute("aria-pressed",String(selected.includes(j+1)));
+        b.className=out.length===1&&out[0].pts.includes(j+1)?"hsPart":"";
+      });
+      $("hsChosen").textContent="已选的点　"+(selected.join("、")||"∅")+"　　包含它们的六元集　"+out.length;
+      $("hsBlocks").innerHTML=out.map(b=>'<button data-hsb="'+b.v+'"><b>'+b.v+'</b>　{'+
+        b.pts.map(t=>selected.includes(t)?'<strong>'+t+'</strong>':t).join(", ")+'}</button>').join("");
+      $("hsCaption").textContent="从 1 至 22 中选取三个不同的点。点选数字可选取或取消。选满三个后再选，将替换最早选取的点。";
+      return;
+    }
+    mark([pick[0],pick[1]],which);
+    const common=adj[x].filter(t=>adj[y].includes(t));
+    [...$("hs100").children].forEach((b,j)=>{
+      const tag=common.includes(j)?"hsBoth":adj[x].includes(j)?"hsX":adj[y].includes(j)?"hsY":"";
+      const choice=x===j?(y===j?"x, y":"x"):y===j?"y":"";
+      b.className=tag+(choice?" hsActive":"");
+      b.setAttribute("aria-label","顶点 "+j+(choice?"　"+choice:"")+
+        (tag==="hsBoth"?"　公共邻点":tag==="hsX"?"　x 的邻点":tag==="hsY"?"　y 的邻点":""));
+    });
+    $("hsXY").textContent="x = "+x+"　y = "+y+"　"+(x===y?"同一顶点":adj[x].includes(y)?"相邻":"不相邻");
+    $("hsCount").textContent="度　"+adj[x].length+"　　公共邻点数　"+common.length;
+    $("hsCommon").textContent=common.length?"{"+common.join(", ")+"}":"∅";
+    if(action){
+      const {images:f,order}=actions[+base.value],c=[x];
+      for(let j=f[x];j!==x;j=f[j])c.push(j);
+      $("hsParity").textContent="置换的阶　"+order+"　　不动点数　"+verts.filter(t=>f[t]===t).length+
+        "　　"+(+base.value===9?"奇置换":"偶置换");
+      $("hsImages").innerHTML='<b>像　('+f[x]+', '+f[y]+')</b><br>公共邻点　'+
+        (common.length?'{'+common.map(t=>f[t]).sort((a,b)=>a-b).join(", ")+'}':'∅')+
+        '<br>从 x 出发的轮换　('+c.join(" ")+')';
+    }
+    $("hsCaption").textContent="点选一个顶点，可更改 x 或 y。"+(action?"选取置换，比较一对顶点及其像的公共邻点。":"");
+  }
+  function reset(a=x,b=y){x=a;y=b;pair=[x,y];draw();}
+  modes.forEach((b,i)=>b.onclick=()=>{mode=i;draw();});
+  pick[0].onclick=()=>{which=0;draw();};
+  pick[1].onclick=()=>{which=1;draw();};
+  pick[2].onclick=()=>reset(y,x);
+  pick[3].onclick=()=>reset(0,1);
+  pick[4].onclick=()=>reset(0,23);
+  base.onchange=()=>reset();
+  $("hs100").onclick=e=>{
+    const b=e.target.closest("[data-hsv]");
+    if(b){const v=+b.dataset.hsv;if(which)reset(x,v);else reset(v,y);}
+  };
+  $("hs22").onclick=e=>{
+    const b=e.target.closest("[data-hsv]");
+    if(!b)return;
+    const v=+b.dataset.hsv;
+    selected=selected.includes(v)?selected.filter(t=>t!==v):selected.concat(v).slice(-3);
+    draw();
+  };
+  const designBar=$("hsDesign").querySelector(".vizBar").children;
+  designBar[0].onclick=()=>{selected=[];draw();};
+  designBar[1].onclick=()=>{selected=[1,2,3];draw();};
+  $("hsBlocks").onclick=e=>{
+    const b=e.target.closest("[data-hsb]");
+    if(b){mode=0;reset(0,+b.dataset.hsb);modes[0].focus();}
+  };
+  ctrl[0].onclick=()=>{const f=actions[+base.value].images;x=f.indexOf(x);y=f.indexOf(y);draw();};
+  ctrl[1].onclick=()=>{const f=actions[+base.value].images;x=f[x];y=f[y];draw();};
+  ctrl[2].onclick=()=>reset(...pair);
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -8275,6 +8380,7 @@ function renderDetail() {
     (lexNetViews.has(r.id)?lexNetPanel():"")+
     (distNetViews.has(r.id)?distNetPanel():"")+
     (polyaViews.has(r.id)?polyaPanel():"")+
+    (hsNetViews.has(r.id)?hsNetPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -8357,6 +8463,7 @@ function renderDetail() {
   if($("lexNetPanel"))initLexNet(r.id);
   if($("distNetPanel"))initDistNet(r.id);
   if($("polyaPanel"))initPolya(r.id);
+  if($("hsNetPanel"))initHsNet(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
