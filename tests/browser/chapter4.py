@@ -1,0 +1,439 @@
+from .common import visit
+
+
+def check_max_flow(p):
+    for anchor, total, best in [("thm-4.1.1", 64, 8), ("problem-4.1.1", 16, 2)]:
+        visit(p, anchor)
+        panel = p.locator("#flowPanel")
+        panel.wait_for()
+        assert panel.locator("#flowSide option").count() == total
+        panel.locator('[data-flow="2"]').click()
+        panel.locator("#flowNext").click()
+        panel.locator("#flowMin").click()
+        assert panel.locator("#flowTotals b").all_inner_texts() == [str(best)] * 2
+        panel.locator("#flowRows summary").click()
+        assert panel.locator("#flowRows tbody tr").count() == (12 if total == 64 else 9)
+
+    visit(p, "thm-4.1.2")
+    p.wait_for_function(
+        "()=>document.querySelector('main').textContent.includes('integral_max_flow')"
+    )
+
+
+def check_menger(p):
+    visit(p, "thm-4.2.1")
+    panel = p.locator("#flowPanel")
+    panel.wait_for()
+    for j, n in [(0, 3), (1, 3), (2, 4), (-1, 10)]:
+        panel.locator(f'[data-pi="{j}"]').click()
+        assert panel.locator("path").count() == n
+    sides = set()
+    for _ in range(10):
+        panel.locator("#flowMin").click()
+        sides.add(panel.locator("#flowSide").input_value())
+        assert panel.locator("#flowTotals b").all_inner_texts() == ["3", "3"]
+    assert len(sides) == 10 and panel.locator("#flowSide option").count() == 64
+    for anchor, decl in [
+        ("cor-4.2.1.2", "UGraph.edge_menger"),
+        ("cor-4.2.1.3", "DGraph.euler_eta_iff"),
+        ("problem-4.2.7", "DGraph.directed_partner"),
+    ]:
+        visit(p, anchor)
+        p.wait_for_function(
+            "(s)=>document.querySelector('main').textContent.includes(s)", arg=decl
+        )
+
+    visit(p, "thm-4.2.2")
+    panel = p.locator("#separatorPanel")
+    panel.wait_for()
+    for j, sz, n in [(3, 10, 8), (0, 8, 30), (1, 8, 22), (2, 7, 0)]:
+        panel.locator(f'[data-split="{j}"]').click()
+        assert (
+            panel.locator(".sv").count() == sz
+            and panel.locator("#splitS option").count() == n + 1
+        )
+        if n:
+            panel.locator("#splitMin").click()
+            assert "最小分离集" in panel.locator("#splitFact b").inner_text()
+        if j >= 2:
+            panel.locator('[data-stage="0"]').click()
+            assert panel.locator(".sv").count() == 6
+    visit(p, "problem-4.2.8")
+    p.wait_for_function(
+        "(s)=>document.querySelector('main').textContent.includes(s)",
+        arg="Representatives.common_iff",
+    )
+    visit(p, "lem-p175")
+    m = p.locator("#shortcutPanel")
+    m.wait_for()
+    for v, n, r, c in [
+        (0, 2, 8, 0),
+        (1, 0, 4, 3),
+        (2, 1, 5, 4),
+        (3, 1, 6, 4),
+        (0, 2, 8, 0),
+    ]:
+        m.locator(f'[data-remove="{v}"]').click()
+        actual = m.locator("#removalGraph .lit").count()
+        assert actual == r, (v, r, actual)
+        assert m.locator("#removalGraph .gone").count() == c
+        assert m.locator("#removalGraph .kept").count() == n * 4
+        assert m.locator("#removalGraph path").count() == 9
+        assert "λ(0, 7) = " + str(n) in m.locator("#removalFact").inner_text()
+        assert m.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    for anchor, decl in [
+        ("problem-4.2.4", "UGraph.peyrat"),
+        ("ex-4.2.2", "deBruijn_routes"),
+        ("text-4.2-copies", "CapacityNetwork.integral_by_menger"),
+    ]:
+        visit(p, anchor)
+        p.wait_for_function(
+            "(s)=>document.querySelector('main').textContent.includes(s)", arg=decl
+        )
+
+
+def check_connectivity(p):
+    for key, term in [
+        ("thm-4.3.1", "DGraph.whitney"),
+        ("cor-4.3.1.2", "UGraph.planar_whitney"),
+        ("ex-4.3.1", "DGraph.jolivet"),
+        ("ex-4.3.2", "UGraph.bondy"),
+        ("thm-4.3.2", "DGraph.vertex_criterion"),
+        ("cor-4.3.2", "DGraph.delete_arc_vertex"),
+    ]:
+        visit(p, key)
+        p.wait_for_function(
+            "(s)=>document.querySelector('main').textContent.includes(s)", arg=term
+        )
+
+    visit(p, "text-4.3-figure412")
+    m = p.locator("#parameterPanel")
+    m.wait_for()
+    assert m.locator("#cliqueGraph path").count() == 23
+    assert m.locator("#cliqueGraph g.removed").count() == 2
+    assert m.locator("#witnessCount").text_content() == "第 1 个，共 3 个"
+    m.locator("#witnessNext").click()
+    assert "第 2 个" in m.locator("#witnessCount").text_content()
+    m.locator("#witnessPrev").click()
+    m.locator('[data-witness="1"]').click()
+    assert m.locator("#cliqueGraph path.divided").count() == 3
+    assert m.locator("#cliqueGraph .lit").count() == 5
+    m.locator('[data-witness="2"]').click()
+    assert m.locator("#cliqueGraph path.incident").count() == 4
+    m.locator('[data-family="1"]').click()
+    p.select_option("#param0", value="1")
+    assert m.locator("#cliqueGraph circle").count() == 1
+    m.locator('[data-witness="0"]').click()
+    assert "完全图没有分离集" in m.locator("#witnessFact").text_content()
+    m.locator('[data-witness="1"]').click()
+    assert "平凡图" in m.locator("#witnessFact").text_content()
+    p.select_option("#param0", value="12")
+    p.select_option("#param1", value="5")
+    p.select_option("#param2", value="3")
+    p.select_option("#param3", value="4")
+    assert m.locator("#cliqueGraph path.divided").count() == 4
+    assert m.locator("#cliqueGraph path").count() == 34
+    assert m.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+
+
+def check_cube_routes(p):
+    visit(p, "problem-4.3.8")
+    m = p.locator("#cubePanel")
+    m.wait_for()
+    assert m.locator(".cubeRow").count() == 4
+    assert m.locator('.cubeRow[data-size="3"]').count() == 3
+    assert m.locator('.cubeRow[data-size="5"]').count() == 1
+    assert m.locator(".cubeWord b").count() == 14
+    m.locator("#cubeDim").select_option(value="1")
+    assert m.locator("#cubeX button").is_disabled()
+    assert m.locator("#cubeY button").is_disabled()
+    m.locator("#cubeSwap").click()
+    assert m.locator(".cubeWord").all_text_contents() == ["1", "0"]
+    m.locator("#cubeDim").select_option(value="5")
+    m.locator("#cubeY button").nth(2).click()
+    assert m.locator(".cubeWord").last.text_content() == "11011"
+    assert m.locator('.cubeRow[data-size="4"]').count() == 4
+    assert m.locator('.cubeRow[data-size="6"]').count() == 1
+    m.locator("#cubeX button").nth(0).press("Space")
+    assert m.locator(".cubeWord").first.text_content() == "10000"
+    assert m.locator('.cubeRow[data-size="3"]').count() == 3
+    assert m.locator('.cubeRow[data-size="5"]').count() == 2
+    assert m.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    for tag, sym in [
+        ("problem-4.3.7", "DGraph.line_connectivity"),
+        ("ex-4.3.3", "word_connectivities"),
+        ("problem-4.3.8", "CubeRoutes.lengths"),
+    ]:
+        visit(p, tag)
+        p.wait_for_function(
+            "(s)=>document.querySelector('main').textContent.includes(s)",
+            arg=sym,
+            timeout=10000,
+        )
+
+
+def check_fans(p):
+    visit(p, "text-4.3-figure413")
+    m = p.locator("#fanPanel")
+    m.wait_for()
+    assert m.locator("#fanPlot circle").count() == 14
+    assert m.locator("#fanStats").text_content().endswith("2 + 3 = 5")
+    for i, t in enumerate([6, 7, 8, 5, 6, 7]):
+        m.locator(f'[data-choice="{i}"]').click()
+        assert m.locator("#fanStats").text_content().endswith(f"= {t}")
+        assert m.locator("#fanPlot g.selected[role=button]").count() == 2
+    m.locator('#fanPlot [role=button][data-arm="1"]').press("Enter")
+    m.locator('#fanPlot [role=button][data-arm="2"]').click()
+    assert m.locator("#fanStats").text_content().endswith("2 + 3 = 5")
+    m.locator('[data-fan="1"]').click()
+    assert m.locator("#fanPlot circle").count() == 12
+    assert "增至 9" in m.locator("#fanStats").text_content()
+    m.locator('[data-choice="-1"]').click()
+    assert m.locator("g.omitted").count() == 0
+    for i, t in enumerate([8, 8, 9, 8, 9, 10]):
+        m.locator(f'[data-rim="{i}"]').press("Space")
+        assert m.locator("g.omitted").count() == 1
+        assert m.locator("#fanStats").text_content().endswith(f"增至 {t}。")
+    assert m.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    for tag, sym in [
+        ("thm-4.3.3", "UGraph.fan_lemma"),
+        ("ex-4.3.4", "UGraph.prescribed_cycle"),
+        ("ex-4.3.5", "UGraph.dirac_long_cycle"),
+    ]:
+        visit(p, tag)
+        p.wait_for_function(
+            "(s)=>document.querySelector('main').textContent.includes(s)",
+            arg=sym,
+            timeout=10000,
+        )
+
+    for num, sym in [
+        (9, "UGraph.connected_after_pair"),
+        (10, "UGraph.tutte_contraction"),
+        (11, "DGraph.cycle_through"),
+        (12, "SingleVertex.exception"),
+    ]:
+        visit(p, f"problem-4.3.{num}")
+        p.wait_for_function(
+            "(s)=>document.querySelector('main').textContent.includes(s)",
+            arg=sym,
+            timeout=10000,
+        )
+
+    for tag, sym in [
+        ("problem-4.3.13", "UGraph.euler_orientation"),
+        ("text-4.3-orient", "UGraph.nash_williams_orientation"),
+        ("text-4.3-packing", "UGraph.tutte_nash_williams"),
+        ("problem-4.3.14", "UGraph.edge_disjoint_trees"),
+    ]:
+        visit(p, tag)
+        p.wait_for_function(
+            "(s)=>document.querySelector('main').textContent.includes(s)",
+            arg=sym,
+            timeout=10000,
+        )
+
+
+def check_augmentations(p):
+    for tag, sym in [
+        ("thm-4.4.1", "CapacityNetwork.ford_fulkerson"),
+        ("thm-4.4.2", "Marking.solve_correct"),
+        ("problem-4.4.5", "Marking.cost_bound"),
+        ("problem-4.4.4", "Marking.rational"),
+    ]:
+        visit(p, tag)
+        p.wait_for_function(
+            "(s)=>document.querySelector('main').textContent.includes(s)",
+            arg=sym,
+            timeout=10000,
+        )
+
+    visit(p, "text-4.4-table")
+    p.wait_for_selector("#labelScan")
+    assert "[w, t, y]" in p.locator("#labelQueue").text_content()
+    p.locator("#labelScan").click()
+    assert "[w, t, z, y]" in p.locator("#labelQueue").text_content()
+    for tag, name, best in [
+        ("ex-4.4.1", "4.15", "8"),
+        ("text-4.4-capacity", "扩容", "10"),
+        ("problem-4.4.2", "4.4.2", "5"),
+        ("problem-4.4.3", "4.4.3", "39"),
+    ]:
+        visit(p, tag)
+        p.wait_for_function(
+            "s=>document.querySelector('#labelName')?.textContent.includes(s)",
+            arg=name,
+            timeout=10000,
+        )
+        if not p.locator("#labelLast").is_disabled():
+            p.locator("#labelLast").click()
+        assert p.locator("#labelReport b").all_text_contents() == [best, best]
+
+    visit(p, "text-4.4-figure418")
+    p.wait_for_selector("#seqCap")
+    p.locator("#seqCap").select_option(label="16")
+    p.locator("#seqLast").click()
+    assert p.locator("#seqValues b").all_text_contents() == ["32", "33"]
+    p.locator("#seqFast").click()
+    p.locator("#seqLast").click()
+    assert p.locator("#seqValues b").all_text_contents() == ["32", "3"]
+    visit(p, "text-4.4-irrational")
+    p.wait_for_selector("#seqDetail table")
+    p.locator("#seqNext").click()
+    assert p.locator("#seqGraph .reverse path").count() == 1
+    p.locator("#seqFast").click()
+    assert p.locator("#seqValues b").all_text_contents() == ["28"]
+
+
+def check_minimum_cost(p):
+    for tag, sym in [
+        ("thm-4.5.1", "CostNetwork.cheapest_iff_cycles"),
+        ("thm-4.5.2", "CostNetwork.profitable_auxiliary"),
+        ("thm-4.5.3", "CostNetwork.cheapest_iff_no_negative"),
+        ("eq-4.5.7", "BlockedCycles.positive_case"),
+        ("eq-4.5.8", "BlockedCycles.negative_case"),
+        ("eq-4.5.9", "CostNetwork.sum_nonneg"),
+        ("def-4.5-p196-2", "CostNetwork.klein_correct"),
+        ("text-4.5-successive", "CostNetwork.successive_correct"),
+    ]:
+        visit(p, tag)
+        p.wait_for_function(
+            "(s)=>document.querySelector('main').textContent.includes(s)",
+            arg=sym,
+            timeout=10000,
+        )
+
+    visit(p, "ex-4.5.1")
+    p.wait_for_selector("#priceNext")
+    assert p.locator("#priceReadout b").all_text_contents() == ["8", "62", "1"]
+    p.locator("#priceAux").click()
+    assert p.locator("#priceGraph path").count() == 19
+    p.locator("#priceNext").click()
+    assert p.locator("#priceReadout b").all_text_contents() == ["8", "56"]
+    p.locator("#priceKlein").click()
+    assert p.locator("#priceGraph .reverse path").count() == 4
+    visit(p, "problem-4.5.2")
+    p.wait_for_selector("#priceCase")
+    p.locator("#priceLast").click()
+    assert p.locator("#priceReadout b").all_text_contents() == ["11", "55"]
+    p.locator("#priceCase").select_option("b")
+    assert p.locator("#priceReadout b").all_text_contents() == ["3", "10"]
+    p.locator("#priceIncrease").click()
+    p.locator("#priceNext").click()
+    assert p.locator("#priceReadout b").all_text_contents() == ["1", "2", "1"]
+
+
+def check_postman(p):
+    visit(p, "ex-4.6.1")
+    p.wait_for_selector("#postNext")
+    p.locator("#postNext").click()
+    assert "a₁　x₅→x₁" in p.locator("#postOrder").text_content()
+    p.locator("#postB").click()
+    p.locator("#postNext").click()
+    assert "a₁₅　x₁→x₂" in p.locator("#postOrder").text_content()
+    for tag, n, c in [("ex-4.6.2", 15, 44), ("problem-4.6.3", 19, 37)]:
+        visit(p, tag)
+        p.wait_for_selector("#postDetails summary")
+        p.locator("#postB").click()
+        assert p.locator("#postRead b").last.text_content() == "16"
+        p.locator("#postC").click()
+        p.locator("#postEnd").click()
+        assert p.locator("#postRead b").all_text_contents() == [
+            "x₁",
+            str(n),
+            str(c),
+            str(c),
+        ]
+
+    visit(p, "problem-4.6.1")
+    p.locator("#postA").click()
+    assert "暂不选的割边" in p.locator("#postOrder").text_content()
+    p.locator("#postEnd").click()
+    assert p.locator("#postK").text_content() == "12 / 12"
+    visit(p, "problem-4.6.5")
+    p.locator("#postEnd").click()
+    assert p.locator("#postRead b").all_text_contents() == ["x₁", "14", "37", "37"]
+    p.locator("#postC").click()
+    assert p.locator("#postCycle option").count() == 38
+    assert p.evaluate(
+        """()=>{for(let i=0;i<38;i++){const [t,n,a]=Array.from(document.querySelectorAll('#postRead b'),x=>+x.textContent);if(t-2*n!==a||a<0)return false;document.querySelector('#postAfter').click()}return true}"""
+    )
+
+
+def check_squaring(p):
+    visit(p, "problem-4.7.5")
+    assert p.locator("#tileRead b").all_text_contents() == [
+        "9",
+        "69 × 61",
+        "2",
+        "(34, 23)",
+        "4209",
+    ]
+    p.locator("#tileZoom").click()
+    p.locator("#tileFigure").select_option("10")
+    p.locator("#tileNext").click()
+    assert p.locator("#tilePlot g").count() == 124
+    visit(p, "ex-4.7")
+    p.locator("#tileMatrix button").nth(3).click()
+    assert p.locator("#tileRead b").nth(2).text_content() == "16"
+    assert "34 − 18 = 16" in p.locator("#tileInfo").text_content()
+    p.locator('#tileNet [data-current="0"] text').click()
+    assert "64 − 28 = 36" in p.locator("#tileInfo").text_content()
+    visit(p, "thm-4.7.1")
+    assert p.locator("#tileRead b").all_text_contents() == [
+        "4",
+        "2 × 2",
+        "0",
+        "无",
+        "4",
+    ]
+    assert p.locator("#tileZoom").is_disabled()
+    for j in range(5):
+        p.locator(f'#tileNet [data-current="{j}"] text').click()
+        assert p.locator("#tilePlot .focused").count() == int(j != 4)
+        assert p.locator("#tileRead b").nth(2).text_content() == (
+            "0" if j == 4 else "1"
+        )
+        if j < 4:
+            assert p.locator("#tilePlot .focused").get_attribute("data-square") == str(
+                j
+            )
+    assert "1 − 1 = 0" in p.locator("#tileInfo").text_content()
+    visit(p, "problem-4.7.4")
+    assert p.locator("#levelCase option").count() == 63
+    p.evaluate("""() => {
+      const pick=document.getElementById('levelCase');
+      let total=0;
+      for(let i=0;i<63;i++){
+        pick.value=String(i);pick.dispatchEvent(new Event("change"));
+        const btns=()=>[...document.querySelectorAll("#levelList button")],pressed=()=>btns().filter(b=>b.getAttribute('aria-pressed')==='true');
+        if(pressed().length<2)throw Error("no pair at "+i);
+        const digits=btns().map(b=>b.querySelector("span").textContent.split(" = ")[1]);
+        for(let j=0;j<digits.length;j++){
+          btns()[j].click();
+          const count=digits.filter(x=>x===digits[j]).length;
+          if(pressed().length!==count||document.querySelectorAll("#levelPlot g.now[data-gap]").length!==count)throw Error("highlight");
+          total++;
+        }
+      }
+      return total;
+    }""")
+    p.locator("#levelOrder").select_option("4")
+    assert p.locator("#levelCase option").count() == 2
+    p.locator("#levelPrev").click()
+    assert p.locator("#levelCase").input_value() == "1"
+    p.locator("#levelOrder").select_option("0")
+    visit(p, "problem-4.7.6")
+    scale = p.locator("#descentRange")
+    for q in range(3, 11):
+        scale.fill(str(q))
+        assert p.locator("#descentPlot polygon").count() == 2 + (q > 6)
+        assert p.locator("#descentPlot .small polygon").count() == 1 + (q == 6)
+        assert p.locator("#descentSize").inner_text() == "q = " + str(q)
+    visit(p, "problem-4.7.7")
+    assert p.locator("#descentPlot .small").count() == 0
+    p.locator("#floorScale").click()
+    for z in range(13):
+        scale.fill(str(z / 2))
+        assert p.locator("#descentPlot title").count() == 21 - (z > 4) - (z > 8)
+        assert p.locator("#descentPlot .small").count() == (z <= 4)

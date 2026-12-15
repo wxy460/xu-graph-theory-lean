@@ -55,6 +55,13 @@ jobs:
           python3 -m unittest discover -s tests -v
           python3 scripts/build.py
           python3 tests/check_site.py -v
+      - name: Run browser tests on the offline website
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          . "$RUNNER_TEMP/browser/bin/activate"
+          python3 -m pip install -r tests/browser/requirements.txt
+          python3 -m playwright install chromium --only-shell
+          python3 tests/check_browser.py --revision "$GITHUB_SHA"
       - uses: actions/upload-artifact@v4
         with:
           name: website

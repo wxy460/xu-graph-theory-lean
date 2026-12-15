@@ -95,6 +95,22 @@ python3 tests/check_site.py -v
 
 项目禁止用 `sorry` 或 `admit` 跳过证明。核验程序调用 Lean 的 `CollectAxioms.collect`，在内核环境中遍历关联声明的依赖，沿依赖关系反向求出每个声明使用的公理。只允许使用 `propext`、`Quot.sound` 和 `Classical.choice`。设置 `XUGRAPH_CROSSCHECK=1` 可再逐条调用 `collectAxioms` 核对结果。推送到 `main` 后，[GitHub Actions](.github/workflows/) 在核验成功后更新 `site` 分支。
 
+### 在浏览器中检验对照页
+
+完成本地构建后，可在 Python 虚拟环境中安装 Playwright，并运行与 GitHub Actions 相同的浏览器测试。已安装 Google Chrome 时，最后两条命令可换成 `python3 tests/check_browser.py --channel chrome`。
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r tests/browser/requirements.txt
+python3 -m playwright install chromium --only-shell
+python3 tests/check_browser.py
+```
+
+默认在 320 和 1340 像素两种宽度下逐条核对题名、页码、证明状态、Lean 源码、类型、公理依赖和源码行号，检查图示宽度，并验证检索和翻页功能。测试程序在内存中生成空白 PDF，用于核对纸书与 PDF 的页码换算，无需教材文件。随后在 1340 像素宽度下运行七章的交互测试。
+
+可用 `--chapter 7 --width 390` 在 390 像素宽度下运行第七章的交互测试，但逐条核对仍覆盖全书。加上 `--url` 和对照页网址即可复测线上版本，用 `--revision` 指定预期的源码提交号前缀。线上测试跳过 PDF 文件选择。
+
 ## 怎样增加条目
 
 1. 在 [章节目录](catalog/sections.tsv)和[条目清单](catalog/targets.tsv)中核对纸书页码、类型和编号。无统一编号的定义按术语定位。保留已有的 `id`，以免旧链接失效。
