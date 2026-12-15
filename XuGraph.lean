@@ -1354,12 +1354,16 @@ import XuGraph.Chapter07.ProductAction
 import XuGraph.Chapter07.QuadraticFlags
 import XuGraph.Chapter07.QuadraticSeed
 import XuGraph.Chapter07.Relabeling
+import XuGraph.Chapter07.ReplacementBounds
+import XuGraph.Chapter07.ReplacementCuts
 import XuGraph.Chapter07.ReplacementLabels
 import XuGraph.Chapter07.ReplacementLinks
 import XuGraph.Chapter07.ReplacementLocal
 import XuGraph.Chapter07.ReplacementPorts
 import XuGraph.Chapter07.ReplacementRegular
 import XuGraph.Chapter07.ReplacementRenaming
+import XuGraph.Chapter07.ReplacementSharp
+import XuGraph.Chapter07.ReplacementSplit
 import XuGraph.Chapter07.ReplacementTetrahedron
 import XuGraph.Chapter07.SemiTables
 import XuGraph.Chapter07.Semisymmetry
@@ -1387,6 +1391,10 @@ import XuGraph.Chapter07.SwapTable
 import XuGraph.Chapter07.SwapTree
 import XuGraph.Chapter07.SwapTriangle
 import XuGraph.Chapter07.Symmetry
+import XuGraph.Chapter07.TetrahedronCodes
+import XuGraph.Chapter07.TetrahedronCuts
+import XuGraph.Chapter07.TetrahedronDistinct
+import XuGraph.Chapter07.TetrahedronMasks
 import XuGraph.Chapter07.TransitiveBounds
 import XuGraph.Chapter07.TransitiveExamples
 import XuGraph.Chapter07.TransitiveStructure

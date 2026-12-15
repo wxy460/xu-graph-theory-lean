@@ -1817,3 +1817,20 @@
 #pnPlot g[role=button]:is(:hover,:focus-visible) :is(rect,circle){stroke:var(--warn);stroke-width:4}
 #pnActions :is(span,b){display:block;line-height:1.6}
 #pnActions b,#pnInfo{color:var(--accent);font-weight:600}
+#portCutPanel{text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+#pcutModes button[aria-pressed=true]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+#pcutStep,#pcutInfo,#pcutNumbers,#pcutLinks{margin-top:9px}
+#pcutInfo,#pcutPart{font-weight:600;color:var(--accent);overflow-wrap:anywhere}
+#pcutPlot svg{display:block;width:100%;max-width:515px;margin:6px auto}
+#pcutPlot line{stroke:var(--minor);stroke-width:2}
+#pcutPlot .pcutAcross line{stroke:var(--warn);stroke-width:7}
+#pcutPlot rect{stroke:var(--minor);stroke-width:2;fill:var(--surface)}
+#pcutPlot text{fill:var(--ink);font:600 24px var(--mono);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+#pcutPlot [aria-pressed=true] rect{fill:var(--accent);stroke:var(--accent)}
+#pcutPlot [aria-pressed=true] text{fill:var(--surface)}
+#pcutPlot g[role=button]{cursor:pointer;outline:none}
+#pcutPlot [aria-disabled=true]{cursor:default}
+#pcutPlot g[role=button]:is(:hover,:focus-visible) rect{stroke:var(--warn);stroke-width:4}
+#pcutNumbers,#pcutLinks{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+#pcutNumbers{column-gap:18px}
+#pcutLinks span{font:13px/1.5 var(--mono);color:var(--ink);background:var(--tint);padding:3px 7px;border-radius:4px;white-space:nowrap}

@@ -702,6 +702,22 @@ class SiteTests(unittest.TestCase):
                     links.add(tuple(sorted([code,k])))
         self.assertEqual(len(links),18)
 
+    def test_truncated_tetrahedron_minimum_edge_cuts(self):
+        data, port = self.db["portCut"], self.db["portNet"]
+        edges = sorted(tuple(e) for e in data["edges"])
+        self.assertEqual(edges, [(a,b) for a,b in itertools.combinations(range(12),2)
+            if a//3==b//3 or port["other"][a//3][a%3] == list(divmod(b,3))])
+        cuts = {k:tuple((a,b) for a,b in edges if (k>>a ^ k>>b)&1) for k in range(1,2048)}
+        self.assertEqual(len(set(cuts.values())),2047)
+        self.assertEqual(min(map(len,cuts.values())),3)
+        self.assertEqual(data["minima"], [k for k,v in cuts.items() if len(v)==3])
+        self.assertEqual(len(data["minima"]),16)
+        self.assertEqual(data["single"], [1<<i for i in range(11)]+[2047])
+        self.assertEqual(data["tri"], [7,56,448,511])
+        self.assertCountEqual(data["minima"], data["single"]+data["tri"])
+        for k in data["minima"]:
+            self.assertEqual(sum(a//3 == b//3 for a,b in cuts[k]), 2 if k in data["single"] else 0)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

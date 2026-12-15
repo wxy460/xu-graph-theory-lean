@@ -3746,6 +3746,7 @@ function initSwapFamily(id){
   draw();
 }
 
+const tetraPositions=[[237,43],[363,43],[300,135],[50,412],[176,412],[113,506],[300,233],[237,325],[363,325],[424,412],[487,506],[550,412]];
 const portNetViews=new Map([
   ["def-7.4-p323-1",0],["text-7.4-labelling",0],["text-7.4-repladj",1],["text-7.4-replsize",1],
   ["text-7.4-replconnected",1],["text-7.4-figure725",0],["text-7.4-figure726",1],
@@ -3761,7 +3762,7 @@ function initPortNet(id){
   const root=$("portNetPanel"),data=db.portNet,an=db.altNet,
     btn=(k,i,t,a=null)=>'<button data-pn="'+k+'" data-i="'+i+'"'+(a===null?"":' aria-pressed="'+a+'"')+'>'+t+'</button>',
     names=["x","y","z","u"],number=(x,i)=>3*x+i,across=a=>number(...data.other[Math.floor(a/3)][a%3]),
-    coords=[[237,43],[363,43],[300,135],[50,412],[176,412],[113,506],[300,233],[237,325],[363,325],[424,412],[487,506],[550,412]],
+    coords=tetraPositions,
     hubs=[[300,42],[55,445],[300,308],[545,445]],edges=Array.from({length:12},(_,i)=>i).filter(i=>i<across(i)),
     tuple=a=>"("+names[Math.floor(a/3)]+","+a%3+")",index=a=>data.labels[Math.floor(a/3)][a%3],
     digits=a=>an.large[index(a)].join(""),words=["(1,2,3)","(1,3,2)","(1,2)(3,4)"],
@@ -3837,6 +3838,62 @@ function initPortNet(id){
   }
   root.addEventListener("click",e=>{const b=e.target.closest("[data-pn]");if(b)act(b)});
   root.addEventListener("keydown",e=>{if(e.target.matches("g[data-pn]")&&["Enter"," "].includes(e.key)){e.preventDefault();act(e.target)}});
+  draw();
+}
+
+const portCutViews=new Map([
+  ["problem-7.4.6",1],["text-7.4-portlayers",3],["text-7.4-portsplit",2],
+  ["text-7.4-portsharp",1],["text-7.4-portcuts",0],["text-7.4-portmin",1]
+]);
+function portCutPanel(){
+  return '<figure class="viz" id="portCutPanel"><div id="pcutModes" class="vizBar"></div>'+
+    '<div id="pcutStep" class="vizBar"></div><div id="pcutInfo" aria-live="polite"></div>'+
+    '<div id="pcutPlot"></div><div id="pcutPart"></div><div id="pcutNumbers"></div>'+
+    '<div id="pcutLinks"></div><figcaption>点选顶点可将它移到另一侧。固定 (u,2) 不在 S 中，S 不能为空集。加粗的边属于当前边割。</figcaption></figure>';
+}
+function initPortCut(id){
+  const root=$("portCutPanel"),d=db.portCut,groups=[Array.from({length:2047},(_,i)=>i+1),d.minima,d.single,d.tri],
+    names=["全部边割","最小边割","分离出一个顶点","分离出一个三角形"],hubs=["x","y","z","u"],
+    hub=a=>Math.floor(a/3),label=a=>"("+hubs[hub(a)]+","+a%3+")",
+    btn=(t,i,k,a=null)=>'<button data-pcut="'+k+'" data-i="'+i+'"'+(a===null?"":' aria-pressed="'+a+'"')+'>'+t+'</button>';
+  let mode=portCutViews.get(id),mask=groups[mode][0];
+  function draw(){
+    const group=groups[mode],order=group.indexOf(mask),inside=i=>!!(mask&(1<<i)),
+      selected=tetraPositions.map((_,i)=>i).filter(inside),
+      boundary=d.edges.filter(([i,j])=>inside(i)!==inside(j)),
+      local=boundary.filter(([i,j])=>hub(i)===hub(j)),
+      split=hubs.filter((_,x)=>[1,2].some(i=>inside(x*3+i)!==inside(x*3)));
+    $("pcutModes").innerHTML=names.map((s,i)=>btn(s,i,"mode",mode===i)).join("");
+    $("pcutStep").innerHTML=btn("上一个",-1,"nav")+'<span>第 '+(order+1)+' 个，共 '+group.length+' 个</span>'+btn("下一个",1,"nav");
+    $("pcutInfo").textContent="边割的大小 "+boundary.length+"　"+(d.minima.includes(mask)?"这个边割是最小边割。":"最小边割的大小为 3。");
+    let svg='<svg viewBox="0 0 600 550" role="group" aria-label="图 7.26 的边割">',marked="";
+    for(const [i,j] of d.edges){
+      const [x,y]=tetraPositions[i],[a,b]=tetraPositions[j],
+        path='<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'"/>';
+      if(inside(i)!==inside(j))marked+=path;else svg+=path;
+    }
+    svg+='<g class="pcutAcross">'+marked+"</g>";
+    tetraPositions.forEach(([x,y],i)=>{
+      const lock=i===11||mask===(1<<i);
+      svg+='<g transform="translate('+x+' '+y+')" role="button" aria-label="顶点 '+label(i)+'" aria-pressed="'+inside(i)+
+        '" aria-disabled="'+lock+'" data-pcut="move" data-i="'+i+'" tabindex="0">'+
+        '<rect x="-42" y="-22" width="84" height="44" rx="10"/><text y="1">'+label(i)+'</text></g>';
+    });
+    $("pcutPlot").innerHTML=svg+"</svg>";
+    $("pcutPart").textContent="S = {"+selected.map(label).join("，")+"}";
+    $("pcutNumbers").innerHTML=["被分开的三角形 "+(split.join("、")||"无"),"三角形内的边 "+local.length,"连接不同三角形的边 "+(boundary.length-local.length)].map(t=>"<span>"+t+"</span>").join("");
+    $("pcutLinks").innerHTML=boundary.map(([a,b])=>'<span>'+label(a)+' – '+label(b)+'</span>').join("");
+  }
+  function act(b){
+    if(b.getAttribute("aria-disabled")==="true")return;
+    const k=b.dataset.pcut,i=+b.dataset.i,list=groups[mode];
+    if(k==="mode"){mode=i;if(!groups[i].includes(mask))mask=groups[i][0]}
+    if(k==="nav")mask=list[(list.indexOf(mask)+i+list.length)%list.length];
+    if(k==="move"){mask^=1<<i;if(!groups[mode].includes(mask))mode=0}
+    draw();root.querySelector('[data-pcut="'+k+'"][data-i="'+i+'"]')?.focus({preventScroll:true});
+  }
+  root.addEventListener("click",e=>{const b=e.target.closest("[data-pcut]");if(b)act(b)});
+  root.addEventListener("keydown",e=>{if(e.target.matches("g[data-pcut]")&&["Enter"," "].includes(e.key)){e.preventDefault();act(e.target)}});
   draw();
 }
 
@@ -7718,6 +7775,7 @@ function renderDetail() {
     (altNetViews.has(r.id)?altNetPanel():"")+
     (swapFamilyViews.has(r.id)?swapFamilyPanel():"")+
     (portNetViews.has(r.id)?portNetPanel():"")+
+    (portCutViews.has(r.id)?portCutPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -7792,6 +7850,7 @@ function renderDetail() {
   if($("altNetPanel"))initAltNet(r.id);
   if($("swapFamilyPanel"))initSwapFamily(r.id);
   if($("portNetPanel"))initPortNet(r.id);
+  if($("portCutPanel"))initPortCut(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
