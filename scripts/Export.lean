@@ -1061,6 +1061,12 @@ def nineGridData : Json :=
     ("pair",toJson [i.1.val,i.2.val]),
     ("values",toJson (keys.map (residue i)))])
 
+open Xu.Flags.Cubic.Eight in
+def quatNetData : Json :=
+  toJson (labels.map fun g => Json.mkObj [
+    ("near",toJson (steps.map fun s => code (g*s))),
+    ("image",toJson (code (Xu.Flags.Cubic.Eight.reverse g)))])
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1288,6 +1294,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/triFlow.json") triFlowData.compress
   IO.FS.writeFile (dir ++ "/kwFlow.json") kwFlowData.compress
   IO.FS.writeFile (dir ++ "/nineGrid.json") nineGridData.compress
+  IO.FS.writeFile (dir ++ "/quatNet.json") quatNetData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

@@ -4962,6 +4962,65 @@ function initNineGrid(){
   draw(pos);
 }
 
+const quatNetViews=new Map([["text-7.2-leastquaternion",0],["text-7.2-leastinvert",0],["text-7.2-leastpower",0]]);
+function quatNetPanel(){
+  return '<figure class="viz" id="quatNetPanel">'+
+    '<div class="vizBar"><b>四元数群</b><button id="qnPrev">前一条</button><span id="qnPos"></span>'+
+      '<button id="qnNext">后一条</button><button id="qnReset">恢复</button></div>'+
+    '<div id="qnPick"><section><b>左部顶点</b><div id="qnLeft"></div></section>'+
+    '<section><b>右部顶点</b><div id="qnRight"></div></section></div>'+
+    '<div id="qnPair" aria-live="polite"></div>'+
+    '<figcaption>选择左部顶点 g，再选取右部的一个邻点。粗线标出所选的边和它在交换两部后的像。每个顶点换到另一部，编号从 g 变为 kgk⁻¹。</figcaption></figure>';
+}
+function initQuatNet(){
+  const names=["1","i","j","k","−1","−i","−j","−k"],rows=db.quatNet,
+    image=g=>rows[g].image,edge=(g,a)=>rows[g].near[a],start=5;
+  let pos=start;
+  function choices(id,size,onPick){
+    const box=$(id);
+    const buttons=Array.from({length:size},(_,k)=>{
+      const b=document.createElement("button");
+      b.onclick=()=>onPick(k);box.append(b);return b;
+    });
+    return (labels,chosen)=>buttons.forEach((b,k)=>{
+      b.textContent=labels[k];b.setAttribute("aria-pressed",k===chosen);
+    });
+  }
+  const left=choices("qnLeft",8,k=>draw(k*3+pos%3)),
+    right=choices("qnRight",3,k=>draw(pos-pos%3+k));
+  function diagram(g,h,after){
+    const title=after?"交换两部后":"原图",y=i=>23+i*37,color=i=>i===Number(after)?"var(--accent)":"var(--warn)";
+    function path(i,j,selected){
+      return '<path d="M32 '+y(i)+' L228 '+y(j)+'" stroke="'+(selected?"url(#qn"+Number(after)+")":"var(--minor)")+
+        '" stroke-width="'+(selected?4:1.25)+'" opacity="'+(selected?1:0.36)+'"/>';
+    }
+    function dot(i,k){
+      const picked=i===(k?h:g),x=k?228:32;
+      return '<g><circle cx="'+x+'" cy="'+y(i)+'" r="15" stroke="'+(picked?color(k):"var(--border)")+
+        '" stroke-width="'+(picked?2:1)+'" fill="'+(picked?(color(k)==="var(--accent)"?"var(--tint)":"var(--gold)"):"var(--surface)")+
+        '"/><text x="'+x+'" y="'+(y(i)+1)+'" fill="'+(picked?color(k):"var(--ink)")+'">'+names[i]+'</text></g>';
+    }
+    return '<section><b>'+title+'</b><div class="qnEdge"><strong style="color:'+color(0)+'">'+names[g]+
+      '</strong> — <strong style="color:'+color(1)+'">'+names[h]+'</strong></div>'+
+      '<svg viewBox="0 0 260 305" role="img" aria-label="'+title+' · 左部顶点 '+names[g]+' · 右部顶点 '+names[h]+'">'+
+      '<defs><linearGradient id="qn'+Number(after)+'" gradientUnits="userSpaceOnUse" x1="32" x2="228" y1="0" y2="0">'+
+        '<stop stop-color="'+color(0)+'"/><stop offset="1" stop-color="'+color(1)+'"/></linearGradient></defs>'+
+      rows.map((r,i)=>r.near.map(j=>i===g&&j===h?"":path(i,j,false)).join("")).join("")+
+      path(g,h,true)+rows.map((_,i)=>dot(i,0)+dot(i,1)).join("")+'</svg></section>';
+  }
+  function draw(k){
+    pos=(k+24)%24;
+    const g=Math.floor(pos/3),h=edge(g,pos%3);
+    left(names,g);right(rows[g].near.map(i=>names[i]),pos%3);
+    $("qnPos").textContent=(pos+1)+" / 24";
+    $("qnPair").innerHTML=diagram(g,h,false)+diagram(image(h),image(g),true);
+  }
+  $("qnPrev").onclick=()=>draw(pos-1);
+  $("qnNext").onclick=()=>draw(pos+1);
+  $("qnReset").onclick=()=>draw(start);
+  draw(start);
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -8854,6 +8913,7 @@ function renderDetail() {
     (triFlowViews.has(r.id)?triFlowPanel():"")+
     (kwFlowViews.has(r.id)?kwFlowPanel():"")+
     (nineGridViews.has(r.id)?nineGridPanel():"")+
+    (quatNetViews.has(r.id)?quatNetPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -8942,6 +9002,7 @@ function renderDetail() {
   if($("triFlowPanel"))initTriFlow(r.id);
   if($("kwFlowPanel"))initKwFlow(r.id);
   if($("nineGridPanel"))initNineGrid(r.id);
+  if($("quatNetPanel"))initQuatNet(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

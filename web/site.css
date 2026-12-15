@@ -2119,3 +2119,18 @@
 #ngValue b{color:var(--accent)}
 @container(min-width:625px){#ngWork{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);max-width:750px}}
 @container(max-width:365px){#ngTable table,#ngTable th{font-size:12px}#nineGridPanel .vizBar button{padding:4px 6px}}
+
+#quatNetPanel{text-align:center;font-size:14px}
+#qnPick,#qnPair{display:grid;gap:12px;margin:12px auto;max-width:660px}
+#qnPick section,#qnPair section{min-width:0}
+#qnPick section>div{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:5px}
+#qnPick button{min-width:29px;min-height:32px;border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:3px 5px;font:16px/1.2 var(--mono);color:var(--ink)}
+#qnPick button:hover{background:var(--code)}
+#qnLeft button[aria-pressed=true]{color:var(--accent);border-color:currentColor;background:var(--tint)}
+#qnRight button[aria-pressed=true]{color:var(--warn);border-color:currentColor;background:var(--gold)}
+#qnPos{min-width:52px;font-variant-numeric:tabular-nums}
+#qnPair section{padding:8px 2px 0;border:1px solid var(--border);border-radius:8px;background:var(--code)}
+#qnPair svg{width:100%;max-width:255px;display:block;margin:auto;text-anchor:middle;dominant-baseline:middle;font:15px/1 var(--mono)}
+#qnPair .qnEdge{font:17px/1.5 var(--mono)}
+@container(min-width:490px){#qnPair{grid-template-columns:1fr 1fr}#qnPick{grid-template-columns:5fr 3fr}}
+@container(max-width:330px){#qnPick button{min-width:25px;padding:2px}#qnPick section>div{gap:3px}#quatNetPanel .vizBar{gap:6px}#quatNetPanel .vizBar b{width:100%}}

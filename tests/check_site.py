@@ -1140,6 +1140,22 @@ class SiteTests(unittest.TestCase):
         for suffix in ("component", "board", "fixed", "prime", "two", "large", "nine", "matrix", "eight"):
             self.assertEqual(by_id["text-7.2-least" + suffix]["state"], "proved")
 
+    def test_quat_net(self):
+        rows = self.db["quatNet"]
+        self.assertEqual(len(rows), 8)
+        self.assertEqual([r["image"] for r in rows], [0, 5, 6, 3, 4, 1, 2, 7])
+        for g, r in enumerate(rows):
+            self.assertEqual(r["near"], [g, (1, 4, 7, 2, 5, 0, 3, 6)[g],
+                                            (2, 3, 4, 5, 6, 7, 0, 1)[g]])
+            self.assertEqual(rows[r["image"]]["image"], g)
+            self.assertEqual(sum(g in x["near"] for x in rows), 3)
+            for h, s in enumerate(rows):
+                self.assertEqual(h in r["near"], r["image"] in rows[s["image"]]["near"])
+        by_id = {r["id"]: r for r in self.db["targets"]}
+        for suffix in ("group", "core", "neighbor", "orbit", "rotation", "central", "invert",
+                       "power", "quaternion"):
+            self.assertEqual(by_id["text-7.2-least" + suffix]["state"], "proved")
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]
