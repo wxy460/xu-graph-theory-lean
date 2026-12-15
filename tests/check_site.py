@@ -789,6 +789,54 @@ class SiteTests(unittest.TestCase):
                         edges.add(tuple(sorted(((u, i), (v, j)))))
             self.assertEqual(len(edges), {"ccc": 36, "hhc": 96, "full": 128}[kind])
 
+    def test_clique_affine_actions(self):
+        data = self.db["cliqueNet"]
+        tables = dict(data["actions"])
+        prime_powers = {2, 3, 4, 5, 7, 8, 9, 11}
+        self.assertEqual(set(tables), prime_powers)
+        self.assertEqual(data["orders"], [[q, q in prime_powers] for q in range(2, 13)])
+        for q, table in tables.items():
+            def add(i, j):
+                if q == 9:
+                    return (i % 3+j % 3) % 3 + 3*((i//3+j//3) % 3)
+                return i ^ j if q in (4, 8) else (i+j) % q
+
+            def mul(i, j):
+                if q == 9:
+                    a, b, c, d = i % 3, i//3, j % 3, j//3
+                    return (a*c-b*d) % 3 + 3*((a*d+b*c) % 3)
+                if q not in (4, 8):
+                    return i*j % q
+                v = 0
+                while j:
+                    if j & 1:
+                        v ^= i
+                    i *= 2
+                    if i >= q:
+                        i ^= {4: 7, 8: 11}[q]
+                    j //= 2
+                return v
+
+            points = range(q)
+            pairs = {(i, j) for i in points for j in points if i != j}
+            perms = []
+            self.assertEqual(len(table), q)
+            for i in points:
+                self.assertEqual(len(table[i]), q)
+                self.assertEqual(table[i][i], [])
+            for i, j in pairs:
+                p = table[i][j]
+                factor = next(k for k in points if add(i, k) == j)
+                self.assertEqual(p, [add(i, mul(factor, z)) for z in points])
+                self.assertEqual(sorted(p), list(points))
+                perms.append(tuple(p))
+            for i, j in pairs:
+                self.assertEqual({(p[i], p[j]) for p in perms}, pairs)
+            group = set(perms)
+            for f in perms:
+                for g in perms:
+                    self.assertIn(tuple(f[i] for i in g), group)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

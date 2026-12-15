@@ -4141,6 +4141,73 @@ function initCubeNet(id){
   draw();
 }
 
+const cliqueNetViews=new Map([
+  ["problem-7.4.7",6],["text-7.4-cliquepower",6],["text-7.4-cliquedarts",5],
+  ["text-7.4-cliquesix",6],["text-7.4-cliquetrans",6],["text-7.4-cliquelines",5],
+  ["text-7.4-cliquesharp",4],["text-7.4-cliqueaffine",4],["text-7.4-cliqueexchange",5],
+  ["text-7.4-cliqueimage",8],["text-7.4-cliquetable",9]
+]);
+function cliqueNetPanel(){
+  return '<figure id="cliqueNetPanel" class="viz"><strong>习题 7.4.7(d)　两个完全图的替代乘积</strong>'+
+    '<div class="vizBar"><label for="cqOrder">原图的阶 q</label><select id="cqOrder"></select>'+
+    '<button id="cqSwap">交换起点和目标</button><button id="cqHome">恢复</button></div>'+
+    '<div id="cqFacts"></div><div id="cqBoards"></div>'+
+    '<div id="cqLegend"><span>同一副本中的邻点</span>　<em>反序点对</em></div>'+
+    '<figcaption>行号和列号分别是点对的第一、第二坐标。点选任一非对角格，可改变起点或目标。每一行的全部顶点构成完全图。</figcaption>'+
+    '<div id="cqMap" aria-live="polite"></div><div id="cqImages"></div>'+
+    '<figcaption id="cqEnd"></figcaption></figure>';
+}
+function initCliqueNet(id){
+  const {orders,actions}=db.cliqueNet, tables=new Map(actions),supported=new Map(orders),
+    fmt=(x,y)=>"("+x+","+y+")",swap=(x,y,z)=>z===x?y:z===y?x:z;
+  let q=cliqueNetViews.get(id), p,t;
+  $("cqOrder").innerHTML=orders.map(([k])=>'<option>'+k+'</option>').join("");
+  function reset(){
+    $("cqOrder").value=q;
+    p=[0,1];t=q>=4?[2,3]:[1,0];draw();
+  }
+  function draw(){
+    const [x,y]=p,[u,v]=t,aff=supported.get(q),a=Array.from({length:q},(_,i)=>i),
+      n=q-1,N=q*n,pi=aff?tables.get(q).flat().find(r=>r[x]===u&&r[y]===v):
+        a.map(z=>swap(swap(x,u,y),v,swap(x,u,z)));
+    $("cqFacts").innerHTML='K<sub>'+q+'</sub>ⓇK<sub>'+n+'</sub>　顶点数 '+N+'　边数 '+N*n/2+'　度 '+n+
+      '<br><strong>'+(aff?"是 Cayley 图":"不是 Cayley 图")+'</strong>';
+    $("cqBoards").style.setProperty("--cq-size",(q+1)*29+"px");
+    $("cqBoards").innerHTML=[p,t].map(([b,c],h)=>{
+      const label=(h?"目标":"起点")+" "+fmt(b,c);
+      return '<section><b>'+label+'</b><div class="cqScroll"><div class="cqGrid" role="group" aria-label="'+label+
+        '" style="grid-template-columns:repeat('+(q+1)+',1fr)"><span></span>'+a.map(i=>'<span>'+i+'</span>').join("")+
+        a.map(i=>'<span>'+i+'</span>'+a.map(j=>{
+          if(i===j)return '<span class="cqVoid"></span>';
+          const selected=i===b&&j===c, cls=i===b&&!selected?"cqRow":i===c&&j===b?"cqOther":"";
+          return '<button data-cq="'+h+'-'+i+'-'+j+'" class="'+cls+'" title="'+fmt(i,j)+
+            '" aria-label="'+(h?"选取目标 ":"选取起点 ")+fmt(i,j)+'" aria-pressed="'+selected+'">'+
+            (selected?"●":cls==="cqOther"?"◆":cls?"○":"·")+'</button>';
+        }).join("")).join("")+'</div></div></section>';
+    }).join("");
+    const table=(head,vals)=>'<div class="cqScroll"><table><tbody>'+vals.map((row,j)=>'<tr><th scope="row">'+head[j]+
+      '</th>'+row.map(k=>'<td>'+k+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+    $("cqMap").innerHTML='<b>'+(aff?"将起点映到目标的唯一仿射变换":"由两次互换得到的置换")+'</b>'+
+      table(["元素","像"],[a,pi]);
+    const neighbors=[[x,y],...a.filter(i=>i!==x&&i!==y).map(i=>[x,i]),[y,x]];
+    $("cqImages").innerHTML=table(["起点及邻点","像"],[neighbors.map(([i,j])=>fmt(i,j)),neighbors.map(([i,j])=>fmt(pi[i],pi[j]))]);
+    $("cqEnd").textContent=aff?"域元素用数字编号，0 和 1 分别为加法和乘法的单位元。将两个坐标分别换为它们的像。":
+      "该阶数不是素数幂。对每对起点和目标均可找到置换，但点群中没有在全部有序相异点对上正则作用的子群。";
+  }
+  $("cqOrder").onchange=e=>{q=+e.target.value;reset();};
+  $("cqSwap").onclick=()=>{[p,t]=[t,p];draw();};
+  $("cqHome").onclick=()=>{q=cliqueNetViews.get(id);reset();};
+  $("cqBoards").onclick=e=>{
+    const key=e.target.closest("button")?.dataset.cq;
+    if(!key)return;
+    const [h,b,c]=key.split("-").map(Number);
+    if(h)t=[b,c];else p=[b,c];
+    draw();
+    $("cqBoards").querySelector('[data-cq="'+key+'"]').focus();
+  };
+  reset();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -8023,6 +8090,7 @@ function renderDetail() {
     (rotateBitsViews.has(r.id)?rotateBitsPanel():"")+
     (portSwapViews.has(r.id)?portSwapPanel():"")+
     (cubeNetViews.has(r.id)?cubeNetPanel():"")+
+    (cliqueNetViews.has(r.id)?cliqueNetPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -8101,6 +8169,7 @@ function renderDetail() {
   if($("rotateBitsPanel"))initRotateBits(r.id);
   if($("portSwapPanel"))initPortSwap(r.id);
   if($("cubeNetPanel"))initCubeNet(r.id);
+  if($("cliqueNetPanel"))initCliqueNet(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
