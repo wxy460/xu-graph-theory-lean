@@ -1155,6 +1155,32 @@ def shortPlaneData : Json := toJson (diagrams.map fun p =>
   Json.mkObj [("n",toJson p.1),("frame",toJson (frame p.1)),
     ("counts",toJson (counts 7 p.2)),("start",shortPlaneEntry p.1 7 p.2)])
 
+open Xu.Tiling Xu.Tiling.LevelSearch in
+def bandsOrder {n m : Nat} (c : List Bands) (ts : Fin m → Template n) : Json :=
+  let forms := List.ofFn fun i =>
+    let t := ts i
+    Json.mkObj [("w",toJson t.width),("h",toJson t.height),
+      ("tiles",toJson (List.ofFn fun j =>
+        let p := t.piece j
+        [p.x,p.y,p.s]))]
+  let pairs := c.zipIdx.flatMap fun (a,y) =>
+    c.zipIdx.filterMap fun (b,x) =>
+      if compatible a b then
+        (List.finRange m).findSome? fun i =>
+          (Template.motions.find? (fun f => (ts i).covers f a b)).map fun f =>
+            Json.mkObj [("form",toJson i.val),("rows",toJson y),("cols",toJson x),
+              ("swap",toJson f.swap),("lr",toJson f.lr),("ud",toJson f.ud)]
+      else none
+  let profiles := c.map fun s => Json.mkObj [("w",toJson s.width),("h",toJson s.height),
+    ("lines",toJson s.intervals)]
+  Json.mkObj [("n",toJson n),("forms",toJson forms),("pairs",toJson pairs),
+    ("profiles",toJson profiles)]
+
+open Xu.Tiling in
+def bandsData : Json := toJson [
+  bandsOrder Nine.candidates Nine.examples,
+  bandsOrder Ten.candidates Ten.examples]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1394,6 +1420,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/splitSeven.json") splitSevenData.compress
   IO.FS.writeFile (dir ++ "/sixMap.json") sixMapData.compress
   IO.FS.writeFile (dir ++ "/shortPlane.json") shortPlaneData.compress
+  IO.FS.writeFile (dir ++ "/bands.json") bandsData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

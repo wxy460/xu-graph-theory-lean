@@ -5970,6 +5970,124 @@ function initShortPlane(id){
   draw();
 }
 
+const bandsViews=new Map([
+  ["text-4.7-table42",9],["text-4.7-levelproject",9],["text-4.7-levelmatch",9],
+  ["text-4.7-levelposes",9],["text-4.7-levelcompare",10],["text-4.7-levelnine",9],
+  ["text-4.7-leveltwonine",9],["text-4.7-levelten",10],["text-4.7-levelsix",10],
+  ["text-4.7-leveljoin",9],["text-4.7-levelsquare",10]
+]);
+function bandsPanel(){
+  return '<figure class="viz" id="bandsPanel"><div id="bdSize" class="vizBar"></div>'+
+    '<div id="bdChoice" class="vizBar"></div><div id="bdFits" class="vizBar"></div>'+
+    '<div id="bdLayout"><div><div id="bdPlot"></div><div id="bdFocus" aria-live="polite"></div></div>'+
+    '<div><div id="bdList"></div><div id="bdMotion"></div></div></div>'+
+    '<div class="vizBar" id="bdStep"></div><figcaption id="bdHelp"></figcaption></figure>';
+}
+function initBands(id){
+  let row,yi,xi,chosen,solo=false;
+  const dims=d=>d.w+" × "+d.h;
+  function selectPair(p){
+    yi=p.rows;xi=p.cols;chosen=0;solo=false;
+  }
+  function chooseForm(i){
+    selectPair(row.pairs.find(q=>q.form===i&&!q.swap&&!q.lr&&!q.ud)||row.pairs.find(q=>q.form===i));
+  }
+  function setOrder(n){
+    row=db.bands.find(v=>v.n===n);
+    chooseForm(0);
+  }
+  function plot(y,tiles,linear){
+    const u=308/Math.max(y.w,y.h),w=u*y.w,h=u*y.h,m=(340-w)/2,b=14;
+    const groups=tiles.map(([s,x,t],i)=>{
+      const cx=linear?(i+.5)*308/row.n:m+u*x,cy=b+u*t,d=u*s;
+      const tag='<g role="button" tabindex="0" aria-label="边长 '+s+'" aria-pressed="'+(s===chosen)+
+        '" data-bdtile="'+s+'">';
+      if(linear){
+        const c=cx+16,r=308/row.n;
+        return tag+'<rect class="bdPad" x="'+(c-r/2)+'" y="0" width="'+r+'" height="'+(h+40)+'"/>'+
+          '<path d="M'+c+' '+cy+'v'+d+'m-5 0h10M'+(c-5)+' '+cy+'h10"/>'+
+          '<text x="'+c+'" y="'+(b+h+21)+'" font-size="13">'+s+'</text></g>';
+      }
+      return tag+'<rect x="'+cx+'" y="'+cy+'" width="'+d+'" height="'+d+'"/>'+
+        (d>15?'<text x="'+(cx+d/2)+'" y="'+(cy+d/2+4)+'" font-size="'+Math.min(16,d*.48)+'">'+s+'</text>':"")+'</g>';
+    });
+    const axes=linear?'<path class="bdAxis" d="M12 '+b+'h316M12 '+(b+h)+'h316"/>':"";
+    return '<svg viewBox="0 0 340 '+(h+(linear?58:28))+'" aria-label="'+
+      (linear?'纵坐标表':'完整剖分')+'">'+axes+groups.join("")+'</svg>';
+  }
+  function draw(){
+    const active=row.pairs.find(p=>p.rows===yi&&p.cols===xi);
+    const matches=row.pairs.filter(p=>p.rows===yi);
+    const y=row.profiles[yi],linear=solo||!active;
+    const xs=new Map(active?row.profiles[xi].lines.map(([left,s])=>[s,left]):[]);
+    const tiles=y.lines.map(([top,s])=>[s,xs.get(s),top]).sort((a,b)=>b[0]-a[0]);
+    if(!tiles.some(t=>t[0]===chosen))chosen=tiles[0][0];
+    const [s,x,t]=tiles.find(v=>v[0]===chosen);
+    $("bdSize").innerHTML=db.bands.map(q=>pairButton("bdn",q.n,q.n+" 阶",row.n===q.n)).join("")+
+      '<label>相似类 <select id="bdForm">'+(!active?'<option value="">—</option>':'')+
+        row.forms.map((v,i)=>'<option value="'+i+'"'+(active&&active.form===i?' selected':'')+'>'+
+          (i+1)+'　'+dims(v)+'</option>').join("")+'</select></label>';
+    $("bdChoice").innerHTML='<label>纵坐标表 <select id="bdY">'+row.profiles.map((v,i)=>
+      '<option value="'+i+'"'+(yi===i?' selected':'')+'>'+(i+1)+'　'+dims(v)+'</option>').join("")+'</select></label>'+
+      '<span>横坐标表</span>'+(matches.length?matches.map(p=>pairButton("bdx",p.cols,p.cols+1,xi===p.cols)).join(""):'—');
+    $("bdFits").innerHTML=active?pairButton("bdmode",0,"完整剖分",!linear)+pairButton("bdmode",1,"只看纵坐标",linear):
+      '没有相配的横坐标表。';
+    $("bdPlot").innerHTML=plot(y,tiles,linear);
+    $("bdFocus").innerHTML='边长 <strong>'+s+'</strong>　'+(linear?'上边 '+t+'　下边 '+(t+s):'左上角 ('+x+', '+t+')')+
+      '<br>外框 '+dims(y);
+    const head=linear?["边长","上边","下边"]:["边长","左边","上边","右边","下边"];
+    $("bdList").innerHTML='<div class="bdLine">'+head.map(v=>'<span>'+v+'</span>').join("")+'</div>'+
+      tiles.map(([w,a,b])=>pairButton("bdline",w,(linear?[w,b,b+w]:[w,a,b,a+w,b+w]).map(v=>'<span>'+v+'</span>').join(""),w===s)).join("");
+    if(active){
+      const f=row.forms[active.form],moves=[active.swap&&"交换坐标",active.lr&&"左右反射",active.ud&&"上下反射"].filter(Boolean);
+      $("bdMotion").innerHTML=linear?'':(moves.length?moves.join(" → ")+'<br>':'与代表相同　')+dims(f)+
+        (row.n===9?' · 图 4.'+(active.form?'31':'29'):'');
+      $("bdStep").innerHTML=pairButton("bdstep",-1,"上一个")+'相容的配对 '+(row.pairs.indexOf(active)+1)+
+        ' / '+row.pairs.length+pairButton("bdstep",1,"下一个")+pairButton("bdreset",1,"还原");
+    }else{
+      $("bdMotion").textContent="";
+      $("bdStep").innerHTML=pairButton("bdreset",1,"还原");
+    }
+    $("bdHelp").textContent=linear?'竖线表示小正方形从上边到下边的区间。横向间距仅为便于阅读。':
+      '选一张纵坐标表，再选一张相配的横坐标表。点选小正方形或表中的一行，查看它的坐标。外框的左上角为原点，向右、向下为正方向。';
+  }
+  const panel=$("bandsPanel");
+  panel.addEventListener("change",ev=>{
+    const i=Number(ev.target.value);
+    if(ev.target.id==="bdForm")chooseForm(i);
+    else if(ev.target.id==="bdY"){
+      yi=i;const p=row.pairs.find(t=>t.rows===i);
+      xi=p?p.cols:-1;chosen=0;solo=false;
+    }else return;
+    const key=ev.target.id;
+    draw();$(key).focus({preventScroll:true});
+  });
+  panel.addEventListener("keydown",ev=>{
+    const g=ev.target.closest("[data-bdtile]");
+    if(g&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();g.dispatchEvent(new MouseEvent("click",{bubbles:true}));}
+  });
+  panel.addEventListener("click",ev=>{
+    const el=ev.target.closest("button,[data-bdtile]");
+    if(!el)return;
+    const d=el.dataset;
+    if(d.bdn)setOrder(Number(d.bdn));
+    else if(d.bdx!==undefined){xi=Number(d.bdx);solo=false;}
+    else if(d.bdline||d.bdtile)chosen=Number(d.bdline||d.bdtile);
+    else if(d.bdmode!==undefined)solo=Boolean(Number(d.bdmode));
+    else if(d.bdreset)setOrder(row.n);
+    else if(d.bdstep){
+      const all=row.pairs,pos=all.findIndex(p=>p.rows===yi&&p.cols===xi);
+      selectPair(all[(pos+Number(d.bdstep)+all.length)%all.length]);
+    }
+    const key=Object.keys(d)[0],was=el===document.activeElement;
+    draw();
+    if(was)panel.querySelector('[data-'+key+'="'+d[key]+'"]')?.focus({preventScroll:true});
+  });
+  setOrder(bandsViews.get(id));
+  if(id.endsWith("levelproject"))solo=true;
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -7613,7 +7731,7 @@ function tileTable(id){
   const rows=db.flows.tiling.counts[id.endsWith("42")?0:1];
   return '<figure class="viz tileCounts"><div><table>'+["阶数","数目"].map((s,i)=>
     '<tr><th scope="row">'+s+'</th>'+rows.map(v=>'<td>'+v[i]+'</td>').join("")+'</tr>').join("")+
-    '</table></div><figcaption>按教材表格列出，未核验计数。</figcaption></figure>';
+    '</table></div><figcaption>'+(id.endsWith('42')?'按相似关系计数。9、10 阶已核验，11 至 18 阶按教材列出，仍待核验。':'按教材表格列出，未核验计数。')+'</figcaption></figure>';
 }
 function tilePanel(){
   const labels=["图 4.29 · 33 × 32","图 4.30 · 112 × 112","图 4.31(a) · 69 × 61","Sprague · 55 阶",
@@ -9874,6 +9992,7 @@ function renderDetail() {
     (splitSevenViews.has(r.id)?splitSevenPanel():"")+
     (sixMapViews.has(r.id)?sixMapPanel():"")+
     (shortPlaneViews.has(r.id)?shortPlanePanel():"")+
+    (bandsViews.has(r.id)?bandsPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -9974,6 +10093,7 @@ function renderDetail() {
   if($("splitSevenPanel"))initSplitSeven(r.id);
   if($("sixMapPanel"))initSixMap(r.id);
   if($("shortPlanePanel"))initShortPlane(r.id);
+  if($("bandsPanel"))initBands(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

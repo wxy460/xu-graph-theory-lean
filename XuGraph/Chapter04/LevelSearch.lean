@@ -30,8 +30,8 @@ theorem counts :
 open Finset
 variable {n : ℕ} {A : Finset Arc}
 
-structure Plausible (n : ℕ) (A : Finset Arc) : Prop where
-  bound : A.card ≤ 8
+structure Plausible (n : ℕ) (A : Finset Arc) (limit : ℕ := 8) : Prop where
+  bound : A.card ≤ limit
   ordered : ∀ e ∈ A, e.1 < e.2 ∧ e.2 ≤ n
   internal : ∀ i, 0 < i → i < n →
     let l := (A.filter fun e => e.2 = i).card

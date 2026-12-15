@@ -2420,3 +2420,30 @@
 .splMatrix button{border:1px solid var(--border);background:var(--side);border-radius:5px;padding:6px 0;cursor:pointer;min-height:36px;font-size:14px}
 .splMatrix button:hover{border-color:var(--accent)}
 @container(max-width:610px){#splGrid{grid-template-columns:1fr;gap:10px}#splDrawing svg{max-height:285px}#splN{gap:5px}#splN button{padding:4px 8px}}
+#bandsPanel{font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+#bdSize label,#bdChoice label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+#bdChoice,#bdFits{margin-top:8px}
+#bdLayout{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:18px;max-width:810px;margin:12px auto}
+#bdPlot svg{display:block;width:100%;max-height:340px;margin:auto}
+#bdPlot g{cursor:pointer;outline-offset:2px}
+#bdPlot rect{fill:var(--tint);stroke:var(--accent);stroke-width:1.2px}
+#bdPlot g:nth-child(even) rect{fill:var(--side)}
+#bdPlot g:hover rect,#bdPlot g:focus rect{fill:var(--gold)}
+#bdPlot g[aria-pressed=true] rect{fill:var(--accent)}
+#bdPlot text{fill:var(--ink);text-anchor:middle;font-weight:520}
+#bdPlot g[aria-pressed=true] text{fill:var(--surface)}
+#bdPlot path{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round}
+#bdPlot g[aria-pressed=true] path{stroke:var(--surface)}
+#bdPlot .bdAxis{stroke:var(--minor);stroke-dasharray:3 3;stroke-width:1}
+#bdPlot g .bdPad{stroke:none}
+#bdFocus{padding:5px 4px;background:var(--code);border-radius:5px}
+#bdFocus strong,#bdMotion{color:var(--accent)}
+#bdMotion:not(:empty){margin-top:7px}
+#bdList{max-width:380px;margin:auto}
+#bdList button,#bdList .bdLine{display:flex;width:100%;justify-content:space-between;align-items:center;padding:3px 0;line-height:1.55;min-height:26px}
+#bdList .bdLine{font-weight:600;color:var(--minor)}
+#bdList button{border:0;border-top:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer;border-radius:2px}
+#bdList button:hover{background:var(--gold)}
+#bdList button[aria-pressed=true]{color:var(--surface);background:var(--accent)}
+#bdList span{flex:1}
+@container(max-width:610px){#bdLayout{grid-template-columns:1fr;gap:12px}#bdPlot svg{max-height:300px}#bdSize label,#bdChoice label{font-size:13px}#bdList button{min-height:30px}}

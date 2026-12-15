@@ -832,9 +832,19 @@ import XuGraph.Chapter04.LabellingCost
 import XuGraph.Chapter04.LabellingMethod
 import XuGraph.Chapter04.LastEntrance
 import XuGraph.Chapter04.LevelBound
+import XuGraph.Chapter04.LevelBoundary
+import XuGraph.Chapter04.LevelBudget
 import XuGraph.Chapter04.LevelChecks
 import XuGraph.Chapter04.LevelEnergy
+import XuGraph.Chapter04.LevelMatch
+import XuGraph.Chapter04.LevelNine
+import XuGraph.Chapter04.LevelProfiles
+import XuGraph.Chapter04.LevelProjection
+import XuGraph.Chapter04.LevelScaling
 import XuGraph.Chapter04.LevelSearch
+import XuGraph.Chapter04.LevelSolutions
+import XuGraph.Chapter04.LevelTen
+import XuGraph.Chapter04.LevelWiring
 import XuGraph.Chapter04.LightestShipments
 import XuGraph.Chapter04.LineConnectivity
 import XuGraph.Chapter04.LineGrid
@@ -847,6 +857,7 @@ import XuGraph.Chapter04.MeanCycles
 import XuGraph.Chapter04.MengerLine
 import XuGraph.Chapter04.MinimumRectangle
 import XuGraph.Chapter04.NegativeCycles
+import XuGraph.Chapter04.NineRectangles
 import XuGraph.Chapter04.NumericLabels
 import XuGraph.Chapter04.OddPost
 import XuGraph.Chapter04.OppositeRoutes
@@ -880,6 +891,7 @@ import XuGraph.Chapter04.PricePerturbation
 import XuGraph.Chapter04.QuotaRounding
 import XuGraph.Chapter04.RealizationBounds
 import XuGraph.Chapter04.RealizeParameters
+import XuGraph.Chapter04.RectangleBounds
 import XuGraph.Chapter04.RectangleFlows
 import XuGraph.Chapter04.RegularPartner
 import XuGraph.Chapter04.ReleasedEdges
@@ -917,6 +929,7 @@ import XuGraph.Chapter04.SquaredSquares
 import XuGraph.Chapter04.StripComponents
 import XuGraph.Chapter04.StrongOrientation
 import XuGraph.Chapter04.Successive
+import XuGraph.Chapter04.TenRectangles
 import XuGraph.Chapter04.TerminalCurrent
 import XuGraph.Chapter04.TightArcs
 import XuGraph.Chapter04.TightPrices
@@ -924,6 +937,7 @@ import XuGraph.Chapter04.TightShores
 import XuGraph.Chapter04.TileAssembly
 import XuGraph.Chapter04.TileAvoidance
 import XuGraph.Chapter04.TileBalance
+import XuGraph.Chapter04.TileCatalogue
 import XuGraph.Chapter04.TileCertificate
 import XuGraph.Chapter04.TileCorners
 import XuGraph.Chapter04.TileCounts
@@ -937,7 +951,9 @@ import XuGraph.Chapter04.TilePanels
 import XuGraph.Chapter04.TileScales
 import XuGraph.Chapter04.TileSeparation
 import XuGraph.Chapter04.TileSeparators
+import XuGraph.Chapter04.TileSimilarity
 import XuGraph.Chapter04.TileStrips
+import XuGraph.Chapter04.TileTemplate
 import XuGraph.Chapter04.TransportExercises
 import XuGraph.Chapter04.TransportPlans
 import XuGraph.Chapter04.TreePartition

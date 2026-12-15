@@ -5,7 +5,7 @@ import Mathlib.Tactic.FieldSimp
 namespace Xu.Tiling.LevelSearch
 open Finset
 noncomputable section
-variable {n : ℕ} {A : Finset Arc} {p q : ℕ → ℝ}
+variable {n limit : ℕ} {A : Finset Arc} {p q : ℕ → ℝ}
 
 def gap (p : ℕ → ℝ) (e : Arc) := p e.2 - p e.1
 
@@ -15,7 +15,7 @@ def term (p : ℕ → ℝ) (i : ℕ) (e : Arc) :=
 def Harmonic (n : ℕ) (A : Finset Arc) (p : ℕ → ℝ) :=
   ∀ i, 0 < i → i < n → ∑ e ∈ A, term p i e = 0
 
-theorem Harmonic.energy (h : Harmonic n A p) (c : Plausible n A) (b : p 0 = p n)
+theorem Harmonic.energy (h : Harmonic n A p) (c : Plausible n A limit) (b : p 0 = p n)
     (e : Arc) (m : e ∈ A) : gap p e = 0 := by
   have z : ∑ i ∈ range (n+1), ∑ a ∈ A, (p 0 - p i) * term p i a = 0 := by
     refine sum_eq_zero fun i k => ?_
@@ -47,7 +47,7 @@ theorem Harmonic.affine (h : Harmonic n A p) (k : Harmonic n A q) (r : ℝ) :
     split_ifs <;> ring
   simp only [pair,sum_sub_distrib,← mul_sum,h i a b,k i a b,mul_zero,sub_zero]
 
-theorem Harmonic.transfer (h : Harmonic n A p) (k : Harmonic n A q) (c : Plausible n A)
+theorem Harmonic.transfer (h : Harmonic n A p) (k : Harmonic n A q) (c : Plausible n A limit)
     (d : q n ≠ q 0) {e f : Arc} (m : e ∈ A) (l : f ∈ A) (t : gap q e = gap q f) :
     gap p e = gap p f := by
   let r := (p n - p 0) / (q n - q 0)

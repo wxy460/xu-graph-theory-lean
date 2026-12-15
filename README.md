@@ -31,6 +31,8 @@
 
 ## 第 4.7 节的方化矩形
 
+[表 4.2](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-table42) 中的前两项已用 Lean 证明。把同一高度的水平剖分线归为一个顶点，逐点列出所有可能的出弧。流量守恒方程给出小正方形的纵坐标和边长，交换横纵坐标后再求横坐标。由于边长互不相同，可按边长将两张表逐行配对。对照页可以[逐一查看](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-leveljoin)各组坐标和相应的剖分。
+
 [习题 4.7.3](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-4.7.3) 给出了 Dehn 定理的证明。习题后的括注还提到 Sprague 定理。点击[完美方化的充要条件](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-sprague)，可以逐步查看证明中用到的拼接。图中每个小正方形都可点选，也可以按边长从小到大依次查看。
 
 图 4.29 至图 4.31 的坐标按教材重建。另三个历史例子的边长取自 Stuart E. Anderson [论文的图 4 和图 5](https://squaring.net/downloads/cpss.pdf#page=7)及[25 阶简单完美正方形数据表](https://squaring.net/sq/ss/spss/o25/spsso25.txt)中的 503A。数据表采用整数边长。为得到第 205 页所写的尺寸，项目将 Wilson 的例子按 112/503 缩放。

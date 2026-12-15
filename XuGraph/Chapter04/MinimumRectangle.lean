@@ -54,8 +54,8 @@ theorem interior (a : StrictMono L.y) {i} (b : 0 < i) (k : i < n) :
   obtain ⟨s,u⟩ := L.position_endpoints r a
   exact ⟨v,t,by rintro rfl;omega,by rintro rfl;omega⟩
 
-theorem shape (p : R.Perfect) (a : StrictMono L.y) (k : R.order ≤ 8) :
-    Plausible n (L.indexed r) := by
+theorem shape {limit : ℕ} (p : R.Perfect) (a : StrictMono L.y) (k : R.order ≤ limit) :
+    Plausible n (L.indexed r) limit := by
   have t := (L.inj_index r p).injOn (s := ↑(univ : Finset E))
   refine ⟨by rw [indexed,card_image_of_injOn t,card_univ];exact k,?_,?_⟩
   · intro i m

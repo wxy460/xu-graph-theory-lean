@@ -1558,6 +1558,53 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(tuple(seen), counts)
             self.assertEqual(case["counts"], [seen[0], seen[1:]])
 
+    def test_squared_rectangle_projections(self):
+        orders = self.db["bands"]
+        self.assertEqual([q["n"] for q in orders], [9,10])
+        for row, counts in zip(orders, [(2,8,16,8),(6,34,48,24)]):
+            n, forms, profiles, pairs = [row[k] for k in ("n","forms","profiles","pairs")]
+            self.assertEqual((len(forms),len(profiles),len(pairs),len({p["rows"] for p in pairs})), counts)
+            for p in profiles:
+                self.assertEqual(len(p["lines"]), n)
+                self.assertEqual(len({s for _,s in p["lines"]}), n)
+                self.assertTrue(all(0 <= t < t+s <= p["h"] for t,s in p["lines"]))
+                self.assertEqual(sum(s*s for t,s in p["lines"]), p["w"]*p["h"])
+                self.assertNotEqual(p["w"], p["h"])
+                for k in {t for t,s in p["lines"]} | {t+s for t,s in p["lines"]}:
+                    self.assertEqual(sum(s for t,s in p["lines"] if t==k) -
+                                     sum(s for t,s in p["lines"] if t+s==k),
+                                     p["w"] if k==0 else (-p["w"] if k==p["h"] else 0))
+            expected = {(i,j) for i,p in enumerate(profiles) for j,q in enumerate(profiles)
+                        if p["w"]*q["w"] == p["h"]*q["h"] and
+                        {s*q["h"] for _,s in p["lines"]} == {s*p["w"] for _,s in q["lines"]}}
+            self.assertEqual(expected, {(v["rows"],v["cols"]) for v in pairs})
+            for pair in pairs:
+                y, x = profiles[pair["rows"]], profiles[pair["cols"]]
+                target = forms[pair["form"]]
+                self.assertEqual((x["h"],x["w"]), (y["w"], y["h"]))
+                horizontal = {s:t for t,s in x["lines"]}
+                drawn = []
+                for b,s in y["lines"]:
+                    a = horizontal[s]
+                    if pair["swap"]:
+                        a,b = b,a
+                    if pair["lr"]:
+                        a = target["w"]-a-s
+                    if pair["ud"]:
+                        b = target["h"]-b-s
+                    drawn.append([a,b,s])
+                self.assertEqual(sorted(drawn),sorted(target["tiles"]))
+                used = set()
+                for a,b,s in drawn:
+                    self.assertTrue(0<=a<a+s<=target["w"] and 0<=b<b+s<=target["h"])
+                    for c,d,t in used:
+                        self.assertTrue(a+s<=c or c+t<=a or b+s<=d or d+t<=b)
+                    used.add((a,b,s))
+            for i in range(len(forms)):
+                group = [v for v in pairs if v["form"]==i]
+                self.assertEqual(len(group),8)
+                self.assertEqual(len({(p["swap"],p["lr"],p["ud"]) for p in group}),8)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

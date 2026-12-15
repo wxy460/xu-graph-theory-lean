@@ -437,3 +437,41 @@ def check_squaring(p):
         scale.fill(str(z / 2))
         assert p.locator("#descentPlot title").count() == 21 - (z > 4) - (z > 8)
         assert p.locator("#descentPlot .small").count() == (z <= 4)
+
+
+def check_bands(p):
+    visit(p, "text-4.7-leveljoin")
+    panel=p.locator("#bandsPanel")
+    panel.wait_for()
+    for n,k,a,z in [(9,2,8,16),(10,6,34,48)]:
+        panel.locator(f"[data-bdn='{n}']").click()
+        assert panel.locator("#bdForm option").count()==k
+        assert panel.locator("#bdY option").count()==a
+        assert panel.locator("[data-bdline]").count()==n
+        assert f"/ {z}" in panel.locator("#bdStep").inner_text()
+        assert panel.locator("[data-bdx]").count()==2
+        for i in range(k):
+            panel.locator("#bdForm").select_option(str(i))
+            assert "与代表相同" in panel.locator("#bdMotion").inner_text()
+            assert panel.locator("[data-bdtile]").count()==n
+            assert panel.locator("#bdForm").input_value()==str(i)
+        panel.locator("[data-bdline]").nth(1).click()
+        chosen=panel.locator("[data-bdline]").nth(1).get_attribute("data-bdline")
+        assert panel.locator(f"[data-bdtile='{chosen}']").get_attribute("aria-pressed")=="true"
+        panel.locator("[data-bdmode='1']").click()
+        assert panel.locator("rect.bdPad").count()==n
+        panel.locator("[data-bdx]").first.click()
+        assert panel.locator("rect.bdPad").count()==0
+        panel.locator("[data-bdtile]").first.focus()
+        p.keyboard.press("Enter")
+        assert panel.locator("[data-bdline]").first.get_attribute("aria-pressed")=="true"
+        before=panel.locator("#bdStep").inner_text()
+        panel.locator("[data-bdstep='1']").click()
+        assert before!=panel.locator("#bdStep").inner_text()
+        panel.locator("[data-bdstep='-1']").click()
+        assert before==panel.locator("#bdStep").inner_text()
+    panel.locator("#bdY").select_option("12")
+    assert "没有相配的横坐标表" in panel.locator("#bdFits").inner_text()
+    assert panel.locator("rect.bdPad").count()==10
+    panel.locator("[data-bdreset]").click()
+    assert panel.locator("rect.bdPad").count()==0
