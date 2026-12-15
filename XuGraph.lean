@@ -1289,6 +1289,10 @@ import XuGraph.Chapter07.CirculantGCD
 import XuGraph.Chapter07.CubeAction
 import XuGraph.Chapter07.CubeEdgeCycles
 import XuGraph.Chapter07.CubeGroup
+import XuGraph.Chapter07.CubePortChange
+import XuGraph.Chapter07.CubePortLabels
+import XuGraph.Chapter07.CubePortModel
+import XuGraph.Chapter07.CubePortTable
 import XuGraph.Chapter07.CycleGroup
 import XuGraph.Chapter07.DeletionDeck
 import XuGraph.Chapter07.DeletionOrbits
@@ -1332,6 +1336,8 @@ import XuGraph.Chapter07.LambdaDegree
 import XuGraph.Chapter07.LambdaFragments
 import XuGraph.Chapter07.LambdaOrbits
 import XuGraph.Chapter07.LineExceptions
+import XuGraph.Chapter07.LocalDistance
+import XuGraph.Chapter07.LocalReach
 import XuGraph.Chapter07.NetworkFaults
 import XuGraph.Chapter07.NetworkGrid
 import XuGraph.Chapter07.NetworkParameters
@@ -1403,6 +1409,11 @@ import XuGraph.Chapter07.TetrahedronMasks
 import XuGraph.Chapter07.TransitiveBounds
 import XuGraph.Chapter07.TransitiveExamples
 import XuGraph.Chapter07.TransitiveStructure
+import XuGraph.Chapter07.TwistAdjacency
+import XuGraph.Chapter07.TwistGenerators
+import XuGraph.Chapter07.TwistPorts
+import XuGraph.Chapter07.TwistReplacement
+import XuGraph.Chapter07.TwistSymmetry
 import XuGraph.Chapter07.UndirectedAtoms
 import XuGraph.Chapter07.UnionGroup
 import XuGraph.Chapter07.VertexLambda

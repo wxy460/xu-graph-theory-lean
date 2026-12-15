@@ -1851,3 +1851,25 @@
 .rbSame1,#rbPair{color:var(--accent)}
 .rbSame0{color:var(--warn)}
 @media (max-width:560px){.rbRow>span:last-child{margin-left:auto}.rbRow:has(.rbVec button:nth-child(7))>span:first-child,.rbRow:has(.rbValue i:nth-child(7))>span:first-child{width:100%;text-align:left}}
+#portSwapPanel{text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+#pswModes button[aria-pressed=true],#pswCount button[aria-pressed=true]{color:var(--surface);background:var(--accent)}
+#pswSteps,#pswCount,#pswMoves{margin:8px 0}
+#pswCount button,#pswMoves button{font:600 13px/1.6 var(--mono)}
+#pswScroll{overflow:auto;max-height:72vh}
+#pswPlot{width:100%;max-width:650px;margin:auto}
+#pswScroll.zoom #pswPlot{width:max(200%,820px);max-width:none}
+#pswPlot svg{display:block;width:100%}
+#pswPlot path{fill:none;stroke:var(--minor);stroke-width:2.2;stroke-linejoin:round;opacity:.67}
+#pswPlot .pswInside{stroke:var(--accent);stroke-width:3.5;opacity:.85}
+#pswPlot .pswOut{stroke:var(--warn);stroke-width:6;opacity:1}
+#pswPlot circle{fill:var(--surface);stroke:var(--minor);stroke-width:2}
+#pswPlot text{fill:var(--ink);text-anchor:middle;dominant-baseline:middle;pointer-events:none;font:600 21px var(--mono)}
+#pswPlot .pswWord{font-size:18px}
+#pswPlot g{outline:none;cursor:pointer}
+#pswPlot .pswIn circle{fill:var(--accent);stroke:var(--accent)}
+#pswPlot .pswIn text{fill:var(--surface)}
+#pswPlot [aria-pressed=true] circle{fill:var(--warn);stroke:var(--warn)}
+#pswPlot g:is(:focus-visible,:hover) circle{stroke:var(--warn);stroke-width:5}
+#pswInfo b{color:var(--accent)}
+#pswMoves{max-width:550px;margin:8px auto}
+@container(max-width:440px){#pswMoves span{width:100%}}

@@ -3962,6 +3962,83 @@ function initRotateBits(id){
   draw();
 }
 
+function networkDistances(adj,src){
+  const d=adj.map(()=>Infinity),q=[src];d[src]=0;
+  for(let k=0;k<q.length;k++)for(const y of adj[q[k]])if(!Number.isFinite(d[y])){d[y]=d[q[k]]+1;q.push(y)}
+  return d;
+}
+const portSwapViews=new Map([
+  ["thm-7.4.7",0],["text-7.4-twistedge",0],["text-7.4-twistlabels",0],["text-7.4-twistmodel",0],
+  ["text-7.4-twistcube",0],["text-7.4-twistchange",1],["text-7.4-twistfour",1]
+]);
+function portSwapPanel(){
+  return '<figure id="portSwapPanel" class="viz"><div class="vizBar" id="pswModes"></div>'+
+    '<div id="pswSteps" class="vizBar"></div><div id="pswCount" class="vizBar"></div>'+
+    '<div id="pswScroll"><div id="pswPlot"></div></div><div id="pswInfo" aria-live="polite"></div>'+
+    '<div id="pswMoves" class="vizBar"></div><figcaption id="pswNote"></figcaption></figure>';
+}
+function initPortSwap(id){
+  const root=$("portSwapPanel"),gray=[0,1,3,2],
+    word=x=>[0,1,2,3].map(i=>(x>>i)&1).join(""),text=t=>"("+word(t>>2)+","+t%4+")",
+    btn=(k,i,s,p=null)=>'<button data-psw="'+k+'" data-i="'+i+'"'+(p===null?"":' aria-pressed="'+p+'"')+'>'+s+'</button>',
+    cross=([x,i])=>4*x+i,centers=Array.from({length:16},(_,x)=>[92+166*gray[(x&1)+((x>>1)&2)],92+166*gray[((x>>1)&1)+((x>>2)&2)]]),
+    nodes=Array.from({length:64},(_,t)=>t),loc=nodes.map(t=>{
+      const [a,b]=centers[t>>2],i=t%4,k=i%2===0?(a-92)/166:(b-92)/166,r=(k%2===0?1:-1)*(i<2?44:-44);
+      return i%2===0?[a+r,b]:[a,b+r];
+    });
+  let mode=portSwapViews.get(id),limit=4,src=0,zoom=false;
+  function draw(){
+    const data=db.portSwap[mode],adj=nodes.map(t=>[(t&~3)+(t+1)%4,(t&~3)+(t+3)%4,cross(data[t>>2][t%4])]),
+      dist=networkDistances(adj,src),count=d=>d.filter(l=>l<=limit).length,ca=count(networkDistances(adj,0)),cb=count(networkDistances(adj,5));
+    $("pswModes").innerHTML=btn("mode",0,"按坐标编号",mode===0)+btn("mode",1,"交换两个编号",mode===1);
+    $("pswSteps").innerHTML='<label>至多走 <select id="pswLimit">'+Array.from({length:9},(_,k)=>'<option'+(limit===k?" selected":"")+'>'+k+'</option>').join("")+
+      '</select> 步</label>'+btn("zoom",0,zoom?"还原":"放大");
+    $("pswCount").innerHTML='<span>固定两个起点</span>'+btn("sel",0,text(0)+"　"+ca,src===0)+btn("sel",5,text(5)+"　"+cb,src===5);
+    let svg='<svg role="group" aria-label="Q₄ⓇC₄" viewBox="0 0 682 682">',focus="";
+    for(const t of nodes)for(const v of adj[t])if(t<v){
+      const [x,y]=loc[t],[u,w]=loc[v];
+      let line="M"+x+" "+y;
+      if(Math.abs(x-u)>400)line+=" h-26 v83 H"+(u+26)+" V"+w+" H"+u;
+      else if(Math.abs(y-w)>400)line+=" v-26 h83 V"+(w+26)+" H"+u+" V"+w;
+      else line+=" L"+u+" "+w;
+      const chosen=t===src||v===src,reach=Math.max(dist[t],dist[v])<=limit;
+      const path='<path class="'+(chosen?"pswOut":reach?"pswInside":"")+'" d="'+line+'"/>';
+      if(chosen)focus+=path;else svg+=path;
+    }
+    svg+=focus;
+    centers.forEach(([x,y],a)=>{svg+='<text class="pswWord" x="'+x+'" y="'+y+'">'+word(a)+'</text>'});
+    nodes.forEach(t=>{
+      const [x,y]=loc[t],l=dist[t];
+      svg+='<g transform="translate('+x+' '+y+')" role="button" tabindex="0" aria-pressed="'+(src===t)+'" aria-label="'+text(t)+'，距离 '+l+
+        '" data-psw="sel" data-i="'+t+'" data-d="'+l+'" class="'+(l<=limit?"pswIn":"pswFar")+'"><circle r="17"/><text y="1">'+t%4+'</text></g>';
+    });
+    $("pswPlot").innerHTML=svg+"</svg>";
+    $("pswScroll").classList.toggle("zoom",zoom);
+    $("pswInfo").innerHTML='<b>起点 '+text(src)+'　可达顶点数 '+count(dist)+'（包括起点）</b><br>'+
+      (!mode?"按坐标编号时，每个起点的计数相同。":ca!==cb?"两个计数不同，不存在将一个起点映到另一个起点的自同构。":"仅比较这两个计数不能判定两点是否相似。");
+    $("pswMoves").innerHTML='<span>同一副本内的邻点</span>'+adj[src].slice(0,2).map(t=>btn("sel",t,text(t))).join("")+
+      '<span>其他副本中的邻点</span>'+btn("sel",adj[src][2],text(adj[src][2]));
+    $("pswNote").textContent="点选圆内的编号可改变起点。每个四边形代表 C₄ 的一个副本，四位二进制串为 Q₄ 的顶点。"+(mode?"仅在 0000 处交换编号 0 和 1。":"");
+  }
+  function act(b){
+    const k=b.dataset.psw,i=+b.dataset.i,area=b.parentNode.id;
+    if(k==="mode")mode=i;if(k==="sel")src=i;if(k==="zoom")zoom=!zoom;
+    draw();
+    const sel='[data-psw="'+k+'"][data-i="'+i+'"]';
+    const next=(area?$(area).querySelector(sel):$("pswPlot").querySelector(sel))||$("pswPlot").querySelector(sel);
+    next?.focus({preventScroll:true});
+    if(zoom&&area&&k!=="mode"){
+      const sc=$("pswScroll"),[x,y]=loc[src];
+      sc.scrollLeft=x*sc.scrollWidth/682-sc.clientWidth/2;
+      sc.scrollTop=y*sc.scrollHeight/682-sc.clientHeight/2;
+    }
+  }
+  root.addEventListener("change",e=>{if(e.target.id==="pswLimit"){limit=+e.target.value;draw();$("pswLimit").focus({preventScroll:true})}});
+  root.addEventListener("click",e=>{const b=e.target.closest("[data-psw]");if(b)act(b)});
+  root.addEventListener("keydown",e=>{if(e.target.matches("g[data-psw]")&&["Enter"," "].includes(e.key)){e.preventDefault();act(e.target)}});
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -7842,6 +7919,7 @@ function renderDetail() {
     (portNetViews.has(r.id)?portNetPanel():"")+
     (portCutViews.has(r.id)?portCutPanel():"")+
     (rotateBitsViews.has(r.id)?rotateBitsPanel():"")+
+    (portSwapViews.has(r.id)?portSwapPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -7918,6 +7996,7 @@ function renderDetail() {
   if($("portNetPanel"))initPortNet(r.id);
   if($("portCutPanel"))initPortCut(r.id);
   if($("rotateBitsPanel"))initRotateBits(r.id);
+  if($("portSwapPanel"))initPortSwap(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

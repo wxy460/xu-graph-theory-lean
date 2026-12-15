@@ -736,6 +736,38 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(x ^ act(i,y),0)
                 self.assertEqual(y ^ act(-i,x),0)
 
+    def test_port_switch_obstructs_transitivity(self):
+        self.assertEqual(len(self.db["portSwap"]),2)
+        for mode,rows in enumerate(self.db["portSwap"]):
+            self.assertEqual(len(rows),16)
+            adj = {}
+            def swap(x,i):
+                return 1-i if mode and x==0 and i<2 else i
+            for x,row in enumerate(rows):
+                self.assertEqual(len(row),4)
+                for i,(y,j) in enumerate(row):
+                    k=swap(x,i)
+                    self.assertEqual((y,j),(x^(1<<k),swap(y,k)))
+                    self.assertEqual(rows[y][j],[x,i])
+                    adj[x,i] = {(y,j),(x,(i+1)%4),(x,(i-1)%4)}
+            self.assertEqual(sum(map(len,adj.values())),192)
+            def counts(src):
+                reach,layer = {src}, {src}
+                sizes = [1]
+                while layer:
+                    layer = {v for u in layer for v in adj[u]} - reach
+                    reach.update(layer)
+                    if layer:
+                        sizes.append(len(reach))
+                self.assertEqual(len(reach),64)
+                return sizes
+            results = {v:counts(v) for v in adj}
+            if mode:
+                self.assertEqual(results[0,0][4],29)
+                self.assertEqual(results[1,1][4],28)
+            else:
+                self.assertTrue(all(row == [1,4,9,17,28,41,54,62,64] for row in results.values()))
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]
