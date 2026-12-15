@@ -125,6 +125,7 @@ def export(names):
         quatNet = json.loads((Path(d) / "quatNet.json").read_text())
         orbitBox = json.loads((Path(d) / "orbitBox.json").read_text())
         edgeWalk = json.loads((Path(d) / "edgeWalk.json").read_text())
+        orbitAudit = json.loads((Path(d) / "orbitAudit.json").read_text())
         total_tables = json.loads((Path(d) / "totalTables.json").read_text())
         fan = json.loads((Path(d) / "fan.json").read_text())
         edge_colors = json.loads((Path(d) / "edgeColors.json").read_text())
@@ -161,7 +162,7 @@ def export(names):
     return result, dict(drawings=drawings, views=views, branches=branches, subdivision=subdivision, ramsey=ramsey, figure126=figure126,
                         networks=networks, tours=tours, matrices=matrices, powers=powers,
                         figure25=figure25, alkanes=alkanes, vectors=vectors, counts=counts, mst=mst,
-                        paths=paths, flows=flows, colors=colors, edgeColors=edge_colors, listPens=listPens, atlas=atlas, race=race, tait=tait, audit=audit, rimInk=rimInk, inkFlow=inkFlow, petAct=petAct, cirSteps=cirSteps, semi=semi, atom=atom, pairCut=pairCut, cay=cay, fr=fr, invol=invol, vt6=vt6, boxDemo=boxDemo, boxCut=boxCut, boxRing=boxRing, swapShow=swapShow, altNet=altNet, swapFamily=swapFamily, portNet=portNet, portCut=portCut, rotateBits=rotateBits, portSwap=portSwap, cubeNet=cubeNet, cliqueNet=cliqueNet, lexNet=lexNet, distNet=distNet, polya=polya, hsNet=hsNet, dsNet=dsNet, triFlow=triFlow, kwFlow=kwFlow, nineGrid=nineGrid, quatNet=quatNet, orbitBox=orbitBox, edgeWalk=edgeWalk, totalTables=total_tables, fan=fan, diagonals=diagonals, pathColors=path_colors, kempe=kempe, hajos=hajos, matching=matching, puzzles=puzzles, circuit=circuit, faces=faces, grids=grids, duals=duals, dmp=dmp)
+                        paths=paths, flows=flows, colors=colors, edgeColors=edge_colors, listPens=listPens, atlas=atlas, race=race, tait=tait, audit=audit, rimInk=rimInk, inkFlow=inkFlow, petAct=petAct, cirSteps=cirSteps, semi=semi, atom=atom, pairCut=pairCut, cay=cay, fr=fr, invol=invol, vt6=vt6, boxDemo=boxDemo, boxCut=boxCut, boxRing=boxRing, swapShow=swapShow, altNet=altNet, swapFamily=swapFamily, portNet=portNet, portCut=portCut, rotateBits=rotateBits, portSwap=portSwap, cubeNet=cubeNet, cliqueNet=cliqueNet, lexNet=lexNet, distNet=distNet, polya=polya, hsNet=hsNet, dsNet=dsNet, triFlow=triFlow, kwFlow=kwFlow, nineGrid=nineGrid, quatNet=quatNet, orbitBox=orbitBox, edgeWalk=edgeWalk, orbitAudit=orbitAudit, totalTables=total_tables, fan=fan, diagonals=diagonals, pathColors=path_colors, kempe=kempe, hajos=hajos, matching=matching, puzzles=puzzles, circuit=circuit, faces=faces, grids=grids, duals=duals, dmp=dmp)
 
 
 def validate_evidence(targets, decls):

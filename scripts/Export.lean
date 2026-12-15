@@ -1080,6 +1080,15 @@ def edgeWalkData : Json :=
         key (step true x false), key (step true x true)])),
     ("returns", toJson ((List.finRange 4).map returns))]
 
+def orbitAuditData : Json :=
+  toJson (Xu.Flags.Cubic.Census.all.map fun x => Json.mkObj [
+    ("matrix", toJson x.number), ("group", toJson x.group), ("slots", toJson x.slots),
+    ("options", toJson x.options), ("tests", toJson (x.compareRows.map fun (n,a,b) => [n,a,b])),
+    ("other", toJson x.remaining),
+    ("cases", toJson (x.proofs.map fun p => Json.mkObj [
+      ("split", toJson p.separate), ("rows", toJson p.rowMap),
+      ("perm", toJson p.perm), ("shift", toJson p.shifts)]))])
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1310,6 +1319,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/quatNet.json") quatNetData.compress
   IO.FS.writeFile (dir ++ "/orbitBox.json") orbitBoxData.compress
   IO.FS.writeFile (dir ++ "/edgeWalk.json") edgeWalkData.compress
+  IO.FS.writeFile (dir ++ "/orbitAudit.json") orbitAuditData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

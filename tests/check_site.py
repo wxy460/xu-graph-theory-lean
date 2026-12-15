@@ -1216,6 +1216,93 @@ class SiteTests(unittest.TestCase):
                        "tree", "code", "ninewires", "fivewires", "reduce", "walk"):
             self.assertEqual(by_id["text-7.2-least" + suffix]["state"], "proved")
 
+    def test_cubic_minimum_certificates(self):
+        batches = self.db["orbitAudit"]
+        self.assertEqual(len(batches), 22)
+        groups = {5: [0, 0, 0], 9: [0, 0, 0], 33: [0, 0, 0]}
+        self.assertEqual({(q["matrix"], q["group"]) for q in batches},
+                         {(i, k) for i in range(14) for k in ([9, 33] if i < 8 else [5])})
+        for batch in batches:
+            k = batch["group"]
+            u = 9 if k == 33 else k
+            slots = batch["slots"]
+            table = self.db["orbitBox"][batch["matrix"]]
+            self.assertEqual(table["order"], u)
+            self.assertEqual(len(slots) * u * 2, table["size"] * 3)
+            for i, row in enumerate(table["matrix"], 1):
+                self.assertEqual(row, [slots.count([i, j+1]) for j in range(len(row))])
+            self.assertEqual(len(batch["options"]), len(slots))
+            for options in batch["options"]:
+                self.assertTrue(options and len(options) == len(set(options)))
+                self.assertTrue(set(options) <= set(range(u)))
+
+            def add(a, b):
+                if k == 33:
+                    return (a % 3 + b % 3) % 3 + 3 * ((a // 3 + b // 3) % 3)
+                return (a + b) % u
+
+            certs = dict(zip(map(tuple, batch["other"]), batch["cases"]))
+            self.assertEqual(len(certs), len(batch["other"]))
+            self.assertEqual(len(certs), len(batch["cases"]))
+            edges = list(itertools.product(range(len(slots)), range(u)))
+            for f in itertools.product(*batch["options"]):
+                groups[k][0] += 1
+                turns = []
+                for side in range(2):
+                    stars = {}
+                    for e in edges:
+                        i, g = e
+                        x = slots[i][side]
+                        if not x:
+                            t = f[i]
+                            self.assertEqual(add(t, add(t, t)), 0)
+                            vertex = (-1-i, min(g, add(g, t), add(g, add(t, t))))
+                        else:
+                            vertex = (x, add(g, f[i]) if side and slots[i][0] else g)
+                        stars.setdefault(vertex, []).append(e)
+                    self.assertEqual(len(stars)*2, table["size"])
+                    self.assertTrue(all(len(star) == 3 for star in stars.values()))
+                    turns.append({e: tuple(a for a in star if a != e)
+                                  for star in stars.values() for e in star})
+
+                def count(n, i):
+                    seq = [(i, 0)]
+                    for s in range(n):
+                        seq = [a for e in seq for a in turns[s % 2][e]]
+                    return seq.count((i, 0))
+
+                has_clash = any(count(n, i) != count(n, j) for n, i, j in batch["tests"])
+                self.assertEqual(has_clash, f not in certs)
+                if has_clash:
+                    continue
+                w = certs.pop(f)
+                if w["split"]:
+                    groups[k][1] += 1
+                    test = set(w["perm"])
+                    self.assertTrue(set() < test < set(range(u)))
+                    for moves in turns:
+                        self.assertTrue(all((e[1] in test) == (a[1] in test)
+                                            for e in edges for a in moves[e]))
+                else:
+                    groups[k][2] += 1
+                    perm = w["perm"]
+                    self.assertEqual(sorted(perm), list(range(u)))
+                    for g, h in itertools.product(range(u), repeat=2):
+                        self.assertEqual(perm[add(g, h)], add(perm[g], perm[h]))
+                    image = {(i, g): (w["rows"][i], add(perm[g], w["shift"][i]))
+                             for i, g in edges}
+                    self.assertEqual(set(image.values()), set(edges))
+                    for s in range(2):
+                        for e in edges:
+                            self.assertEqual({image[a] for a in turns[s][e]},
+                                             set(turns[1-s][image[e]]))
+            self.assertFalse(certs)
+        self.assertEqual(groups, {9: [171, 6, 0], 33: [1632, 3, 30], 5: [3495, 1, 8]})
+        by_id = {r["id"]: r for r in self.db["targets"]}
+        for suffix in ("", "groups", "bases", "relabel", "pools", "anchor", "words", "filter",
+                       "cyclic", "plane", "cycfive", "witness", "rest", "census", "all"):
+            self.assertEqual(by_id["text-7.2-least" + suffix]["state"], "proved")
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

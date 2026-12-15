@@ -5185,6 +5185,93 @@ function initEdgeWalk(){
   mode.value="back";reset();
 }
 
+const orbitAuditViews=new Map([["census",0],["filter",0],["all",0],["anchor",1],["cyclic",0],
+  ["plane",1],["cycfive",16],["witness",-1],["rest",-2],["reduce",0]].map(([k,v])=>["text-7.2-least"+k,v]));
+function orbitAuditPanel(){
+  return '<figure class="viz" id="orbitAuditPanel"><div class="vizBar">'+
+    '<select id="oaKind" aria-label="全部取值"></select><select id="oaBlock" aria-label="选取换边表"></select></div>'+
+    '<div class="vizBar"><button id="oaPrev">上一组</button><label>第 <input type="number" id="oaPos" min="1" step="1">'+
+    ' 组，共 <span id="oaLength"></span> 组</label><button id="oaNext">下一组</button></div>'+
+    '<div id="oaReport" aria-live="polite"></div><div id="oaWork"><div id="oaGrid"></div>'+
+    '<div id="oaExplain"><div id="oaRule"></div><div id="oaEdge"></div><div id="oaAction"></div></div></div>'+
+    '<figcaption>每格表示一条边。行号 i 是边轨道编号，fᵢ 是该轨道所取的群元素。列号是群元素。选取任意一格，查看这条边在两端的换边结果。'+
+    '<span id="oaPair"></span></figcaption></figure>';
+}
+function initOrbitAudit(id){
+  const list=(n,f)=>Array.from({length:n},(_,i)=>f(i)),names=["全部取值","返回走法数不同","图不连通","两部可互换"],
+    group={5:"ℤ₅",9:"ℤ₉",33:"ℤ₃ × ℤ₃"},kind=$("oaKind"),block=$("oaBlock"),input=$("oaPos"),
+    option=(i,t)=>'<option value="'+i+'">'+t+'</option>',first=orbitAuditViews.get(id),
+    batches=db.orbitAudit,entries=batches.flatMap((data,b)=>{
+      const known=new Map(data.other.map((f,i)=>[f.join(","),data.cases[i]]));
+      return data.options.reduce((xs,r)=>xs.flatMap(t=>r.map(g=>t.concat(g))),[[]]).map(f=>{
+        const cert=known.get(f.join(","));
+        return {b,f,cert,verdict:cert?(cert.split?2:3):1};
+      });
+    }),size=b=>db.orbitBox[batches[b].matrix].size;
+  let items=[],pos=0,cur=0;
+  function paint(){
+    const {b,f,cert,verdict}=items[pos],{slots,tests,group:k}=batches[b],u=k===5?5:9,
+      label=g=>k===33?String(g%3)+Math.floor(g/3):String(g),
+      add=(g,h,s=1)=>k===33?(g%3+s*(h%3)+3)%3+3*((Math.floor(g/3)+s*Math.floor(h/3)+3)%3):(g+s*h+u)%u,
+      bias=i=>slots[i].every(Boolean)?f[i]:0,
+      name=z=>"("+Math.floor(z/u)+","+label(z%u)+")",
+      image=z=>cert.rows[Math.floor(z/u)]*u+add(cert.perm[z%u],cert.shift[Math.floor(z/u)]),
+      moves=list(f.length*u,z=>{
+        const i=Math.floor(z/u),g=z%u;
+        return slots[i].map((seat,s)=>!seat?[1,-1].map(t=>i*u+add(g,f[i],t)):
+          slots.flatMap((p,j)=>i!==j&&p[s]===seat?[j*u+(s?add(add(g,bias(i)),bias(j),-1):g)]:[]));
+      }),counts=new Map();
+    function count(n,i){
+      const key=n+":"+i;
+      if(!counts.has(key)){
+        let walk=[i*u];
+        for(let t=0;t<n;t++)walk=walk.flatMap(z=>moves[z][t%2]);
+        counts.set(key,walk.filter(z=>z===i*u).length);
+      }
+      return counts.get(key);
+    }
+    const clash=cert?null:tests.find(([n,i,j])=>count(n,i)!==count(n,j)),swap=verdict===3;
+    block.value=b;input.value=pos+1;input.max=items.length;
+    $("oaLength").textContent=items.length;
+    $("oaReport").innerHTML='阶 '+size(b)+'　群 '+group[k]+'　<b>'+names[verdict]+'</b>';
+    $("oaPair").textContent=k===33?"每处两位数字分别表示模 3 的两个坐标。":"";
+    $("oaGrid").innerHTML='<table><thead><tr><th>i</th><th>fᵢ</th>'+
+      list(u,g=>'<th>'+label(g)+'</th>').join("")+(clash?'<th>次数</th>':"")+'</tr></thead><tbody>'+
+      f.map((a,i)=>'<tr class="'+(clash&&clash.slice(1).includes(i)?"oaBad":"")+'"><th>'+i+'</th><td>'+label(a)+'</td>'+
+        list(u,g=>{
+          const z=i*u+g,hot=swap&&image(cur)===z,split=cert?.split&&cert.perm.includes(g);
+          return '<td><button aria-label="'+name(z)+'" aria-pressed="'+(z===cur)+'" class="'+
+            (hot?'oaImage':split?'oaShade':'')+'">'+label(g)+'</button></td>';
+        }).join("")+(clash?'<td>'+count(clash[0],i)+'</td>':"")+'</tr>').join("")+'</tbody></table>';
+    $("oaGrid").querySelectorAll("button").forEach((btn,z)=>btn.onclick=()=>{
+      cur=z;paint();$("oaGrid").querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    });
+    $("oaRule").innerHTML=clash?'先在左端点换边，交替换边 '+clash[0]+' 次。<br>加粗的两行返回走法数不同。<br>'+
+      clash.slice(1).map(i=>name(i*u)+'　<b>'+count(clash[0],i)+'</b>').join("　"):
+      swap?'(i,g) ↦ (π(i), σ(g)+dᵢ)<br>π('+Math.floor(cur/u)+') = '+cert.rows[Math.floor(cur/u)]+
+      '　σ('+label(cur%u)+') = '+label(cert.perm[cur%u])+'　dᵢ = '+label(cert.shift[Math.floor(cur/u)]):
+      'g ∈ {'+cert.perm.map(label).join(", ")+'}<br>换边前后底色相同。';
+    $("oaEdge").innerHTML='原边 <b>'+name(cur)+'</b>'+(swap?'　像 <strong>'+name(image(cur))+'</strong>':"");
+    const pair=v=>v.map(z=>'<span>'+name(z)+'</span>').join(" ");
+    $("oaAction").innerHTML=moves[cur].map((v,s)=>'<div>'+(s?"右":"左")+'端点　'+pair(v)+
+      (swap?'<br>像的'+(s?"左":"右")+'端点　'+pair(v.map(image)):"")+'</div>').join("");
+  }
+  function jump(n){pos=(n+items.length)%items.length;cur=0;paint();}
+  function filter(start){
+    items=entries.filter(t=>!Number(kind.value)||t.verdict===Number(kind.value));
+    const bs=[...new Set(items.map(t=>t.b))];
+    block.innerHTML=bs.map(b=>option(b,"表 "+(batches[b].matrix+1)+"　"+size(b)+" 阶　"+group[batches[b].group])).join("");
+    jump(Math.max(0,items.findIndex(t=>t.b===start)));
+  }
+  kind.innerHTML=names.map((name,i)=>option(i,name+"（"+entries.filter(t=>!i||t.verdict===i).length+" 组）")).join("");
+  kind.onchange=()=>filter(Number(block.value));
+  block.onchange=()=>jump(items.findIndex(t=>t.b===Number(block.value)));
+  input.onchange=()=>jump(Math.max(0,Math.min(items.length-1,Math.trunc(Number(input.value))-1)));
+  $("oaPrev").onclick=()=>jump(pos-1);
+  $("oaNext").onclick=()=>jump(pos+1);
+  kind.value=first===-1?3:first===-2?2:0;filter(first);
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -9080,6 +9167,7 @@ function renderDetail() {
     (quatNetViews.has(r.id)?quatNetPanel():"")+
     (orbitBoxViews.has(r.id)?orbitBoxPanel():"")+
     (edgeWalkViews.has(r.id)?edgeWalkPanel():"")+
+    (orbitAuditViews.has(r.id)?orbitAuditPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -9171,6 +9259,7 @@ function renderDetail() {
   if($("quatNetPanel"))initQuatNet(r.id);
   if($("orbitBoxPanel"))initOrbitBox(r.id);
   if($("edgeWalkPanel"))initEdgeWalk(r.id);
+  if($("orbitAuditPanel"))initOrbitAudit(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

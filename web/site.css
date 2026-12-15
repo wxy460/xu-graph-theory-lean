@@ -2176,3 +2176,31 @@
 #ewNow b,#ewRoute .ewOn,#ewCounts .ewOn{color:var(--warn);font-weight:700}
 @container(min-width:630px){#ewWork{grid-template-columns:1.12fr 1fr}}
 @container(max-width:310px){#ewCounts button,#ewBits button{min-width:28px}#ewBits button{margin:0 1px}#ewCounts th{padding:4px}}
+
+#orbitAuditPanel{text-align:center;font-size:14px}
+#orbitAuditPanel .vizBar{margin:6px auto;gap:8px}
+#oaPos{width:5.5em;color:var(--ink);background:var(--surface);border:1px solid var(--border);padding:5px;border-radius:4px;text-align:center;font:14px var(--mono)}
+#oaWork{display:grid;gap:10px;margin:10px auto;max-width:780px;align-items:center}
+#oaWork>div{min-width:0}
+#oaReport{font-size:14px;margin:12px auto}
+#oaReport b,#oaRule b,#oaEdge b{color:var(--warn)}
+#oaGrid table{border-collapse:collapse;margin:auto;table-layout:fixed;width:100%;max-width:420px}
+#oaGrid td,#oaGrid th{border:1px solid var(--border);text-align:center;padding:0;font:13px/2.1 var(--mono)}
+#oaGrid th{color:var(--minor)}
+#oaGrid th:last-child,#oaGrid td:last-child{width:36px}
+#oaGrid td:nth-child(2){background:var(--tint);color:var(--accent)}
+#oaGrid button{width:100%;font:inherit;color:var(--ink);display:block}
+#oaGrid .oaBad th,#oaGrid .oaBad td:last-child{font-weight:700;color:var(--warn);background:var(--tint)}
+#oaGrid .oaImage{background:var(--accent);color:var(--surface)}
+#oaGrid .oaShade{background:var(--tint);color:var(--accent)}
+#oaGrid button[aria-pressed=true]{background:var(--surface);box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn);font-weight:700}
+#oaGrid .oaShade[aria-pressed=true]{background:var(--tint)}
+#oaGrid .oaImage[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+#oaGrid button:hover{outline:1px solid var(--accent);outline-offset:-2px}
+#oaRule,#oaAction{font-size:13px;line-height:1.9;font-variant-numeric:tabular-nums}
+#oaEdge{margin:10px auto 5px}
+#oaEdge strong{color:var(--accent)}
+#oaAction span{white-space:nowrap;font:13px var(--mono)}
+#oaAction div{border-top:1px solid var(--border);padding:4px}
+@container(min-width:626px){#oaWork{grid-template-columns:1.22fr 1fr}}
+@container(max-width:350px){#oaGrid th,#oaGrid td{font-size:11px;line-height:2.55}#oaGrid th:last-child,#oaGrid td:last-child{width:26px}#orbitAuditPanel .vizBar{gap:4px;font-size:12px}#orbitAuditPanel .vizBar button{font-size:12px;padding-inline:5px}#oaPos{width:4.1em;font-size:12px;padding-inline:1px;appearance:textfield}#oaPos::-webkit-inner-spin-button{display:none}}
