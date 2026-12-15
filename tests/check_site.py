@@ -977,6 +977,42 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(len(fixed), 100)
         self.assertEqual(cap, 2 * size)
 
+    def test_maximum_degree_and_diameter(self):
+        graphs = self.db["dsNet"]
+        self.assertEqual(set(graphs), {"a", "b", "five", "seven"})
+        data = {r["id"]: r for r in self.db["targets"]}
+        self.assertEqual(data["text-1.9-max"]["state"], "proved")
+        self.assertEqual(data["text-1.9-missing57"]["state"], "stated")
+        for k, order, degree, diameter in (("a", 20, 3, 3), ("b", 15, 4, 2),
+                                           ("five", 24, 5, 2), ("seven", 50, 7, 2)):
+            adj = graphs[k]
+            self.assertEqual(len(adj), order)
+            longest = 0
+            for x, neighbors in enumerate(adj):
+                self.assertEqual(len(neighbors), degree)
+                self.assertEqual(sorted(set(neighbors)), neighbors)
+                self.assertNotIn(x, neighbors)
+                for y in neighbors:
+                    self.assertIn(x, adj[y])
+                seen, layer, steps = {x}, {x}, 0
+                while len(seen) < order:
+                    layer = {z for y in layer for z in adj[y]} - seen
+                    self.assertTrue(layer)
+                    seen.update(layer)
+                    steps += 1
+                longest = max(longest, steps)
+            self.assertEqual(longest, diameter)
+        for i, a in itertools.product(range(5), repeat=2):
+            x = 5 * i + a
+            neighbors = {5 * i + (a + s) % 5 for s in (-1, 1)}
+            neighbors.update(25 + j * 5 + (a + i * j) % 5 for j in range(5))
+            self.assertEqual(set(graphs["seven"][x]), neighbors)
+            neighbors = {25 + 5 * i + (a + s) % 5 for s in (-2, 2)}
+            neighbors.update(j * 5 + (a - i * j) % 5 for j in range(5))
+            self.assertEqual(set(graphs["seven"][25 + x]), neighbors)
+        self.assertEqual(graphs["a"][5], [0, 11, 18])
+        self.assertEqual(graphs["b"][0], [1, 4, 8, 10])
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

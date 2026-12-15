@@ -1025,6 +1025,14 @@ def hsNetData : Json :=
       Json.mkObj [("images",toJson (vs.map fun v => (applyTo i v).val)),
         ("order",toJson (turn i))]))]
 
+open Xu.UGraph in
+def dsNetData : Json :=
+  let adj {n : ℕ} (f : Fin n → Fin n → Bool) :=
+    let s := List.finRange n
+    toJson (s.map fun x => (s.filter (f x)).map Fin.val)
+  Json.mkObj [("a",adj Figure164A.linked),("b",adj Figure164B.linked),
+    ("five",adj DegreeFiveGraph.linked),("seven",adj HoffmanSingleton.linked)]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1248,6 +1256,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/distNet.json") distNetData.compress
   IO.FS.writeFile (dir ++ "/polya.json") polyaData.compress
   IO.FS.writeFile (dir ++ "/hsNet.json") hsNetData.compress
+  IO.FS.writeFile (dir ++ "/dsNet.json") dsNetData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

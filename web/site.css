@@ -2002,3 +2002,32 @@
 #hsBlocks button:hover,#hs100 button:hover,#hs22 button:hover{border-color:var(--accent)}
 @container(max-width:510px){#hsWork{grid-template-columns:minmax(0,355px);gap:12px}#hs100,#hs22{gap:2px}#hsNetPanel #hs100 button,#hs22 button{font-size:12px}#hs22{grid-template-columns:repeat(6,1fr);gap:5px}#hsNetPanel .vizBar>b{flex-basis:100%}}
 @container(max-width:285px){#hs100 button{font-size:11px}#hs22 button{font-size:13px}#hsBlocks button{padding:6px 3px;font-size:12px}}
+#dsNetPanel{text-align:center;font-size:14px;font-variant-numeric:tabular-nums;--dsblue:#355493;--dspale:#e7efff;--dsred:#864885;--dslilac:#f5eaf6}
+@media(prefers-color-scheme:dark){#dsNetPanel{--dsblue:#adc7fc;--dspale:#223553;--dsred:#edbcec;--dslilac:#442f47}}
+#dsStats,#dsRoute{margin:10px auto}
+#dsRoute>div{color:var(--accent);font-weight:600}
+#dsFigure{overflow:auto;max-height:600px}
+#dsFigure svg{display:block;max-width:100%;width:467px;margin:auto;fill:none}
+#dsFigure.dsWide svg{width:max(740px,145%);max-width:none}
+#dsFigure .dsEdge0{stroke:var(--minor);stroke-width:2.6;opacity:.62}
+#dsFigure .dsEdge1{stroke:var(--accent);stroke-width:4}
+#dsFigure .dsEdge2{stroke:var(--warn);stroke-width:8}
+.dsD0{--dsbg:var(--warn);--dsfg:var(--surface)}
+.dsD1{--dsbg:var(--tint);--dsfg:var(--accent)}
+.dsD2{--dsbg:var(--dspale);--dsfg:var(--dsblue)}
+.dsD3{--dsbg:var(--dslilac);--dsfg:var(--dsred)}
+.dsNode{cursor:pointer}
+.dsNode circle{fill:var(--dsbg);stroke:var(--dsfg);stroke-width:2.5}
+.dsNode .dsRing{fill:var(--surface);stroke:var(--warn);stroke-width:3}
+.dsNode:hover circle{stroke:var(--ink)}
+.dsNode text{fill:var(--dsfg);font:600 22px/1 var(--mono)}
+#dsFigure svg[viewBox$="662"] text{font-size:18px}
+#dsLayers{max-width:590px;margin:10px auto}
+#dsLayers>div{display:grid;grid-template-columns:56px 1fr;text-align:left;align-items:baseline;padding:4px 0;border-top:1px solid var(--border)}
+#dsLayers>div>div{display:flex;gap:4px;flex-wrap:wrap}
+#dsLayers button{border:1px solid transparent;background:var(--dsbg);color:var(--dsfg);font:600 14px var(--mono);height:31px;min-width:32px;padding:3px 5px;border-radius:6px}
+#dsLayers button:is(:hover,:focus-visible,[aria-pressed=true]){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+@container(max-width:345px){#dsNetPanel .vizBar button,#dsNetPanel select{padding:4px 6px;font-size:13px}#dsLayers>div{grid-template-columns:49px 1fr}}
+#dsStats{display:flex;flex-wrap:wrap;gap:2px 15px;justify-content:center}
+#dsStats>span{white-space:nowrap}
+#dsFigure svg[viewBox$="662"] .dsEdge0{stroke-width:1.6;opacity:.36}

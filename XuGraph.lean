@@ -37,7 +37,9 @@ import XuGraph.Chapter01.CycleLengths
 import XuGraph.Chapter01.CycleSets
 import XuGraph.Chapter01.Cycles
 import XuGraph.Chapter01.Decomposition
+import XuGraph.Chapter01.DegreeDiameterList
 import XuGraph.Chapter01.DegreeDiameterMax
+import XuGraph.Chapter01.DegreeFiveGraph
 import XuGraph.Chapter01.DegreeSequence
 import XuGraph.Chapter01.Diameter
 import XuGraph.Chapter01.DirectedBypass
@@ -69,6 +71,8 @@ import XuGraph.Chapter01.ExtendTrail
 import XuGraph.Chapter01.Extrema
 import XuGraph.Chapter01.ExtremalPowers
 import XuGraph.Chapter01.Fan
+import XuGraph.Chapter01.Figure164A
+import XuGraph.Chapter01.Figure164B
 import XuGraph.Chapter01.FiniteProducts
 import XuGraph.Chapter01.FiveGraphs
 import XuGraph.Chapter01.FiveTournament
@@ -99,6 +103,7 @@ import XuGraph.Chapter01.HamiltonReductions
 import XuGraph.Chapter01.HamiltonSearch
 import XuGraph.Chapter01.HamiltonWitness
 import XuGraph.Chapter01.HoffmanSingleton
+import XuGraph.Chapter01.HoffmanSingletonGraph
 import XuGraph.Chapter01.IncidenceCofactors
 import XuGraph.Chapter01.IncidenceRank
 import XuGraph.Chapter01.Induced
@@ -130,11 +135,18 @@ import XuGraph.Chapter01.MiddleDegree
 import XuGraph.Chapter01.MinimumCycles
 import XuGraph.Chapter01.Moon
 import XuGraph.Chapter01.Moore
+import XuGraph.Chapter01.MooreDefectTrace
 import XuGraph.Chapter01.MooreEquality
 import XuGraph.Chapter01.MooreExamples
+import XuGraph.Chapter01.MooreLayerBound
+import XuGraph.Chapter01.MooreRepeats
 import XuGraph.Chapter01.MooreSmall
+import XuGraph.Chapter01.MooreThreeMatrix
+import XuGraph.Chapter01.MooreThreeTrace
 import XuGraph.Chapter01.MooreTwoMatrix
 import XuGraph.Chapter01.MooreTwoSpectrum
+import XuGraph.Chapter01.MooreWalkTrace
+import XuGraph.Chapter01.MooreWitnesses
 import XuGraph.Chapter01.MultipleCycle
 import XuGraph.Chapter01.NetworkMatrices
 import XuGraph.Chapter01.Networks

@@ -17,6 +17,10 @@
 
 每个声明都可以展开查看完整类型和公理依赖。源码链接定位到生成网页时的提交和行号。单独复制的片段可能依赖所在文件的导入、变量和命名空间。
 
+## 第 1.9 节的最大 (Δ,k) 图
+
+[第 67 页列出的五个最大阶数](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-1.9-max)均已证明。图 1.64 的两个例子按教材逐边录入。24 阶的最大 (5,2) 图取自 Francesc Comellas 整理的[邻接表](https://web.mat.upc.edu/francesc.comellas/delta-d/desc_g/adjacencies/adjD2/K3xX8.adj)，构造见 [Bermond、Delorme 和 Farhi 的论文](https://doi.org/10.1016/S0304-0208(08)73544-8)。Lean 逐点核对度数，逐对核对距离上界。对照页可以任选两个顶点，查看一条最短路和按距离划分的各层。
+
 ## 第 4.7 节的方化矩形
 
 [习题 4.7.3](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-4.7.3) 给出了 Dehn 定理的证明。习题后的括注还提到 Sprague 定理。点击[完美方化的充要条件](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-sprague)，可以逐步查看证明中用到的拼接。图中每个小正方形都可点选，也可以按边长从小到大依次查看。

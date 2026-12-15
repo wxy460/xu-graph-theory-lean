@@ -4494,6 +4494,109 @@ function initHsNet(id){
   draw();
 }
 
+const dsNetViews=new Map([
+  ["text-1.9-max","a"],["text-1.9-figure164a","a"],["text-1.9-figure164b","b"],
+  ["text-1.9-degreefive","five"],["text-1.9-hs50","seven"],["text-1.9-sharpen","a"]
+]);
+function dsNetPanel(){
+  return '<figure class="viz" id="dsNetPanel"><div class="vizBar" id="dsCases">'+
+    '<select aria-label="最大图" id="dsCase"><option value="a">图 1.64(a)</option>'+
+    '<option value="b">图 1.64(b)</option><option value="pet">Petersen 图</option>'+
+    '<option value="five">24 阶图</option><option value="seven">Hoffman–Singleton 图</option></select>'+
+    '<button id="dsEdges">全部边</button><button id="dsZoom">放大</button></div>'+
+    '<div id="dsStats"></div><div class="vizBar" id="dsTools">'+
+    '<button>选取起点</button><button>选取终点</button><button>互换</button><button>取一对相距最远的顶点</button></div>'+
+    '<div id="dsRoute" aria-live="polite"></div><div id="dsFigure"></div><div id="dsLayers"></div>'+
+    '<figcaption>点选图中的顶点或下表中的编号，可改变起点或终点。圆内的数字是顶点编号，底色表示到起点的距离。粗线标出一条最短路。</figcaption></figure>';
+}
+function initDsNet(id){
+  const sel=$("dsCase"),tools=$("dsTools").children,box=$("dsFigure"),layers=$("dsLayers"),
+    pet=Array.from({length:10},()=>[]),cases={...db.dsNet,pet};
+  for(const [u,v] of db.matching.petersen.edges){pet[u].push(v);pet[v].push(u)}
+  let rows,n,diameter,far,points,start,end,pick=1,whole,zoom=false;
+  function search(x){
+    const queue=[x],prev=[],dist=[];
+    dist[x]=0;
+    for(let i=0;i<queue.length;i++){
+      const v=queue[i];
+      for(const y of rows[v])if(dist[y]===undefined){dist[y]=dist[v]+1;prev[y]=v;queue.push(y)}
+    }
+    return {dist,prev};
+  }
+  function place(){
+    const ring=(i,r,step=0,cx=300,cy=301)=>[cx+r*Math.sin((i+step)*Math.PI*2/5),cy-r*Math.cos((i+step)*Math.PI*2/5)];
+    if(n===24)return [[440,231],[187,101],[290,456],[529,302],[170,213],[184,498],
+      [70,253],[120,127],[411,306],[540,231],[239,393],[456,124],[375,523],[240,543],
+      [250,201],[268,273],[518,162],[455,407],[315,112],[293,342],[71,180],[340,286],[310,558],[130,381]];
+    return rows.map((_,i)=>{
+      if(n===50)return ring(i%5,47,0,i<25?82:478,72+129*(Math.floor(i/5)%5));
+      if(i<5)return ring(i,268);
+      if(n===10)return ring(i,129);
+      if(n===15)return ring(i,i<10?152:84,-.5);
+      if(i<10)return ring(i,202);
+      return ring(Math.floor((i-9)/2),i%2?82:143);
+    });
+  }
+  function edge(i,j){
+    if(n===50&&i<25&&j>=25){
+      const from=points[i],to=points[j],delta=(j-i)%5;
+      return "M"+from+" C "+(172+delta*4)+","+(from[1]+(i%5===0?-39:i%5>=2&&i%5<=3?9:0))+" "+
+        (388-delta*4)+","+(to[1]+(j%5===0?-39:j%5>=2&&j%5<=3?9:0))+" "+to;
+    }
+    const bends=n===15?{"0,8":"C 525 208 560 490 ","1,5":"Q 383 76 ","4,6":"Q 217 76 "}:{};
+    return "M"+points[i]+" "+(bends[i+","+j]||"L")+points[j];
+  }
+  function draw(){
+    const {dist,prev}=search(start),route=[end],onRoute=new Set(),names=["起点","终点"];
+    while(route[0]!==start){
+      const b=route[0],a=prev[b];route.unshift(a);onRoute.add(Math.min(a,b)+","+Math.max(a,b));
+    }
+    $("dsEdges").setAttribute("aria-pressed",String(whole));
+    $("dsEdges").title=whole?"只看与起点关联的边和所选的路":"全部边";
+    $("dsZoom").textContent=zoom?"还原":"放大";box.classList.toggle("dsWide",zoom);
+    tools[0].setAttribute("aria-pressed",String(pick===0));tools[1].setAttribute("aria-pressed",String(pick===1));
+    $("dsRoute").innerHTML='<b>起点 '+start+'　终点 '+end+'　距离 '+dist[end]+'</b><div>'+
+      (start===end?'两点重合，路长为 0。':'最短路　'+route.join(' → '))+'</div>';
+    const edges=["","",""],r=n===50?17:n===20?20:22;
+    rows.forEach((adj,i)=>adj.forEach(j=>{
+      if(j<=i)return;
+      const type=onRoute.has(i+","+j)?2:i===start||j===start?1:0;
+      if(type||whole)edges[type]+='<path data-dse="'+i+','+j+'" d="'+edge(i,j)+'"/>';
+    }));
+    const nodes=points.map(([x,y],i)=>'<g class="dsNode dsD'+dist[i]+'" transform="translate('+x+' '+y+')" data-dsv="'+i+'">'+
+      '<title>'+i+'　距离 '+dist[i]+'</title>'+(start===i||end===i?'<circle class="dsRing" r="'+(r+5)+'"/>':'')+
+      '<circle r="'+r+'"/><text y="1" text-anchor="middle" dominant-baseline="middle">'+i+'</text></g>').join("");
+    box.innerHTML='<svg viewBox="'+(n===50?'0 0 560 662':n===24?'0 0 600 600':'0 0 600 555')+
+      '" aria-label="'+sel.selectedOptions[0].text+'">'+edges.map((g,i)=>'<g class="dsEdge'+i+'">'+g+'</g>').join("")+nodes+'</svg>';
+    layers.innerHTML=Array.from({length:diameter+1},(_,d)=>'<div class="dsD'+d+'"><b>距离 '+d+'</b><div>'+
+      rows.map((_,i)=>dist[i]===d?'<button data-dsv="'+i+'" aria-label="'+names[pick]+' '+i+'" aria-pressed="'+
+        ([start,end][pick]===i)+'">'+i+'</button>':"").join("")+'</div></div>').join("");
+  }
+  function reset(){
+    rows=cases[sel.value];n=rows.length;whole=n!==50;zoom=false;pick=1;
+    diameter=0;points=place();
+    rows.forEach((_,x)=>search(x).dist.forEach((d,y)=>{if(d>diameter){diameter=d;far=[x,y]}}));
+    [start,end]=far;
+    const deg=Math.max(...rows.map(r=>r.length)),size=rows.reduce((s,a)=>s+a.length,0)/2,
+      bound=1+Array.from({length:diameter},(_,i)=>deg*(deg-1)**i).reduce((a,b)=>a+b,0);
+    $("dsStats").innerHTML=["顶点数 "+n,"边数 "+size,"最大度 "+deg,"直径 "+diameter,"Moore 界 "+bound].map(s=>"<span>"+s+"</span>").join("");
+    draw();box.scrollTo(0,0);
+  }
+  function choose(e){
+    const u=e.target.closest("[data-dsv]");if(!u)return;
+    const val=Number(u.dataset.dsv);
+    if(pick)end=val;else start=val;
+    draw();
+    if(e.currentTarget===layers)layers.querySelector('[data-dsv="'+val+'"]').focus({preventScroll:true});
+  }
+  box.onclick=layers.onclick=choose;
+  tools[0].onclick=()=>{pick=0;draw()};tools[1].onclick=()=>{pick=1;draw()};
+  tools[2].onclick=()=>{[start,end]=[end,start];draw()};tools[3].onclick=()=>{[start,end]=far;draw()};
+  $("dsEdges").onclick=()=>{whole=!whole;draw()};
+  $("dsZoom").onclick=()=>{zoom=!zoom;draw()};
+  sel.value=dsNetViews.get(id);sel.onchange=reset;reset();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -8381,6 +8484,7 @@ function renderDetail() {
     (distNetViews.has(r.id)?distNetPanel():"")+
     (polyaViews.has(r.id)?polyaPanel():"")+
     (hsNetViews.has(r.id)?hsNetPanel():"")+
+    (dsNetViews.has(r.id)?dsNetPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -8464,6 +8568,7 @@ function renderDetail() {
   if($("distNetPanel"))initDistNet(r.id);
   if($("polyaPanel"))initPolya(r.id);
   if($("hsNetPanel"))initHsNet(r.id);
+  if($("dsNetPanel"))initDsNet(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
