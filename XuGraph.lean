@@ -1084,6 +1084,7 @@ import XuGraph.Chapter05.TwoFactors
 import XuGraph.Chapter05.TwoOpt
 import XuGraph.Chapter05.UniversalVertices
 import XuGraph.Chapter05.WeightedBoard
+import XuGraph.Chapter06.AlignArm
 import XuGraph.Chapter06.Arrangement
 import XuGraph.Chapter06.AtlasBound
 import XuGraph.Chapter06.AtlasCards
@@ -1128,6 +1129,7 @@ import XuGraph.Chapter06.CriticalComplete
 import XuGraph.Chapter06.CriticalCycles
 import XuGraph.Chapter06.CriticalDegree
 import XuGraph.Chapter06.CriticalSeparator
+import XuGraph.Chapter06.CrossColor
 import XuGraph.Chapter06.CubeTable
 import XuGraph.Chapter06.CubicColors
 import XuGraph.Chapter06.CubicCuts
@@ -1164,6 +1166,9 @@ import XuGraph.Chapter06.FanCounts
 import XuGraph.Chapter06.FanDisjoint
 import XuGraph.Chapter06.FanEndpoint
 import XuGraph.Chapter06.FanExample
+import XuGraph.Chapter06.FanFinish
+import XuGraph.Chapter06.FanLight
+import XuGraph.Chapter06.FanLoad
 import XuGraph.Chapter06.FanPalette
 import XuGraph.Chapter06.FanPath
 import XuGraph.Chapter06.FanSequence
@@ -1190,6 +1195,7 @@ import XuGraph.Chapter06.FourCritical
 import XuGraph.Chapter06.FourEdges
 import XuGraph.Chapter06.FourRegions
 import XuGraph.Chapter06.Fritsch
+import XuGraph.Chapter06.FullArm
 import XuGraph.Chapter06.GTMerge
 import XuGraph.Chapter06.GTSquare
 import XuGraph.Chapter06.GTStar
@@ -1240,6 +1246,8 @@ import XuGraph.Chapter06.ListPaint
 import XuGraph.Chapter06.ListReserve
 import XuGraph.Chapter06.ListSeparator
 import XuGraph.Chapter06.ListTotal
+import XuGraph.Chapter06.LockedArm
+import XuGraph.Chapter06.LoneTop
 import XuGraph.Chapter06.LowTriangles
 import XuGraph.Chapter06.MinimalLink
 import XuGraph.Chapter06.MinimumFour
@@ -1249,9 +1257,11 @@ import XuGraph.Chapter06.ModFlow
 import XuGraph.Chapter06.MonotoneBlocks
 import XuGraph.Chapter06.MonotonePaths
 import XuGraph.Chapter06.MovedEdges
+import XuGraph.Chapter06.NearSeven
 import XuGraph.Chapter06.OddIntersection
 import XuGraph.Chapter06.OrbitEstimates
 import XuGraph.Chapter06.OrbitRatio
+import XuGraph.Chapter06.PaintArm
 import XuGraph.Chapter06.PaintBridge
 import XuGraph.Chapter06.PaletteBounds
 import XuGraph.Chapter06.PaletteRoom
@@ -1259,6 +1269,7 @@ import XuGraph.Chapter06.PathDemand
 import XuGraph.Chapter06.PentagonClones
 import XuGraph.Chapter06.PentagonFrame
 import XuGraph.Chapter06.PentagonPaint
+import XuGraph.Chapter06.PivotArm
 import XuGraph.Chapter06.PlaneBipLists
 import XuGraph.Chapter06.PlaneFiveLists
 import XuGraph.Chapter06.PlaneGirth
@@ -1331,6 +1342,7 @@ import XuGraph.Chapter06.TotalStars
 import XuGraph.Chapter06.TreeColors
 import XuGraph.Chapter06.TriangleBundles
 import XuGraph.Chapter06.TutteLift
+import XuGraph.Chapter06.TwoArms
 import XuGraph.Chapter06.TwoDiagonals
 import XuGraph.Chapter06.TwoRim
 import XuGraph.Chapter06.Unavoidable
