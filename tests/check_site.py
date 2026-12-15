@@ -1501,6 +1501,63 @@ class SiteTests(unittest.TestCase):
             self.assertEqual([e for e,u in zip(edges,common) if len(u) < 2],
                              [[1,2], [2,0], [0,4], [1,4]] if d else [])
 
+    def test_herschel_lower_bound(self):
+        cases = self.db["shortPlane"]
+        self.assertEqual([c["n"] for c in cases], list(range(5, 11)))
+        expected = [(1,2,0), (2,6,0), (5,15,1), (12,51,7), (35,157,39), (110,663,198)]
+        for case, counts in zip(cases, expected):
+            n = case["n"]
+            vertices = set(range(n))
+            edges = {frozenset(e) for e in case["frame"]}
+            self.assertEqual(edges, {frozenset((v, v+1)) for v in range(n-1)}
+                             | {frozenset((1,n-1))})
+            seen = [0,0,0]
+
+            def audit(q, graph):
+                if "tour" in q:
+                    seen[1] += 1
+                    walk = q["tour"]
+                    self.assertEqual(walk[-1], walk[0])
+                    self.assertEqual(sorted(walk[:-1]), list(range(n)))
+                    self.assertTrue(all(frozenset(e) in graph for e in zip(walk, walk[1:])))
+                elif "parts" in q:
+                    seen[2] += 1
+                    left, right = q["parts"]
+                    self.assertEqual((len(left), len(right)), (3,3))
+                    used = set()
+                    for block in left + right:
+                        group = set(block)
+                        self.assertTrue(group and group <= vertices - used)
+                        used.update(group)
+                        marked = {block[0]}
+                        while True:
+                            step = {v for v in group - marked if any(
+                                frozenset((v,w)) in graph for w in marked)}
+                            if not step:
+                                break
+                            marked.update(step)
+                        self.assertEqual(marked, group)
+                    for a in left:
+                        for b in right:
+                            self.assertTrue(any(frozenset((v,w)) in graph for v in a for w in b))
+                else:
+                    seen[0] += 1
+                    x, y = q["cut"]
+                    self.assertTrue(x != y and {x,y} <= vertices)
+                    a, b = q["left"], q["right"]
+                    self.assertTrue(a and b and set(a).isdisjoint(b))
+                    self.assertEqual(sorted(a+b), sorted(vertices - {x,y}))
+                    choices = [[v,w] for v in a for w in b]
+                    self.assertEqual(q["edges"], choices)
+                    self.assertEqual(len(q["next"]), len(choices))
+                    for e, sub in zip(choices, q["next"]):
+                        self.assertNotIn(frozenset(e), graph)
+                        audit(sub, graph | {frozenset(e)})
+
+            audit(case["start"], edges)
+            self.assertEqual(tuple(seen), counts)
+            self.assertEqual(case["counts"], [seen[0], seen[1:]])
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

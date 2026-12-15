@@ -1140,6 +1140,21 @@ def sixMapData : Json :=
       ("ink",toJson (List.ofFn fun i : Link d => (ink d i).val+1)),("number",toJson (heavy d).card)]
   Json.mkObj [("points",toJson points),("rows",toJson rows)]
 
+open Xu.UGraph.ShortPlane in
+def shortPlaneEntry (n : Nat) : Nat → Evidence → Json
+  | 0, _ => Json.null
+  | _+1, .circle p => Json.mkObj [("tour",toJson (0 :: (p ++ [0])))]
+  | _+1, .blocks a b => Json.mkObj [("parts",toJson [List.ofFn a,List.ofFn b])]
+  | k+1, .split x y u l =>
+      Json.mkObj [("cut",toJson [x,y]),("left",toJson (side n x y u true)),
+        ("right",toJson (side n x y u false)),("edges",toJson (options n x y u)),
+        ("next",toJson (l.map (shortPlaneEntry n k)))]
+
+open Xu.UGraph.ShortPlane in
+def shortPlaneData : Json := toJson (diagrams.map fun p =>
+  Json.mkObj [("n",toJson p.1),("frame",toJson (frame p.1)),
+    ("counts",toJson (counts 7 p.2)),("start",shortPlaneEntry p.1 7 p.2)])
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1378,6 +1393,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/delayed.json") delayedData.compress
   IO.FS.writeFile (dir ++ "/splitSeven.json") splitSevenData.compress
   IO.FS.writeFile (dir ++ "/sixMap.json") sixMapData.compress
+  IO.FS.writeFile (dir ++ "/shortPlane.json") shortPlaneData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

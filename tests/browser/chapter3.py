@@ -429,3 +429,35 @@ def check_straight_segments(p):
         sh.locator(f'[data-end="{u}"]').click()
         assert sh.locator("svg").last.locator("path").count() == (5 if u < 2 else 6)
     assert "UGraph.fary" in p.locator("main").inner_text()
+
+
+def check_short_plane(p):
+    visit(p, "text-3.1-shorttable")
+    panel=p.locator("#shortPlanePanel")
+    panel.wait_for()
+    assert panel.locator("#splCount b").all_text_contents()==["110","663","198"]
+    assert panel.locator("[data-spledge]").count()==7
+    assert panel.locator("g.dim").count()==2
+    panel.locator("[data-spledge='1']").click()
+    assert "0–3" in panel.locator("#splMoves").inner_text()
+    assert panel.locator("line.new").count()==1
+    panel.locator("[data-splback]").click()
+    assert panel.locator("line.new").count()==0
+    for n in (5,6,7,8,9,10):
+        panel.locator(f"[data-spln='{n}']").click()
+        assert panel.locator("circle").count()==n
+        panel.locator("[data-spledge='0']").click()
+        assert panel.locator("line.bold").count()==n
+        assert "Hamilton" in panel.locator("#splWhy").inner_text()
+        if n<7:
+            assert panel.locator("[data-splshow='parts']").count()==0
+            continue
+        panel.locator("[data-splshow='parts']").click()
+        assert "K₃,₃" in panel.locator("#splWhy").inner_text()
+        assert panel.locator("[data-splpair]").count()==9
+        panel.locator("[data-splpair='8']").click()
+        assert panel.locator("line.picked").count()==1
+        assert panel.locator("[data-splpair='8']").get_attribute("aria-pressed")=="true"
+        assert panel.locator("[data-splpair='8']").inner_text()==panel.locator("#splChoices b").inner_text()
+    panel.locator("[data-splreset]").click()
+    assert panel.locator("[data-spledge]").count()==7

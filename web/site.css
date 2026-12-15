@@ -2392,3 +2392,31 @@
 @container(max-width:615px){#smContent{grid-template-columns:1fr;gap:11px}#smPlot svg{max-height:310px}}
 @container(max-width:355px){#sixMapPanel{font-size:13px}#smEdges{gap:3px}#smEdges button{padding:4px 3px;font-size:13px}#smKeys button:first-child{flex-basis:100%;max-width:185px}#smSummary span{flex-basis:100%}}
 @media(prefers-color-scheme:dark){#smPlot [stroke^="#"]{filter:brightness(1.8) saturate(.75)}}
+#shortPlanePanel{text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+#splCount{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 16px;margin:10px 0}
+#shortPlanePanel b{font-size:16px;color:var(--accent)}
+#splGrid{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;align-items:center;max-width:820px;margin:0 auto}
+#splDrawing svg{display:block;width:100%;max-height:330px}
+#splDrawing line{stroke:var(--minor);stroke-width:1.65;opacity:.65}
+#splDrawing .muted{opacity:.26;stroke-dasharray:4 3}
+#splDrawing .new{stroke:var(--keyword);stroke-width:3.5;opacity:.9}
+#splDrawing .bold{stroke-width:5;stroke:currentColor;opacity:1}
+#splDrawing .picked{stroke-width:4;stroke:var(--keyword);stroke-dasharray:6 3;opacity:1}
+#splDrawing circle{fill:var(--surface);stroke:currentColor;stroke-width:2}
+#splDrawing text{fill:currentColor;text-anchor:middle;font:600 16px var(--mono)}
+#splDrawing .dim{color:var(--minor)}
+#splDrawing .dim circle{fill:var(--code)}
+#splDrawing .first,#splGrid strong{color:var(--accent)}
+#splDrawing .first circle{fill:var(--tint)}
+#splDrawing .second,#splGrid em{color:var(--warn);font-weight:600;font-style:normal}
+#splDrawing .second circle{fill:var(--gold)}
+#splMoves{color:var(--minor);font-size:13px}
+#splWhy{border-radius:6px;line-height:1.9;padding:9px 6px;background:var(--code)}
+#splWhy>strong{font-size:16px}
+.splSides{display:flex;gap:0 14px;justify-content:center;flex-wrap:wrap;margin:5px 0}
+#splChoices .vizBar{margin-top:6px}
+#splNav,#splChoices:not(:empty){margin:12px 0 0}
+.splMatrix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-items:center;line-height:1.4;font-size:13px;margin:4px auto 8px}
+.splMatrix button{border:1px solid var(--border);background:var(--side);border-radius:5px;padding:6px 0;cursor:pointer;min-height:36px;font-size:14px}
+.splMatrix button:hover{border-color:var(--accent)}
+@container(max-width:610px){#splGrid{grid-template-columns:1fr;gap:10px}#splDrawing svg{max-height:285px}#splN{gap:5px}#splN button{padding:4px 8px}}

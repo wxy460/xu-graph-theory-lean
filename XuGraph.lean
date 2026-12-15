@@ -655,6 +655,19 @@ import XuGraph.Chapter03.RoutedDual
 import XuGraph.Chapter03.SeparateDrawings
 import XuGraph.Chapter03.SeparatedVertices
 import XuGraph.Chapter03.Separation
+import XuGraph.Chapter03.ShortPlane10
+import XuGraph.Chapter03.ShortPlane5
+import XuGraph.Chapter03.ShortPlane6
+import XuGraph.Chapter03.ShortPlane7
+import XuGraph.Chapter03.ShortPlane8
+import XuGraph.Chapter03.ShortPlane9
+import XuGraph.Chapter03.ShortPlaneCut
+import XuGraph.Chapter03.ShortPlaneFrame
+import XuGraph.Chapter03.ShortPlaneLift
+import XuGraph.Chapter03.ShortPlaneMinor
+import XuGraph.Chapter03.ShortPlaneRoute
+import XuGraph.Chapter03.ShortPlaneTables
+import XuGraph.Chapter03.ShortPlaneTree
 import XuGraph.Chapter03.SideCounts
 import XuGraph.Chapter03.SimpleArcs
 import XuGraph.Chapter03.SingleEdge
@@ -804,6 +817,7 @@ import XuGraph.Chapter04.GlobalCuts
 import XuGraph.Chapter04.GreedyPairs
 import XuGraph.Chapter04.GridBranches
 import XuGraph.Chapter04.GuanCriterion
+import XuGraph.Chapter04.HerschelOrder
 import XuGraph.Chapter04.HorizontalGraph
 import XuGraph.Chapter04.IndexedCuts
 import XuGraph.Chapter04.InfiniteCaps

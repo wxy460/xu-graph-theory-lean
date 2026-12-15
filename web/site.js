@@ -5873,6 +5873,103 @@ function initSixMap(id){
   draw();
 }
 
+const shortPlaneViews=new Map([
+  ["text-3.1-shortleast",10],["text-3.1-shortmerge",5],["text-3.1-shortframe",6],
+  ["text-3.1-shortcut",7],["text-3.1-shortcircle",5],["text-3.1-shortminor",7],
+  ["text-3.1-shortcheck",8],["text-3.1-shortcases",9],["text-3.1-shorttable",10],
+  ["text-3.1-shorttait",10],["text-3.1-figure37",10]
+]);
+function shortPlanePanel(){
+  return '<figure class="viz" id="shortPlanePanel"><div id="splN" class="vizBar"></div>'+
+    '<div id="splCount"></div><div id="splGrid"><div><div id="splDrawing"></div>'+
+    '<div id="splMoves"></div></div><div><div id="splWhy" aria-live="polite"></div>'+
+    '<div id="splChoices"></div><div class="vizBar" id="splNav"></div></div></div>'+
+    '<figcaption id="splHelp"></figcaption></figure>';
+}
+function initShortPlane(id){
+  let n=shortPlaneViews.get(id),path=[],pair=0;
+  const eq=([a,b],[u,v])=>(a===u&&b===v)||(a===v&&b===u),str=e=>e.join("–");
+  function sample(q,key){
+    if(q[key])return [];
+    if(q.next)for(let i=0;i<q.next.length;i++){
+      const p=sample(q.next[i],key);
+      if(p)return [i,...p];
+    }
+    return null;
+  }
+  function root(){return db.shortPlane[n-5];}
+  function draw(){
+    const row=root(),[tests,[yes,no]]=row.counts,edges=row.frame.slice(),added=[];
+    let q=row.start;
+    path.forEach(i=>{const e=q.edges[i];added.push(e);edges.push(e);q=q.next[i];});
+    $("splN").innerHTML='顶点数 '+db.shortPlane.map(r=>pairButton("spln",r.n,r.n,n===r.n)).join("");
+    $("splCount").innerHTML='<span>分类次数 <b>'+tests+'</b></span><span>找到 Hamilton 圈 <b>'+yes+
+      '</b></span><span>含 K₃,₃ 小图 <b>'+no+'</b></span>';
+    const group=x=>q.cut?(q.cut.includes(x)?-1:q.left.includes(x)?0:3):
+      q.parts?q.parts.flat().findIndex(p=>p.includes(x)):0;
+    let selected=[],mark=[],why="",choices="",note="",sign=x=>'{'+x.join(", ")+'}';
+    if(q.cut){
+      why='暂时删去的顶点 <b>'+q.cut.join("、")+'</b><div class="splSides"><strong>第一组 '+sign(q.left)+
+        '</strong><em>第二组 '+sign(q.right)+'</em></div>这两组之间至少有一条边。';
+      choices='<div>两组之间可能的边</div><div class="vizBar">'+
+        q.edges.map((e,i)=>pairButton("spledge",i,str(e))).join("")+'</div>';
+      note="选取一条边，继续分类。灰色顶点只在本次分类中删去。各分支可能重合。";
+    }else if(q.tour){
+      mark=q.tour.slice(1).map((v,i)=>[q.tour[i],v]);
+      why='<strong>找到 Hamilton 圈</strong><div class="splWalk">'+q.tour.join(" → ")+'</div>';
+      note="加粗的边构成经过全部顶点的圈。";
+    }else{
+      const [a,b]=q.parts;
+      const links=a.flatMap(t=>b.map(u=>edges.find(([v,w])=>
+        (t.includes(v)&&u.includes(w))||(t.includes(w)&&u.includes(v)))));
+      selected=links[pair];
+      mark=edges.filter(([x,y])=>group(x)>=0&&group(x)===group(y));
+      why='<strong>含 K₃,₃ 小图</strong><div>将每个连通子图收缩为一点。<br>当前情形与平面性矛盾。</div>';
+      choices='<div class="splMatrix"><span></span>'+b.map((t,i)=>'<em>B'+(i+1)+'<br>'+sign(t)+'</em>').join("")+
+        a.map((t,i)=>'<strong>A'+(i+1)+'<br>'+sign(t)+'</strong>'+b.map((u,j)=>
+          pairButton("splpair",3*i+j,str(links[3*i+j]),pair===3*i+j)).join("")).join("")+'</div>'+
+        '原图中对应的边 <b>'+str(selected)+'</b>';
+      note="从两组中各取一个连通子图，查看其间的一条边。粗线连接同一子图中的顶点，虚线表示所选的边。";
+    }
+    const points=Array.from({length:n},(_,i)=>{
+      const a=2*Math.PI*i/n;
+      return [160+131*Math.sin(a),160-131*Math.cos(a)];
+    });
+    const line=([x,y],cl)=>'<line class="'+cl+'" x1="'+points[x][0]+'" y1="'+points[x][1]+
+      '" x2="'+points[y][0]+'" y2="'+points[y][1]+'"/>';
+    const shade=i=>group(i)<0?"dim":group(i)<3?"first":"second";
+    $("splDrawing").innerHTML='<svg role="img" aria-label="已知的边" viewBox="0 0 320 320">'+
+      edges.map(e=>line(e,q.cut&&e.some(v=>q.cut.includes(v))?"muted":"base")).join("")+
+      (q.cut?added.map(e=>line(e,"new")).join(""):"")+mark.map(e=>line(e,"bold "+shade(e[0]))).join("")+
+      (selected.length?line(selected,"picked"):"")+
+      points.map(([x,y],i)=>'<g transform="translate('+x+','+y+')" class="'+shade(i)+'">'+
+        '<circle r="15"/><text y="5">'+i+'</text></g>').join("")+'</svg>';
+    $("splMoves").innerHTML=added.length?'所加的边　'+added.map(str).join("、"):'已知的边　'+edges.length;
+    $("splWhy").innerHTML=why;
+    $("splChoices").innerHTML=choices;
+    $("splNav").innerHTML=(path.length?pairButton("splback",1,"退一步")+pairButton("splreset",1,"从头开始"):"")+
+      (q.tour?"":pairButton("splshow","tour","举例 · Hamilton 圈"))+
+      (no&&!q.parts?pairButton("splshow","parts","举例 · K₃,₃"):"");
+    $("splHelp").textContent="图中只画出当前已知的边。"+note;
+  }
+  $("shortPlanePanel").addEventListener("click",ev=>{
+    const button=ev.target.closest("button");
+    if(!button)return;
+    const d=button.dataset;
+    pair=0;
+    if(d.spln){n=Number(d.spln);path=[];}
+    else if(d.spledge!==undefined)path.push(Number(d.spledge));
+    else if(d.splpair!==undefined)pair=Number(d.splpair);
+    else if(d.splshow)path=sample(root().start,d.splshow);
+    else if(d.splback)path.pop();
+    else if(d.splreset)path=[];
+    draw();
+  });
+  if(id.endsWith("shortminor"))path=sample(root().start,"parts");
+  if(id.endsWith("shortcircle"))path=sample(root().start,"tour");
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -9776,6 +9873,7 @@ function renderDetail() {
     (delayedViews.has(r.id)?delayedPanel():"")+
     (splitSevenViews.has(r.id)?splitSevenPanel():"")+
     (sixMapViews.has(r.id)?sixMapPanel():"")+
+    (shortPlaneViews.has(r.id)?shortPlanePanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -9875,6 +9973,7 @@ function renderDetail() {
   if($("delayedPanel"))initDelayed(r.id);
   if($("splitSevenPanel"))initSplitSeven(r.id);
   if($("sixMapPanel"))initSixMap(r.id);
+  if($("shortPlanePanel"))initShortPlane(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);
