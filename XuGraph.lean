@@ -1162,6 +1162,7 @@ import XuGraph.Chapter06.EvenCover
 import XuGraph.Chapter06.FaceColors
 import XuGraph.Chapter06.FaceFlow
 import XuGraph.Chapter06.FacePeriods
+import XuGraph.Chapter06.FaceSide
 import XuGraph.Chapter06.FanCounts
 import XuGraph.Chapter06.FanDisjoint
 import XuGraph.Chapter06.FanEndpoint
@@ -1248,7 +1249,9 @@ import XuGraph.Chapter06.ListSeparator
 import XuGraph.Chapter06.ListTotal
 import XuGraph.Chapter06.LockedArm
 import XuGraph.Chapter06.LoneTop
+import XuGraph.Chapter06.LongSides
 import XuGraph.Chapter06.LowTriangles
+import XuGraph.Chapter06.MarkBounds
 import XuGraph.Chapter06.MinimalLink
 import XuGraph.Chapter06.MinimumFour
 import XuGraph.Chapter06.MinimumTriangulation
@@ -1286,8 +1289,16 @@ import XuGraph.Chapter06.RenameVertices
 import XuGraph.Chapter06.ResidualFork
 import XuGraph.Chapter06.RevisedFlow
 import XuGraph.Chapter06.RimPalette
+import XuGraph.Chapter06.RimThree
 import XuGraph.Chapter06.RoundPairs
 import XuGraph.Chapter06.SequentialColor
+import XuGraph.Chapter06.SevenFinish
+import XuGraph.Chapter06.SevenIncome
+import XuGraph.Chapter06.SevenLarge
+import XuGraph.Chapter06.SevenMiddle
+import XuGraph.Chapter06.SevenRule
+import XuGraph.Chapter06.SevenSmall
+import XuGraph.Chapter06.SevenTop
 import XuGraph.Chapter06.Simultaneous
 import XuGraph.Chapter06.SixFlow
 import XuGraph.Chapter06.SmallSupport

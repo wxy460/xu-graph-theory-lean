@@ -47,7 +47,7 @@
 
 ## 第 6.3 节的四色定理
 
-第 267 页所述最大度为 7 的情形用到比 Vizing 邻接引理更强的限制。关于[长为 3 的路末端顶点的度](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-6.2-tightpath)和三角形的结论参考 Yan Cao、Rong Luo、Zhengke Miao 和 Yue Zhao 的论文 [The average degree of edge chromatic critical graphs with maximum degree seven](https://arxiv.org/abs/2301.02140) 中的引理 2.4 和 2.6。项目直接从换色出发证明所用的结论，另用三个九阶图逐边演示删边后的边染色。对 4 度点和 5 度点，项目进一步用双色换色证明了所需的邻点度数限制。这部分参考上述论文引理 2.11 和 2.12 中处理两条路的方法。
+第 267 页所述最大度为 7 的情形用到比 Vizing 邻接引理更强的限制。关于[长为 3 的路末端顶点的度](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-6.2-tightpath)和三角形的结论参考 Yan Cao、Rong Luo、Zhengke Miao 和 Yue Zhao 的论文 [The average degree of edge chromatic critical graphs with maximum degree seven](https://arxiv.org/abs/2301.02140) 中的引理 2.4 和 2.6。项目直接从换色出发证明所用的结论，另用三个九阶图逐边演示删边后的边染色。对 4 度点和 5 度点，项目进一步用双色换色证明了所需的邻点度数限制。这部分参考上述论文引理 2.11 和 2.12 中处理两条路的方法。[第 267 页关于最大度为 7 的结论](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-6.2-seven)现已证明。证明将至多属于一个三角形的边与面度联系起来，再根据相邻顶点的度转移权。对最大度至少为 7 的简单平面图，得到 χ′=Δ 和 χₜ≤Δ+2。
 
 对[习题 6.2.10(d)](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-6.2.10)，已证明点色数或最大度至多为 4 的有限无环图满足 χₜ≤χ′+2。对于任意有限简单图，另有[χₜ≤χ′+3 的证明](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-6.2-threetotal)。后一结论采用 [Ali Uyar 的预印本](https://doi.org/10.5281/zenodo.25112355)所附的部分 Lean 代码，见[来源与改动](XuGraph/Chapter06/Uyar/README.md)。习题要求的上界在一般情形下仍待证明。
 
