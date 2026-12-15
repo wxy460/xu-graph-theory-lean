@@ -10,16 +10,20 @@ import height_graphs as graphs
 import order13
 import square_tables
 
-ORDERS = {14: ("Fourteen", 16463, 792, 744), 15: ("Fifteen", 69700, 2873, 2609)}
+ORDERS = {
+    14: ("Fourteen", 16463, 792, 744),
+    15: ("Fifteen", 69700, 2873, 2609),
+    16: ("Sixteen", 198394, 10275, 9016),
+}
 
 
 def scan(n, name, total):
     chapter = graphs.CHAPTER
     paths = [chapter / f"{name}Small.lean", *chapter.glob(f"{name}Axis*p*.lean")]
-    batches = graphs.read_batches(paths, "s", "passes")
+    batches = graphs.read_batches(paths, "s", "passes", oriented=n >= 16)
     profiles = set()
     sizes = [
-        graphs.check_rows(n, j, batches.pop((n, j)), profiles)
+        graphs.check_rows(n, j, batches.pop((n, j)), profiles, oriented=n >= 16)
         for j in range(1, (2 * n - 4) // 3 + 2)
     ]
     assert sum(sizes) == total and not batches
@@ -58,11 +62,6 @@ def make_forms(profiles):
             )
             assert sum(s * s for x, y, s in tiles) == w * h
             assert len(cols) == len({s for _, _, s in tiles}) == len(tiles)
-            assert all(
-                x + s <= u or u + t <= x or y + s <= v or v + t <= y
-                for i, (x, y, s) in enumerate(tiles)
-                for u, v, t in tiles[:i]
-            )
             forms.append((w, h, tiles))
         types = {order13.compound(*item) for item in forms}
         assert len(types) == 1
@@ -106,6 +105,14 @@ def canonical(w, h, tiles):
     )
 
 
+def overlaps(tiles):
+    return any(
+        x < u + d and u < x + s and y < v + d and v < y + s
+        for i, (x, y, s) in enumerate(tiles)
+        for u, v, d in tiles[:i]
+    )
+
+
 def verify(n, name, total, size, simple, lower, page):
     profiles = scan(n, name, total)
     tags, slots = make_forms(profiles)
@@ -119,31 +126,44 @@ def verify(n, name, total, size, simple, lower, page):
     keys = unpack(src, "tags", 32, 512, b)
     assert all(keys[(k // a + offsets[k % a]) % b] == v for k, v in tags.items())
     codes = unpack(src, "data", 16 * (23 + 3 * n), 48, size)
+    bad = []
+    valid = []
+    lookup = {}
     for i, item in enumerate(slots):
+        w, h, tiles = item
         check_code(codes[i], *item)
-        assert order13.compound(*item) == (i >= simple)
-    assert len({canonical(*t) for t in slots}) == size
-    assert {canonical(*t) for t in slots[:simple]} == lower
+        if overlaps(tiles):
+            bad.append(
+                {"slot": i, "width": w, "height": h, "tiles": [list(t) for t in tiles]}
+            )
+            continue
+        lookup[i] = len(valid)
+        assert order13.compound(*item) == (len(valid) >= simple)
+        valid.append(item)
+    assert len(bad) == {14: 0, 15: 0, 16: 3}[n]
+    assert len({canonical(*t) for t in valid}) == len(valid)
+    assert {canonical(*t) for t in valid[:simple]} == lower
     assert len(lower) == simple
     if page is not None:
-        pairs = sorted(
-            [
-                [u >> 12, u & 63, (u >> 6) & 63]
-                for u in tags.values()
-                if (u & 63) * ((u >> 6) & 63) > 1
-            ]
-        )
-        data = ""
-        for w, h, tiles in slots:
+        pairs = []
+        for entry in tags.values():
+            first, r, c = entry >> 12, entry & 63, (entry >> 6) & 63
+            if r * c > 1:
+                assert all(lookup[first + j] == lookup[first] + j for j in range(r * c))
+                pairs.append([lookup[first], r, c])
+        pairs.sort()
+        data = []
+        for w, h, tiles in valid:
             parts = sorted(tiles, key=lambda p: (p[1], p[0]))
             assert square_tables.layout(w, h, [s for x, y, s in parts]) == parts
-            data += square_tables.encoded(w, h, parts)
+            data.append(square_tables.encoded(w, h, parts))
         assert page.pop(n) == {
             "simple": simple,
             "groups": pairs,
-            "forms": {"n": n, "data": data},
+            "bad": bad,
+            "forms": {"n": n, "data": "".join(data)},
         }
-    print(n, len(tags), len(slots), size - simple, simple)
+    print(n, len(tags), len(slots), len(bad), len(valid) - simple, simple)
 
 
 def main():

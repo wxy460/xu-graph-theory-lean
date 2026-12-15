@@ -6572,7 +6572,7 @@ function initLattice(id){
 }
 
 const axmatchViews=new Set(["text-4.7-axisaddress","text-4.7-axisboxes","text-4.7-axisfourteen",
-  "text-4.7-axisfifteen","text-4.7-axisseven","text-4.7-axislookup"]);
+  "text-4.7-axisfifteen","text-4.7-axissixteen","text-4.7-axisseven","text-4.7-axislookup"]);
 function axmatchPanel(){
   return '<figure class="viz" id="axmatchPanel"><div class="vizBar" id="axOrder"></div>'+
     '<div class="vizBar" id="axNav"></div><div id="axCount"></div>'+
@@ -6584,7 +6584,7 @@ function axmatchPanel(){
 function initAxmatch(id){
   const panel=$("axmatchPanel"),{layout,number}=tileLayouts;
   const models=db.axisCases;
-  let row=models[id.endsWith("fifteen")?1:0],filter=0,k=row.simple,side=0,zoom=false;
+  let row=models[id.endsWith("sixteen")?2:id.endsWith("fifteen")?1:0],filter=0,k=row.simple,side=0,zoom=false;
   function findBox(f){
     const {tiles,w,h}=f;
     for(const a of tiles)for(const b of tiles){
@@ -6638,20 +6638,25 @@ function initAxmatch(id){
     $("axNav").innerHTML=pairButton("axstep",-1,"上一个",false)+
       '<label>序号 <input id="axIndex" type="number" min="'+(lo+1)+'" max="'+hi+'" value="'+(k+1)+
       '" inputmode="numeric"></label>'+pairButton("axstep",1,"下一个",false);
-    $("axCount").textContent="共 "+total+" 个，排除 "+(total-simple)+" 个复合剖分，余下 "+simple+" 个。";
+    $("axCount").textContent=(row.bad.length?"已排除 "+row.bad.length+" 种小正方形重叠的配对。":"")+"共 "+total+" 个，排除 "+(total-simple)+" 个复合剖分，余下 "+simple+" 个。";
     plot(f,t,box);
     $("axOptions").innerHTML=pairButton("axzoom",0,zoom?"还原":"放大",zoom)+
       (!box?pairButton("axkind",2,"查看复合剖分",false):"");
     $("axCurrent").innerHTML='<b>边长 '+t.s+'</b>　左上角 ('+t.x+', '+t.y+')';
     const entries=family.map(g=>locate(g,side));
-    const head=entries.slice(0,c).map(p=>'<th scope="col">左边<br>'+p.x+'</th>').join("");
-    const body=Array.from({length:r},(_,i)=>'<tr><th scope="row">上边 '+entries[c*i].y+'</th>'+
-      entries.slice(c*i,c*i+c).map((p,j)=>{
-        const z=first+c*i+j;
-        return '<td>'+pairButton("axpick",z,String(z+1),z===k)+'</td>';
-      }).join("")+'</tr>').join("");
-    $("axGrid").innerHTML='<table><caption>同组配对</caption><thead><tr><th>序号</th>'+head+
-      '</tr></thead><tbody>'+body+'</tbody></table>';
+    const tables=[];
+    for(let a=0;a<c;a+=4){
+      const end=Math.min(a+4,c);
+      const head=entries.slice(a,end).map(p=>'<th scope="col">左边<br>'+p.x+'</th>').join("");
+      const body=Array.from({length:r},(_,i)=>'<tr><th scope="row">上边 '+entries[c*i].y+'</th>'+
+        entries.slice(c*i+a,c*i+end).map((p,j)=>{
+          const z=first+c*i+a+j;
+          return '<td>'+pairButton("axpick",z,String(z+1),z===k)+'</td>';
+        }).join("")+'</tr>').join("");
+      tables.push('<table><caption>同组配对'+(c>4?' · '+(a+1)+'–'+end+' 列':'')+
+        '</caption><thead><tr><th>序号</th>'+head+'</tr></thead><tbody>'+body+'</tbody></table>');
+    }
+    $("axGrid").innerHTML=tables.join("");
     $("axExplain").classList.toggle("axSingle",r*c===1);
     $("axExplain").textContent=r*c>1?"点选一个格子，查看该行的纵坐标表与该列的横坐标表给出的剖分。":
       "纵坐标表 1　横坐标表 1";
@@ -6688,6 +6693,117 @@ function initAxmatch(id){
     if(focus)panel.querySelector('[data-'+key+'="'+i+'"]')?.focus({preventScroll:true});
   });
   draw();
+}
+
+const axcrossViews=new Set(["text-4.7-axisoverlap","text-4.7-axisdisjoint","text-4.7-axistwins"]);
+function axcrossPanel(){
+  return '<figure class="viz" id="axcrossPanel"><div class="vizBar" id="aoTabs"></div>'+
+    '<div class="vizBar" id="aoTools"></div><div id="aoBoards"></div>'+
+    '<div id="aoReadout" aria-live="polite"></div><div class="vizBar" id="aoSizes"></div>'+
+    '<figcaption id="aoNote"></figcaption></figure>';
+}
+function initAxcross(id){
+  const panel=$("axcrossPanel"),data=db.axisCases.find(m=>m.forms.n===16);
+  const pair=data.groups.find(([f,r,c])=>f<data.simple&&r===2&&c===1)[0];
+  const twins=[0,1].map(i=>tileLayouts.layout(data.forms,pair+i));
+  const bad=data.bad.map(b=>({w:b.width,h:b.height,tiles:b.tiles.map(([x,y,s])=>({x,y,s}))}));
+  const locate=(f,s)=>f.tiles.find(t=>t.s===s);
+  const coord=t=>"("+t.x+", "+t.y+")";
+  const bot=t=>t.y+t.s,rt=t=>t.x+t.s;
+  const used=(f,key)=>new Set(f.tiles.flatMap(t=>[t[key],t[key]+t.s])).size;
+  let mode=id.endsWith("twins")?3:0,zoom=false,only=false;
+  let a,b;
+  function reset(){
+    zoom=false;only=false;
+    [a,b]=[[33,1],[53,17],[33,8],[196,0]][mode];
+  }
+  function picture(f,p,q,hit,kind){
+    const {w,h,tiles}=f;
+    const v=hit||p;
+    const size=Math.max(6,Math.max(v.s||0,v.dx||0,v.dy||0)*2.45);
+    const width=zoom?Math.min(w,size):w,height=zoom?Math.min(h,size):h;
+    const l=Math.min(w-width,Math.max(0,v.x+((v.dx||v.s)-width)/2));
+    const u=Math.min(h-height,Math.max(0,v.y+((v.dy||v.s)-height)/2));
+    const scale=342/Math.max(width,height);
+    const dim=(x,y,s,t,cls)=>'<rect x="'+(x-l)*scale+'" y="'+(y-u)*scale+'" width="'+s*scale+
+      '" height="'+t*scale+'" class="'+cls+'"/>';
+    const parts=tiles.filter(t=>(!only||!q||t===p||t===q)&&t.x<l+width&&rt(t)>l&&t.y<u+height&&bot(t)>u)
+      .sort((x,y)=>Number(x===p||x===q)-Number(y===p||y===q)||y.s-x.s)
+      .map(t=>{
+        const chosen=t===p||t===q,side=t.s*scale;
+        const desc=chosen?(t===p?"aoBlue":"aoOrange"):"aoBase";
+        const label=(!q||!chosen||!hit)&&side>=(t.s>=100?36:23)?'<text x="'+(t.x+t.s/2-l)*scale+
+          '" y="'+(t.y+t.s/2-u)*scale+'" font-size="'+Math.min(16,side*1.5/(String(t.s).length+1))+'">'+t.s+'</text>':"";
+        return '<g role="button" tabindex="0" aria-label="边长 '+t.s+'" aria-pressed="'+chosen+
+          '" data-aocell="'+t.s+'">'+dim(t.x,t.y,t.s,t.s,desc)+label+'</g>';
+      }).join("");
+    let band="";
+    if(hit){
+      band=dim(hit.x,hit.y,hit.dx,hit.dy,"aoHit");
+      if(Math.min(hit.dx,hit.dy)*scale<16)band+='<circle class="aoHalo" cx="'+
+        (hit.x+hit.dx/2-l)*scale+'" cy="'+(hit.y+hit.dy/2-u)*scale+'" r="10"/>';
+    }
+    return '<svg aria-label="'+kind+'" viewBox="-2 -2 '+(width*scale+4)+' '+(height*scale+4)+'">'+
+      (hit?'<defs><pattern id="aoHatch" patternUnits="userSpaceOnUse" width="7" height="7">'+
+        '<rect width="7" height="7" fill="#f7cc80"/><path d="M-1 1L1 -1 M0 7L7 0 M6 8L8 6" stroke="#2d5269" stroke-width="2.5"/>'+
+        '</pattern></defs>':"")+dim(0,0,w,h,"aoBase")+parts+band+'</svg>';
+  }
+  function overlap(f){
+    const p=locate(f,a),q=locate(f,b),x=Math.max(p.x,q.x),y=Math.max(p.y,q.y);
+    const dx=Math.min(rt(p),rt(q))-x,dy=Math.min(bot(p),bot(q))-y;
+    const hit=dx>0&&dy>0?{x,y,dx,dy}:null;
+    const label=(t,i)=>'<div class="aoTag aoTag'+i+'"><b>边长 '+t.s+'</b>　左上角 '+coord(t)+
+      '<br>右边 '+rt(t)+'　下边 '+bot(t)+'</div>';
+    $("aoBoards").innerHTML='<div>'+picture(f,p,q,hit,"外框 "+f.w+" × "+f.h)+
+      '<div>外框 '+f.w+' × '+f.h+'</div></div><div class="aoDetails">'+label(p,1)+label(q,2)+
+      (hit?'<div>公共部分的面积　'+dx+' × '+dy+' = '+dx*dy+'<br>单位方格的左上角　'+coord(hit)+'</div>':"")+'</div>';
+    $("aoReadout").textContent=hit?"有公共内点，不能得到剖分。":"这两个小正方形没有公共内点。";
+    $("aoNote").textContent="点选两个边长，查看相应的两个小正方形。"+(hit?"蓝色与橙色的公共部分用斜线标出。":"");
+  }
+  function together(){
+    const points=twins.map(f=>locate(f,a));
+    $("aoBoards").innerHTML=twins.map((f,i)=>{
+      const t=points[i],nx=used(f,"x"),ny=used(f,"y"),title=i?"第二种剖分":"第一种剖分";
+      return '<div><b>'+title+'　'+f.w+' × '+f.h+'</b>'+picture(f,t,null,null,title)+
+        '<div>边长 '+a+'　左上角 '+coord(t)+'</div><div>横坐标数 '+nx+'　纵坐标数 '+ny+
+        '<br>坐标数之和 '+(nx+ny)+'</div></div>';
+    }).join("");
+    $("aoReadout").textContent=points[0].y===points[1].y?"所选两个小正方形的位置相同。":"横坐标相同，纵坐标不同。";
+    $("aoNote").textContent="点选一个边长，比较两个剖分中相应小正方形的位置。计入外框的右边和下边。";
+  }
+  function draw(){
+    const two=mode===3;
+    $("aoTabs").innerHTML=["第一组","第二组","第三组","相同的横坐标表"].map((s,i)=>pairButton("aomode",i,s,i===mode)).join("");
+    $("aoTools").innerHTML=pairButton("aozoom",0,zoom?"整个外框":"局部放大",zoom)+
+      (two?"":pairButton("aoonly",0,only?"全部小正方形":"只看所选的两个",only))+pairButton("aoreset",0,"恢复本组");
+    const f=two?twins[0]:bad[mode];
+    if(two)together();else overlap(f);
+    $("aoSizes").innerHTML=f.tiles.map(t=>t.s).sort((x,y)=>x-y).map(s=>pairButton("aosize",s,s,s===a||s===b)).join("");
+  }
+  panel.addEventListener("keydown",ev=>{
+    if(ev.target.matches("g[data-aocell]")&&(ev.key==="Enter"||ev.key===" ")){
+      ev.preventDefault();ev.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+    }
+  });
+  panel.addEventListener("click",ev=>{
+    const el=ev.target.closest("button,[data-aocell]");
+    if(!el)return;
+    const key=Object.keys(el.dataset)[0],i=Number(el.dataset[key]),focus=el===document.activeElement;
+    const board=el.closest("#aoBoards>div");
+    const index=board?[...$("aoBoards").children].indexOf(board):0;
+    if(key==="aomode"){mode=i;reset();}
+    if(key==="aoreset")reset();
+    if(key==="aozoom")zoom=!zoom;
+    if(key==="aoonly")only=!only;
+    if(key==="aocell"||key==="aosize"){
+      if(mode===3)a=i;
+      else if(i===a)[a,b]=[b,a];
+      else if(i!==b){a=b;b=i;}
+    }
+    draw();
+    if(focus)(board?$("aoBoards").children[index]:panel).querySelector('[data-'+key+'="'+i+'"]')?.focus({preventScroll:true});
+  });
+  reset();draw();
 }
 
 const totalViews=new Map([
@@ -8332,7 +8448,7 @@ const tileViews={
 function tileTable(id){
   const first=id.endsWith("42"),rows=db.flows.tiling.counts[first?0:1];
   const labels=first?["阶数","教材所列","已证下界"]:["阶数","数目"];
-  const note=first?'按相似关系计数。9 至 15 阶已证为精确数目。16 至 18 阶是否还有其他相似类，仍待证明。'+
+  const note=first?'按相似关系计数。9 至 16 阶已证为精确数目。17、18 阶是否还有其他相似类，仍待证明。'+
     '<a href="#text-4.7-framelower">查看 13 至 18 阶的剖分</a>':'表中各数均已证为下界。是否还有其他相似类，仍待证明。';
   return '<figure class="viz tileCounts"><div><table>'+labels.map((s,i)=>
     '<tr><th scope="row">'+s+'</th>'+rows.map(v=>'<td>'+(i===2?(v[0]===18?110381:v[1]):v[i])+'</td>').join("")+'</tr>').join("")+
@@ -10604,6 +10720,7 @@ function renderDetail() {
     (insideViews.has(r.id)?insidePanel():"")+
     (latticeViews.has(r.id)?latticePanel():"")+
     (axmatchViews.has(r.id)?axmatchPanel():"")+
+    (axcrossViews.has(r.id)?axcrossPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -10711,6 +10828,7 @@ function renderDetail() {
   if($("insidePanel"))initInside(r.id);
   if($("latticePanel"))initLattice(r.id);
   if($("axmatchPanel"))initAxmatch(r.id);
+  if($("axcrossPanel"))initAxcross(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

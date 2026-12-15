@@ -1236,11 +1236,18 @@ def bandsData : Json := toJson [
   bandsOrder Thirteen.candidates Thirteen.examples (some Thirteen.bucket)]
 
 open Xu.Tiling Xu.Tiling.LevelSearch in
-def axisSheet (n simple total : ℕ) (book : AxisIndex.Index) : Json := Id.run do
+def axisSheet (n simple total : ℕ) (book : AxisIndex.Index)
+    (exclude : ℕ → Bool := fun _ => false) : Json := Id.run do
   let mut sheets := #[]
   let mut groups := #[]
+  let mut bad := #[]
   for i in [:total] do
     let t := AxisIndex.row n (book.codes i)
+    if exclude i then
+      let tiles := (List.ofFn t.piece).map fun p => [p.x,p.y,p.s]
+      bad := bad.push (Json.mkObj [("slot",toJson i),("width",toJson t.width),
+        ("height",toJson t.height),("tiles",toJson tiles)])
+      continue
     let parts := (List.ofFn t.piece).mergeSort fun a b =>
       decide (a.y < b.y ∨ (a.y = b.y ∧ a.x ≤ b.x))
     let bands : Bands := ⟨t.width, t.height, parts.map fun p => (p.y,p.s)⟩
@@ -1248,15 +1255,17 @@ def axisSheet (n simple total : ℕ) (book : AxisIndex.Index) : Json := Id.run d
     let r := AxisIndex.rows tag
     let c := AxisIndex.cols tag
     if AxisIndex.base tag == i && r*c > 1 then
-      groups := groups.push [i,r,c]
+      groups := groups.push [sheets.size,r,c]
     sheets := sheets.push (1,t.width,t.height,parts)
   return Json.mkObj [("simple",toJson simple),("groups",toJson groups),
-    ("forms",frameSheet n sheets.toList)]
+    ("bad",toJson bad),("forms",frameSheet n sheets.toList)]
 
 open Xu.Tiling in
 def axisCasesData : Json := toJson [
   axisSheet 14 744 792 Fourteen.file,
-  axisSheet 15 2609 2873 Fifteen.file]
+  axisSheet 15 2609 2873 Fifteen.file,
+  axisSheet 16 9016 10275 Sixteen.file fun i =>
+    if h : i < 9019 then decide (⟨i,h⟩ ∈ Sixteen.invalid) else false]
 
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=

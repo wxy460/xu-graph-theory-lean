@@ -158,18 +158,19 @@ def expand(n, i, j):
         yield p + tuple((i, a) for a in ns), t
 
 
-def jobs(m, n, k):
-    js = [j for c in cases(m, n) for j in initial(n, c)]
+def expand_jobs(n, js, k):
     for i in range(1, k + 1):
         js = [u for j in js for u in expand(n, i, j)]
     return js
 
 
-def read_batches(paths=None, name="u", check="unequal"):
+def read_batches(paths=None, name="u", check="unequal", oriented=False):
     batches = defaultdict(list)
+    kind = r"Quick\.batch" if oriented else r"Wide\.batch"
+    part = r"Quick\.part \2 \3 (\d+) (\d+)" if oriented else r"part \2 \3"
     pattern = (
         rf"private def ({name}(\d+)_(\d+)_(\d+)) : ℕ := (0x[0-9a-f]+)\s+"
-        rf"theorem good_\1 : Wide\.batch {check} \3 \(part \2 \3 (\d+) (\d+) (\d+)\) \1 (\d+) :="
+        rf"theorem good_\1 : {kind} {check} \3 \({part} (\d+) (\d+) (\d+)\) \1 (\d+) :="
     )
     decl = re.compile(pattern)
     for path in sorted(CHAPTER.glob("CheckHeight*.lean") if paths is None else paths):
@@ -180,18 +181,28 @@ def read_batches(paths=None, name="u", check="unequal"):
             == src.count("private def " + name)
             == src.count("theorem good_")
         ), path
-        for _, m, n, q, z, k, j, w, d in records:
-            batches[int(m), int(n)].append(
-                (int(q), int(k), int(j), int(w), int(d), int(z, 16))
-            )
+        for _, m, n, q, z, *ranges in records:
+            batches[int(m), int(n)].append((int(q), *map(int, ranges), int(z, 16)))
     return batches
 
 
-def check_rows(m, n, parts, seen=None):
-    cursor = total = 0
-    depth = parts[0][1]
-    work = jobs(m, n, depth)
-    for index, (part, k, j, w, d, bits) in enumerate(sorted(parts)):
+def check_rows(m, n, parts, seen=None, oriented=False):
+    roots = [
+        j for c in cases(m, n) if not oriented or c[0] <= c[1] for j in initial(n, c)
+    ]
+    cursor = total = end = 0
+    section = None
+    work = []
+    assert parts
+    for index, (part, *ranges, k, j, w, d, bits) in enumerate(sorted(parts)):
+        r, s = ranges if oriented else (0, len(roots))
+        if section != (r, s):
+            assert cursor == len(work) and r == end and r + s <= len(roots)
+            section = (r, s)
+            end = r + s
+            depth = k
+            work = expand_jobs(n, roots[r:end], k)
+            cursor = 0
         assert part == index and k == depth and cursor == j and j + w <= len(work)
         pos = 0
         for first, groups in work[j : j + w]:
@@ -211,7 +222,7 @@ def check_rows(m, n, parts, seen=None):
         assert pos == d and bits == 0
         cursor += w
         total += d
-    assert cursor == len(work)
+    assert cursor == len(work) and end == len(roots)
     return total
 
 

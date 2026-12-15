@@ -1757,9 +1757,9 @@ class SiteTests(unittest.TestCase):
 
     def test_rectangle_coordinate_pairs(self):
         models = self.db["axisCases"]
-        self.assertEqual([v["forms"]["n"] for v in models], [14, 15])
+        self.assertEqual([v["forms"]["n"] for v in models], [14, 15, 16])
         codes = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
-        for v,(simple,total) in zip(models, [(744,792),(2609,2873)], strict=True):
+        for v,(simple,total) in zip(models, [(744,792),(2609,2873),(9016,10272)], strict=True):
             self.assertEqual(v["simple"],simple)
             n = v["forms"]["n"]
             data = v["forms"]["data"]
@@ -1769,7 +1769,7 @@ class SiteTests(unittest.TestCase):
             for i,r,c in v["groups"]:
                 self.assertGreater(r*c,1)
                 self.assertLessEqual(i+r*c,total)
-                self.assertGreaterEqual(i,simple)
+                self.assertTrue(i>=simple or i+r*c<=simple)
                 self.assertFalse(groups.intersection(range(i,i+r*c)))
                 groups.update(range(i,i+r*c))
                 sides = set()
@@ -1780,7 +1780,23 @@ class SiteTests(unittest.TestCase):
                     self.assertEqual(sum(x*x for x in row),w*h)
                     sides.add((w,h,tuple(sorted(row))))
                 self.assertEqual(len(sides),1)
-            self.assertEqual(groups,set(range(simple,total)))
+            early = {5298,5299} if n==16 else set()
+            self.assertEqual(groups,early | set(range(simple,total)))
+
+    def test_rectangle_overlaps(self):
+        for case in self.db["axisCases"]:
+            n = case["forms"]["n"]
+            expected = {16: [(3607,6,0,121,53),(5293,12,6,35,37),(7955,6,0,83,41)]}.get(n,[])
+            self.assertEqual(len(case["bad"]),len(expected))
+            for p,(j,a,b,x,y) in zip(case["bad"],expected,strict=True):
+                self.assertEqual(p["slot"],j)
+                tiles = p["tiles"]
+                self.assertEqual(len(tiles),n)
+                self.assertEqual(len({s for _,_,s in tiles}),n)
+                self.assertEqual(sum(s*s for _,_,s in tiles),p["width"]*p["height"])
+                for i in (a,b):
+                    u,v,s = tiles[i]
+                    self.assertTrue(u <= x < u+s and v <= y < v+s)
 
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),

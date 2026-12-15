@@ -2587,3 +2587,25 @@
 #axExplain{max-width:325px;text-align:left;color:var(--minor);line-height:1.6}
 #axExplain.axSingle{text-align:center}
 @container(max-width:600px){#axPair{grid-template-columns:1fr;gap:4px}#axGrid :is(th,td){padding:2px;font-size:12px}}
+#axcrossPanel{font-size:14px;text-align:center;font-variant-numeric:tabular-nums;--blue:#23648c;--orange:#b15513}
+@media(prefers-color-scheme:dark){#axcrossPanel{--blue:#8fd0ff;--orange:#ffb76d}}
+#aoBoards{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px;align-items:center;line-height:1.65;margin:16px auto}
+#aoBoards>div{min-width:0}
+#aoBoards svg{display:block;width:100%;max-height:335px;margin:6px auto}
+#aoBoards g{cursor:pointer;outline:none}
+#aoBoards .aoBase,#aoBoards .aoBlue,#aoBoards .aoOrange,#aoBoards .aoHit,#aoBoards .aoHalo{fill:var(--side);stroke:var(--minor);stroke-width:.95;vector-effect:non-scaling-stroke}
+#aoBoards .aoBlue{stroke:var(--blue);fill:color-mix(in srgb,var(--blue) 37%,var(--surface));stroke-width:2}
+#aoBoards .aoOrange{stroke:var(--orange);fill:color-mix(in srgb,var(--orange) 38%,var(--surface));stroke-width:2}
+#aoBoards .aoHit{fill:url(#aoHatch);stroke:var(--ink);pointer-events:none;stroke-width:1.5}
+#aoBoards .aoHalo{fill:none;stroke:var(--orange);pointer-events:none;stroke-width:2}
+#aoBoards g:is(:hover,:focus) rect{stroke:var(--accent);stroke-width:3}
+#aoBoards text{fill:var(--ink);pointer-events:none;text-anchor:middle;dominant-baseline:central;font-weight:550}
+#aoBoards .aoDetails{text-align:left;justify-self:center}
+#aoBoards .aoTag{border-left:4px solid var(--blue);padding:6px 10px;margin:10px 0;background:var(--side)}
+#aoBoards .aoTag2{border-color:var(--orange)}
+#aoReadout{color:var(--accent);font-weight:600;margin:10px auto}
+#aoSizes button{min-width:34px;padding:6px}
+#axGrid table+table{margin-top:10px}
+@container(max-width:600px){#aoBoards{grid-template-columns:1fr;gap:6px}#aoBoards svg{max-height:270px}#axGrid :is(th,td){font-size:11px;padding:1px}#axGrid button{font-size:11px;padding:4px 1px}}
+#aoTools{margin-top:9px}
+#aoSizes{margin-top:9px}

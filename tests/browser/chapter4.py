@@ -727,3 +727,58 @@ def check_axmatch(p):
     visit(p, "text-4.7-axisfifteen")
     p.locator("[data-axn='1'][aria-pressed=true]").wait_for()
     assert "2609" in panel.locator("#axCount").inner_text()
+
+
+def check_axcross(p):
+    visit(p, "text-4.7-axissixteen")
+    panel=p.locator("#axmatchPanel")
+    panel.locator("[data-axn='2'][aria-pressed=true]").wait_for()
+    assert "9016" in panel.locator("#axCount").inner_text()
+    assert "1256" in panel.locator("#axCount").inner_text()
+    assert "排除 3 种" in panel.locator("#axCount").inner_text()
+    assert panel.locator("#axIndex").input_value()=="9017"
+    for idx,count,compound in [(5299,2,False),(9417,32,True),(10272,None,True)]:
+        panel.locator("#axIndex").fill(str(idx))
+        panel.locator("#axIndex").press("Enter")
+        assert panel.locator(".axBorder").count()==int(compound)
+        assert panel.locator("[data-axcell]").count()==16
+        if count:
+            assert panel.locator("[data-axpick]").count()==count
+        assert panel.locator("#axGrid").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    visit(p, "text-4.7-axisoverlap")
+    panel=p.locator("#axcrossPanel")
+    panel.wait_for()
+    for j,cell in enumerate(["(121, 53)","(35, 37)","(83, 41)"]):
+        panel.locator(f"[data-aomode='{j}']").click()
+        assert cell in panel.locator("#aoBoards").inner_text()
+        assert panel.locator(".aoHit").count()==1
+        assert panel.locator("[data-aocell]").count()==16
+        panel.locator("[data-aoonly]").click()
+        assert panel.locator("[data-aocell]").count()==2
+        panel.locator("[data-aozoom]").click()
+        assert panel.locator(".aoHit").is_visible()
+        if j==0:
+            assert "1 × 1 = 1" in panel.locator("#aoBoards").inner_text()
+            pass
+        panel.locator("[data-aoreset]").click()
+        assert panel.locator("[data-aocell]").count()==16
+    panel.locator("[data-aomode='0']").click()
+    panel.locator("[data-aosize='156']").click()
+    panel.locator("[data-aosize='67']").click()
+    assert panel.locator(".aoHit").count()==0
+    assert "没有公共内点" in panel.locator("#aoReadout").inner_text()
+    panel.locator("[data-aocell='1']").focus()
+    p.keyboard.press("Enter")
+    assert panel.locator("[data-aosize='1'][aria-pressed=true]").count()==1
+    visit(p, "text-4.7-axistwins")
+    panel.locator("[data-aomode='3'][aria-pressed=true]").wait_for()
+    assert panel.locator("[data-aocell]").count()==32
+    assert "坐标数之和 19" in panel.locator("#aoBoards").inner_text()
+    assert "坐标数之和 18" in panel.locator("#aoBoards").inner_text()
+    assert "纵坐标不同" in panel.locator("#aoReadout").inner_text()
+    pass
+    panel.locator("[data-aosize='254']").click()
+    assert "位置相同" in panel.locator("#aoReadout").inner_text()
+    panel.locator("[data-aocell='17']").last.click()
+    assert "(274, 61)" in panel.locator("#aoBoards").inner_text()
+    assert "(274, 254)" in panel.locator("#aoBoards").inner_text()

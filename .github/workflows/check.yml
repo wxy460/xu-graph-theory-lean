@@ -14,7 +14,48 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      LEAN_NUM_THREADS: 3
+    outputs:
+      count: ${{ steps.plan.outputs.count }}
+      ranks: ${{ steps.plan.outputs.ranks }}
+      keys: ${{ steps.plan.outputs.keys }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash scripts/ci_setup.sh
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: |
+            .lake/build/lib/lean/XuGraph
+            .lake/build/ir/XuGraph/**/*.c
+            .lake/build/ir/XuGraph/**/*.c.hash
+          key: lake-main-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-${{ hashFiles('XuGraph/**/*.lean') }}
+          restore-keys: |
+            lake-main-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-
+            lake-main-${{ runner.os }}-
+      - id: plan
+        run: python3 scripts/lean_batches.py "$RUNNER_TEMP/common"
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.count != '0'
+        with:
+          name: lean-common
+          path: ${{ runner.temp }}/common
+          if-no-files-found: error
+          retention-days: 1
+
+  batches:
+    needs: prepare
+    if: needs.prepare.outputs.count != '0'
+    strategy:
+      fail-fast: false
+      matrix:
+        rank: ${{ fromJSON(needs.prepare.outputs.ranks) }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
@@ -23,14 +64,37 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Install elan
-        run: |
-          curl --fail --silent --show-error --location https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Download mathlib dependencies
-        run: |
-          lake --version
-          lake exe cache get $(git grep -h '^import Mathlib\.' -- 'XuGraph/*.lean' 'vendor/FourColor/*.lean' 'scripts/Export.lean' | awk '{print $2}' | sort -u)
+      - run: bash scripts/ci_setup.sh
+      - uses: actions/download-artifact@v5
+        with:
+          name: lean-common
+          path: .lake/build
+      - env:
+          KEYS: ${{ needs.prepare.outputs.keys }}
+          COUNT: ${{ needs.prepare.outputs.count }}
+          INDEX: ${{ matrix.rank }}
+        run: python3 scripts/lean_batches.py "$RUNNER_TEMP/shard" --keys "$KEYS" --count "$COUNT" --index "$INDEX"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lean-batch-${{ matrix.rank }}
+          path: ${{ runner.temp }}/shard
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    needs: [prepare, batches]
+    if: >-
+      !cancelled() && needs.prepare.result == 'success' &&
+      (needs.batches.result == 'success' || needs.prepare.outputs.count == '0')
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      LEAN_NUM_THREADS: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash scripts/ci_setup.sh
       - uses: actions/cache@v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
@@ -49,6 +113,12 @@ jobs:
           restore-keys: |
             lake-main-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-
             lake-main-${{ runner.os }}-
+      - uses: actions/download-artifact@v5
+        if: needs.prepare.outputs.count != '0'
+        with:
+          pattern: lean-*
+          path: .lake/build
+          merge-multiple: true
       - name: Check the catalog and build Lean and HTML
         run: |
           python3 scripts/edge_atlas.py --check
