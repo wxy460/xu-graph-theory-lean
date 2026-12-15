@@ -857,6 +857,27 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(t[i][j], t[j][i])
             self.assertEqual([t[i].count(k) for k in range(4)], [1, 2, 1, 8])
 
+    def test_distance_regular_graphs(self):
+        for g, d in enumerate(self.db["distNet"]):
+            self.assertEqual(len(d), 16)
+            for x in range(16):
+                self.assertEqual(len(d[x]), 16)
+                for y in range(16):
+                    i, j = divmod(x, 4)
+                    a, b = divmod(y, 4)
+                    if g:
+                        expected = (i != a) + (j != b)
+                    else:
+                        steps = {(0, 1), (1, 0), (1, 1), (0, 3), (3, 0), (3, 3)}
+                        expected = 0 if x == y else 1 if ((i-a) % 4, (j-b) % 4) in steps else 2
+                    self.assertEqual(d[x][y], expected)
+                    row = [d[x][z] for z in range(16) if d[y][z] == 1]
+                    self.assertEqual([row.count(t) for t in range(3)],
+                                     [[0, 6, 0], [1, 2, 3], [0, 2, 4]][expected])
+            for y in (10, 6):
+                a, b = [t for t in range(16) if d[0][t] == d[t][y] == 1]
+                self.assertEqual(d[a][b], 1 if not g and y == 6 else 2)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

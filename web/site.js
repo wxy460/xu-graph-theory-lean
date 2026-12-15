@@ -4271,6 +4271,60 @@ function initLexNet(id){
   reset();
 }
 
+const distNetViews=new Map([
+  ["def-7.4-p329-1",0],["def-7.4-p329-2",0],["text-7.4-distpoint",0],
+  ["text-7.4-distregular",0],["text-7.4-distlayers",0],["text-7.4-distdegree",0],
+  ["text-7.4-distcommon",0],["text-7.4-distshrikhande",0],
+  ["text-7.4-distfailure",0],["text-7.4-distrook",1],["text-7.4-disttables",0]
+]);
+function distNetPanel(){
+  return '<figure id="distNetPanel" class="viz"><div class="vizBar" id="dnBar">'+
+    '<button>选取 x</button><button>选取 y</button><button>交换 x、y</button>'+
+    '<button>第一对</button><button>第二对</button></div>'+
+    '<div id="dnWhere" aria-live="polite"></div><div id="dnGrids"></div>'+
+    '<div id="dnScale">到 x 的距离　<b class="dn0">0</b>　<b class="dn1">1</b>　<b class="dn2">2</b></div>'+
+    '<figcaption>点选格子可改变所选顶点。每个格子的两位数字分别表示行号和列号。圆圈标出 y 的邻点，按到 x 的距离分别着色。</figcaption></figure>';
+}
+function initDistNet(id){
+  const controls=$("dnBar").children, start=distNetViews.get(id),
+    label=i=>""+Math.floor(i/4)+i%4, all=Array.from({length:16},(_,i)=>i);
+  let x=0,y=10,pick=1;
+  function draw(){
+    for(let i=0;i<2;i++)controls[i].setAttribute("aria-pressed",String(i===pick));
+    $("dnWhere").textContent="x = "+label(x)+"　y = "+label(y);
+    $("dnGrids").innerHTML=[start,1-start].map(g=>{
+      const d=db.distNet[g],n=all.filter(i=>d[y][i]===1),c=n.filter(i=>d[x][i]===1),
+        count=j=>n.filter(i=>d[x][i]===j).length,dist=d[x][y],title=g?"车图":"Shrikhande 图";
+      return '<section data-dng="'+g+'"><b>'+title+'</b>　距离 '+dist+
+        '<div class="dnGrid">'+all.map(i=>{
+          const tag=x===i?y===i?"x, y":"x":y===i?"y":"";
+          return '<button data-dn="'+i+'" class="'+(n.includes(i)?"dnNear dn"+d[x][i]:"")+
+            (tag?' dnChosen':'')+'" aria-label="'+title+'　顶点 '+label(i)+'　到 x 的距离 '+d[x][i]+
+            (n.includes(i)?'　y 的邻点':'')+'"><span>'+label(i)+'</span><small>'+tag+'</small></button>';
+        }).join("")+'</div><div class="dnNumbers">'+
+        (dist?'c<sub>'+dist+'</sub> = '+count(dist-1)+'　':'')+
+        'a<sub>'+dist+'</sub> = '+count(dist)+'　b<sub>'+dist+'</sub> = '+count(dist+1)+'</div>'+
+        '<div class="dnCommon">公共邻点　'+c.map(label).join("、")+'</div>'+
+        '<div class="dnMeet">'+(x===y?"两点相同":d[c[0]][c[1]]===1?"公共邻点之间有边":"公共邻点之间没有边")+'</div>'+
+        '<div class="dnType">距离正则　是<br>距离可迁　'+(g?"是":"否")+'</div></section>';
+    }).join("");
+  }
+  controls[0].onclick=()=>{pick=0;draw();};
+  controls[1].onclick=()=>{pick=1;draw();};
+  controls[2].onclick=()=>{[x,y]=[y,x];draw();};
+  controls[3].onclick=()=>{x=0;y=10;pick=1;draw();};
+  controls[4].onclick=()=>{x=0;y=6;pick=1;draw();};
+  $("dnGrids").onclick=e=>{
+    const el=e.target.closest("[data-dn]");
+    if(!el)return;
+    const i=+el.dataset.dn,g=el.closest("section").dataset.dng;
+    if(pick)y=i;else x=i;
+    draw();
+    $("dnGrids").querySelector('[data-dng="'+g+'"] [data-dn="'+i+'"]').focus({preventScroll:true});
+  };
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -8155,6 +8209,7 @@ function renderDetail() {
     (cubeNetViews.has(r.id)?cubeNetPanel():"")+
     (cliqueNetViews.has(r.id)?cliqueNetPanel():"")+
     (lexNetViews.has(r.id)?lexNetPanel():"")+
+    (distNetViews.has(r.id)?distNetPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -8235,6 +8290,7 @@ function renderDetail() {
   if($("cubeNetPanel"))initCubeNet(r.id);
   if($("cliqueNetPanel"))initCliqueNet(r.id);
   if($("lexNetPanel"))initLexNet(r.id);
+  if($("distNetPanel"))initDistNet(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

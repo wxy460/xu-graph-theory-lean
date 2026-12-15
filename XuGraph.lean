@@ -1318,6 +1318,9 @@ import XuGraph.Chapter07.CubePortTable
 import XuGraph.Chapter07.CycleGroup
 import XuGraph.Chapter07.DeletionDeck
 import XuGraph.Chapter07.DeletionOrbits
+import XuGraph.Chapter07.DistanceLayers
+import XuGraph.Chapter07.DistanceTable
+import XuGraph.Chapter07.DistanceTransitive
 import XuGraph.Chapter07.DoubleDesign
 import XuGraph.Chapter07.EdgeAction
 import XuGraph.Chapter07.EdgeAtom
@@ -1353,6 +1356,7 @@ import XuGraph.Chapter07.GroupCycle
 import XuGraph.Chapter07.GroupCycleTable
 import XuGraph.Chapter07.GroupProduct
 import XuGraph.Chapter07.GroupShift
+import XuGraph.Chapter07.GroupSummary
 import XuGraph.Chapter07.IncidenceSeed
 import XuGraph.Chapter07.LambdaDegree
 import XuGraph.Chapter07.LambdaFragments
@@ -1402,15 +1406,18 @@ import XuGraph.Chapter07.ReplacementRenaming
 import XuGraph.Chapter07.ReplacementSharp
 import XuGraph.Chapter07.ReplacementSplit
 import XuGraph.Chapter07.ReplacementTetrahedron
+import XuGraph.Chapter07.RookGraph
 import XuGraph.Chapter07.SemiTables
 import XuGraph.Chapter07.Semisymmetry
 import XuGraph.Chapter07.SharpCounting
 import XuGraph.Chapter07.SharpPrime
 import XuGraph.Chapter07.SharpTranslations
+import XuGraph.Chapter07.ShrikhandeGraph
 import XuGraph.Chapter07.SmallFlags
 import XuGraph.Chapter07.SolidActions
 import XuGraph.Chapter07.SpectrumGroup
 import XuGraph.Chapter07.StarGroup
+import XuGraph.Chapter07.StrongDistance
 import XuGraph.Chapter07.SwapBubbles
 import XuGraph.Chapter07.SwapCompare
 import XuGraph.Chapter07.SwapCount
