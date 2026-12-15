@@ -1354,6 +1354,52 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(sat, [] if index else [3, 4])
         self.assertEqual(next(t["state"] for t in self.db["targets"] if t["id"] == "text-2.6-steiner"), "proved")
 
+    def test_hamilton_sat(self):
+        self.assertEqual(len(self.db["tourLines"]), 2)
+        states = {t["id"]: t["state"] for t in self.db["targets"]}
+        for key in ["text-2.4-hamilton", "text-2.4-restricted", "text-2.6-steiner", "text-5.5-np"]:
+            self.assertEqual(states[key], "proved")
+        for idx, case in enumerate(self.db["tourLines"]):
+            clauses = self.db["satNet"][idx]["rows"]
+            paths, arcs = case["paths"], case["arcs"]
+            n = len(clauses)
+            size = n + 4 + 12 * (n + 1)
+            self.assertEqual(len(arcs), size)
+            self.assertEqual(len(paths), 8)
+            expected = [set() for _ in range(size)]
+            for j in range(4):
+                lo = n + 4 + j * (n + 1) * 3
+                hi = lo + (n + 1) * 3 - 1
+                expected[n+j].update([lo, hi])
+                for u in (lo, hi):
+                    expected[u].add(n+(j+1)%4)
+                for u in range(lo, hi):
+                    expected[u].add(u+1)
+                    expected[u+1].add(u)
+                for i, row in enumerate(clauses):
+                    for var, sign in row:
+                        if var == j:
+                            x = lo + i * 3 + 2
+                            a, b = (x, x+1) if sign else (x+1, x)
+                            expected[a].add(i)
+                            expected[i].add(b)
+            self.assertEqual(arcs, [sorted(row) for row in expected])
+            for v, path in enumerate(paths):
+                w, hits = self.db["satNet"][idx]["answers"][v]
+                self.assertEqual(len(set(path)), len(path))
+                self.assertEqual(path[0], n)
+                self.assertEqual(set(range(size))-set(path), {i for i, h in enumerate(hits) if not h})
+                self.assertEqual(len(path) == size, idx == 0 and v in (3, 4))
+                for a, b in zip(path, path[1:] + path[:1]):
+                    self.assertIn(b, arcs[a])
+                for j, sign in enumerate(w + [True]):
+                    lo = n + 4 + j * (n + 1) * 3
+                    points = [u for u in path if lo <= u < lo + 3*(n+1)]
+                    self.assertEqual(points, sorted(points, reverse=not sign))
+                    for i, hit in enumerate(hits):
+                        if hit and hit[0] == j:
+                            self.assertEqual(path[path.index(i)-1], lo+3*i+(2 if sign else 3))
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

@@ -5433,6 +5433,110 @@ function initSatNet(){
   paint();
 }
 
+const tourLinesViews=new Map(["hamilton","rows","walk","detour","clauses","triple","conflict","truthread",
+  "ids","neighbors","four","output","bicolor","restricted","tourcases"].map(k=>["text-2.4-"+k,0]));
+function tourLinesPanel(){
+  return '<figure class="viz" id="tourLinesPanel">'+
+    '<div class="vizBar"><button id="tlFirst">公式一</button><button id="tlSecond">公式二</button>'+
+    '<span>赋值</span><select id="tlValue" aria-label="赋值">'+Array.from({length:8},(_,i)=>
+      '<option value="'+i+'">'+i.toString(2).padStart(3,"0")+'</option>').join('')+'</select></div>'+
+    '<div id="tlTerms"></div><div id="tlOverall"></div><div id="tlRows"></div>'+
+    '<div class="vizBar" id="tlSteps"><button id="tlStart">从头开始</button><button id="tlPrev">前一步</button>'+
+    '<button id="tlNext">后一步</button><button id="tlFinish">走完一周</button></div>'+
+    '<div id="tlTrack"><input type="range" id="tlChoose" min="0" aria-label="已走步数"><output id="tlIndex"></output></div>'+
+    '<div id="tlEdges" aria-live="polite"></div>'+
+    '<figcaption>选取一个赋值，或点选行首的变元改变行进方向。向右表示真，向左表示假。附加行固定向右。'+
+    '每组三点，方框标出经过的子句顶点。图中只画出各行内的路线。点选顶点可查看它的出邻点。'+
+    '无向图中的顶点按编号的奇偶性染色。</figcaption></figure>';
+}
+function initTourLines(){
+  const digit="₁₂₃₄",sub=i=>"C"+digit[i],term=i=>"x"+digit[i];
+  let which=0,v=4,step=0;
+  function show(){
+    const {arcs,paths}=db.tourLines[which],path=paths[v],{rows,answers}=db.satNet[which],
+      [w,hits]=answers[v],n=rows.length,miss=hits.map((a,i)=>a.length?"":sub(i)).filter(Boolean),
+      here=path[step%path.length],next=path[(step+1)%path.length],done=step===path.length,
+      name=i=>i<n?sub(i)+" ("+i+")":i<n+4?"入口 "+i:String(i);
+    $("tlFirst").setAttribute("aria-pressed",!which);
+    $("tlSecond").setAttribute("aria-pressed",!!which);
+    $("tlValue").value=v;
+    $("tlTerms").innerHTML=rows.map((r,i)=>'<span class="'+(hits[i].length?"":"miss")+'"><small>'+sub(i)+'</small>('+
+      r.map(([j,b])=>(b?"":"¬")+term(j)).join(" ∨ ")+')</span>').join(" ∧ ");
+    $("tlOverall").innerHTML='经过的顶点数<br>有向图 <b>'+path.length+' / '+arcs.length+'</b>　无向图 <b>'+path.length*4+' / '+
+      arcs.length*4+'</b><br>'+(miss.length?'<span class="miss">没有经过的子句顶点　'+miss.join("、")+'</span>':
+      '恰好经过每个顶点一次，回到起点。');
+    function oneRow(j){
+      const right=j===3||w[j],dir=right?1:-1,gap=88,W=gap*(n+1)+56,base=n+4+3*j*(n+1),
+        start=right?24:W-24,Y=48,
+        pts=[[n+j,start,Y]],lines=[],nodes=[];
+      for(let k=0;k<=n;k++){
+        const t=right?k:n-k;
+        for(let u=0;u<3;u++){
+          const z=right?u:2-u;
+          pts.push([base+t*3+z,start+dir*(42+gap*k+u*20),Y]);
+        }
+        const i=right?t:t-1;
+        if(i>=0&&i<n&&hits[i][0]===j)pts.push([i,start+dir*(106+gap*k),16]);
+      }
+      pts.forEach(([id,x,y],k)=>{
+        const key=path.indexOf(id),st=key<step?"past":"",type=id<n?"clause":k===0?"gate":"ordinary",
+          mark=id===here?"active":id===next?"future":st;
+        if(k){
+          const [prev,u,t]=pts[k-1];
+          lines.push('<path d="M'+u+' '+t+'L'+x+' '+y+'" class="'+(prev===here?"active":key<=step?"past":"")+'"/>');
+        }
+        const shape=type==="ordinary"?'<circle r="6.6"/><rect x="-10" y="-14" width="20" height="28" class="hit"/>':
+          '<rect x="-20" y="-12" width="40" height="24" rx="5"/><text y="1">'+(k?sub(id):"入口")+'</text>';
+        nodes.push('<g transform="translate('+x+' '+y+')" data-tl-node="'+id+'" role="button" aria-label="'+name(id)+
+          '" class="'+type+' '+mark+'" tabindex="0"><title>'+name(id)+'</title>'+shape+'</g>');
+      });
+      const head=j===3?'<span>附加行</span>':'<button data-tl-toggle="'+j+'" aria-pressed="'+right+'">'+term(j)+' = '+Number(right)+'</button>';
+      return '<div class="tlLine">'+head+'<svg viewBox="0 0 '+W+' 65"><g>'+lines.join('')+'</g>'+
+        '<text class="dir" x="'+start+'" y="17">'+(right?"→":"←")+'</text>'+nodes.join('')+'</svg></div>';
+    }
+    $("tlRows").innerHTML=[0,1,2,3].map(oneRow).join("");
+    $("tlChoose").max=path.length;
+    $("tlChoose").value=step;
+    $("tlIndex").textContent=step+" / "+path.length;
+    $("tlStart").disabled=$("tlPrev").disabled=step===0;
+    $("tlNext").disabled=$("tlFinish").disabled=done;
+    function part(i){return '<span class="tlPart">'+[0,1,2,3].map(t=>'<b>'+ (4*i+t)+'</b>').join('—')+'</span>'}
+    $("tlEdges").innerHTML=(done?'<b>回到起点</b>　':'')+'当前顶点 <b>'+name(here)+'</b>　下一顶点 <b>'+name(next)+
+      '</b><br>出邻点　'+arcs[here].join("、")+
+      '<div id="tlCard"><div>原图中的弧 <strong>'+here+' → '+next+'</strong></div>'+
+      '<div>对应的无向边 <strong>'+(here*4+3)+' — '+(next*4)+'</strong></div></div>'+
+      '<div id="tlPorts">'+part(here)+'<span>━</span>'+part(next)+'</div>';
+  }
+  const reset=()=>{step=0;show()};
+  $("tlFirst").onclick=()=>{which=0;reset()};
+  $("tlSecond").onclick=()=>{which=1;reset()};
+  $("tlValue").onchange=e=>{v=Number(e.target.value);reset()};
+  $("tlPrev").onclick=()=>{step--;show()};
+  $("tlNext").onclick=()=>{step++;show()};
+  $("tlStart").onclick=reset;
+  $("tlFinish").onclick=()=>{step=db.tourLines[which].paths[v].length;show()};
+  $("tlChoose").oninput=e=>{step=Number(e.target.value);show()};
+  function pick(e){
+    const button=e.target.closest("[data-tl-toggle]"),node=e.target.closest("[data-tl-node]");
+    if(!button&&!node)return;
+    let key;
+    if(button){
+      const j=button.dataset.tlToggle;
+      v^=4>>j;step=0;key='[data-tl-toggle="'+j+'"]';
+    }else{
+      const id=Number(node.dataset.tlNode);
+      step=db.tourLines[which].paths[v].indexOf(id);key='[data-tl-node="'+id+'"]';
+    }
+    show();
+    $("tlRows").querySelector(key).focus({preventScroll:true});
+  }
+  $("tlRows").onclick=pick;
+  $("tlRows").onkeydown=e=>{
+    if(e.target.closest("[data-tl-node]")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(e)}
+  };
+  show();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -9331,6 +9435,7 @@ function renderDetail() {
     (orbitAuditViews.has(r.id)?orbitAuditPanel():"")+
     (grayLiftViews.has(r.id)?grayLiftPanel():"")+
     (satNetViews.has(r.id)?satNetPanel():"")+
+    (tourLinesViews.has(r.id)?tourLinesPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -9425,6 +9530,7 @@ function renderDetail() {
   if($("orbitAuditPanel"))initOrbitAudit(r.id);
   if($("grayLiftPanel"))initGrayLift(r.id);
   if($("satNetPanel"))initSatNet(r.id);
+  if($("tourLinesPanel"))initTourLines(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

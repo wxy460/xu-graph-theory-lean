@@ -2258,3 +2258,51 @@
 #satNetPanel .miss{background:var(--gold);color:var(--warn)}
 @container(min-width:560px){#snGrid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
 @container(max-width:315px){#snRows td,#snRows th{min-width:28px}#snRows button{padding:7px 9px}#snFormula{gap:3px;font-size:16px}#satNetPanel .vizBar button{padding:6px 8px}}
+
+#tourLinesPanel{font-size:14px;text-align:center}
+#tlValue{min-width:66px;font:15px/1.4 var(--mono)}
+#tlTerms{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:12px auto;color:var(--minor);font:18px/1.5 Georgia,serif}
+#tlTerms span{padding:4px 9px;background:var(--tint);border-radius:6px;color:var(--accent);white-space:nowrap}
+#tlTerms small{font:12px/1.4 var(--mono);display:block}
+#tlOverall b,#tlEdges b{font-family:var(--mono);color:var(--accent)}
+#tourLinesPanel .miss{color:var(--warn);background:var(--gold)}
+#tlRows{max-width:645px;margin:9px auto 14px;border-block:1px solid var(--border);padding-bottom:4px}
+.tlLine{display:flex;align-items:center;gap:10px;color:var(--minor)}
+.tlLine+.tlLine{border-top:1px dashed var(--border)}
+.tlLine button,.tlLine span{border-radius:5px;min-width:62px;padding:4px 7px}
+.tlLine button{font-size:16px;border:1px solid var(--border)}
+.tlLine svg{min-width:0;width:100%;display:block}
+.tlLine text{text-anchor:middle;dominant-baseline:middle;fill:var(--ink);font-size:16px;pointer-events:none}
+.tlLine text.dir{fill:var(--accent);font:700 27px/1 Georgia,serif}
+.tlLine path,.tlLine circle,.tlLine rect{stroke:var(--minor);stroke-width:1.6;fill:var(--surface)}
+.tlLine g.clause rect,.tlLine .future circle,.tlLine .future rect{fill:var(--tint);stroke:var(--accent)}
+.tlLine g.past circle,.tlLine g.past rect{fill:var(--accent);stroke:var(--accent)}
+.tlLine .past text,.tlLine .active text{fill:var(--surface)}
+.tlLine path.past{stroke:var(--accent);stroke-width:3}
+.tlLine g.active circle,.tlLine g.active rect,.tlLine path.active{fill:var(--warn);stroke:var(--warn);stroke-width:4}
+.tlLine g.future circle,.tlLine g.future rect{stroke-width:3}
+.tlLine [data-tl-node]{cursor:pointer;outline:none}
+#tlRows .tlLine g.ordinary .hit{stroke:none;fill:transparent;pointer-events:all}
+.tlLine [data-tl-node]:is(:focus-visible,:hover) :is(rect,circle){stroke:var(--warn);stroke-width:4}
+#tlTrack,#tlCard,#tlPorts{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;margin:10px auto;max-width:550px}
+#tlChoose{min-width:0;flex:1;accent-color:var(--accent);max-width:375px}
+#tlIndex{font:14px var(--mono)}
+#tlCard{color:var(--minor)}
+#tlCard strong{color:var(--ink);font:600 15px var(--mono);white-space:nowrap}
+#tlPorts{gap:4px;font:14px var(--mono);color:var(--warn)}
+.tlPart{color:var(--minor);display:inline-flex;align-items:center}
+.tlPart b{background:var(--tint);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px}
+#tlPorts .tlPart b:nth-child(even){color:var(--warn);background:var(--gold)}
+#tlPorts .tlPart:first-child b:last-child,#tlPorts .tlPart:last-child b:first-child{outline:2px solid var(--warn);outline-offset:1px}
+@container(max-width:437px){
+#tourLinesPanel .vizBar{gap:4px}
+#tourLinesPanel .vizBar button{padding:6px}
+#tlTerms{gap:3px;font-size:16px}
+#tlTerms span{padding:3px 5px}
+.tlLine{gap:4px;padding:6px 0}
+.tlLine button,.tlLine span{padding:6px 1px;min-width:43px;font-size:13px}
+#tlPorts{display:grid;gap:0;justify-items:center;width:fit-content}
+#tlPorts .tlPart:last-child{flex-direction:row-reverse}
+#tlPorts>span:nth-child(2){justify-self:end;margin-right:14px;transform:rotate(90deg);padding:4px 0}
+}
+@container(max-width:355px){.tlLine{display:grid;justify-items:start}.tlLine span,.tlLine button{min-width:58px;font-size:14px}.tlLine text{font-size:17px}.tlLine svg{width:100%}}

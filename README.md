@@ -23,6 +23,12 @@
 
 第 67 页关于 (2,2)、(3,2)、(7,2) 三种 [Moore 无向图的唯一性](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-1.9-unique7)也已证明。证明参考 [Noam D. Elkies 的提纲](https://people.math.harvard.edu/~elkies/Misc/hsgraph.pdf)。项目先按一个 5 圈将顶点分为两组，再用组内一条长为 3 的路证明组内每个连通分支都是 5 圈，并由两个圈之间的完备匹配确定顶点编号。对照页可从 Hoffman–Singleton 图的 1260 个 5 圈中任选一个，查看各圈之间的匹配，比较重新编号前后的表格。
 
+## 第 2.4、2.6 和 5.5 节的 NP 完备性
+
+项目给出 [Cook–Levin 定理](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-2.4-sat)的证明。从有限字母表的多栈图灵机出发，用合取范式记录证书和有界步数内的运行过程。再由合取范式可满足性问题分别归约到 [Hamilton 圈](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-2.4-hamilton)和 [Steiner 树](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-2.6-steiner)判定问题。前一个归约先构造有向图，再沿用[习题 1.8.14](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-1.8.14) 的构造，得到[简单 2 部图](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-2.4-restricted)。
+
+由 Hamilton 圈问题归约到[货郎担问题](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-5.5-np)时，对原图已有的边赋权 1，补上的边赋权 2，所得完全图满足三角不等式。三个判定问题的 NP 完备性均已在 Lean 中证明。用两个三变元公式，可分别查看赋值如何确定[有向圈](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-2.4-tourcases)和[连接指定顶点的子树](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-2.6-truth)。
+
 ## 第 4.7 节的方化矩形
 
 [习题 4.7.3](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-4.7.3) 给出了 Dehn 定理的证明。习题后的括注还提到 Sprague 定理。点击[完美方化的充要条件](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-sprague)，可以逐步查看证明中用到的拼接。图中每个小正方形都可点选，也可以按边长从小到大依次查看。

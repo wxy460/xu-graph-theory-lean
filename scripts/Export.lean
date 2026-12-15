@@ -1098,6 +1098,16 @@ open Xu.Complexity.Stack.ThreeBits in
 def satNetData : Json := toJson ([false,true].map fun b =>
   Json.mkObj [("rows",toJson (exampleRows b)),("answers",toJson (table b))])
 
+open Xu.Complexity.Stack.Lanes Xu.Complexity.Stack.ThreeBits in
+def tourLinesData : Json := toJson ([false,true].map fun b =>
+  let n := (exampleRows b).length
+  let N := total n 3
+  let out := (List.range N).map fun i =>
+    (List.range N).filter fun j => decide (followed b i j)
+  let paths := (List.range 8).map fun i =>
+    route b (decide (4 ≤ i)) (decide (2 ≤ i%4)) (decide (i%2 = 1))
+  Json.mkObj [("arcs",toJson out),("paths",toJson paths)])
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1331,6 +1341,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/orbitAudit.json") orbitAuditData.compress
   IO.FS.writeFile (dir ++ "/grayLift.json") grayLiftData.compress
   IO.FS.writeFile (dir ++ "/satNet.json") satNetData.compress
+  IO.FS.writeFile (dir ++ "/tourLines.json") tourLinesData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

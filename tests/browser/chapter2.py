@@ -239,3 +239,44 @@ def check_steiner_sat(p):
     p.locator('[data-offer="0"]').first.press("Space")
     assert p.locator("#snGraph .included path").count() == 9
     assert p.locator("#snRows .current").inner_text().startswith("011")
+
+
+def check_hamilton_sat(p):
+    visit(p, "text-2.4-tourcases")
+    p.locator("#tourLinesPanel").wait_for()
+    assert p.locator("#tlRows .tlLine").count()==4
+    assert p.locator("#tlRows [data-tl-node]").count()==55
+    assert p.locator("#tlRows .clause").count()==3
+    assert p.locator("#tlValue").input_value()=="4"
+    assert "55 / 55" in p.locator("#tlOverall").inner_text()
+    assert "3 → 7" in p.locator("#tlCard").inner_text()
+    assert "15 — 28" in p.locator("#tlCard").inner_text()
+    p.locator("#tlNext").click()
+    assert "7 → 8" in p.locator("#tlCard").inner_text()
+    p.locator("#tlPrev").click()
+    assert p.locator("#tlIndex").inner_text()=="0 / 55"
+    p.locator("[data-tl-node='0']").click()
+    assert "0 → 10" in p.locator("#tlCard").inner_text()
+    p.locator("#tlFinish").click()
+    assert p.locator("#tlNext").is_disabled()
+    assert "回到起点" in p.locator("#tlEdges").inner_text()
+    p.locator("#tlStart").click()
+    assert p.locator("#tlChoose").input_value()=="0"
+    p.locator("[data-tl-toggle='1']").click()
+    assert p.locator("#tlValue").input_value()=="6"
+    assert "C₂" in p.locator("#tlOverall").inner_text()
+    p.locator("#tlSecond").click()
+    for i in range(8):
+        p.locator("#tlValue").select_option(str(i))
+        assert "没有经过" in p.locator("#tlOverall").inner_text()
+        assert p.locator("#tlRows [data-tl-node]").count()<68
+        assert p.locator("#tlRows .clause").count()+64==int(p.locator("#tlChoose").get_attribute("max"))
+    p.locator("#tlChoose").focus()
+    p.keyboard.press("End")
+    assert "回到起点" in p.locator("#tlEdges").inner_text()
+    p.locator("[data-tl-node='8']").press("Enter")
+    assert "8 → 9" in p.locator("#tlCard").inner_text()
+    p.locator("#tlFirst").click()
+    p.locator("#tlValue").select_option("3")
+    assert p.locator("#tlRows .clause").count()==3
+    assert "220 / 220" in p.locator("#tlOverall").inner_text()
