@@ -994,6 +994,10 @@ def rotateBitsData : Json := toJson ((List.finRange 8).map fun k =>
 open Xu.CubeRoutes.Example in
 def portSwapData : Json := toJson ([false,true].map endpoints)
 
+open Xu.CubeRoutes.Network in
+def cubeNetData : Json := Json.mkObj [("ccc",toJson (table neighbors727)),
+  ("hhc",toJson (table neighbors728)),("full",toJson (table neighborsFull))]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1211,6 +1215,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/portCut.json") portCutData.compress
   IO.FS.writeFile (dir ++ "/rotateBits.json") rotateBitsData.compress
   IO.FS.writeFile (dir ++ "/portSwap.json") portSwapData.compress
+  IO.FS.writeFile (dir ++ "/cubeNet.json") cubeNetData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

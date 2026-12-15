@@ -4039,6 +4039,108 @@ function initPortSwap(id){
   draw();
 }
 
+const cubeNetViews=new Map([
+  ["ex-7.4.7",0],["def-7.4-p327-2",0],["text-7.4-ringcube",0],["text-7.4-cccmoves",0],
+  ["text-7.4-figure727",0],["problem-7.4.7",0],["def-7.4-p327-1",1],["ex-7.4.9",1],
+  ["text-7.4-highports",1],["text-7.4-sameports",1],["text-7.4-figure728",1],
+  ["text-7.4-changedports",1],["text-7.4-freeports",2],["text-7.4-fourports",2],["ex-7.4.8",2]
+]);
+function cubeNetPanel(){
+  return '<figure id="cubeNetPanel" class="viz"><div class="vizBar" id="cnnModes"></div>'+
+    '<div id="cnnFacts"></div><div class="vizBar" id="cnnBar"></div>'+
+    '<div id="cnnScroll"><div id="cnnPlot"></div></div><div id="cnnWhere" aria-live="polite"></div>'+
+    '<div class="vizBar" id="cnnLocal"></div><div class="vizBar" id="cnnCross"></div>'+
+    '<div id="cnnPath"></div><figcaption id="cnnHelp"></figcaption></figure>';
+}
+function initCubeNet(id){
+  const options=["图 7.27　CCC₃","图 7.28　HHC₆","补上对角线　Q₄ⓇK₄"],
+    btn=(op,i,s,p,dis=false)=>'<button data-cnn="'+op+'" data-v="'+i+'"'+(p==null?"":' aria-pressed="'+p+'"')+(dis?" disabled":"")+'>'+s+'</button>',
+    bits=(x,n)=>x.toString(2).padStart(n,"0");
+  let mode=cubeNetViews.get(id),trail=[0],zoom=false,xy,adj;
+  function draw(){
+    const n=mode?4:3,rows=db.cubeNet[["ccc","hhc","full"][mode]],v=trail.at(-1),g=Math.floor(v/n),i=v%n,
+      word=k=>bits(k,n),digit=j=>mode?bits(j,2):String(j),
+      fmt=t=>"("+word(Math.floor(t/n))+","+digit(t%n)+")",
+      a=rows.flat().map(row=>row.map(([x,j])=>n*x+j)),deg=a[0].length,
+      at=a[v],bridge=at[deg-1];
+    adj=a;
+    $("cnnModes").innerHTML=options.map((t,k)=>btn("mode",k,t,k===mode)).join("");
+    $("cnnFacts").textContent="顶点数 "+a.length+"　边数 "+a.length*deg/2+"　度 "+deg;
+    $("cnnBar").innerHTML=btn("undo",0,"上一步",null,trail.length===1)+btn("home",0,"回到起点",null,trail.length===1)+
+      '<span>已走步数 '+(trail.length-1)+'</span>'+btn("zoom",0,zoom?"还原":"放大");
+    const labels=[];
+    xy=[];
+    rows.forEach((row,x)=>{
+      if(mode===0){
+        const inner=x>=4,s=x%2?1:-1,t=x&2?1:-1,r=inner?120:211,d=inner?-86:92,
+          u=354+s*r,y=354+t*r;
+        xy.push([u,y],inner?[u,y+t*d]:[u+s*d,y],inner?[u+s*d,y]:[u,y+t*d]);
+        labels.push([u+s*d*.311,y+t*d*.311]);
+      }else{
+        const u=108+164*(3-(x&1)-((x>>1)&2)),y=108+164*(((x>>2)&2)+((x>>1)&1)),
+          s=(x&1)?53:-53,t=(x&2)?-53:53;
+        xy.push([u+s,y],[u,y+t],[u,y-t],[u-s,y]);labels.push([u,y]);
+      }
+    });
+    let svg='<svg role="group" aria-label="'+options[mode]+'" viewBox="0 0 708 708">',focus="";
+    a.forEach((ar,p)=>ar.forEach(q=>{
+      if(q<=p)return;
+      const [x,y]=xy[p],[u,w]=xy[q],outer=Math.floor(p/n)!==Math.floor(q/n),sel=v===p||v===q;
+      let d="M"+x+" "+y;
+      if(mode&&outer&&p%4===2){
+        const dy=labels[Math.floor(p/n)][1]<y?40:-40;
+        d+=" C"+x+" "+(y+dy)+" "+u+" "+(w+dy)+" "+u+" "+w;
+      }else if(mode&&outer&&p%4===3){
+        const dx=labels[Math.floor(p/n)][0]<x?40:-40;
+        d+=" C"+(x+dx)+" "+y+" "+(u+dx)+" "+w+" "+u+" "+w;
+      }else d+=" L"+u+" "+w;
+      const path='<path data-edge="'+p+'-'+q+'" class="'+(outer?"cnnBridge":"cnnEdge")+(sel?" cnnHot":"")+'" d="'+d+'"/>';
+      if(sel)focus+=path;else svg+=path;
+    }));
+    svg+=focus;
+    labels.forEach(([x,y],k)=>{
+      const off=mode===2?44:0;
+      svg+='<text class="cnnWord'+(k===g?" cnnHere":"")+'" x="'+(x+off)+'" y="'+(y+off)+'">'+word(k)+'</text>';
+    });
+    xy.forEach(([x,y],p)=>{
+      const c=p===v?"cnnAt":p===bridge?"cnnOut":at.includes(p)?"cnnIn":"";
+      svg+='<g class="'+c+'" role="button" aria-label="'+fmt(p)+'" aria-pressed="'+(v===p)+'" data-cnn="vertex" data-v="'+p+'" tabindex="0" transform="translate('+x+' '+y+')"><circle r="20"/><text y="1">'+digit(p%n)+'</text></g>';
+    });
+    $("cnnPlot").innerHTML=svg+"</svg>";
+    $("cnnScroll").classList.toggle("zoom",zoom);
+    $("cnnWhere").innerHTML='<b>当前顶点 '+fmt(v)+'</b>';
+    $("cnnLocal").innerHTML="<span>同一副本内</span>"+at.slice(0,-1).map(p=>btn("go",p,fmt(p))).join("");
+    $("cnnCross").innerHTML='<span>换到另一副本</span>'+btn("go",bridge,fmt(bridge))+
+      '<span>翻转从'+(mode?"右":"左")+'数第 '+(i+1)+' 位</span>';
+    $("cnnPath").textContent=trail.length===1?"":"走过的顶点　"+(trail.length>7?"… → ":"")+trail.slice(-7).map(fmt).join(" → ")+(trail.length>7?"　只列出最后 6 步。":"");
+    $("cnnHelp").textContent="先选一个顶点，再点选邻点或下方的按钮，沿一条边走一步。点选其他顶点可另选起点。粗线标出当前顶点的关联边。"+
+      (mode?"编号 00、01、10、11 从右向左依次对应四位二进制串的各位。":"圈上的编号 0、1、2 从左向右依次对应三位二进制串的各位。");
+  }
+  function act(b){
+    const k=b.dataset.cnn,p=+b.dataset.v,bar=b.parentNode.id;
+    if(k==="mode"){if(!mode||!p)trail=[0];else trail=[trail.at(-1)];mode=p}
+    if(k==="undo"&&trail.length>1)trail.pop();
+    if(k==="home")trail=[trail[0]];
+    if(k==="zoom")zoom=!zoom;
+    if(k==="vertex"||k==="go"){
+      if(adj[trail.at(-1)].includes(p))trail.push(p);
+      else trail=[p];
+    }
+    draw();
+    const v=trail.at(-1),elem=bar?$(bar).querySelector('[data-cnn="'+k+'"][data-v="'+p+'"]:not(:disabled)'):null;
+    (elem||$("cnnPlot").querySelector('[data-v="'+v+'"]')).focus({preventScroll:true});
+    if(zoom){
+      const sc=$("cnnScroll"),[x,y]=xy[v];
+      sc.scrollLeft=x*sc.scrollWidth/708-sc.clientWidth/2;
+      sc.scrollTop=y*sc.scrollHeight/708-sc.clientHeight/2;
+    }
+  }
+  const root=$("cubeNetPanel");
+  root.addEventListener("click",e=>{const b=e.target.closest("[data-cnn]");if(b)act(b)});
+  root.addEventListener("keydown",e=>{if(e.target.matches("g[data-cnn]")&&["Enter"," "].includes(e.key)){e.preventDefault();act(e.target)}});
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -7920,6 +8022,7 @@ function renderDetail() {
     (portCutViews.has(r.id)?portCutPanel():"")+
     (rotateBitsViews.has(r.id)?rotateBitsPanel():"")+
     (portSwapViews.has(r.id)?portSwapPanel():"")+
+    (cubeNetViews.has(r.id)?cubeNetPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -7997,6 +8100,7 @@ function renderDetail() {
   if($("portCutPanel"))initPortCut(r.id);
   if($("rotateBitsPanel"))initRotateBits(r.id);
   if($("portSwapPanel"))initPortSwap(r.id);
+  if($("cubeNetPanel"))initCubeNet(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

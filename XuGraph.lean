@@ -1250,6 +1250,7 @@ import XuGraph.Chapter07.CayleyArcs
 import XuGraph.Chapter07.CayleyBinaryCube
 import XuGraph.Chapter07.CayleyColor
 import XuGraph.Chapter07.CayleyComplement
+import XuGraph.Chapter07.CayleyConnectedModel
 import XuGraph.Chapter07.CayleyCyclic
 import XuGraph.Chapter07.CayleyDiff
 import XuGraph.Chapter07.CayleyDoubleCoset
@@ -1290,8 +1291,17 @@ import XuGraph.Chapter07.CubeAction
 import XuGraph.Chapter07.CubeEdgeCycles
 import XuGraph.Chapter07.CubeGroup
 import XuGraph.Chapter07.CubePortChange
+import XuGraph.Chapter07.CubePortClique
+import XuGraph.Chapter07.CubePortCommon
+import XuGraph.Chapter07.CubePortConnected
+import XuGraph.Chapter07.CubePortDirect
+import XuGraph.Chapter07.CubePortException
+import XuGraph.Chapter07.CubePortFigures
+import XuGraph.Chapter07.CubePortFour
+import XuGraph.Chapter07.CubePortHierarchy
 import XuGraph.Chapter07.CubePortLabels
 import XuGraph.Chapter07.CubePortModel
+import XuGraph.Chapter07.CubePortRing
 import XuGraph.Chapter07.CubePortTable
 import XuGraph.Chapter07.CycleGroup
 import XuGraph.Chapter07.DeletionDeck

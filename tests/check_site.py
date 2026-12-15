@@ -768,6 +768,27 @@ class SiteTests(unittest.TestCase):
             else:
                 self.assertTrue(all(row == [1,4,9,17,28,41,54,62,64] for row in results.values()))
 
+    def test_cube_replacement_degrees_and_labels(self):
+        for kind, d in (("ccc", 3), ("hhc", 4), ("full", 4)):
+            rows = self.db["cubeNet"][kind]
+            self.assertEqual(len(rows), 2**d)
+            edges = set()
+            for u, row in enumerate(rows):
+                self.assertEqual(len(row), d)
+                for i, links in enumerate(row):
+                    if kind == "ccc":
+                        local = [(i+1) % 3, (i-1) % 3]
+                    elif kind == "hhc":
+                        local = [i ^ 1, i ^ 2]
+                    else:
+                        local = [(i+j) % 4 for j in (1, 2, 3)]
+                    bit = 2-i if d == 3 else i
+                    self.assertEqual(links, [[u, j] for j in local] + [[u ^ (1 << bit), i]])
+                    for v, j in links:
+                        self.assertIn([u, i], rows[v][j])
+                        edges.add(tuple(sorted(((u, i), (v, j)))))
+            self.assertEqual(len(edges), {"ccc": 36, "hhc": 96, "full": 128}[kind])
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]
