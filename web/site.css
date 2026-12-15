@@ -2519,3 +2519,20 @@
 #squarePanel:has([data-sqmotion]) #sqPlots svg{max-height:332px}
 #squarePanel:has([data-sqmotion]) .sqRead{gap:0 9px}
 @container(max-width:370px){#squarePanel #sqIndex{width:79px}}
+#insidePanel{text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+#inStep:not([hidden]),#inSizes{margin:10px auto}
+#inStep[hidden]{display:none}
+#inPlots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:790px;margin:12px auto;gap:12px}
+#inPlots svg{display:block;width:100%;max-height:320px;margin:5px auto}
+#inPlots rect{vector-effect:non-scaling-stroke;stroke:var(--accent);stroke-width:1.2;fill:var(--tint)}
+#inPlots text{fill:var(--ink);pointer-events:none;text-anchor:middle;dominant-baseline:central;font-weight:550}
+#inPlots g[role=button]{cursor:pointer}
+#inPlots g:nth-child(even) rect{fill:var(--side)}
+#inPlots g[role=button]:is(:focus,:hover) rect{fill:var(--gold)}
+#inPlots g[aria-pressed=true] rect{fill:var(--accent)}
+#inPlots g[aria-pressed=true] text{fill:var(--surface)}
+#inPlots .inPlain rect{fill:var(--surface);stroke:var(--minor)}
+#inPlots .inPlain text{fill:var(--minor)}
+#inPlots .inBox{stroke:var(--warn);stroke-width:2.6;stroke-dasharray:7 4;fill:none;pointer-events:none}
+#inResults{font-weight:600;color:var(--accent)}
+@container(max-width:545px){#inPlots{grid-template-columns:1fr}#inPlots svg{max-height:242px}}

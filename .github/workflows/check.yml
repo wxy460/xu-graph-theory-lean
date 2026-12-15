@@ -57,6 +57,7 @@ jobs:
           python3 tests/check_site.py -v
           python3 scripts/square_tables.py --catalog _site/catalog.json
           python3 scripts/square_tables.py --rectangles --catalog _site/catalog.json
+          python3 scripts/order13.py
       - name: Run browser tests on the offline website
         run: |
           python3 -m venv "$RUNNER_TEMP/browser"

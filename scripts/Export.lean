@@ -1194,21 +1194,31 @@ def squareSheet (n : ℕ) (rows : List (ℕ × ℕ × List Piece)) : Json := Id.
 def squareCases : Json := toJson (Xu.Tiling.Packed.orders.map (fun row => squareSheet row.1 row.2))
 
 open Xu.Tiling Xu.Tiling.LevelSearch in
-def bandsOrder {n m : Nat} (c : List Bands) (ts : Fin m → Template n) : Json :=
+def bandsOrder {n m : Nat} (c : List Bands) (ts : Fin m → Template n)
+    (bucket : Option (Bands → ℕ) := none) : Json :=
   let forms := List.ofFn fun i =>
     let t := ts i
     Json.mkObj [("w",toJson t.width),("h",toJson t.height),
       ("tiles",toJson (List.ofFn fun j =>
         let p := t.piece j
         [p.x,p.y,p.s]))]
-  let pairs := c.zipIdx.flatMap fun (a,y) =>
-    c.zipIdx.filterMap fun (b,x) =>
-      if compatible a b then
-        (List.finRange m).findSome? fun i =>
-          (Template.motions.find? (fun f => (ts i).covers f a b)).map fun f =>
-            Json.mkObj [("form",toJson i.val),("rows",toJson y),("cols",toJson x),
-              ("swap",toJson f.swap),("lr",toJson f.lr),("ud",toJson f.ud)]
-      else none
+  let idx := c.zipIdx
+  let batches := match bucket with
+    | none => [idx]
+    | some key => (List.range 128).map fun k => idx.filter fun a => key a.1 == k
+  let pairs := batches.flatMap fun batch =>
+    batch.flatMap fun (a,y) =>
+      let sameSize := (List.finRange m).filter fun i =>
+        let t := ts i
+        (t.width == a.width.toNat && t.height == a.height.toNat) ||
+          (t.height == a.width.toNat && t.width == a.height.toNat)
+      batch.filterMap fun (b,x) =>
+        if compatible a b then
+          sameSize.findSome? fun i =>
+            (Template.motions.find? (fun f => (ts i).covers f a b)).map fun f =>
+              Json.mkObj [("form",toJson i.val),("rows",toJson y),("cols",toJson x),
+                ("swap",toJson f.swap),("lr",toJson f.lr),("ud",toJson f.ud)]
+        else none
   let profiles := c.map fun s => Json.mkObj [("w",toJson s.width),("h",toJson s.height),
     ("lines",toJson s.intervals)]
   Json.mkObj [("n",toJson n),("forms",toJson forms),("pairs",toJson pairs),
@@ -1222,7 +1232,8 @@ def bandsData : Json := toJson [
   bandsOrder Nine.candidates Nine.examples,
   bandsOrder Ten.candidates Ten.examples,
   bandsOrder Eleven.candidates Eleven.examples,
-  bandsOrder Twelve.candidates Twelve.examples]
+  bandsOrder Twelve.candidates Twelve.examples,
+  bandsOrder Thirteen.candidates Thirteen.examples (some Thirteen.bucket)]
 
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=

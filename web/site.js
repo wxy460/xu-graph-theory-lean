@@ -5977,7 +5977,10 @@ const bandsViews=new Map([
   ["text-4.7-leveljoin",9],["text-4.7-levelsquare",10],
   ["text-4.7-levelsteps",11],["text-4.7-levelparts",11],["text-4.7-levelpairs",11],
   ["text-4.7-leveleleven",11],["text-4.7-leveltwentytwo",11],["text-4.7-leveltwelve",11],
-  ["text-4.7-leveldozen",12],["text-4.7-levelsixty",12],["text-4.7-levelthirteen",12]
+  ["text-4.7-leveldozen",12],["text-4.7-levelsixty",12],["text-4.7-levelthirteen",12],
+  ["text-4.7-levelboard",13],["text-4.7-leveldigits",13],["text-4.7-levelcollect",13],
+  ["text-4.7-levelgroup",13],["text-4.7-levelboth",13],["text-4.7-levelrest",13],
+  ["text-4.7-level213",13],["text-4.7-levelfourteenbound",13]
 ]);
 function bandsPanel(){
   return '<figure class="viz" id="bandsPanel"><div id="bdSize" class="vizBar"></div>'+
@@ -6029,10 +6032,15 @@ function initBands(id){
     $("bdSize").innerHTML=db.bands.map(q=>pairButton("bdn",q.n,q.n+" 阶",row.n===q.n)).join("")+
       '<label>相似类 <select id="bdForm">'+(!active?'<option value="">—</option>':'')+
         row.forms.map((v,i)=>'<option value="'+i+'"'+(active&&active.form===i?' selected':'')+'>'+
-          (i+1)+'　'+dims(v)+'</option>').join("")+'</select></label>';
-    $("bdChoice").innerHTML='<label>纵坐标表 <select id="bdY">'+row.profiles.map((v,i)=>
-      '<option value="'+i+'"'+(yi===i?' selected':'')+'>'+(i+1)+'　'+dims(v)+'</option>').join("")+'</select></label>'+
-      '<span>横坐标表</span>'+(matches.length?matches.map(p=>pairButton("bdx",p.cols,p.cols+1,xi===p.cols)).join(""):'—');
+          (i+1)+'　'+dims(v)+(row.n===13?(i<213?'　简单':'　复合'):'')+'</option>').join("")+'</select></label>';
+    if($("bdChoice").dataset.order!==String(row.n)){
+      $("bdChoice").dataset.order=row.n;
+      $("bdChoice").innerHTML='<label>纵坐标表 <select id="bdY">'+row.profiles.map((v,i)=>
+        '<option value="'+i+'">'+(i+1)+'　'+dims(v)+'</option>').join("")+'</select></label>'+
+        '<span>横坐标表</span><span class="vizBar" id="bdHorizontal"></span>';
+    }
+    $("bdY").value=String(yi);
+    $("bdHorizontal").innerHTML=matches.length?matches.map(p=>pairButton("bdx",p.cols,p.cols+1,xi===p.cols)).join(""):'—';
     $("bdFits").innerHTML=active?pairButton("bdmode",0,"完整剖分",!linear)+pairButton("bdmode",1,"只看纵坐标",linear):
       '没有相配的横坐标表。';
     $("bdPlot").innerHTML=plot(y,tiles,linear);
@@ -6053,6 +6061,7 @@ function initBands(id){
     }
     $("bdHelp").textContent=linear?'竖线表示小正方形从上边到下边的区间。横向间距仅为便于阅读。':
       '选一张纵坐标表，再选一张相配的横坐标表。点选小正方形或表中的一行，查看它的坐标。外框的左上角为原点，向右、向下为正方向。';
+    if(row.n===13)$("bdHelp").textContent+="前 213 个代表是简单的，后 4 个代表是复合的。";
   }
   const panel=$("bandsPanel");
   panel.addEventListener("change",ev=>{
@@ -6402,6 +6411,73 @@ function initAllTen(id){
     draw();
     const src=p?'[data-atpage="'+p.dataset.atpage+'"] ':'';
     panel.querySelector(src+'[data-'+key+'="'+v+'"]')?.focus({preventScroll:true});
+  });
+  draw();
+}
+
+const insideViews=new Set(["text-4.7-levelcopies","text-4.7-levelinside"]);
+function insidePanel(){
+  return '<figure class="viz" id="insidePanel"><div class="vizBar" id="inKind"></div>'+
+    '<div class="vizBar" id="inStep"></div><div id="inPlots"></div>'+
+    '<div class="vizBar" id="inSizes"></div><div id="inResults" aria-live="polite"></div>'+
+    '<figcaption id="inHelp"></figcaption></figure>';
+}
+function initInside(id){
+  const panel=$("insidePanel"),forms=db.bands.find(q=>q.n===13).forms,base=db.flows.tiling.figures[0];
+  const names=["第一种","第二种","第三种","第四种"];
+  let mode=id.endsWith("inside")?1:0,k=0,selected=mode?18:24;
+  const at=(tiles,s)=>tiles.find(v=>v[2]===s);
+  function picture(label,w,h,tiles,scale,mark){
+    const u=332/Math.max(w,h);
+    const cells=tiles.map(([x,y,s])=>{
+      const active=!mark||x+s<=132&&y+s<=128;
+      const box='<rect x="'+x*u+'" y="'+y*u+'" width="'+s*u+'" height="'+s*u+'"/>'+
+        (s*u>=16?'<text x="'+(x+s/2)*u+'" y="'+(y+s/2)*u+'" font-size="'+Math.min(16,s*u*.52)+'">'+s+'</text>':'');
+      return active?'<g data-inside="'+s/scale+'" role="button" tabindex="0" aria-label="边长 '+s+
+        '" aria-pressed="'+(s===selected*scale)+'">'+box+'</g>':'<g class="inPlain">'+box+'</g>';
+    });
+    const rect=mark?'<rect class="inBox" x="0" y="0" width="'+132*u+'" height="'+128*u+'"/>':'';
+    const [x,y,s]=at(tiles,selected*scale);
+    return '<div><strong>'+label+'</strong>　'+w+' × '+h+
+      '<svg viewBox="-5 -5 '+(u*w+10)+' '+(u*h+10)+'" aria-label="'+label+'">'+cells.join("")+rect+'</svg>'+
+      '<div>边长 '+s+'　左上角 ('+x+', '+y+')</div></div>';
+  }
+  function draw(){
+    const a=mode?base.pieces:forms[4].tiles,b=mode?forms[213+k]:forms[5];
+    const left=at(a,selected),right=at(b.tiles,selected*(mode?4:1));
+    $("inKind").innerHTML=pairButton("inkind",0,"两个简单完美矩形",mode===0)+
+      pairButton("inkind",1,"四个复合完美矩形",mode===1);
+    $("inStep").hidden=!mode;
+    $("inStep").innerHTML=mode?names.map((name,i)=>pairButton("inpose",i,name,i===k)).join(""):"";
+    $("inPlots").innerHTML=(mode?picture("图 4.29",base.w,base.h,a,1,false):
+      picture(names[0],forms[4].w,forms[4].h,a,1,false))+
+      picture(mode?"复合剖分":names[1],b.w,b.h,b.tiles,mode?4:1,mode===1);
+    $("inSizes").innerHTML=(mode?"原图中的边长":"边长")+a.map(v=>v[2]).sort((x,y)=>x-y)
+      .map(s=>pairButton("insize",s,s,selected===s)).join("");
+    const moves=[k%2===0&&"左右反射",k<2&&"上下反射"].filter(Boolean);
+    $("inResults").textContent=mode?"放大 4 倍　"+(moves.join("、")||"不作反射"):
+      (left[0]===right[0]&&left[1]===right[1]?"位置相同":"位置不同");
+    $("inHelp").innerHTML=(mode?"虚线框内的 9 个小正方形拼成一个 132×128 的矩形。其余 4 个小正方形保持不动。":
+      "这两幅图各有 13 个小正方形，边长一一相同。")+"点选一个小正方形或边长，可以在两图中找到对应位置。"+
+      ' <a href="#text-4.7-level213">查看横纵坐标表</a>';
+  }
+  panel.addEventListener("keydown",ev=>{
+    if(ev.target.matches("g[data-inside]")&&(ev.key==="Enter"||ev.key===" ")){
+      ev.preventDefault();ev.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+    }
+  });
+  panel.addEventListener("click",ev=>{
+    const el=ev.target.closest("[data-inside],button");
+    if(!el)return;
+    const d=el.dataset,key=Object.keys(d)[0],focus=el===document.activeElement;
+    const pos=Array.from(panel.querySelectorAll('[data-'+key+'="'+d[key]+'"]')).indexOf(el);
+    if(d.inkind!==undefined){
+      const next=Number(d.inkind);
+      if(mode!==next){mode=next;selected=mode?18:24;}
+    }else if(d.inpose!==undefined)k=Number(d.inpose);
+    else selected=Number(d.insize||d.inside);
+    draw();
+    if(focus)panel.querySelectorAll('[data-'+key+'="'+d[key]+'"]')[pos]?.focus({preventScroll:true});
   });
   draw();
 }
@@ -8048,7 +8124,7 @@ const tileViews={
 function tileTable(id){
   const first=id.endsWith("42"),rows=db.flows.tiling.counts[first?0:1];
   const labels=first?["阶数","教材所列","已证下界"]:["阶数","数目"];
-  const note=first?'按相似关系计数。9 至 12 阶已证为精确数目。13 至 18 阶是否还有其他相似类，仍待证明。'+
+  const note=first?'按相似关系计数。9 至 13 阶已证为精确数目。14 至 18 阶是否还有其他相似类，仍待证明。'+
     '<a href="#text-4.7-framelower">查看 13 至 18 阶的剖分</a>':'表中各数均已证为下界。是否还有其他相似类，仍待证明。';
   return '<figure class="viz tileCounts"><div><table>'+labels.map((s,i)=>
     '<tr><th scope="row">'+s+'</th>'+rows.map(v=>'<td>'+(i===2?(v[0]===18?110381:v[1]):v[i])+'</td>').join("")+'</tr>').join("")+
@@ -10317,6 +10393,7 @@ function renderDetail() {
     (twinViews.has(r.id)?twinPanel():"")+
     (squareViews.has(r.id)?squarePanel(r.id):"")+
     (allTenViews.has(r.id)?allTenPanel():"")+
+    (insideViews.has(r.id)?insidePanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -10421,6 +10498,7 @@ function renderDetail() {
   if($("twinPanel"))initTwin(r.id);
   if($("squarePanel"))initSquare(r.id);
   if($("allTenPanel"))initAllTen(r.id);
+  if($("insidePanel"))initInside(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

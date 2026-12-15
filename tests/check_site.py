@@ -1560,8 +1560,8 @@ class SiteTests(unittest.TestCase):
 
     def test_squared_rectangle_projections(self):
         orders = self.db["bands"]
-        self.assertEqual([q["n"] for q in orders], [9,10,11,12])
-        counts_by_order = [(2,8,16,8),(6,34,48,24),(22,154,176,88),(67,586,536,268),(14,50,112,48)]
+        self.assertEqual([q["n"] for q in orders], [9,10,11,12,13])
+        counts_by_order = [(2,8,16,8),(6,34,48,24),(22,154,176,88),(67,586,536,268),(217,2350,1736,858),(14,50,112,48)]
         for row, counts in zip([*orders,self.db["tenCases"]], counts_by_order, strict=True):
             n, forms, profiles, pairs = [row[k] for k in ("n","forms","profiles","pairs")]
             self.assertEqual((len(forms),len(profiles),len(pairs),len({p["rows"] for p in pairs})), counts)
@@ -1632,6 +1632,8 @@ class SiteTests(unittest.TestCase):
                                       max(l,a)<min(r,a+k) and max(t,c)<min(b,c+k)
                                       and not (l<=a and a+k<=r and t<=c and c+k<=b)]
                 self.assertEqual(boxes.pop((0,0,form["w"],form["h"])),[])
+                if n["n"]==13 and index>=213:
+                    self.assertEqual(boxes.pop((0,0,132,128)),[])
                 self.assertTrue(all(boxes.values()))
                 if n["n"]==12 and index==1:
                     self.assertEqual(set(boxes),{(31,0,58,41),(31,0,99,41),(31,27,58,41)})
@@ -1718,6 +1720,24 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(simple,[0,5,6,7,8,13])
         self.assertEqual(len(codes),14)
         self.assertEqual([f for f in families.values() if len(f)>1], [[1,2],[3,4],[9,10],[11,12]])
+
+    def test_order_thirteen_classes(self):
+        row = next(row for row in self.db["bands"] if row["n"]==13)
+        a,b = row["forms"][4:6]
+        self.assertEqual([(f["w"],f["h"]) for f in (a,b)],[(112,75)]*2)
+        first, second = [{s:(x,y) for x,y,s in f["tiles"]} for f in (a,b)]
+        self.assertEqual(first.keys(),second.keys())
+        self.assertEqual({s for s in first if first[s]==second[s]}, {3,36,39})
+        base = self.db["flows"]["tiling"]["figures"][0]
+        for i,f in enumerate(row["forms"][213:]):
+            self.assertEqual((f["w"],f["h"]),(261,259))
+            inside = {(4*(x if i%2 else 33-x-s),4*(y if i>=2 else 32-y-s),4*s)
+                      for x,y,s in base["pieces"]}
+            tail = {tuple(t) for t in f["tiles"]} - inside
+            self.assertEqual(len(tail),4)
+            if i==0:
+                others = tail
+            self.assertEqual(tail,others)
 
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),

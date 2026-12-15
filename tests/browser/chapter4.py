@@ -443,7 +443,7 @@ def check_bands(p):
     visit(p, "text-4.7-leveljoin")
     panel=p.locator("#bandsPanel")
     panel.wait_for()
-    for n,k,a,z in [(9,2,8,16),(10,6,34,48),(11,22,154,176),(12,67,586,536)]:
+    for n,k,a,z in [(9,2,8,16),(10,6,34,48),(11,22,154,176),(12,67,586,536),(13,217,2350,1736)]:
         panel.locator(f"[data-bdn='{n}']").click()
         assert panel.locator("#bdForm option").count()==k
         assert panel.locator("#bdY option").count()==a
@@ -470,9 +470,9 @@ def check_bands(p):
         assert before!=panel.locator("#bdStep").inner_text()
         panel.locator("[data-bdstep='-1']").click()
         assert before==panel.locator("#bdStep").inner_text()
-    panel.locator("#bdY").select_option("0")
+    panel.locator("#bdY").select_option("2")
     assert "没有相配的横坐标表" in panel.locator("#bdFits").inner_text()
-    assert panel.locator("rect.bdPad").count()==12
+    assert panel.locator("rect.bdPad").count()==13
     panel.locator("[data-bdreset]").click()
     assert panel.locator("rect.bdPad").count()==0
 
@@ -624,3 +624,44 @@ def check_frames(p):
     assert "110381" in p.locator(".tileCounts").inner_text()
     p.locator(".tileCounts a").click()
     assert p.locator("#sqOrder").input_value()=="18"
+
+
+def check_inside(p):
+    visit(p, "text-4.7-levelcopies")
+    panel=p.locator("#insidePanel")
+    panel.wait_for()
+    assert panel.locator("[data-inside]").count()==26
+    assert panel.locator("[data-insize]").count()==13
+    for s in [3,5,9,11,14,19,20,24,31,33,36,39,42]:
+        panel.locator(f"[data-insize='{s}']").click()
+        assert panel.locator(f"[data-inside='{s}'][aria-pressed=true]").count()==2
+        assert ("位置相同" if s in (3,36,39) else "位置不同")==panel.locator("#inResults").inner_text()
+    panel.locator("[data-inside='24']").first.focus()
+    p.keyboard.press("Enter")
+    assert "(33, 0)" in panel.locator("#inPlots").inner_text()
+    panel.locator("[data-inkind='1']").click()
+    assert panel.locator("[data-inside]").count()==18
+    assert panel.locator(".inPlain").count()==4
+    for i,pt in enumerate(["(60, 56)","(0, 56)","(60, 0)","(0, 0)"]):
+        panel.locator(f"[data-inpose='{i}']").click()
+        assert pt in panel.locator("#inPlots").inner_text()
+        assert panel.locator("rect.inBox").count()==1
+    panel.locator("[data-inside='1']").last.focus()
+    p.keyboard.press("Space")
+    assert panel.locator("[data-insize='1']").get_attribute("aria-pressed")=="true"
+    assert panel.locator("#inPlots [aria-pressed=true]").count()==2
+    panel.locator("#inHelp a").click()
+    p.locator("#bandsPanel").wait_for()
+    assert p.locator("#bdY option").count()==2350
+    assert p.locator("#bdForm option").count()==217
+    p.locator("#bdForm").select_option("216")
+    assert "复合" in p.locator("#bdForm :checked").inner_text()
+    assert "4 个代表是复合的" in p.locator("#bdHelp").inner_text()
+    p.locator("#bdY").select_option("2")
+    assert "没有相配" in p.locator("#bdFits").inner_text()
+    assert p.locator("rect.bdPad").count()==13
+    p.locator("#bdY").select_option("0")
+    assert p.locator("rect.bdPad").count()==0
+    visit(p, "text-4.7-levelinside")
+    p.locator("#inStep:not([hidden])").wait_for()
+    assert p.locator("[data-inpose='0']").get_attribute("aria-pressed")=="true"
