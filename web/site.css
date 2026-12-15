@@ -2470,3 +2470,30 @@
 .twSizes button{border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--ink);padding:4px 1px;min-height:30px}
 #twRead{background:var(--code);padding:6px 9px;margin:6px auto 0;font-weight:550;border-radius:5px}
 @container(max-width:610px){#twPages{grid-template-columns:1fr;gap:12px}#twPages svg{max-height:265px}#twChoices button{padding:4px 7px}.twNote{font-size:13px}}
+#squarePanel{font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+#sqNav{margin-top:12px}
+#sqNav label{display:inline-flex;align-items:center;gap:5px}
+#sqIndex{font:inherit;width:78px;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:5px}
+#sqSteps{margin:6px auto}
+#sqSteps button:disabled{opacity:.48;cursor:default}
+#sqHead{margin:12px auto 3px}
+#sqHead b{color:var(--accent);font-size:17px}
+#sqPlots{display:grid;gap:14px;max-width:840px;margin:auto;grid-template-columns:minmax(0,1fr)}
+#sqPlots.sqPair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sqPlots svg{display:block;margin:4px auto;width:100%;max-width:388px;aspect-ratio:1;overflow:hidden}
+#sqPlots text{fill:var(--ink);font-weight:550;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#sqPlots g{cursor:pointer}
+#sqPlots rect{fill:var(--side);stroke:var(--accent);stroke-width:1.2;vector-effect:non-scaling-stroke}
+#sqPlots:not(.sqPair) g:nth-child(even) rect{fill:var(--tint)}
+#sqPlots .sqMoved rect,#sqPick button.sqChange:not([aria-pressed=true]),#sqHead .sqChange{background:var(--gold);fill:var(--gold);color:var(--warn)}
+#sqHead .sqChange{padding:3px 7px;border-radius:4px}
+#sqPlots g:hover rect,#sqPlots g:focus-visible rect{stroke:var(--warn);stroke-width:3}
+#sqPlots svg g[aria-pressed=true] rect{fill:var(--accent);stroke:var(--ink);stroke-width:2}
+#sqPlots svg g[aria-pressed=true] text{fill:var(--surface)}
+#sqPlots circle{fill:none;stroke:var(--warn);stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none}
+#sqPick{max-width:710px;margin:12px auto;gap:5px}
+#sqPick button{min-width:36px;padding:4px 7px}
+.sqRead{display:flex;justify-content:center;gap:0 12px;flex-wrap:wrap}
+.sqRatio{color:var(--minor);overflow-wrap:anywhere}
+@container(max-width:590px){#sqPlots.sqPair{grid-template-columns:minmax(0,1fr)}#sqPlots.sqPair svg{max-width:276px}}
+@container(max-width:370px){#squarePanel{font-size:13px}#sqSteps button{padding-inline:5px}#sqIndex{width:68px}}

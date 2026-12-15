@@ -1155,6 +1155,20 @@ def shortPlaneData : Json := toJson (diagrams.map fun p =>
   Json.mkObj [("n",toJson p.1),("frame",toJson (frame p.1)),
     ("counts",toJson (counts 7 p.2)),("start",shortPlaneEntry p.1 7 p.2)])
 
+open Xu.Tiling Xu.Tiling.Packed in
+def squareSheet (n : ℕ) (rows : List (ℕ × ℕ × List Piece)) : Json := Id.run do
+  let alphabet := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".toList.toArray
+  let write (s : String) (u : ℕ) := (s.push alphabet[u/64]!).push alphabet[u%64]!
+  let mut data := ""
+  for (m,w,ts) in rows do
+    for i in [:m] do
+      data := write data (fastSlot w i)
+      for t in ts do
+        data := write data (fastSlot t.s i)
+  return Json.mkObj [("n",toJson n),("data",toJson data)]
+
+def squareCases : Json := toJson (Xu.Tiling.Packed.orders.map (fun row => squareSheet row.1 row.2))
+
 open Xu.Tiling Xu.Tiling.LevelSearch in
 def bandsOrder {n m : Nat} (c : List Bands) (ts : Fin m → Template n) : Json :=
   let forms := List.ofFn fun i =>
@@ -1422,6 +1436,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/splitSeven.json") splitSevenData.compress
   IO.FS.writeFile (dir ++ "/sixMap.json") sixMapData.compress
   IO.FS.writeFile (dir ++ "/shortPlane.json") shortPlaneData.compress
+  IO.FS.writeFile (dir ++ "/squareCases.json") squareCases.compress
   IO.FS.writeFile (dir ++ "/bands.json") bandsData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress

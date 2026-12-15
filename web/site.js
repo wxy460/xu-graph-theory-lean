@@ -6179,6 +6179,130 @@ function initTwin(id){
   draw();
 }
 
+const squareViews=new Map([
+  ["text-4.7-table43",21],["text-4.7-squarelower",31],["text-4.7-squarefirst",22],
+  ["text-4.7-squarelater",27],["text-4.7-squarepair",0],["text-4.7-squaremoment",0],
+  ["text-4.7-squaregallery",25]
+]);
+function squarePanel(){
+  return '<figure id="squarePanel" class="viz"><div id="sqTabs" class="vizBar"></div>'+
+    '<div id="sqNav"><div class="vizBar"><label>阶 <select id="sqOrder">'+
+    db.squareCases.map(r=>'<option>'+r.n+'</option>').join("")+'</select></label>'+
+    '<label>序号 <input type="number" inputmode="numeric" min="1" id="sqIndex"></label>'+
+    '<span id="sqCount"></span></div><div id="sqSteps" class="vizBar"></div></div>'+
+    '<div id="sqHead" aria-live="polite"></div><div id="sqPlots"></div>'+
+    '<div id="sqPick" class="vizBar"></div><div class="vizBar"><button id="sqZoom"></button></div>'+
+    '<figcaption id="sqNote"></figcaption></figure>';
+}
+function initSquare(id){
+  const panel=$("squarePanel"),order=$("sqOrder"),index=$("sqIndex");
+  const keys="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  const number=r=>r.data.length/(2*(r.n+1));
+  function layout(row,k){
+    const value=j=>{
+      const i=2*(k*(row.n+1)+j);
+      return keys.indexOf(row.data[i])*64+keys.indexOf(row.data[i+1]);
+    };
+    const w=value(0),tiles=[],edge=[[0,0],[w,w]];
+    let sum=0;
+    for(let j=1;j<=row.n;j++){
+      const s=value(j);
+      let i=0;
+      for(let b=1;b<edge.length;b++)if(edge[b][1]<edge[i][1])i=b;
+      const [x,y]=edge[i],m=s*((2*x+s-w)**2+(2*y+s-w)**2);
+      sum+=m;
+      tiles.push({x,y,s,m});
+      edge[i][1]+=s;
+      if(x+s<edge[i+1][0])edge.splice(i+1,0,[x+s,y]);
+      else if(edge[i+1][1]===y+s)edge.splice(i+1,1);
+      if(i&&edge[i-1][1]===y+s)edge.splice(i,1);
+    }
+    return {k,w,tiles,sum};
+  }
+  const sides=db.squareCases.find(r=>r.n===25);
+  const pair=[layout(sides,114),layout(sides,124)];
+  const moved=new Set(pair[0].tiles.filter(t=>!pair[1].tiles.some(u=>u.s===t.s&&u.x===t.x&&u.y===t.y)).map(t=>t.s));
+  const start=squareViews.get(id);
+  let row=db.squareCases.find(r=>r.n===(start||25)),k=start?0:114,compare=!start;
+  let size=compare?135:0,zoom=false;
+  function sheet(f,i){
+    const {w,tiles,sum}=f,t=tiles.find(g=>g.s===size);
+    const span=zoom?Math.min(w,2.3*t.s):w,margin=span/80;
+    const bound=a=>Math.max(0,Math.min(w-span,a+(t.s-span)/2));
+    const l=bound(t.x),u=bound(t.y);
+    const view=[l-margin,u-margin,span+2*margin,span+2*margin].join(" ");
+    const show=tiles.filter(p=>p.x<l+span&&p.y<u+span&&p.x+p.s>l&&p.y+p.s>u);
+    const groups=show.sort((a,b)=>(a.s===size)-(b.s===size)).map(({x,y,s})=>{
+      const selected=s===size,changed=compare&&moved.has(s);
+      const font=Math.min(span/21,s/(String(s).length*.7+.65));
+      return '<g data-sqtile="'+s+'" tabindex="0" role="button" aria-pressed="'+selected+
+        '" aria-label="边长 '+s+(changed?'，位置不同':'')+'" class="'+(changed?'sqMoved':'')+'">'+
+        '<rect x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'"/>'+
+        (font>=span/36?'<text x="'+(x+s/2)+'" y="'+(y+s/2)+'" font-size="'+font+'">'+s+'</text>':'')+'</g>';
+    }).join("");
+    const ring=t.s<span/19?'<circle cx="'+(t.x+t.s/2)+'" cy="'+(t.y+t.s/2)+'" r="'+(span/24)+'"/>':'';
+    return '<div data-sqpage="'+i+'"><div>序号 '+(f.k+1)+'　外框边长 '+w+'</div>'+
+      '<svg viewBox="'+view+'" aria-label="'+tiles.length+' 阶简单完美正方形">'+groups+ring+'</svg>'+
+      '<div class="sqRead"><span>左上角 ('+t.x+', '+t.y+')</span><span>权 '+t.m+'</span></div>'+
+      '<div class="sqRatio"><i>M</i> / <i>W</i>³ = '+sum+' / '+w+'³</div></div>';
+  }
+  $("sqSteps").innerHTML=["第一个","上一个","下一个","最后一个"].map((t,i)=>pairButton("sqgo",i,t)).join("");
+  function draw(){
+    const forms=compare?pair:[layout(row,k)];
+    const sizes=forms[0].tiles.map(t=>t.s).sort((a,b)=>a-b);
+    if(!sizes.includes(size))size=sizes[sizes.length-1];
+    $("sqTabs").innerHTML=pairButton("sqtab",0,"所列剖分",!compare)+pairButton("sqtab",1,"比较两个 25 阶剖分",compare);
+    $("sqNav").hidden=compare;
+    order.value=String(row.n);
+    index.value=String(k+1);
+    index.max=String(number(row));
+    $("sqCount").textContent='已列 '+number(row)+' 个';
+    $("sqSteps").querySelectorAll("button").forEach((b,i)=>{b.disabled=i<2?k===0:k===number(row)-1;});
+    $("sqHead").innerHTML='边长 <b>'+size+'</b>'+(compare?
+      '　<span class="'+(moved.has(size)?'sqChange':'')+'">'+(moved.has(size)?'位置不同':'位置相同')+'</span>':'');
+    $("sqPlots").classList.toggle("sqPair",compare);
+    $("sqPlots").innerHTML=forms.map(sheet).join("");
+    $("sqPick").innerHTML=sizes.map(s=>'<button data-sqsize="'+s+'" aria-label="边长 '+s+
+      '" aria-pressed="'+(s===size)+'" class="'+(compare&&moved.has(s)?'sqChange':'')+'">'+s+'</button>').join("");
+    $("sqZoom").textContent=zoom?"还原":"放大所选小正方形";
+    $("sqZoom").setAttribute("aria-pressed",String(zoom));
+    $("sqNote").textContent=(compare?'两图中着色的 8 个小正方形的位置不同。相似时两个比值必相等。':'序号按比值从小到大排列。')+
+      (zoom?'图中只显示所选小正方形及其附近部分。':'点选图中的小正方形或下方的边长，查看其位置和权。')+
+      '从外框的左上角起，横坐标向右，纵坐标向下。';
+  }
+  function move(i){
+    k=Math.max(0,Math.min(number(row)-1,i));
+    zoom=false;size=0;draw();
+  }
+  order.onchange=()=>{row=db.squareCases.find(r=>r.n===+order.value);move(0);};
+  index.onchange=()=>{
+    if(index.value!==String(k+1))move(Number.isInteger(index.valueAsNumber)?index.valueAsNumber-1:k);
+  };
+  index.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();index.onchange();}};
+  panel.addEventListener("keydown",e=>{
+    if(e.target.matches("[data-sqtile]")&&(e.key===" "||e.key==="Enter")){
+      e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+    }
+  });
+  panel.addEventListener("click",e=>{
+    const el=e.target.closest("button,[data-sqtile]");
+    if(!el)return;
+    if(el.id==="sqZoom"){zoom=!zoom;draw();return;}
+    const key=Object.keys(el.dataset)[0],i=Number(el.dataset[key]);
+    const side=el.closest("[data-sqpage]");
+    if(key==="sqgo")move([0,k-1,k+1,number(row)-1][i]);
+    else{
+      if(key==="sqtab"){compare=!!i;zoom=false;size=compare?135:0;}
+      else size=i;
+      draw();
+    }
+    const part=side?'[data-sqpage="'+side.dataset.sqpage+'"] ':'';
+    const next=panel.querySelector(part+'[data-'+key+'="'+i+'"]');
+    (next?.disabled?index:next)?.focus({preventScroll:true});
+  });
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -7822,7 +7946,7 @@ function tileTable(id){
   const rows=db.flows.tiling.counts[id.endsWith("42")?0:1];
   return '<figure class="viz tileCounts"><div><table>'+["阶数","数目"].map((s,i)=>
     '<tr><th scope="row">'+s+'</th>'+rows.map(v=>'<td>'+v[i]+'</td>').join("")+'</tr>').join("")+
-    '</table></div><figcaption>'+(id.endsWith('42')?'按相似关系计数。9 至 12 阶已核验，13 至 18 阶按教材列出，仍待核验。':'按教材表格列出，未核验计数。')+'</figcaption></figure>';
+    '</table></div><figcaption>'+(id.endsWith('42')?'按相似关系计数。9 至 12 阶已核验，13 至 18 阶按教材列出，仍待核验。':'表中各数均已证为下界。是否还有其他相似类，仍待证明。')+'</figcaption></figure>';
 }
 function tilePanel(){
   const labels=["图 4.29 · 33 × 32","图 4.30 · 112 × 112","图 4.31(a) · 69 × 61","Sprague · 55 阶",
@@ -10085,6 +10209,7 @@ function renderDetail() {
     (shortPlaneViews.has(r.id)?shortPlanePanel():"")+
     (bandsViews.has(r.id)?bandsPanel():"")+
     (twinViews.has(r.id)?twinPanel():"")+
+    (squareViews.has(r.id)?squarePanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -10187,6 +10312,7 @@ function renderDetail() {
   if($("shortPlanePanel"))initShortPlane(r.id);
   if($("bandsPanel"))initBands(r.id);
   if($("twinPanel"))initTwin(r.id);
+  if($("squarePanel"))initSquare(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

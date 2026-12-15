@@ -504,3 +504,47 @@ def check_twin(p):
     assert panel.locator(".twMain .twBox").get_attribute("width")=="27"
     visit(p, "text-4.7-levelcut")
     assert panel.locator("[data-twtab='1']").get_attribute("aria-pressed")=="true"
+
+
+def check_square(p):
+    visit(p, "text-4.7-table43")
+    panel=p.locator("#squarePanel")
+    panel.wait_for()
+    assert panel.locator("[data-sqtile]").count()==21
+    assert "2892152 / 112³" in panel.locator(".sqRatio").inner_text()
+    panel.locator("[data-sqsize='2']").click()
+    assert "(63, 50)" in panel.locator(".sqRead").inner_text()
+    panel.locator("#sqZoom").click()
+    assert panel.locator("[data-sqtile='2'] text").text_content()=="2"
+    panel.locator("#sqZoom").click()
+    panel.locator("#sqOrder").select_option("31")
+    assert panel.locator("#sqCount").inner_text()=="已列 54541 个"
+    panel.locator("[data-sqgo='3']").click()
+    assert "723975840 / 608³" in panel.locator(".sqRatio").inner_text()
+    assert panel.locator("[data-sqtile]").count()==31
+    panel.locator("[data-sqgo='1']").click()
+    assert panel.locator("#sqIndex").input_value()=="54540"
+    panel.locator("#sqIndex").fill("60000")
+    panel.locator("#sqIndex").press("Enter")
+    assert panel.locator("#sqIndex").input_value()=="54541"
+    panel.locator("[data-sqgo='0']").click()
+    panel.locator("[data-sqgo='2']").click()
+    assert panel.locator("#sqIndex").input_value()=="2"
+    panel.locator("[data-sqtab='1']").click()
+    assert panel.locator("[data-sqtile]").count()==50
+    assert panel.locator(".sqMoved").count()==16
+    assert "354067620 / 540³" in panel.locator(".sqRatio").first.inner_text()
+    assert "357940068 / 540³" in panel.locator(".sqRatio").last.inner_text()
+    panel.locator("[data-sqpage='0'] [data-sqtile='144']").focus()
+    p.keyboard.press("Enter")
+    assert panel.locator("[data-sqtile='144'][aria-pressed='true']").count()==2
+    assert "位置不同" in panel.locator("#sqHead").inner_text()
+    panel.locator("[data-sqsize='8']").click()
+    assert "位置相同" in panel.locator("#sqHead").inner_text()
+    assert all("(399, 359)" in t for t in panel.locator(".sqRead").all_inner_texts())
+    panel.locator("[data-sqtab='0']").click()
+    assert panel.locator("#sqIndex").input_value()=="2"
+    assert panel.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    visit(p, "text-4.7-squarepair")
+    panel.locator("[data-sqpage='1']").wait_for()
+    assert panel.locator(".sqMoved").count()==16

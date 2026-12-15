@@ -1637,6 +1637,31 @@ class SiteTests(unittest.TestCase):
                     for pieces in boxes.values():
                         self.assertEqual(pieces,[(32,40,12)])
 
+    def test_square_catalogue(self):
+        rows = self.db["squareCases"]
+        self.assertEqual([r["n"] for r in rows], list(range(21, 32)))
+        codes = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+        def get(row, i):
+            stride = 2 * (row["n"] + 1)
+            data = row["data"][i*stride:(i+1)*stride]
+            return [64 * codes.index(a) + codes.index(b) for a, b in zip(data[::2], data[1::2])]
+        counts = self.db["flows"]["tiling"]["counts"][1]
+        self.assertEqual(sum(m for _, m in counts), 87809)
+        for row, (n, m) in zip(rows, counts):
+            self.assertEqual(row["n"], n)
+            self.assertEqual(len(row["data"]), 2*(n+1)*m)
+            self.assertLessEqual(set(row["data"]), set(codes))
+            for k in (0, m//2, m-1):
+                w, *sides = get(row, k)
+                self.assertEqual(len(set(sides)), n)
+                self.assertGreater(min(sides), 0)
+                self.assertEqual(sum(s*s for s in sides), w*w)
+        self.assertEqual(get(rows[0], 0)[0], 112)
+        one, two = (get(rows[4], k) for k in (114, 124))
+        self.assertEqual((one[0], two[0]), (540, 540))
+        self.assertCountEqual(one, two)
+        self.assertNotEqual(one, two)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

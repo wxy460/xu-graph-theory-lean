@@ -33,6 +33,10 @@
 
 [表 4.2](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-table42) 中的前四项已用 Lean 证明。把同一高度的水平剖分线归为一个顶点，逐点列出所有可能的出弧。流量守恒方程给出小正方形的纵坐标和边长，交换横纵坐标后再求横坐标。由于边长互不相同，可按边长将两张表逐行配对。对 11 阶和 12 阶剖分，按前几行的出弧分组，分批核验各组整数解。对照页可以[逐一查看](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-leveljoin)各组坐标和相应的剖分。12 阶有两个[外框同为 162×142 的剖分](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-levelsame)，最小边长分别为 3 和 1。还可查看[只核对四个角为何不足以判定剖分是否简单](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-levelcut)。
 
+[表 4.3](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-table43) 中 21 至 31 阶的数目均已证为下界。边长数据取自 Stuart E. Anderson 维护的 [Squaring.net](https://squaring.net/downloads/downloads.html)。项目由边长还原各个小正方形的坐标，并用 Lean 核验 87 809 个剖分的覆盖、边长互异和简单性。以边长为权，计算各小正方形中心到外框中心的距离平方的加权和，乘以 4 后再除以外框边长的三次方，所得比值在相似变换下不变。各阶内所列剖分的比值两两不同。可对照[边长相同但位置不同的两个剖分](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-squarepair)。
+
+用 `python3 scripts/square_tables.py --catalog _site/catalog.json` 可从 Lean 源文件逐项核对网页中的边长及据此还原的坐标。若已从 Squaring.net 下载并解压 21 至 31 阶的边长表，将 `spsso21.txt` 至 `spsso31.txt` 放在同一目录，运行 `python3 scripts/square_tables.py --source 目录` 可核对原文件的 SHA-256 校验值，重新生成全部 122 批数据并与库中的 Lean 文件逐字节比较。
+
 [习题 4.7.3](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#problem-4.7.3) 给出了 Dehn 定理的证明。习题后的括注还提到 Sprague 定理。点击[完美方化的充要条件](https://htmlpreview.github.io/?https://github.com/wxy460/xu-graph-theory-lean/blob/site/targets.html#text-4.7-sprague)，可以逐步查看证明中用到的拼接。图中每个小正方形都可点选，也可以按边长从小到大依次查看。
 
 图 4.29 至图 4.31 的坐标按教材重建。另三个历史例子的边长取自 Stuart E. Anderson [论文的图 4 和图 5](https://squaring.net/downloads/cpss.pdf#page=7)及[25 阶简单完美正方形数据表](https://squaring.net/sq/ss/spss/o25/spsso25.txt)中的 503A。数据表采用整数边长。为得到第 205 页所写的尺寸，项目将 Wilson 的例子按 112/503 缩放。
