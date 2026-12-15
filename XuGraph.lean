@@ -1311,9 +1311,11 @@ import XuGraph.Chapter06.Timetable
 import XuGraph.Chapter06.TopDegrees
 import XuGraph.Chapter06.TotalBipartite
 import XuGraph.Chapter06.TotalBounds
+import XuGraph.Chapter06.TotalCapacity
 import XuGraph.Chapter06.TotalColor
 import XuGraph.Chapter06.TotalComplete
 import XuGraph.Chapter06.TotalComponents
+import XuGraph.Chapter06.TotalExtension
 import XuGraph.Chapter06.TotalPairs
 import XuGraph.Chapter06.TotalPlanar
 import XuGraph.Chapter06.TotalRecolor
@@ -1326,6 +1328,12 @@ import XuGraph.Chapter06.TwoRim
 import XuGraph.Chapter06.Unavoidable
 import XuGraph.Chapter06.UniqueEdges
 import XuGraph.Chapter06.UnitCircuits
+import XuGraph.Chapter06.Uyar.LemmaU
+import XuGraph.Chapter06.Uyar.Links
+import XuGraph.Chapter06.Uyar.OptionForest
+import XuGraph.Chapter06.Uyar.Phase
+import XuGraph.Chapter06.Uyar.Process
+import XuGraph.Chapter06.Uyar.Repair
 import XuGraph.Chapter06.Vizing
 import XuGraph.Chapter06.VizingAdjacency
 import XuGraph.Chapter06.WheelColors

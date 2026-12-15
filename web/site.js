@@ -5615,6 +5615,110 @@ function initTwoMatch(id){
   draw();
 }
 
+const delayedViews=new Map([
+  ["text-6.2-totalnine",2],["text-6.2-totalcapacity",2],
+  ["text-6.2-totalfuture",1],["text-6.2-totalextra",3]
+]);
+function delayedPanel(){
+  return '<figure class="viz" id="delayedPanel"><div class="vizBar" id="dlSteps"></div>'+
+    '<div class="vizBar" id="dlCases"></div><div id="dlBody"><div><div id="dlDiagram"></div>'+
+    '<div id="dlLegend"></div></div><div><div id="dlTable"></div>'+
+    '<div aria-live="polite" id="dlSelection"></div></div></div>'+
+    '<div class="vizBar" id="dlRule"></div><div id="dlStatus" aria-live="polite"></div>'+
+    '<figcaption id="dlNote"></figcaption></figure>';
+}
+function initDelayed(id){
+  const {links,vertices,base,stages}=db.delayed,panel=$("delayedPanel");
+  const coords=[[170,192],[237,26],[103,26],[88,238],[48,115],[170,115],[292,115],[252,238]];
+  const ink=["","#066e60","#b03e27","#3a4eb3","#853897","#916206","#11688e","#a02c62","#437324","#594878"];
+  const chip=c=>'<b style="--paint:'+ink[c]+'">'+c+'</b>';
+  let phase=delayedViews.get(id),n=0,v=0,limit=id==="text-6.2-totalcapacity"?1:2;
+  let plan=stages[n].arcs.slice();
+  function draw(){
+    const which=stages.findIndex(s=>s.arcs.every((a,i)=>a===plan[i]));
+    const editing=phase===2,checked=which>=0;
+    const arrows=links.map((e,i)=>phase===1?+(base[i]<6):editing?plan[i]:0);
+    const colors=links.map((e,i)=>arrows[i]?0:phase===3?stages[n].colors[i]:phase===0?base[i]:6);
+    const stats=vertices.map((c,x)=>{
+      const incident=links.flatMap((e,i)=>e.includes(x)?[i]:[]);
+      const shaded=incident.filter(i=>colors[i]===6).length;
+      const incoming=incident.filter(i=>arrows[i]&&links[i][2-arrows[i]]===x).length;
+      const outgoing=incident.length-incoming-incident.filter(i=>colors[i]).length;
+      const conflict=incident.some(i=>colors[i]===c);
+      const exceeds=editing&&(shaded>1||outgoing>1||conflict||
+        (c>6?outgoing>0||incoming>limit:incoming+outgoing>limit+1));
+      return {incident,incoming,outgoing,conflict,exceeds};
+    });
+    const bad=stats.flatMap((s,x)=>(editing?s.exceeds:s.conflict)?[x]:[]);
+    $("dlSteps").innerHTML=["初始染色","擦去前五种颜色","处理颜色 6","补全染色"].map((name,i)=>
+      '<button data-dlstep="'+i+'" aria-pressed="'+(phase===i)+'"'+(i===3&&!checked?' disabled':'')+'>'+name+'</button>').join("");
+    $("dlCases").innerHTML=phase<2?"":pairButton("dlturn",-1,"上一种")+
+      '<span>'+(checked?"第 "+(which+1)+" 种，共 "+stages.length+" 种":"自选")+'</span>'+
+      pairButton("dlturn",1,"下一种")+(editing?pairButton("dlreset",0,"恢复本组"):"");
+    let svg='<svg viewBox="0 0 340 266" role="group" aria-label="顶点的颜色与边的颜色">'+
+      '<defs><marker id="dlHead" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">'+
+      '<path d="M0 0 L10 5 L0 10Z" fill="var(--ink)"/></marker></defs>';
+    links.forEach(([x,y],i)=>{
+      const a=arrows[i],c=colors[i],clash=c&&(c===vertices[x]||c===vertices[y]);
+      if(a===2)[x,y]=[y,x];
+      const [u,r]=coords[x],[w,s]=coords[y],d=Math.hypot(w-u,s-r),dx=(w-u)/d,dy=(s-r)/d;
+      const name=x+(a?" → ":" — ")+y+(c?"　颜色 "+c:"");
+      const path='M'+(u+22*dx)+' '+(r+22*dy)+' L'+(w-23*dx)+' '+(s-23*dy);
+      svg+='<g'+(editing?' role="button" tabindex="0" data-dledge="'+i+'" aria-label="'+name+'"':'')+'>'+
+        '<title>'+name+'</title><circle cx="'+((u+w)/2)+'" cy="'+((r+s)/2)+'" r="14" fill="transparent"/>'+
+        '<path d="'+path+'" fill="none" stroke="transparent" stroke-width="26"/>'+
+        '<path d="'+path+'" fill="none" stroke="'+(a?'var(--ink)':ink[c])+'" stroke-width="'+(c===6?5:2.5)+'"'+
+        (a?' marker-end="url(#dlHead)"':'')+(clash?' stroke-dasharray="5 3"':'')+'/>';
+      if(c)svg+='<g transform="translate('+((u+w)/2)+' '+((r+s)/2)+')"><rect x="-11" y="-11" width="22" height="22" rx="5" fill="'+ink[c]+'"/>'+
+        '<text y="5" fill="white">'+c+'</text></g>';
+      svg+='</g>';
+    });
+    coords.forEach(([u,r],x)=>{
+      svg+='<g transform="translate('+u+' '+r+')" data-dlv="'+x+'" role="button" tabindex="0" aria-label="顶点 '+x+'　颜色 '+vertices[x]+'" aria-pressed="'+(x===v)+'">'+
+        (x===v?'<circle r="22" fill="none" stroke="var(--accent)" stroke-width="2.5"/>':'')+
+        '<circle r="16" stroke="var(--surface)" stroke-width="2" fill="'+ink[vertices[x]]+'"/>'+
+        '<text y="5" fill="white">'+x+'</text>'+
+        (bad.includes(x)?'<text x="22" y="-11" fill="var(--warn)">!</text>':'')+'</g>';
+    });
+    $("dlDiagram").innerHTML=svg+'</svg>';
+    $("dlTable").innerHTML='<table><thead><tr><th>顶点</th><th>颜色</th><th>入度</th><th>出度</th></tr></thead><tbody>'+
+      stats.map((s,x)=>'<tr class="'+(x===v?'picked ':'')+(bad.includes(x)?'wrong':'')+'"><td>'+
+        pairButton("dlvertex",x,x+(bad.includes(x)?" !":""),x===v)+'</td><td>'+chip(vertices[x])+
+        '</td><td>'+s.incoming+'</td><td>'+s.outgoing+'</td></tr>').join("")+'</tbody></table>';
+    $("dlSelection").innerHTML='顶点 '+v+'　关联边 '+stats[v].incident.map(i=>{
+      const [x,y]=links[i];
+      return '<span>'+(arrows[i]?(arrows[i]===1?x+"→"+y:y+"→"+x):x+"–"+y+" "+chip(colors[i]))+'</span>';
+    }).join(" ");
+    $("dlLegend").textContent=["虚线标出与端点同色的边。","箭头表示暂未染色边的方向。",
+      "箭头表示暂未染色边的方向。加粗的边染成颜色 6。","每条边与两个端点异色。"][phase];
+    $("dlRule").innerHTML=editing?pairButton("dlrule",2,"按原规则",limit===2)+pairButton("dlrule",1,"降低上界",limit===1):"";
+    $("dlStatus").textContent=(editing?"符合条件的选法 "+(limit===2?stages.length:0)+"　违反条件的顶点 ":"冲突顶点 ")+(bad.join("、")||"无");
+    $("dlNote").textContent=editing?"选择一条边，依次切换为未染色的两种方向或颜色 6。顶点 1 和 3 的入度至多为 "+limit+
+      "，出度为 0。其余各点的入度和出度之和至多为 "+(limit+1)+"。":"点选一个顶点，可以核对各条关联边。";
+  }
+  panel.onclick=e=>{
+    const b=e.target.closest("button,[role=button]");if(!b||b.disabled)return;
+    const [key,val]=Object.entries(b.dataset)[0],i=+val,restore=b===document.activeElement;
+    if(key==="dlturn"||key==="dlreset"){
+      n=(n+i+stages.length)%stages.length;plan=stages[n].arcs.slice();
+    }else if(key==="dlstep")phase=i;
+    else if(key==="dlrule")limit=i;
+    else if(key==="dlv"||key==="dlvertex")v=i;
+    else if(key==="dledge"){
+      plan[i]=(plan[i]+1)%3;
+      const j=stages.findIndex(s=>s.arcs.every((a,t)=>a===plan[t]));if(j>=0)n=j;
+    }else return;
+    draw();
+    if(restore)panel.querySelector('[data-'+key+'="'+val+'"]')?.focus({preventScroll:true});
+  };
+  panel.onkeydown=e=>{
+    if((e.key==="Enter"||e.key===" ")&&e.target.matches("g[role=button]")){
+      e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+    }
+  };
+  draw();
+}
+
 const totalViews=new Map([
   ["problem-6.2.5",7],["text-6.2-parts",8],["text-6.2-examples",9],
   ["problem-6.2.10",5],["text-6.2-k33",5],["text-6.2-kn",3],["text-6.2-parity",3],
@@ -9515,6 +9619,7 @@ function renderDetail() {
     (satNetViews.has(r.id)?satNetPanel():"")+
     (tourLinesViews.has(r.id)?tourLinesPanel():"")+
     (twoMatchViews.has(r.id)?twoMatchPanel():"")+
+    (delayedViews.has(r.id)?delayedPanel():"")+
     (totalViews.has(r.id)?totalPanel():"")+
     (vizingViews.has(r.id)?vizingPanel():"")+
     (edgeViews.has(r.id)?edgePenPanel():"")+
@@ -9611,6 +9716,7 @@ function renderDetail() {
   if($("satNetPanel"))initSatNet(r.id);
   if($("tourLinesPanel"))initTourLines(r.id);
   if($("twoMatchPanel"))initTwoMatch(r.id);
+  if($("delayedPanel"))initDelayed(r.id);
   if($("totalPanel"))initTotal(r.id);
   if($("vizingPanel"))initVizing(r.id);
   if($("edgePen"))initEdgePen(r.id);

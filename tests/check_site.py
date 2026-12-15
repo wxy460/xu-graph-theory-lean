@@ -1423,6 +1423,40 @@ class SiteTests(unittest.TestCase):
                     else:
                         self.assertIn(t[i][j], set(range(1, 5)) - {i//2+1, j//2+1})
 
+    def test_delayed_edges(self):
+        example = self.db["delayed"]
+        edges, vertices, base = example["links"], example["vertices"], example["base"]
+        self.assertEqual(edges, [[2, 1], [4, 3], [5, 4], [6, 5], [7, 6],
+                                 [0, 5], [1, 6], [2, 4], [3, 7]])
+        self.assertEqual(vertices, [6, 7, 1, 7, 2, 3, 4, 5])
+        self.assertEqual(base, [1, 2, 3, 4, 5, 6, 6, 6, 6])
+        self.assertTrue(all(vertices[x] != vertices[y] for x, y in edges))
+        inc = [[i for i, e in enumerate(edges) if x in e] for x in range(8)]
+        self.assertTrue(all(len({base[i] for i in row}) == len(row) for row in inc))
+
+        def fits(plan, bound):
+            for x, row in enumerate(inc):
+                painted = sum(plan[i] == 0 for i in row)
+                outgoing = sum(plan[i] and edges[i][plan[i] - 1] == x for i in row)
+                if painted > (vertices[x] != 6) or outgoing > (vertices[x] <= 6):
+                    return False
+                if len(row) - painted > bound + (vertices[x] <= 6):
+                    return False
+            return True
+
+        for bound in (1, 2):
+            plans = [p for p in itertools.product(range(3), repeat=9) if fits(p, bound)]
+            self.assertEqual(len(plans), 6 if bound == 2 else 0)
+            if bound == 2:
+                self.assertEqual([tuple(s["arcs"]) for s in example["stages"]], plans)
+        for stage in example["stages"]:
+            painted = stage["colors"]
+            self.assertEqual(len(painted), 9)
+            for i, color in enumerate(painted):
+                self.assertIn(color, (7, 8, 9) if stage["arcs"][i] else (6,))
+            for x, row in enumerate(inc):
+                self.assertEqual(len({vertices[x], *(painted[i] for i in row)}), len(row) + 1)
+
     def test_total_and_partite_tables(self):
         cases = [(2, 3), (3, 3), (4, 5), (5, 5), (6, 7), (6, 5), (8, 8),
                  (6, 4), (12, 9), (9, 7)]

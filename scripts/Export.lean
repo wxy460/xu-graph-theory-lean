@@ -1114,6 +1114,14 @@ def twoMatchData : Json :=
   Json.mkObj [("edges",rows initial),("cases",toJson (List.ofFn fun i =>
     Json.mkObj [("pair",toJson (pair i)),("table",rows (finish i))]))]
 
+open Xu.UGraph.Delayed in
+def delayedData : Json :=
+  let links := List.ofFn fun i => ((edge i).1.val,(edge i).2.val)
+  let steps := List.ofFn fun i => Json.mkObj
+    [("arcs",toJson (List.ofFn fun j => (row i j).val)),("colors",toJson (List.ofFn (result i)))]
+  Json.mkObj [("links",toJson links),("vertices",toJson (List.ofFn label)),
+    ("base",toJson (List.ofFn base)),("stages",toJson steps)]
+
 open Xu.UGraph.ColorTable in
 def totalTables : Json :=
   let rows {n : ℕ} (f : Fin n → Fin n → ℕ) := toJson (List.ofFn fun i => List.ofFn (f i))
@@ -1349,6 +1357,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   IO.FS.writeFile (dir ++ "/satNet.json") satNetData.compress
   IO.FS.writeFile (dir ++ "/tourLines.json") tourLinesData.compress
   IO.FS.writeFile (dir ++ "/twoMatch.json") twoMatchData.compress
+  IO.FS.writeFile (dir ++ "/delayed.json") delayedData.compress
   IO.FS.writeFile (dir ++ "/totalTables.json") totalTables.compress
   IO.FS.writeFile (dir ++ "/fan.json") fanData.compress
   IO.FS.writeFile (dir ++ "/edgeColors.json") edgeColorData.compress

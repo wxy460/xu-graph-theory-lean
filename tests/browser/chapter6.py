@@ -661,3 +661,45 @@ def check_two_match(p):
     panel.locator("[data-tmpick='7']").first.click()
     assert panel.locator("[data-tmedge='7'][aria-pressed=true]").count()==1
     assert "新颜色" in panel.locator("#twoMatchSelected").inner_text()
+
+
+def check_delayed(p):
+    visit(p, "text-6.2-totalnine")
+    panel=p.locator("#delayedPanel")
+    panel.wait_for()
+    assert panel.locator("[data-dledge]").count()==9
+    assert panel.locator("[data-dlv]").count()==8
+    assert panel.locator("tbody tr").count()==8
+    panel.locator("[data-dlstep='0']").click()
+    assert panel.locator("path[stroke-dasharray]").count()==6
+    assert panel.locator(".wrong").count()==6
+    panel.locator("[data-dlstep='1']").click()
+    assert panel.locator("[marker-end]").count()==5
+    panel.locator("[data-dlstep='2']").click()
+    for i in range(6):
+        assert f"第 {i+1} 种" in panel.locator("#dlCases").inner_text()
+        assert panel.locator(".wrong").count()==0
+        assert panel.locator("[marker-end]").count()==6
+        panel.locator("[data-dlrule='1']").click()
+        assert panel.locator(".wrong").count()>0
+        assert "选法 0" in panel.locator("#dlStatus").inner_text()
+        panel.locator("[data-dlrule='2']").click()
+        panel.locator("[data-dlstep='3']").click()
+        assert panel.locator("[marker-end]").count()==0
+        assert panel.locator("path[stroke-dasharray]").count()==0
+        panel.locator("[data-dlstep='2']").click()
+        panel.locator("[data-dlturn='1']").click()
+    panel.locator("[data-dlv='5']").click()
+    assert panel.locator("#dlSelection span").count()==3
+    panel.locator("[data-dledge='5']").click()
+    assert panel.locator("[data-dlstep='3']").is_disabled()
+    panel.locator("[data-dledge='5']").press("Enter")
+    assert panel.locator("[data-dledge='5']").get_attribute("aria-label").endswith("颜色 6")
+    panel.locator("[data-dlreset]").click()
+    assert panel.locator("[data-dlstep='3']").is_enabled()
+    panel.locator("[data-dlturn='-1']").click()
+    assert "第 6 种" in panel.locator("#dlCases").inner_text()
+    panel.locator("[data-dlstep='3']").click()
+    visit(p, "text-6.2-totalcapacity")
+    panel.locator("[data-dlrule='1'][aria-pressed='true']").wait_for()
+    assert "选法 0" in panel.locator("#dlStatus").inner_text()
